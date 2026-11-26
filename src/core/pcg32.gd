@@ -1,0 +1,50 @@
+## PCG32 (O'Neill, pcg32_random_r) in 64-bit GDScript ints. Pass 11 §7: one seeded
+## generator per run, fixed-seed test mode. Pure class, no node deps.
+class_name Pcg32
+extends RefCounted
+
+const MULT := 6364136223846793005
+const MASK32 := 0xFFFFFFFF
+
+var _state: int = 0
+var _inc: int = 0
+
+func _init(init_state: int = 0, init_seq: int = 0) -> void:
+	seed_with(init_state, init_seq)
+
+func seed_with(init_state: int, init_seq: int) -> void:
+	_state = 0
+	_inc = (init_seq << 1) | 1
+	next_u32()
+	_state += init_state
+	next_u32()
+
+## Logical shift right (GDScript >> is arithmetic on negative ints).
+static func _lsr(x: int, n: int) -> int:
+	if n == 0:
+		return x
+	return (x >> n) & ((1 << (64 - n)) - 1)
+
+func next_u32() -> int:
+	var old := _state
+	_state = old * MULT + _inc  # wraps mod 2^64
+	var xorshifted := _lsr(_lsr(old, 18) ^ old, 27) & MASK32
+	var rot := _lsr(old, 59)
+	return ((xorshifted >> rot) | (xorshifted << ((32 - rot) & 31))) & MASK32
+
+## Unbiased integer in [0, bound).
+func next_below(bound: int) -> int:
+	assert(bound > 0 and bound <= MASK32)
+	var threshold := ((1 << 32) - bound) % bound
+	while true:
+		var r := next_u32()
+		if r >= threshold:
+			return r % bound
+	return 0
+
+func get_state() -> Array:
+	return [_state, _inc]
+
+func set_state(s: Array) -> void:
+	_state = s[0]
+	_inc = s[1]

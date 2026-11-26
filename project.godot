@@ -1,0 +1,48 @@
+; Engine configuration file.
+; Pinned: Godot 4.7.2-stable (see docs/engine-version.md). Do not open with another version.
+
+config_version=5
+
+[application]
+
+config/name="The Hollowing"
+config/description="16-bit JRPG. Bible Pass 11 binds."
+config/version="0.0.0-m0"
+run/main_scene="res://src/core/boot.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+run/max_fps=60
+
+[autoload]
+
+GameClock="*res://src/core/game_clock.gd"
+GameRng="*res://src/core/game_rng.gd"
+GameInput="*res://src/input/game_input.gd"
+GameSave="*res://src/core/game_save.gd"
+GameAudio="*res://src/audio/game_audio.gd"
+
+[display]
+
+window/size/viewport_width=256
+window/size/viewport_height=224
+window/size/window_width_override=1024
+window/size/window_height_override=896
+window/stretch/mode="viewport"
+window/stretch/aspect="keep"
+window/stretch/scale_mode="integer"
+window/vsync/vsync_mode=1
+window/handheld/orientation=4
+
+[physics]
+
+common/physics_ticks_per_second=60
+common/max_physics_steps_per_frame=8
+common/physics_jitter_fix=0.0
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+2d/snap/snap_2d_transforms_to_pixel=true
+2d/snap/snap_2d_vertices_to_pixel=true
+environment/defaults/default_clear_color=Color(0, 0, 0, 1)

@@ -1,0 +1,13 @@
+# Godot cache (rebuilt on import)
+.godot/
+*.translation
+# Export output (rebuildable; never keep code here)
+exports/
+# Local CI logs
+tools/ci-logs/
+# Secrets must never be committed (iOS signing, ASC API key)
+*.p12
+*.mobileprovision
+*.p8
+*.cer
+secrets/
