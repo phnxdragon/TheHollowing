@@ -1,7 +1,7 @@
 id,checkpoint,location,topup_pct,status,source
-WARDEN,1,tamar_well_dusk,60,BIBLE,Pass11 §5 checkpoint at the well at dusk + A-01 top-up (hint L3824 L3825 L3821)
-MOUTH,0,none,0,BIBLE,Pass11 L3823
-MAW,0,none,0,BIBLE,Pass11 L3822
-ECHO,0,none,0,BIBLE,Pass11 L3822
-ORU,0,none,0,BIBLE,Pass11 L3822
-ORU_P2,0,none,0,BIBLE,Pass11 L3823
+WARDEN,1,tamar_well_dusk,60,BIBLE,Pass11 §5 checkpoint at the well at dusk + A-01 top-up (hint L3830 L3831 L3827)
+MOUTH,0,none,0,BIBLE,Pass11 L3829
+MAW,0,none,0,BIBLE,Pass11 L3828
+ECHO,0,none,0,BIBLE,Pass11 L3828
+ORU,0,none,0,BIBLE,Pass11 L3828
+ORU_P2,0,none,0,BIBLE,Pass11 L3829

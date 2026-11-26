@@ -81,8 +81,8 @@ Status: OPEN (filed, waiting on SL/Brad) or RESOLVED (ruled; ruling cited).
   Ask: SL update Pass 9 / Pass 11 §5 or reverse the cap. Data-only change either way.
 
 ## Gaps from the 2026-11-26 rulings (listed, not filled)
-- MENU keyboard key is not in the ruling; C stays a dev default (rebindable).
-- WASD removed from defaults (A/S are the paging keys now); arrows only. Ask if WASD should stay on W/D.
+- RESOLVED (P1): MENU key is C; pad MENU = top, REPEAT = left on every layout.
+- RESOLVED (K1): paging on Q/E; arrows and WASD both move, no presets.
 - C3 "field-only items (BEDROLL and similar)": built from Pass 9 text starting "Field only" (BEDROLL,
   CAMPKIT). WARDSALT (no battle effect) is not marked field-only in Pass 9; listed for SL.
 - Pad layout detection: Nintendo layout is picked by controller name (Nintendo/Switch/Pro Controller/Joy-Con).

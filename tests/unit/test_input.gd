@@ -10,64 +10,64 @@ func test_every_action_has_keyboard_and_pad_defaults() -> void:
 		check(kinds.has("key"), "%s keyboard" % a)
 		check(kinds.has("pad"), "%s gamepad" % a)
 
-## SL ruling (Pass 11 §6, log 2026-11-26): pads follow the platform convention.
-## Godot JOY_BUTTON_A/B/X/Y are positions: bottom/right/left/top.
-func test_pad_conventional_layout() -> void:
-	var b := InputBindings.new()
-	var ev := InputEventJoypadButton.new()
-	ev.button_index = JOY_BUTTON_A  # bottom = Xbox A / PS Cross / Deck A
-	eq(b.actions_for(ev), [&"confirm"])
-	ev.button_index = JOY_BUTTON_B  # right
-	eq(b.actions_for(ev), [&"cancel"])
-	ev.button_index = JOY_BUTTON_X  # left = Xbox X = MENU
-	eq(b.actions_for(ev), [&"menu"])
-	ev.button_index = JOY_BUTTON_Y  # top = Xbox Y = REPEAT (A-03)
-	eq(b.actions_for(ev), [&"repeat"])
-	ev.button_index = JOY_BUTTON_BACK  # Select = SPEED (A-03)
-	eq(b.actions_for(ev), [&"speed"])
-	ev.button_index = JOY_BUTTON_START
-	eq(b.actions_for(ev), [&"pause"])
+## Pass 11 §6 rulings (log 2026-11-26) + P1: Godot JOY_BUTTON_A/B/X/Y are positions
+## (bottom/right/left/top). Only CONFIRM/CANCEL depend on the pad layout and the swap toggle;
+## MENU = top (JOY_BUTTON_Y) and REPEAT = left (JOY_BUTTON_X) on every pad.
+func _pad_actions(b: InputBindings) -> Dictionary:
+	var out := {}
+	for btn in [JOY_BUTTON_A, JOY_BUTTON_B, JOY_BUTTON_X, JOY_BUTTON_Y, JOY_BUTTON_BACK, JOY_BUTTON_START]:
+		var ev := InputEventJoypadButton.new(); ev.button_index = btn
+		out[btn] = b.actions_for(ev)
+	return out
 
-func test_pad_nintendo_layout() -> void:
+func test_pad_layouts_and_swap_all_four_cases() -> void:
+	# [layout, swap] -> expected (bottom, right)
+	var cases := [
+		[InputBindings.PAD_CONVENTIONAL, false, &"confirm", &"cancel"],
+		[InputBindings.PAD_CONVENTIONAL, true, &"cancel", &"confirm"],
+		[InputBindings.PAD_NINTENDO, false, &"cancel", &"confirm"],
+		[InputBindings.PAD_NINTENDO, true, &"confirm", &"cancel"],
+	]
+	for c in cases:
+		var b := InputBindings.new()
+		b.set_pad_layout(c[0])
+		b.set_swap_confirm_cancel(c[1])
+		var m := _pad_actions(b)
+		var tag := "%s swap=%s" % [c[0], c[1]]
+		eq(m[JOY_BUTTON_A], [c[2]], tag + " bottom")
+		eq(m[JOY_BUTTON_B], [c[3]], tag + " right")
+		eq(m[JOY_BUTTON_Y], [&"menu"], tag + " top = MENU (P1)")
+		eq(m[JOY_BUTTON_X], [&"repeat"], tag + " left = REPEAT (P1, A-03 SNES Y)")
+		eq(m[JOY_BUTTON_BACK], [&"speed"], tag + " Select = SPEED")
+		eq(m[JOY_BUTTON_START], [&"pause"], tag)
+		# defaults() built directly for the same case agree with the live toggles
+		var d := InputBindings.new(); d.map = InputBindings.defaults(c[0], c[1])
+		eq(_pad_actions(d), m, tag + " defaults() == toggled")
+
+func test_pad_layout_detection_by_name() -> void:
 	eq(InputBindings.layout_for_pad_name("Nintendo Switch Pro Controller"), InputBindings.PAD_NINTENDO)
 	eq(InputBindings.layout_for_pad_name("Xbox Series Controller"), InputBindings.PAD_CONVENTIONAL)
 	eq(InputBindings.layout_for_pad_name("PS5 Controller"), InputBindings.PAD_CONVENTIONAL)
 	eq(InputBindings.layout_for_pad_name("Steam Deck"), InputBindings.PAD_CONVENTIONAL)
-	var b := InputBindings.new()
-	b.set_pad_layout(InputBindings.PAD_NINTENDO)
-	var ev := InputEventJoypadButton.new()
-	ev.button_index = JOY_BUTTON_B  # right = Nintendo A
-	eq(b.actions_for(ev), [&"confirm"])
-	ev.button_index = JOY_BUTTON_A  # bottom = Nintendo B
-	eq(b.actions_for(ev), [&"cancel"])
-	var k := InputEventKey.new(); k.physical_keycode = KEY_Z
-	eq(b.actions_for(k), [&"confirm"], "keyboard untouched by pad layout")
 
-func test_swap_confirm_cancel_toggle() -> void:
+func test_swap_toggle_leaves_keyboard_and_survives_settings() -> void:
 	var b := InputBindings.new()
 	b.set_swap_confirm_cancel(true)
-	var ev := InputEventJoypadButton.new()
-	ev.button_index = JOY_BUTTON_A
-	eq(b.actions_for(ev), [&"cancel"])
-	ev.button_index = JOY_BUTTON_B
-	eq(b.actions_for(ev), [&"confirm"])
 	var k := InputEventKey.new(); k.physical_keycode = KEY_ENTER
 	eq(b.actions_for(k), [&"confirm"], "keyboard not swapped")
 	eq(b.confirm_glyph(&"gamepad"), "B")
-	b.set_swap_confirm_cancel(false)
-	ev.button_index = JOY_BUTTON_A
-	eq(b.actions_for(ev), [&"confirm"])
-	# survives the settings roundtrip
-	b.set_swap_confirm_cancel(true)
 	var d = JSON.parse_string(JSON.stringify(b.to_dict()))
 	var b2 := InputBindings.new(); b2.swap_confirm_cancel = true; b2.from_dict(d)
-	ev.button_index = JOY_BUTTON_A
+	var ev := InputEventJoypadButton.new(); ev.button_index = JOY_BUTTON_A
 	eq(b2.actions_for(ev), [&"cancel"])
 
+## Rulings + K1 (Q/E paging, arrows and WASD both move) + P1 (C = MENU).
 func test_keyboard_defaults_per_ruling() -> void:
 	var b := InputBindings.new()
 	var want := {KEY_ENTER: [&"confirm"], KEY_Z: [&"confirm"], KEY_ESCAPE: [&"cancel"], KEY_X: [&"cancel"],
-		KEY_P: [&"pause"], KEY_A: [&"page_l"], KEY_S: [&"page_r"], KEY_R: [&"repeat"], KEY_TAB: [&"speed"]}
+		KEY_P: [&"pause"], KEY_Q: [&"page_l"], KEY_E: [&"page_r"], KEY_R: [&"repeat"], KEY_TAB: [&"speed"],
+		KEY_C: [&"menu"], KEY_UP: [&"up"], KEY_W: [&"up"], KEY_LEFT: [&"left"], KEY_A: [&"left"],
+		KEY_DOWN: [&"down"], KEY_S: [&"down"], KEY_RIGHT: [&"right"], KEY_D: [&"right"]}
 	for code in want:
 		var k := InputEventKey.new(); k.physical_keycode = code
 		eq(b.actions_for(k), want[code], OS.get_keycode_string(code))

@@ -1,12 +1,12 @@
 ## Device -> abstract action bindings (Pass 11 §6). Pure, no node deps.
 ## Actions: up/down/left/right, CONFIRM, CANCEL, MENU, PAGE_L, PAGE_R, PAUSE, REPEAT, SPEED (A-03).
 ## Defaults per the SL rulings on M1-07 batch 2 (Pass 11 §6; decisions log 2026-11-26):
-##  - Keyboard: Enter/Z CONFIRM, Esc/X CANCEL, P PAUSE, A/S PAGE_L/PAGE_R, R REPEAT,
-##    Tab SPEED. Esc doubles as PAUSE only in the field with nothing open (context
+##  - Keyboard: Enter/Z CONFIRM, Esc/X CANCEL, P PAUSE, Q/E PAGE_L/PAGE_R (K1), C MENU (P1),
+##    R REPEAT, Tab SPEED; arrows AND WASD move (K1, one map, no presets). Esc doubles as PAUSE only in the field with nothing open (context
 ##    binding "ctx": "field_idle"). All rebindable.
-##  - Gamepads follow the platform: the table's A/B/X/Y are ACTION names, mapped by the
-##    pad's own labels. Xbox/PlayStation/Deck ("conventional"): CONFIRM bottom, CANCEL
-##    right. Nintendo layout: CONFIRM right (its A), CANCEL bottom (its B).
+##  - Gamepads: Xbox/PlayStation/Deck ("conventional"): CONFIRM bottom, CANCEL right.
+##    Nintendo layout: CONFIRM right (its A), CANCEL bottom (its B). MENU top and REPEAT
+##    left on every layout (P1: the Pass 11 §6 letters are SNES positions).
 ##  - Options toggle `swap_confirm_cancel` swaps the CONFIRM/CANCEL pad buttons.
 ## Godot's JOY_BUTTON_A/B/X/Y are POSITIONS (bottom/right/left/top).
 ## Binding descriptors (JSON-safe): {"k": physical_keycode[, "ctx": context]} | {"jb": button}
@@ -30,8 +30,9 @@ static func pad_faces(layout: StringName) -> Dictionary:
 	if layout == PAD_NINTENDO:
 		# Nintendo labels: A right, B bottom, X top, Y left.
 		return {&"confirm": JOY_BUTTON_B, &"cancel": JOY_BUTTON_A, &"menu": JOY_BUTTON_Y, &"repeat": JOY_BUTTON_X}
-	# Xbox / PlayStation / Deck labels: A bottom, B right, X left, Y top.
-	return {&"confirm": JOY_BUTTON_A, &"cancel": JOY_BUTTON_B, &"menu": JOY_BUTTON_X, &"repeat": JOY_BUTTON_Y}
+	# Xbox / PlayStation / Deck: CONFIRM bottom, CANCEL right.
+	# P1 (SL 2026-11-26): MENU top and REPEAT left on EVERY layout (SNES X/Y positions).
+	return {&"confirm": JOY_BUTTON_A, &"cancel": JOY_BUTTON_B, &"menu": JOY_BUTTON_Y, &"repeat": JOY_BUTTON_X}
 
 static func defaults(layout: StringName = PAD_CONVENTIONAL, swap_confirm_cancel: bool = false) -> Dictionary:
 	var f := pad_faces(layout)
@@ -40,17 +41,16 @@ static func defaults(layout: StringName = PAD_CONVENTIONAL, swap_confirm_cancel:
 	if swap_confirm_cancel:
 		var t := conf; conf = canc; canc = t
 	return {
-		# Arrows only: A and S are the paging keys now (ruling), so no WASD.
-		&"up": [{"k": KEY_UP}, {"jb": JOY_BUTTON_DPAD_UP}, {"ja": JOY_AXIS_LEFT_Y, "s": -1}],
-		&"down": [{"k": KEY_DOWN}, {"jb": JOY_BUTTON_DPAD_DOWN}, {"ja": JOY_AXIS_LEFT_Y, "s": 1}],
-		&"left": [{"k": KEY_LEFT}, {"jb": JOY_BUTTON_DPAD_LEFT}, {"ja": JOY_AXIS_LEFT_X, "s": -1}],
-		&"right": [{"k": KEY_RIGHT}, {"jb": JOY_BUTTON_DPAD_RIGHT}, {"ja": JOY_AXIS_LEFT_X, "s": 1}],
+		# K1: arrows and WASD both move by default (no presets).
+		&"up": [{"k": KEY_UP}, {"k": KEY_W}, {"jb": JOY_BUTTON_DPAD_UP}, {"ja": JOY_AXIS_LEFT_Y, "s": -1}],
+		&"down": [{"k": KEY_DOWN}, {"k": KEY_S}, {"jb": JOY_BUTTON_DPAD_DOWN}, {"ja": JOY_AXIS_LEFT_Y, "s": 1}],
+		&"left": [{"k": KEY_LEFT}, {"k": KEY_A}, {"jb": JOY_BUTTON_DPAD_LEFT}, {"ja": JOY_AXIS_LEFT_X, "s": -1}],
+		&"right": [{"k": KEY_RIGHT}, {"k": KEY_D}, {"jb": JOY_BUTTON_DPAD_RIGHT}, {"ja": JOY_AXIS_LEFT_X, "s": 1}],
 		&"confirm": [{"k": KEY_ENTER}, {"k": KEY_Z}, {"jb": conf}],
 		&"cancel": [{"k": KEY_ESCAPE}, {"k": KEY_X}, {"jb": canc}],
-		# MENU key is not in the ruling: C stays the dev default (gap, docs/conflicts.md).
 		&"menu": [{"k": KEY_C}, {"jb": f[&"menu"]}],
-		&"page_l": [{"k": KEY_A}, {"jb": JOY_BUTTON_LEFT_SHOULDER}],
-		&"page_r": [{"k": KEY_S}, {"jb": JOY_BUTTON_RIGHT_SHOULDER}],
+		&"page_l": [{"k": KEY_Q}, {"jb": JOY_BUTTON_LEFT_SHOULDER}],
+		&"page_r": [{"k": KEY_E}, {"jb": JOY_BUTTON_RIGHT_SHOULDER}],
 		&"pause": [{"k": KEY_P}, {"k": KEY_ESCAPE, "ctx": CTX_FIELD_IDLE}, {"jb": JOY_BUTTON_START}],
 		# A-03: Y = REPEAT, Select = SPEED (button table); keyboard R / Tab (ruling).
 		&"repeat": [{"k": KEY_R}, {"jb": f[&"repeat"]}],
