@@ -1,2 +1,3 @@
 id,value,status,source
 HERO_DEFAULT_NAME,EDRIC,BIBLE,Pass7 §7 naming (hint L1089)
+WHISPER_TIMER_START,on_show,BIBLE,Pass7 §4 whispers dismiss after 90 frames (hint L683)

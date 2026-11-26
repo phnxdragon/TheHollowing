@@ -73,6 +73,20 @@ func test_whisper_auto_dismisses_after_90_frames() -> void:
 	m.tick({})
 	eq(m.phase, TextBoxModel.Phase.DONE, "gone at 90 (Pass 7 §4), no A needed")
 
+func test_whisper_timer_start_is_switchable() -> void:
+	var w := _row("...sand in my mouth...", {"mode": "auto", "border": "broken", "speaker": "", "portrait": "0"})
+	var m := TextBoxModel.new([w])
+	eq(m.whisper_timer_start, &"on_show", "current Pass 7 §4 (A-04 not in the bible yet)")
+	m.whisper_timer_start = &"after_typed"
+	m.start()
+	var typed: int = String(w.text).length() * TextBoxModel.rule("FRAMES_PER_CHAR_DEFAULT")
+	for i in typed + 89:
+		m.tick({"confirm": true})
+	check(m.active(), "after_typed: still up 89 frames after typing ends")
+	m.tick({})
+	m.tick({})
+	eq(m.phase, TextBoxModel.Phase.DONE)
+
 func test_oru_box_slow_broken_no_tag_no_portrait() -> void:
 	var rows := TextBoxModel.scene_rows(["ch1_shrine_scene_a"])
 	var m := TextBoxModel.new(rows, "EDRIC")

@@ -9,6 +9,10 @@ func _initialize() -> void:
 		if not (f.begins_with("test_") and f.ends_with(".gd")):
 			continue
 		var script: GDScript = load("res://tests/unit/" + f)
+		if script == null or not script.can_instantiate():
+			failed += 1
+			printerr("FAIL %s does not compile" % f)
+			continue
 		var suite = script.new()
 		for m in script.get_script_method_list():
 			var name: String = m["name"]
