@@ -8,11 +8,14 @@
 ## a frame-local pivot (12,31) lands at (220, y+31) (UI/UX M1-07 note).
 ## Input comes only from GameInput actions and pointer_select (touch rows). Presentation pacing
 ## (ACTION_SHOW_FRAMES) is PLACEHOLDER and never changes the model (A-03).
-## Messages (BattleText, L4362 (2)): each log entry shows its 2-line box (top) for
-## ACTION_SHOW_FRAMES with its number/MISS pop. Enemy top-left + tap rect come from
-## data/battle/formation_slots.csv (Warden (48,64), 64x64; L4362 (7), L4363).
-## Result screen (PlaySession drives pacing): result_boxes (VICTORY, XP/GELD) and the game-over
-## menu (result_menu, shown once its input gate opens).
+## Messages (BattleText, L4362 (2), G-01): each log entry shows its 2-line box for
+## ACTION_SHOW_FRAMES with its number/MISS pop. The box is data (G-04): (8,8) 144x32
+## PLACEHOLDER, never covering a party sprite or pop. Enemy top-left + tap rect come from
+## data/battle/formation_slots.csv (Warden (48,64), 64x64, no padding; L4362 (7), L4363).
+## The Warden hit rect is live only in the enemy target step (QC-002, UI/UX).
+## FIGHT/ITEM take a target step (QC-001). Result screen (PlaySession drives pacing):
+## result_boxes (VICTORY, XP/GELD) and the game-over menu (result_menu, shown once its
+## input gate opens; tap targets are the side-bar rows, G-02).
 class_name BattleView
 extends Node2D
 
@@ -55,6 +58,16 @@ var result_box := -1          # index shown, -1 = none
 var result_menu := PackedStringArray()
 var result_menu_visible := false
 var result_cursor := 0
+const PHASE_COMMAND := &"command"
+const PHASE_TARGET := &"target"
+var phase: StringName = PHASE_COMMAND
+var pending_cmd := ""
+var target_kind := ""          # "enemy" or "party"
+var target_index := 0          # 0-based index into the current target list
+var _image_tap := Vector2i(-1, -1)
+const POP_PARTY := Vector2i(0, 12)
+const POP_ENEMY := Vector2i(24, 24)
+const POP_SIZE := Vector2i(32, 8)   # "MISS" or a 4-digit cap
 
 ## Frame rect of party slot n (1..4): top-left from R3 (battle_party_positions.csv), 24x32.
 static func party_rect(slot: int) -> Rect2i:
@@ -81,6 +94,82 @@ static func enemy_rect(formation: String, slot: int = 1) -> Rect2i:
 	push_error("no formation_slots row for %s slot %d (PLACEHOLDER gap)" % [formation, slot])
 	return Rect2i()
 
+## Battle message box (G-04, UI/UX confirmed): top-left + size from data, PLACEHOLDER.
+static func message_box_rect() -> Rect2i:
+	return Rect2i(BattleModel.r("MESSAGE_BOX_X"), BattleModel.r("MESSAGE_BOX_Y"),
+		BattleModel.r("MESSAGE_BOX_W"), BattleModel.r("MESSAGE_BOX_H"))
+
+static func pop_rect_party(slot: int) -> Rect2i:
+	return Rect2i(party_rect(slot).position + POP_PARTY, POP_SIZE)
+
+static func pop_rect_enemy(formation: String, slot: int = 1) -> Rect2i:
+	return Rect2i(enemy_rect(formation, slot).position + POP_ENEMY, POP_SIZE)
+
+## CI/data: the message box must not cover a party sprite or a pop, and every enemy
+## formation slot starts at y >= ENEMY_Y_MIN (48).
+static func layout_errors() -> PackedStringArray:
+	var errs := PackedStringArray()
+	var box := message_box_rect()
+	for r in CsvTable.load_file(PARTY_POS).rows:
+		var pr := party_rect(int(r["slot"]))
+		if pr.intersects(box):
+			errs.append("message box %s covers party slot %s %s" % [box, r["slot"], pr])
+		var pop := pop_rect_party(int(r["slot"]))
+		if pop.intersects(box):
+			errs.append("message box %s covers party pop at slot %s %s" % [box, r["slot"], pop])
+	var ymin := BattleModel.r("ENEMY_Y_MIN")
+	for r in CsvTable.load_file(SLOTS).rows:
+		if int(r["y"]) < ymin:
+			errs.append("%s: formation y %d < %d" % [r["id"], int(r["y"]), ymin])
+		var er := Rect2i(int(r["x"]), int(r["y"]), int(r["w"]), int(r["h"]))
+		if er.intersects(box):
+			errs.append("message box %s covers enemy %s %s" % [box, r["id"], er])
+		var pop := pop_rect_enemy(String(r["formation"]), int(r["slot"]))
+		if pop.intersects(box):
+			errs.append("message box %s covers enemy pop %s %s" % [box, r["id"], pop])
+	return errs
+
+## 0-based enemy target under an image-space point, or -1. The rect is the slot
+## with no padding (QC-002: Warden (48,64,64,64) game px).
+func enemy_index_at(pos: Vector2i) -> int:
+	if model == null:
+		return -1
+	var i := 0
+	for r in CsvTable.load_file(SLOTS).rows:
+		if r["formation"] != model.formation:
+			continue
+		var er := Rect2i(int(r["x"]), int(r["y"]), int(r["w"]), int(r["h"]))
+		if er.has_point(pos):
+			return i
+		i += 1
+	return -1
+
+func enemy_target_count() -> int:
+	var n := 0
+	if model == null:
+		return 0
+	for r in CsvTable.load_file(SLOTS).rows:
+		if r["formation"] == model.formation:
+			n += 1
+	return n
+
+## QC-002 / UI/UX: the hit rect is live only during the enemy target step.
+## Tap on the highlighted target = CONFIRM; tap on an unhighlighted target moves
+## the highlight; anything else (wrong phase, miss) is ignored.
+func apply_enemy_tap(index: int) -> StringName:
+	if phase != PHASE_TARGET or target_kind != "enemy" or index < 0:
+		return &"ignore"
+	if index == target_index:
+		return &"confirm"
+	target_index = index
+	return &"highlight"
+
+func in_enemy_target_step() -> bool:
+	return phase == PHASE_TARGET and target_kind == "enemy"
+
+func _on_image_tap(pos: Vector2i) -> void:
+	_image_tap = pos
+
 ## The message box (2 lines max) currently shown, or [].
 func current_box() -> PackedStringArray:
 	if result_box >= 0 and result_box < result_boxes.size():
@@ -102,6 +191,8 @@ func setup(m: BattleModel) -> void:
 	var gi := get_node_or_null("/root/GameInput") if is_inside_tree() else null
 	if gi and not gi.pointer_select.is_connected(_on_pointer):
 		gi.pointer_select.connect(_on_pointer)
+	if gi and gi.has_signal("pointer_image") and not gi.pointer_image.is_connected(_on_image_tap):
+		gi.pointer_image.connect(_on_image_tap)
 	if FileAccess.file_exists(WARDEN_ANIM):
 		_anim = JSON.parse_string(FileAccess.get_file_as_string(WARDEN_ANIM))
 	if ResourceLoader.exists(WARDEN_TEX):
@@ -134,8 +225,12 @@ func edric_state() -> String:
 		return "victory"
 	if model.result == BattleModel.Result.LOSE or int(model.party.hp) <= 0:
 		return "ko"
-	if _show > 0 and _qi < _queue.size() and _queue[_qi].who != "EDRIC" and _queue[_qi].what == "hit":
-		return "hit"
+	if _show > 0 and _qi < _queue.size():
+		var e: Dictionary = _queue[_qi]
+		if e.who == "EDRIC" and String(e.what) in ["hit", "miss"]:
+			return "attack"
+		if e.who != "EDRIC" and e.what == "hit":
+			return "hit"
 	return "idle"
 
 func edric_frame() -> int:
@@ -166,17 +261,29 @@ func _sync_touch() -> void:
 	if touch and touch.has_method("set_items"):
 		touch.set_items(labels(), cursor)
 
+func warden_state() -> String:
+	if _show > 0 and _qi < _queue.size():
+		var e: Dictionary = _queue[_qi]
+		if e.who == "EDRIC" and e.what == "hit":
+			return "hit"
+		if e.who == "WARDEN" and String(e.what) in ["hit", "miss", "toll"]:
+			return "attack"
+	if model.enemy.glowing:
+		return "tell"
+	return "idle"
+
 func _tick_anim() -> void:
 	if _anim.is_empty():
 		return
-	var want := "tell" if model.enemy.glowing else "idle"
+	var want := warden_state()
 	if want != _anim_state:
 		_anim_state = want; _anim_i = 0; _anim_t = 0
 	var st: Dictionary = _anim.states[_anim_state]
 	_anim_t += 1
 	if _anim_t >= int(st.ticks[_anim_i]):
 		_anim_t = 0
-		_anim_i = (_anim_i + 1) % st.frames.size()
+		if bool(st.get("loop", true)) or _anim_i < st.frames.size() - 1:
+			_anim_i = (_anim_i + 1) % st.frames.size()
 
 func enemy_frame() -> int:
 	if _anim.is_empty():
@@ -202,31 +309,7 @@ func _physics_process(_d: float) -> void:
 		queue_redraw()
 		return
 	var gi := get_node_or_null("/root/GameInput")
-	if gi == null:
-		return
-	var cmds := model.commands()
-	var pick := -1
-	if _select >= 0:
-		if _select == cursor:
-			pick = cursor              # second tap on the highlighted row = CONFIRM
-		cursor = clampi(_select, 0, cmds.size() - 1)
-		_select = -1
-		_sync_touch()
-	if gi.pressed(&"down"):
-		cursor = (cursor + 1) % cmds.size()
-		_sync_touch()
-	elif gi.pressed(&"up"):
-		cursor = (cursor + cmds.size() - 1) % cmds.size()
-		_sync_touch()
-	elif gi.pressed(&"confirm"):
-		pick = cursor
-	if pick >= 0 and cmds[pick].enabled:
-		model.play_round(String(cmds[pick].id))
-		_queue = model.log.duplicate()
-		_qi = 0
-		_show = BattleModel.r("ACTION_SHOW_FRAMES") if not _queue.is_empty() else 1
-		cursor = 0
-		_sync_touch()
+	_handle_input(gi)
 	queue_redraw()
 
 func _draw() -> void:
@@ -252,13 +335,14 @@ func _draw() -> void:
 	if pop != "":
 		var e: Dictionary = _queue[_qi]
 		var on_enemy: bool = e.who == "EDRIC" and e.what != "heal"
-		DevFont.draw(self, Vector2i(ep + Vector2(24, 24)) if on_enemy else Vector2i(pp + Vector2(0, 12)), pop)
+		DevFont.draw(self, Vector2i(ep + Vector2(POP_ENEMY)) if on_enemy else Vector2i(pp + Vector2(POP_PARTY)), pop)
 	var box := current_box()
 	if not box.is_empty():
-		draw_rect(BoxLayout.BOX_TOP, BOX)
-		draw_rect(Rect2(BoxLayout.BOX_TOP.position + Vector2i(2, 2), BoxLayout.BOX_TOP.size - Vector2i(4, 4)), Color.WHITE, false, 2.0)
+		var br := message_box_rect()
+		draw_rect(Rect2(br), BOX)
+		draw_rect(Rect2(br.position + Vector2i(2, 2), br.size - Vector2i(4, 4)), Color.WHITE, false, 2.0)
 		for li in box.size():
-			DevFont.draw(self, Vector2i(24, BoxLayout.BOX_TOP.position.y + BoxLayout.LINE_TOPS[li] - BoxLayout.BOX.position.y), box[li])
+			DevFont.draw(self, Vector2i(br.position.x + 8, br.position.y + 8 + li * 8), box[li])
 	draw_rect(BoxLayout.BOX, BOX)
 	draw_rect(Rect2(BoxLayout.BOX.position + Vector2i(2, 2), BoxLayout.BOX.size - Vector2i(4, 4)), Color.WHITE, false, 2.0)
 	if _done:
@@ -272,9 +356,96 @@ func _draw() -> void:
 	var cmds := model.commands()
 	for i in cmds.size():
 		var y := BoxLayout.LINE_TOPS[0] + i * 12 if i < 3 else BoxLayout.LINE_TOPS[2]
-		DevFont.draw(self, Vector2i(24, y), String(cmds[i].id), Color.WHITE if cmds[i].enabled else GREY)
-		if i == cursor and _show == 0:
+		var lab := BattleText.msg("CMD_LABEL_" + String(cmds[i].id))
+		DevFont.draw(self, Vector2i(24, y), lab, Color.WHITE if cmds[i].enabled else GREY)
+		if i == cursor and _show == 0 and phase == PHASE_COMMAND:
 			DevFont.draw(self, Vector2i(16, y), ">")
-	var hp := "%s %d/%d" % [String(model.party.id), int(model.party.hp), int(model.party.max_hp)]
+	var who := hero if hero != "" else String(model.party.id)
+	var hp := "%s %d/%d" % [who, int(model.party.hp), int(model.party.max_hp)]
 	DevFont.draw(self, Vector2i(120, BoxLayout.LINE_TOPS[0]), hp)
 	DevFont.draw(self, Vector2i(120, BoxLayout.LINE_TOPS[1]), MenuFormat.item_row("DRAUGHT", model.draughts))
+
+func _handle_input(gi: Node) -> void:
+	if _image_tap.x >= 0:
+		var idx := enemy_index_at(_image_tap)
+		_image_tap = Vector2i(-1, -1)
+		if apply_enemy_tap(idx) == &"confirm":
+			_confirm_target()
+			return
+	if gi == null:
+		return
+	var cmds := model.commands()
+	if phase == PHASE_TARGET:
+		if gi.pressed(&"cancel"):
+			_cancel_target()
+			_sync_touch()
+			return
+		var n := enemy_target_count() if target_kind == "enemy" else 1
+		if gi.pressed(&"down"):
+			target_index = (target_index + 1) % maxi(n, 1)
+		elif gi.pressed(&"up"):
+			target_index = (target_index + maxi(n, 1) - 1) % maxi(n, 1)
+		elif gi.pressed(&"confirm"):
+			_confirm_target()
+		_select = -1
+		return
+	var pick := -1
+	if _select >= 0:
+		if _select == cursor:
+			pick = cursor              # second tap on the highlighted row = CONFIRM
+		cursor = clampi(_select, 0, cmds.size() - 1)
+		_select = -1
+		_sync_touch()
+	if gi.pressed(&"down"):
+		cursor = (cursor + 1) % cmds.size()
+		_sync_touch()
+	elif gi.pressed(&"up"):
+		cursor = (cursor + cmds.size() - 1) % cmds.size()
+		_sync_touch()
+	elif gi.pressed(&"confirm"):
+		pick = cursor
+	if pick >= 0:
+		_confirm_command(pick)
+
+func _confirm_command(i: int) -> void:
+	var cmds := model.commands()
+	if i < 0 or i >= cmds.size() or not cmds[i].enabled:
+		return
+	var id := String(cmds[i].id)
+	if id == "FIGHT":
+		phase = PHASE_TARGET
+		pending_cmd = id
+		target_kind = "enemy"
+		target_index = 0
+		_sync_touch()
+	elif id == "ITEM":
+		phase = PHASE_TARGET
+		pending_cmd = id
+		target_kind = "party"
+		target_index = 0
+		_sync_touch()
+	else:
+		_play_command(id)
+
+func _confirm_target() -> void:
+	if pending_cmd == "":
+		return
+	_play_command(pending_cmd)
+
+func _cancel_target() -> void:
+	phase = PHASE_COMMAND
+	pending_cmd = ""
+	target_kind = ""
+	target_index = 0
+
+func _play_command(id: String) -> void:
+	model.play_round(id)
+	_queue = model.log.duplicate()
+	_qi = 0
+	_show = BattleModel.r("ACTION_SHOW_FRAMES") if not _queue.is_empty() else 1
+	phase = PHASE_COMMAND
+	pending_cmd = ""
+	target_kind = ""
+	target_index = 0
+	cursor = 0
+	_sync_touch()
