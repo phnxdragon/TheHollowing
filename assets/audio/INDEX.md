@@ -20,6 +20,7 @@ Never imported: `M*_mix.ogg` (review only), `reference/`, `rev2/`, `audio-src/`,
 | M07 The Shrine | rev 1 (bible L4360, L4361) | V1_lead, V3_bass, V4_breath | 3,072,000 loop; -4.0 dBFS mix peak is an intended per-cue exception | CLEARED | yes |
 | tuning_bell.wav (SFX) | — | WAV only | 153,696 | CLEARED | yes |
 | amb_wind_gone.ogg + .sfx.json (SFX bus, dry loop) | rev 1 (bible L4356) | — | 1,536,000 loop 0..1,536,000 | CLEARED; fade in/out 1.0 s and playback gain 0.0 dB in the .sfx.json are PLACEHOLDER (read at runtime, not hardcoded) | ogg yes (json no: it carries PLACEHOLDER numbers) |
+| sfx_error.wav + .sfx.json (SFX bus, dry one-shot) | rev a (SL QA 11:12 PT, md5 529dcd88, bible hint L4407) | — | 3,840 samples at 48 kHz (80 ms), peak −6.0 dBFS | CLEARED (M1 final); loudness on the iPhone speaker still needs an on-device check | wav yes |
 
 Cue placements (title, naming, road, shrine, save UI) are data: `data/audio/music_placements.csv`, read by
 `MusicDirector`; Fight 1's return cue after M40 is `data/audio/battle_return_music.csv` (ROAD_TUTORIAL -> M10).

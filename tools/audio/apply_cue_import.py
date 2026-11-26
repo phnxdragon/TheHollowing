@@ -39,7 +39,10 @@ def main() -> int:
     return 1 if bad else 0
 
 def sfx(path, d, check) -> int:
-    """SFX/ambience (.sfx.json beside the audio): loop flag + start sample -> Godot import params."""
+    """SFX/ambience (.sfx.json beside the audio): loop flag + start sample -> Godot import params.
+    One-shot SFX (one_shot true, no loop block) must import with looping off."""
+    if d.get("one_shot") and "loop" not in d:
+        return sfx_one_shot(path, d, check)
     lp = d["loop"]
     sr = d["format"]["sample_rate"]
     if lp.get("lead_in_samples", 0) != 0 or lp["end_sample"] != lp["length_samples"]:
@@ -56,6 +59,38 @@ def sfx(path, d, check) -> int:
         else:
             open(p, "w").write(want); print("set", p)
     print("CUE %s sfx loop=%s %d..%d %s" % (d["asset"], lp["loop"], lp["start_sample"], lp["end_sample"], "FAIL" if bad else "OK"))
+    return bad
+
+
+def sfx_one_shot(path, d, check) -> int:
+    folder = os.path.dirname(path)
+    asset = d.get("asset") or os.path.splitext(os.path.basename(path))[0]
+    fname = d.get("file")
+    if not fname:
+        for ext in (".wav", ".ogg"):
+            if os.path.exists(os.path.join(folder, asset + ext)):
+                fname = asset + ext
+                break
+    if not fname:
+        print("FAIL %s: no audio file beside the sfx.json" % asset); return 1
+    p = os.path.join(folder, fname + ".import")
+    if not os.path.exists(p):
+        print("FAIL %s: missing %s" % (asset, p)); return 1
+    txt = open(p).read()
+    if fname.endswith(".wav"):
+        if "edit/loop_mode=0" not in txt:
+            print("FAIL %s: wav one-shot must have edit/loop_mode=0" % p); return 1
+        print("CUE %s sfx one_shot wav loop_mode=0 OK" % asset)
+        return 0
+    want = re.sub(r"(?m)^loop=.*$", "loop=false", txt)
+    want = re.sub(r"(?m)^loop_offset=.*$", "loop_offset=0", want)
+    bad = 0
+    if want != txt:
+        if check:
+            print("FAIL %s one-shot must import loop=false" % p); bad = 1
+        else:
+            open(p, "w").write(want); print("set", p)
+    print("CUE %s sfx one_shot loop=false %s" % (asset, "FAIL" if bad else "OK"))
     return bad
 
 def one_shot(cue_path, cue, check) -> int:
