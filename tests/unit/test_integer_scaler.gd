@@ -9,21 +9,21 @@ func _pc(w: int, h: int) -> IntegerScaler.Layout:
 	return IntegerScaler.compute(Vector2i(w, h), Rect2i(0, 0, w, h))
 
 func test_iphone15_x4_not_x5() -> void:
-	var l := _phone(2556, 1179, 59, 59, 20)
-	eq(l.safe.size, Vector2i(2202, 1119), "safe area matches bible L3676")
+	var l := _phone(2556, 1179, 59, 59, 21)
+	eq(l.safe.size, Vector2i(2202, 1116), "safe area matches bible L3676")
 	eq(l.scale, 4)
 	eq(l.game_rect.size, Vector2i(1024, 896))
 	# x5 would fit the raw framebuffer (1179 >= 1120) but not the safe area.
 	check(IntegerScaler.compute(Vector2i(2556, 1179), Rect2i(0, 0, 2556, 1179)).scale == 5, "raw framebuffer would be x5")
 
 func test_iphone14_x4() -> void:
-	var l := _phone(2532, 1170, 47, 47, 20)
-	eq(l.safe.size, Vector2i(2250, 1110))
+	var l := _phone(2532, 1170, 47, 47, 21)
+	eq(l.safe.size, Vector2i(2250, 1107))
 	eq(l.scale, 4)
 
 func test_iphone16pro_x5() -> void:
-	var l := _phone(2622, 1206, 62, 62, 20)
-	eq(l.safe.size, Vector2i(2250, 1146), "750x382 pt @3x")
+	var l := _phone(2622, 1206, 62, 62, 21)
+	eq(l.safe.size, Vector2i(2250, 1143), "750x381 pt @3x")
 	eq(l.scale, 5)
 	eq(l.game_rect.size, Vector2i(1280, 1120))
 
@@ -41,7 +41,7 @@ func test_bible_table_rows() -> void:
 	eq(_pc(2048, 1536).scale, 6, "tablet")
 
 func test_image_inside_safe_area_and_bars() -> void:
-	var l := _phone(2556, 1179, 59, 59, 20)
+	var l := _phone(2556, 1179, 59, 59, 21)
 	check(l.safe.encloses(l.game_rect), "image never enters an inset")
 	check(not l.game_rect.intersects(l.left_bar) and not l.game_rect.intersects(l.right_bar), "bars never cover the image")
 	eq(l.left_bar.size.x + l.right_bar.size.x + l.game_rect.size.x, l.safe.size.x)
@@ -56,7 +56,7 @@ func test_thumb_column_364pt() -> void:
 	eq(ThumbBarLayout.column_height_pt(5), 364)
 
 func test_thumb_column_fits_iphone15_and_14() -> void:
-	for p in [[2556, 1179, 59, 59, 20], [2532, 1170, 47, 47, 20], [2622, 1206, 62, 62, 20]]:
+	for p in [[2556, 1179, 59, 59, 21], [2532, 1170, 47, 47, 21], [2622, 1206, 62, 62, 21]]:
 		var l := _phone(p[0], p[1], p[2], p[3], p[4])
 		var t := ThumbBarLayout.compute(l.right_bar, 3.0)
 		check(t.fits, "column fits %s" % [p])
@@ -73,11 +73,11 @@ func test_thumb_column_fits_iphone15_and_14() -> void:
 func test_thumb_column_six_rows_would_not_fit_iphone15() -> void:
 	# CC-01: 6 x 56 pt rows + gaps = 376 pt > 373 pt safe height
 	check(6 * 56 + 5 * 8 > 373)
-	var l := _phone(2556, 1179, 59, 59, 20)
+	var l := _phone(2556, 1179, 59, 59, 21)
 	eq(ThumbBarLayout.compute(l.right_bar, 3.0, 5, 6).rows, 5, "phone never grows past 5")
 
 func test_left_handed_column() -> void:
-	var l := _phone(2622, 1206, 62, 62, 20)
+	var l := _phone(2622, 1206, 62, 62, 21)
 	var t := ThumbBarLayout.compute(l.left_bar, 3.0, 5, 5, false)
 	check(t.fits)
 	eq(l.game_rect.position.x - t.rows_px[0].end.x, 24, "8 pt from the image")

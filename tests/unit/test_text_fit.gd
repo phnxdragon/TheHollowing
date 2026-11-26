@@ -30,6 +30,19 @@ func test_confirm_token_counts_3() -> void:
 	eq(TextFit.check_box(_box("{CONFIRM}" + "a".repeat(25))).size(), 0)
 	eq(TextFit.check_box(_box("{CONFIRM}" + "a".repeat(26))).size(), 1)
 
+func test_combo_line_and_speaker_caps() -> void:
+	eq(TextFit.COMBO_LINE_MAX, 16)
+	eq(TextFit.SPEAKER_MAX, 12)
+	eq(TextFit.check_combo_line("Shatterheat").size(), 0)
+	eq(TextFit.check_combo_line("SEVENTEEN CHARS!!").size(), 1, "17 > 16")
+	eq(TextFit.check_combo_line("ABCDEFGHIJKLMNOP").size(), 0, "16 fits")
+	eq(TextFit.check_speaker("TWELVE CHARS").size(), 0)
+	eq(TextFit.check_speaker("THIRTEEN CHRS").size(), 1)
+	eq(TextFit.check_speaker("{HERO}").size(), 0)
+	eq(TextFit.check_box({"speaker": "THIRTEEN CHRS", "text": "Hi."}).size() > 0, true, "box applies speaker cap")
+	for r in CsvTable.load_file("res://data/magic/combos.csv").rows:
+		eq(TextFit.check_combo_line(String(r["battle_line"])).size(), 0, String(r["id"]))
+
 func test_check_name() -> void:
 	eq(TextFit.check_name("SEACAVES").size(), 0)
 	eq(TextFit.check_name("CITY BELL").size(), 1, "9 chars")

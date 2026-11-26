@@ -1,4 +1,4 @@
 id,name,price,effect,status,source
-DRAUGHT,DRAUGHT,25,"Heals 60 HP, 1 ally",BIBLE,Pass9 L3272 Pass12 L3992
+DRAUGHT,DRAUGHT,25,"Heals 60 HP, 1 ally",BIBLE,Pass9 L3272 Pass12 L3998
 BITTERS,BITTERS,20,Cures poison,BIBLE,Pass9 L3275
 FIREPOT,FIREPOT,100,80 fire damage to all foes,BIBLE,Pass9 L3282

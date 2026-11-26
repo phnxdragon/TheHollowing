@@ -33,10 +33,10 @@ static func int_of(path: String, id: String, col: String = "value") -> int:
 ## master marker tile id for masters ("" otherwise; the tile art is PLACEHOLDER). Boxes use the
 ## full name (tokens.csv `name`); BOLT is lists only.
 static func token_list_label(token_id: String) -> Dictionary:
-	var t := row("res://data/magic/tokens.csv", token_id)
-	var l := row("res://data/magic/token_list_names.csv", String(t.get("list_id", token_id)))
-	if l.is_empty():
-		l = row("res://data/magic/token_list_names.csv", token_id)
+	var lid := token_id
+	if table("res://data/magic/tokens.csv").has(token_id):
+		lid = String(row("res://data/magic/tokens.csv", token_id).get("list_id", token_id))
+	var l := row("res://data/magic/token_list_names.csv", lid)
 	return {"text": l.get("list_name", ""), "icon": "" if l.get("marker_icon", "none") == "none" else l["marker_icon"]}
 
 static func clear_cache() -> void:

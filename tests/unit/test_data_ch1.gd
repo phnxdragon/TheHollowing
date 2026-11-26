@@ -141,3 +141,24 @@ func test_name_caps_8() -> void:
 			var r: Dictionary = DataTables.table(p)[id]
 			var n: String = r.get("name", id)
 			eq(TextFit.check_name(n).size(), 0, "%s name '%s': <= 8, FONT_CHARSET only (Pass 11 §4)" % [p, n])
+
+func test_pass11_s6_touch_rulings() -> void:
+	var T := "res://data/ui/touch_rules.csv"
+	eq(DataTables.int_of(T, "IOS_BOTTOM_INSET_PT", "value"), 21)
+	eq([DataTables.int_of(T, "SAFE_H_IPHONE15_16_PT", "value"), DataTables.int_of(T, "SAFE_H_IPHONE14_PT", "value"), DataTables.int_of(T, "SAFE_H_IPHONE16PRO_PT", "value")], [372, 369, 381])
+	eq([DataTables.int_of(T, "FIGHT_TAPS_DEFAULT_TARGET", "value"), DataTables.int_of(T, "FIGHT_TAPS_OTHER_TARGET", "value")], [2, 3])
+	# 364 pt column fits every locked safe height (CC-01)
+	for k in ["SAFE_H_IPHONE15_16_PT", "SAFE_H_IPHONE14_PT", "SAFE_H_IPHONE16PRO_PT"]:
+		check(ThumbBarLayout.column_height_pt(5) <= DataTables.int_of(T, k, "value"), k)
+	var P := "res://data/ui/battle_party_positions.csv"
+	var ys := []
+	for s in ["1", "2", "3", "4"]:
+		eq(DataTables.int_of(P, s, "x"), 208)
+		eq(DataTables.int_of(P, s, "companion_x"), 228)
+		ys.append(DataTables.int_of(P, s, "y"))
+	eq(ys, [8, 48, 88, 128])
+	var S := "res://data/art/sprite_sizes.csv"
+	# battle party sprites are 24x32 (Pass 11 §3); the last one must clear the box at y 160
+	check(128 + 32 <= 160, "party slot 4 clears the box")
+	eq([DataTables.int_of(S, "EDRIC", "w"), DataTables.int_of(S, "EDRIC", "h"), DataTables.int_of(S, "EDRIC", "facings"), DataTables.int_of(S, "EDRIC", "walk_frames")], [16, 24, 4, 3])
+	eq([DataTables.int_of(S, "BELL_WARDEN", "w"), DataTables.int_of(S, "BELL_WARDEN", "h")], [64, 64])

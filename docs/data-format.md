@@ -49,3 +49,9 @@ cited line's exact text in the new bible and rewrites the number only. Values ar
 and anything it can't find is reported, not guessed. The code lead keeps the last ref base outside
 the repo in `/workspace/jrpg/code-lead-notes/bible-refbase.md`. Last refresh: bible md5 2199c6e6
 (2026-11-26 00:2x PT), 132 refs moved, 0 problems.
+
+## Citation style (from 2026-11-26)
+New rows cite the bible by Pass and §, with the line number only as a hint, e.g.
+`Pass11 §6 M1-07 rulings (hint L3854)`. The validator needs at least one `Lnnn` hint, and
+`refresh_refs.py` keeps the hints current. Older rows still cite `PassN Lnnn` and get Pass/§ when next
+touched. Last refresh: bible md5 0b9e8954 (4,248 lines), 134 hints moved, 0 problems.
