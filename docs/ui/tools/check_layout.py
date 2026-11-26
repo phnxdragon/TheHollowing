@@ -25,6 +25,9 @@ import re as _re
 SPELL_RE = _re.compile(r"^[A-Z{}]{1,8} {0,7} [0-9]/[0-9]$")    # C2: name padded to 8, space, cur/max
 ITEM_RE = _re.compile(r"^[A-Z{}]{1,8} {0,7}:[ 0-9][0-9]$")    # C2: name padded to 8, ':', count right-aligned 2
 FONT_PX, TEXT_PAD_PT = 8, 8
+MSG_BOX = (8, 8, 144, 32)                                     # G-04 battle message box (decisions log), PLACEHOLDER size
+ENEMY_MIN_Y, ENEMY_MAX_X = 48, 160                            # G-04 slots y >= 48; ruling (7) left of x 160, 16 px grid
+WARDEN_RECT = (48, 64, 64, 64)                                # ruling (7) + 03:12 amendment; formation_slots.csv WARDEN_1
 EXPECT_FONT_N = {"iphone15": 5, "iphone16pro": 4, "iphone11": 3, "win1080": 2}   # F1, decisions log
 FIELD_ONLY = {"BEDROLL", "CAMPKIT"}                            # C3: greyed in battle, tap does nothing
 SVGNS = "{http://www.w3.org/2000/svg}"
@@ -114,7 +117,21 @@ def check_panel(fn, g):
     ok(img[2:] == (BASE[0] * k, BASE[1] * k) and inside(img, safe), f"{P} image {img} is 256x224 x{k}, inside safe area")
     ok(img[0] - safe[0] == safe[0] + safe[2] - img[0] - img[2], f"{P} image horizontally centred")
     gp = lambda r: (img[0] + r[0] * k, img[1] + r[1] * k, r[2] * k, r[3] * k)
-    want = {"no-touch-box": BOX, "no-touch-portrait_window": PORTRAIT_WIN, "no-touch-portrait_art": PORTRAIT_ART, "no-touch-tag": TAG}
+    want = {"no-touch-box": BOX}
+    if g.get("data-context") == "battle":
+        # SL 09:34 (decisions log; Pass 11 §4/§6): battle boxes carry NO portrait. Portrait dialogue is field-only.
+        por = [n for n in reg if n in ("no-touch-portrait_window", "no-touch-portrait_art", "no-touch-tag")]
+        ok(not por and g.get("data-box-portrait") == "0", f"{P} battle: no portrait window/art/tag, box carries no portrait {por}")
+        bl = [x for x in (g.get("data-box-lines") or "").split("|") if x]
+        ok(len(bl) <= 3 and all(len(x) <= 28 for x in bl), f"{P} battle text box (if up) <= 3 lines x 28 chars (Pass 11 §4)")
+        if mode != "gameover":
+            ml = (g.get("data-msg-lines") or "").split("|")
+            ok(len(ml) == 2 and all(1 <= len(x) <= 16 for x in ml) and ml[0] == ml[0].upper(),
+               f"{P} G-04 message box: speaker/actor on line 1 + line 2, each <= 16 chars {ml}")
+            if g.get("data-msg-overflow"):
+                warn(f"{P} COPY-FIT: {g.get('data-msg-overflow')!r} does not fit the 2x16 message box with the speaker on line 1 (SL copy call)")
+    else:
+        want.update({"no-touch-portrait_window": PORTRAIT_WIN, "no-touch-portrait_art": PORTRAIT_ART, "no-touch-tag": TAG})
     for n, gv in want.items():
         ok(n in reg and R(reg[n].get("data-game")) == gv and R(reg[n].get("data-px")) == gp(gv), f"{P} {n} == Pass 11 §4 {gv}")
     for i, xy in enumerate(PARTY_XY):
@@ -126,6 +143,15 @@ def check_panel(fn, g):
         cg = R(reg[n].get("data-game")); og = R(reg[f"sprite-party-{i}"].get("data-game"))
         ok(cg[0] == COMP_X and cg[2] == 16 and cg[0] - (og[0] + og[2]) == 4 and cg[0] + cg[2] <= BASE[0],
            f"{P} {n} at x {cg[0]} (C1: x 236, 4 px gap, ends x {cg[0]+cg[2]-1} <= 255)")
+    if mode != "gameover":
+        ok("no-touch-msgbox" in reg and R(reg["no-touch-msgbox"].get("data-game")) == MSG_BOX
+           and R(reg["no-touch-msgbox"].get("data-px")) == gp(MSG_BOX), f"{P} G-04 message box == {MSG_BOX}")
+    for n in sorted(x for x in reg if x.startswith("sprite-enemy-")):
+        eg = R(reg[n].get("data-game"))
+        ok(eg[1] >= ENEMY_MIN_Y and eg[0] + eg[2] <= ENEMY_MAX_X and eg[0] % 16 == 0 and eg[1] % 16 == 0 and eg[1] + eg[3] <= BOX[1]
+           and not inter(eg, MSG_BOX), f"{P} {n} {eg}: y >= 48, left of x 160, 16 px grid, clear of message box + text box (G-04)")
+        if eg[2] >= 64:
+            ok(eg == WARDEN_RECT, f"{P} {n} boss frame at {WARDEN_RECT} (Warden, ruling 7)")
     notouch = {n: R(el.get("data-px")) for n, el in reg.items() if n.startswith("no-touch-")}
     T_ = []
     for el in g.iter():
@@ -139,6 +165,24 @@ def check_panel(fn, g):
         ok(len(T_) == 0, f"{P} touch UI off: no touch targets drawn (PC default)")
         return
     adv = [t for t in T_ if t["kind"] == "advance"]; real = [t for t in T_ if t["kind"] != "advance"]
+    if mode == "gameover":   # G-02 (decisions log 09:02 / 09:15): rows 1-2 of the column, 4.0 s gate, no tap-anywhere
+        ok(not adv, f"{P} G-02 game over: no tap-anywhere region")
+        ok([t["id"] for t in real] == ["go_wake", "go_load"], f"{P} G-02 game over: only WAKE AT CHECKPOINT + LOAD SAVE targets")
+        if len(real) == 2:
+            a, b = real
+            top = safe[1] + (safe[3] - COL_PT * S) // 2
+            lb = (safe[0], img[0]); rb = (img[0] + img[2], safe[0] + safe[2]); side = rb if hand == "right" else lb
+            cw = side[1] - side[0] - GAP_PT * S
+            ok(a["r"][1] == top and b["r"][1] == top + (ROW_PT + GAP_PT) * S, f"{P} G-02 rows 1 and 2 of the column (y {a['r'][1]}, {b['r'][1]}), 8 pt gap")
+            ok(all(t["r"][3] == ROW_PT * S and t["r"][2] == cw and side[0] <= t["r"][0] and t["r"][0] + t["r"][2] <= side[1] for t in real),
+               f"{P} G-02 rows {cw/S:.2f}x56 pt in the thumb bar (same as battle command rows)")
+            ok(all(t["r"][2] >= MIN_PT * S for t in real), f"{P} G-02 rows >= 44 pt wide")
+            if g.get("data-gate") == "before":
+                ok(all(t["st"] == "inert" for t in real), f"{P} G-02 both rows inactive before the 4.0 s gate")
+            else:
+                ok(g.get("data-gate") == "after" and a["st"] == "highlighted" and b["st"] == "enabled",
+                   f"{P} G-02 after the gate: row 1 highlighted (CONFIRM), row 2 tap = move highlight")
+        return
     if mode == "modal":
         ok(len(adv) == 1 and adv[0]["r"] == safe, f"{P} R4 modal: one tap-anywhere advance region == safe area")
         ok(all(t["st"] == "inert" for t in real), f"{P} R4 modal: every command/target inert while the box is up")
@@ -158,6 +202,10 @@ def check_panel(fn, g):
                 ok(not inter(t["r"], nr), f"{P} {tid} clear of {n}")
             ok(t["game"] is not None and gp(t["game"]) == t["r"], f"{P} {tid} game-px rect matches device px")
             ok(t["spr"] is not None and inside(t["spr"], t["game"]), f"{P} {tid} padded rect contains its sprite")
+            if t["spr"] is not None and t["spr"][2] >= 64:
+                ok(t["game"] == t["spr"], f"{P} {tid} QC-002 boss target = full frame {t['spr']}, no padding")
+            if tid.startswith("img_enemy_"):
+                ok(mode == "target", f"{P} {tid} enemy tap target live only in the target step (QC-002)")
     for a, b in itertools.combinations(real, 2):
         d = dist(a["r"], b["r"]) / S
         ok(d >= GAP_PT - 1e-9, f"{P} gap {a['id']}<->{b['id']} = {d:.2f} pt >= 8")
@@ -252,7 +300,10 @@ def check_panel(fn, g):
     if mode == "target":
         ok(sum(t["st"] == "highlighted" for t in prim) == 1, f"{P} Q1: exactly one highlighted row (default target)")
     hi = [t["id"] for t in real if t["st"] == "highlighted"]
-    if mode != "modal": ok(len(hi) >= 1, f"{P} highlighted target present {hi}")
+    if mode == "playback":
+        ok(all(t["st"] == "disabled" for t in prim if t["id"].startswith("cmd_")) and a03.get("a03_repeat", {}).get("st") == "disabled",
+           f"{P} playback: commands + REPEAT not live while a message is on screen")
+    elif mode != "modal": ok(len(hi) >= 1, f"{P} highlighted target present {hi}")
 
 
 for fn in files:

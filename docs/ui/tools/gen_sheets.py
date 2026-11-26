@@ -40,7 +40,8 @@ def draw_panel(D, p, ox, oy, disp_w=852):
     D.add(f'<g id="{p.sheet}-{p.key}" data-panel="{p.key}" data-device="{d.id}" data-platform="{d.platform}" '
           f'data-dev-px="{d.px[0]},{d.px[1]}" data-scale-pt="{S}" data-insets="{L},{R},{T},{B}" '
           f'data-fallback="{int(p.fallback)}" data-k="{p.k}" data-hand="{p.hand}" data-mode="{p.mode}" '
-          f'data-touch-ui="{int(p.touch_ui)}" data-island="{p.island}" data-round="{p.round}" data-party-changed="{int(p.party_changed)}" data-scripted="{int(p.scripted)}" transform="translate({ox},{oy}) scale({fm(f)})">')
+          f'data-touch-ui="{int(p.touch_ui)}" data-island="{p.island}" data-round="{p.round}" data-party-changed="{int(p.party_changed)}" data-scripted="{int(p.scripted)}" data-gate="{p.gate}" data-context="{p.context}" data-box-portrait="{int(bool(p.box_text and p.box_text[1]))}" '
+          f'data-box-lines="{E("|".join(p.box_text[2])) if p.box_text else ""}" data-msg-lines="{E("|".join(p.msg))}" data-msg-overflow="{E(p.msg_overflow)}" transform="translate({ox},{oy}) scale({fm(f)})">')
     if d.platform == "pc":
         D.rect((-14 * u, -14 * u, W + 28 * u, H + 28 * u), "#26262b", rx=8 * u)
         D.rect((0, 0, W, H), C["screen"], extra='data-region="screen"')
@@ -87,17 +88,32 @@ def draw_panel(D, p, ox, oy, disp_w=852):
         x, y, w, h = G(g)
         D.rect((x, y, w, h), "#7a4848", "#e99", 0.6, extra=f'data-region="sprite-enemy-{i}" data-game="{csv(g)}"')
         D.text(x + w / 2, y + h / 2 + 2 * u, nm, 5 * u, "#fff", "middle")
-    # dialogue regions (Pass 11 §4) - always drawn; filled when a box is up
+    # battle message box (G-04): top-left, no touch; enemy slots start at y >= 48
+    if p.mode != "gameover":
+        mx, my, mw, mh = G(M.MSG_BOX)
+        D.add(f'<rect data-region="no-touch-msgbox" data-game="{csv(M.MSG_BOX)}" data-px="{csv(M.g2px(p.img, p.k, M.MSG_BOX))}" x="{fm(mx)}" '
+              f'y="{fm(my)}" width="{fm(mw)}" height="{fm(mh)}" fill="#1c2a6a" stroke="{C["region"]}" stroke-width="{fm(0.6*u)}" stroke-dasharray="2 1.5" opacity="0.8"/>')
+        D.text(mx + 2 * u, my + 9 * u, p.msg[0], 6 * u, "#ffe9a8", font="DejaVu Sans Mono, monospace", weight="bold")
+        D.text(mx + 2 * u, my + 18 * u, p.msg[1], 6 * u, "#fff", font="DejaVu Sans Mono, monospace")
+        if p.msg_overflow:
+            D.text(mx, my + mh + 8 * u, f"FLAG: \"{p.msg_overflow}\" = 3rd line, does not fit 2×16 with speaker on line 1 (SL copy call)", 6 * u, "#ff6b6b", weight="bold")
+        D.text(mx + mw - 2 * u, my + mh - 3 * u, "MSG BOX 8,8 144×32 (G-04, PLACEHOLDER)", 4.5 * u, "#ccc", "end")
+    else:
+        ix_, iy_, iw_, ih_ = P(p.img)
+        D.text(ix_ + iw_ / 2, iy_ + ih_ / 2 - 30 * u, "GAME OVER · M41", 12 * u, "#e99", "middle", "bold")
+        D.text(ix_ + iw_ / 2, iy_ + ih_ / 2 - 14 * u, ("input gate: 4.0 s (M41 first bar line)" if p.gate == "before" else "gate passed: rows live"), 7 * u, "#ccc", "middle")
+    # dialogue box (Pass 11 §4). Battle boxes carry NO portrait (SL 09:34): no portrait window/art/tag regions in battle.
     up = p.box_text is not None
-    regs = [("box", M.BOX), ("portrait_window", M.PORTRAIT_WIN), ("portrait_art", M.PORTRAIT_ART), ("tag", M.TAG), ("prompt", M.PROMPT)]
+    regs = [("box", M.BOX), ("prompt", M.PROMPT)]
+    if p.context != "battle":
+        regs += [("portrait_window", M.PORTRAIT_WIN), ("portrait_art", M.PORTRAIT_ART), ("tag", M.TAG)]
     for nm, g in regs:
         x, y, w, h = G(g)
         col = {"box": "#1c2a6a" if up else "#2b2b44", "portrait_window": "#3d2b44", "portrait_art": "#5a3f66",
                "tag": "#665c2b", "prompt": "#888"}[nm]
-        show = nm in ("box", "tag", "prompt") or not up or (up and p.box_text[1])
         D.add(f'<rect data-region="no-touch-{nm}" data-game="{csv(g)}" data-px="{csv(M.g2px(p.img, p.k, g))}" x="{fm(x)}" '
               f'y="{fm(y)}" width="{fm(w)}" height="{fm(h)}" fill="{col}" stroke="{C["region"]}" stroke-width="{fm(0.6*u)}" '
-              f'stroke-dasharray="2 1.5" opacity="{0.95 if show else 0.35}"/>')
+              f'stroke-dasharray="2 1.5" opacity="0.95"/>')
     bx, by, bw, bh = G(M.BOX)
     if up:
         tag, por, lines = p.box_text
@@ -106,16 +122,16 @@ def draw_panel(D, p, ox, oy, disp_w=852):
         ta = G(M.TEXT_AREA)
         for i, ln in enumerate(lines):
             D.text(ta[0], ta[1] + (10 + i * 12 * p.k / 3 * 0.75) * u, ln, 8 * u, "#fff", font="DejaVu Sans Mono, monospace")
-        D.text(bx + bw - 4 * u, by - 3 * u, "BOX UP: modal (Pass 11 §6, R4)", 6 * u, C["hi"], "end", "bold")
+        D.text(bx + bw - 4 * u, by - 3 * u, "BOX UP: modal (Pass 11 §6, R4) · no portrait in battle", 6 * u, C["hi"], "end", "bold")
     else:
-        D.text(bx + 3 * u, by + bh - 4 * u, "TEXT BOX 8,160 240×56 · portrait win 8,96 56×64 · art 16,104 40×48 · tag x72 - NO TOUCH", 5 * u, "#ccc")
+        D.text(bx + 3 * u, by + bh - 4 * u, "TEXT BOX 8,160 240×56 (28×3) - NO TOUCH · battle: no portrait window/tag (SL 09:34)", 5 * u, "#ccc")
     # bars
     if p.touch_ui and p.col:
         empty = p.lb if p.hand == "right" else p.rb
         ex, ey, ew, eh = P(empty)
         D.text(ex + ew / 2, ey + 160 * u, "OPPOSITE BAR", 8 * u, "#9a9", "middle", "bold")
         D.text(ex + ew / 2, ey + 171 * u, f"{fm(ew)} pt ({empty[2]} px) · field: D-pad here", 6.5 * u, "#9a9", "middle")
-        D.text(ex + ew / 2, ey + 181 * u, "REPEAT / SPEED here (A-03, Pass 11 §6)", 6.5 * u, C["dim"], "middle")
+        D.text(ex + ew / 2, ey + 181 * u, "REPEAT / SPEED here (A-03, Pass 11 §6)" if p.mode != "gameover" else "empty on game over (no taps)", 6.5 * u, C["dim"], "middle")
         if p.fallback:
             D.text(ex + ew / 2, ey + 191 * u, "R1 fallback footer at the bottom of this bar", 6.5 * u, C["dim"], "middle")
         if p.crumb:
@@ -269,7 +285,8 @@ def main(png=True):
     d = M.DEVICES["iphone15"]
     titles = {"battle-spell": "SPELL list (STONE / BRACE) and STONE targeting", "battle-item": "ITEM list and paging",
               "battle-targeting": "Targeting states: enemy, party (R3), ALL, Ch 1 solo",
-              "battle-run-blocked": "RUN blocked against the boss", "battle-modal-box": "Modal boxes (R4) and command enable",
+              "battle-run-blocked": "RUN blocked against the boss",
+              "battle-game-over": "Game over (M41): WAKE AT CHECKPOINT / LOAD SAVE (G-02)", "battle-modal-box": "Modal boxes (R4) and command enable",
               "battle-repeat-speed": "REPEAT review, greyed states, SPEED (A-03, Pass 11 §6 / §7)"}
     for name, panels in M.screens().items():
         hdr = [f"Lead device iPhone 15/16 (non-Pro), 852×393 pt, insets 59/59/0/21 pt, ×4. Same column rects as the device sheet. "
