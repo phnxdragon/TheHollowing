@@ -167,3 +167,12 @@ func test_new_cues_are_cleared_and_hash_locked() -> void:
 			check(s.loop and s.loop_offset == 0.0, f)
 			eq(int(round(s.get_length() * 48000.0)), lens[id], f)
 	check(MusicCue.load_cue("M07").cue.has("peak_exception"), "-4.0 dBFS peak is a per-cue exception (L4360)")
+
+func test_m20_rev2b_placeholder_import() -> void:
+	var r := DataTables.row("res://data/audio/cues.csv", "M20")
+	eq([r.rev, r.hash_locked, r.status], ["rev2b", "0", "PLACEHOLDER"], "REVIEW in handoff: no hash-lock")
+	check(not DirAccess.dir_exists_absolute("res://assets/audio/music/M20/rev1"), "no rev1")
+	check(not DirAccess.dir_exists_absolute("res://assets/audio/music/M20/rev2"), "no rev2")
+	var c := MusicCue.load_cue("M20")
+	check(String(c.cue.status).begins_with("REVIEW rev 2b"), "rev 2b cue.json")
+	eq(c.files.size(), 5)

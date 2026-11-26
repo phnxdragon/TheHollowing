@@ -11,7 +11,7 @@ Never imported: `M*_mix.ogg` (review only), `reference/`, `rev2/`, `audio-src/`,
 | M16 Hearth | rev 1 | V1, V1_fading, V2, V3 | 1,843,200 | CLEARED | yes |
 | M30 Hired Steel | rev 1 | V1–V5 (V5 = kick/timpani) | 1,819,008 | CLEARED | yes |
 | M31 Something Worse | re-render 2026-11-26 (bell_B toll -6.6 dB under lead) | V1–V8 + V5_bell_B | 1,975,104 | CLEARED | yes |
-| M20 Below | rev 2 | V1, V3, V4, V6 drone, V7 sub | 2,304,000 | **PLACEHOLDER**: composition cleared, >250 Hz brightness fix pending (SL, bible b33bf932) | **no** |
+| M20 Below | rev 2b (handoff `M20/` root; `rev1/` and `rev2/` are A/B only, never imported) | V1, V3, V4, V6 drone, V7 sub | 2,304,000 | **PLACEHOLDER**: SL cleared rev 2b (bible L4347); handoff status REVIEW, hash-lock waits on the iPhone-speaker check | **no** |
 | M40 Victory | rev 1 (SL cleared, bible fc244dc6) | V1–V8 + V1–V8 `_cut` (PostReveal state, flag PLACEHOLDER, unused in M1); MistTile drops V2 (flag only) | 194,157, one-shot, no loop, no lead-in | CLEARED | yes |
 | M41 Fallen | rev 1 (SL cleared, bible fc244dc6) | V1, V3 | 812,325, one-shot, no loop, no lead-in | CLEARED | yes |
 | M43 The Summoning | rev 2 (handoff `M43/` root only; never `M43/rev1/`; bible L4355) | V1–V8 (opening strike and the final single E4 toll live in V5; no bell SFX) | 2,286,984, one-shot, no loop, no lead-in | CLEARED (`start` + `tile_gray_sync` flags PLACEHOLDER) | yes |
