@@ -9,7 +9,7 @@ BASE = (256, 224)
 ROW_PT, GAP_PT, FOOTER_PT, ROWS, MARGIN_PT, MIN_PT = 56, 8, 44, 5, 8, 44
 COL_PT = ROWS * ROW_PT + (ROWS - 1) * GAP_PT + GAP_PT + FOOTER_PT   # 364 (CC-01)
 ROWS_ONLY_PT = ROWS * ROW_PT + (ROWS - 1) * GAP_PT                 # 312 (R1 fallback)
-PC_COL_MAX_PT = 240   # PROPOSAL: cap the column width on wide PC side bars
+PC_COL_MAX_PT = 240   # LOCKED (SL, decisions log 2026-11-26): 240 DIP column cap on touchscreen PCs
 
 
 @dataclass
@@ -101,16 +101,35 @@ def column(d: Device, safe, img, hand, fallback=False):
 BOX = (8, 160, 240, 56); TEXT_AREA = (16, 168, 224, 40); PROMPT = (232, 208, 8, 8)
 PORTRAIT_WIN = (8, 96, 56, 64); PORTRAIT_ART = (16, 104, 40, 48); TAG = (72, 160, 96, 8)
 # Party: SL ruling R3 (Pass 11 §6): leader top-left x 208, y 8; then y 48, 88, 128 (40 px pitch);
-# 24x32 battle sprites (Pass 11 §3). Companions 16x16 at x 228 "beside their owner" (y PLACEHOLDER).
+# 24x32 battle sprites (Pass 11 §3). Companions 16x16 at x 236, a 4 px gap from the owner (C1, Pass 11 §6;
+# owner ends at x 231, companion at x 251). Companion y PLACEHOLDER.
 PARTY_NAMES = ["{HERO}", "NELL", "SEFA", "OTTILIE"]   # Pass 3 party; Ch 1 has {HERO} (EDRIC) alone
 PARTY = [(PARTY_NAMES[i], (208, 8 + 40 * i, 24, 32)) for i in range(4)]
-COMPANIONS = [(f"c{i+1}", (228, 16 + 40 * i, 16, 16)) for i in range(4)]
+COMPANIONS = [(f"c{i+1}", (236, 16 + 40 * i, 16, 16)) for i in range(4)]
 # Party padded secondary target: 33x33 game px (= 44 pt at x4@3x, the tightest phone).
 PARTY_PAD = lambda r: (r[0] - 4, r[1] - 1, 33, 33)
 # Enemies (PLACEHOLDER positions on the 16 px grid; kept clear of the portrait window + box).
 ENEMY_SLOTS = [(16, 16, 32, 32), (64, 48, 32, 32), (80, 96, 32, 32)]
 WARDEN = (48, 16, 64, 64)      # Bell Warden 64x64 (SL ruling, Pass 8); position PLACEHOLDER
 PAD2 = lambda r: (r[0] - 2, r[1] - 2, r[2] + 4, r[3] + 4)
+
+
+# C2 menu text (Pass 11 §6, 93-glyph 8x8 font): spell row = name padded to 8, a space, cur/max charges;
+# item row = name padded to 8, ':' and the count right-aligned in 2 digits. Stacks cap at 99.
+FONT_PX = 8; ROW_TEXT_PAD_PT = 8
+def spell_text(name, cur, mx):
+    assert len(name) <= 8 and 0 <= cur <= mx <= 9
+    return f"{name:<8} {cur}/{mx}"
+def item_text(name, n):
+    assert len(name) <= 8 and 0 <= n <= 99
+    return f"{name:<8}:{n:>2}"
+def font_scale(row_px, s, nchars):
+    """Largest integer scale n of the 8x8 font so nchars fit the row with 8 pt padding each side
+    (and the glyph height fits the row). Native side-bar text, independent of the image scale."""
+    pad = ROW_TEXT_PAD_PT * s
+    n_w = (row_px[2] - 2 * pad) // (FONT_PX * nchars)
+    n_h = (row_px[3] - 2 * pad) // FONT_PX
+    return min(n_w, n_h)
 
 
 def g2px(img, k, r): return (img[0] + r[0] * k, img[1] + r[1] * k, r[2] * k, r[3] * k)
@@ -129,6 +148,8 @@ class Target:
     sprite: tuple = None     # game-px sprite the secondary target pads
     sub: str = ""            # small second label (e.g. charges)
     flag: str = ""           # A-03 review: fallback flag shown on the row
+    text: str = ""           # C2 row string in the 8x8 font (lists)
+    font_n: int = 0          # integer font scale used in the side bar
 
 
 @dataclass
@@ -148,6 +169,7 @@ class Panel:
     notes: list = field(default_factory=list)
     round: int = 2           # battle round shown (A-03: REPEAT greyed on round 1)
     party_changed: bool = False
+    scripted: bool = False   # scripted fight (C4: RUN greyed in place)
     speed: str = "1x"
 
 
@@ -170,8 +192,11 @@ def build_panel(p: Panel, rows_spec, foot_state=("disabled", "disabled", "enable
     for i, spec in enumerate(rows_spec):
         if spec is None: continue
         tid, lab, act, st, sub = spec[:5]
-        p.targets.append(Target(tid, lab, act, "primary", col["rows"][i], ROW_PT, st, sub=sub,
-                                flag=spec[5] if len(spec) > 5 else ""))
+        t = Target(tid, lab, act, "primary", col["rows"][i], ROW_PT, st, sub=sub, flag=spec[5] if len(spec) > 5 else "")
+        if tid.startswith(("spl_", "itm_")):
+            t.text = sub
+            t.font_n = font_scale(t.px, p.device.s, len(sub))
+        p.targets.append(t)
     for (tid, lab, act), st, r in zip([("foot_page_l", "PAGE_L", "PAGE_L"), ("foot_page_r", "PAGE_R", "PAGE_R"),
                                        ("foot_back", "BACK", "CANCEL")], foot_state, col["footer"]):
         p.targets.append(Target(tid, lab, act, "primary", r, FOOTER_PT, st))
@@ -198,6 +223,10 @@ def build_panel(p: Panel, rows_spec, foot_state=("disabled", "disabled", "enable
     p.targets.append(Target("a03_repeat", rep_lab, rep_act, "primary", (ox, y1, ow, ROW_PT * s_), ROW_PT, rep_state, sub=rep_sub))
     p.targets.append(Target("a03_speed", f"SPEED {p.speed}", "SPEED: cycle 1x→2x→4x→1x (presentation only)",
                             "primary", (ox, y1 + (ROW_PT + GAP_PT) * s_, ow, FOOTER_PT * s_), FOOTER_PT, "enabled"))
+    if p.scripted:   # C4: RUN greyed in place in scripted fights
+        for t in p.targets:
+            if t.id == "cmd_run":
+                t.state, t.action = "disabled", "none: RUN greyed in place in scripted fights (C4, Pass 11 §6); RUN% 0 backstop"
     if enemy_targets:
         for i, (nm, g) in enumerate(p.enemies):
             st = rows_spec[i][3] if i < len(rows_spec) and rows_spec[i] else "enabled"
@@ -228,7 +257,7 @@ def cmd_rows(highlight="cmd_fight", run_disabled=False, call_disabled=True, all_
         if tid == "cmd_call" and call_disabled:
             st, act = "disabled", "none: no companion ready (error sfx)"
         if tid == "cmd_run" and run_disabled:
-            st, act = "disabled", "none: RUN blocked vs boss/scripted (error sfx + shake, PROPOSAL)"
+            st, act = "disabled", "none: RUN greyed in place vs bosses and scripted fights (C4, Pass 11 §6); RUN% 0 backstop"
         out.append((tid, lab, act, st, ""))
     return out
 
@@ -243,9 +272,9 @@ def device_sheet(dev_id):
     if d.platform == "pc":
         ps.append(build_panel(Panel("A", "A  Windows 1080p default: keyboard/gamepad, NO touch column (Pass 11 §6)", d,
                                     island="none", touch_ui=False, enemies=GENERIC_ENEMIES), []))
-        ps.append(build_panel(Panel("B", "B  PROPOSAL: touchscreen PC, column shown after the first touch; hides on key/pad input", d,
+        ps.append(build_panel(Panel("B", "B  Touchscreen PC: column capped at 240 DIP (LOCKED). Show-after-first-touch = PROPOSAL", d,
                                     island="none", enemies=GENERIC_ENEMIES), cmd_rows()))
-        ps.append(build_panel(Panel("C", "C  PROPOSAL: touchscreen PC, target select (both surfaces work, Pass 11 §6)", d,
+        ps.append(build_panel(Panel("C", "C  Touchscreen PC, target select: both surfaces work (Pass 11 §6); 240 DIP cap LOCKED", d,
                                     island="none", mode="target", enemies=GENERIC_ENEMIES,
                                     crumb=["FIGHT ▸ choose target"]),
                               [("tgt_row_0", "ENEMY A", "tap highlighted = CONFIRM", "highlighted", ""),
@@ -272,12 +301,12 @@ def device_sheet(dev_id):
 def screens():
     d = DEVICES["iphone15"]
     out = {}
-    # SPELL list ({HERO} = Edric, Lv 1 spells, Pass 6 §1). Charge display format PLACEHOLDER.
-    spell = [("spl_stone", "STONE", "1 foe, earth; cursor/CONFIRM -> enemy target", "highlighted", "Lv1 2/2 PLACEHOLDER fmt"),
-             ("spl_brace", "BRACE", "self Def +30% (3 rds); CONFIRM casts, no target step", "enabled", "Lv1 2/2 PLACEHOLDER fmt"),
+    # SPELL list ({HERO} = Edric, Lv 1 spells, Pass 6 §1). C2 format; 2/2 = Edric's Lv 1 pool at the Warden (Pass 12 §5).
+    spell = [("spl_stone", "STONE", "1 foe, earth; cursor/CONFIRM -> enemy target", "highlighted", spell_text("STONE", 2, 2)),
+             ("spl_brace", "BRACE", "self Def +30% (3 rds); CONFIRM casts, no target step", "enabled", spell_text("BRACE", 2, 2)),
              None, None, None]
     out["battle-spell"] = [
-        build_panel(Panel("A", "A  SPELL list ({HERO}, Lv 1: STONE / BRACE, Pass 6 §1). 2 spells = 1 page; PAGE_L/R greyed", d,
+        build_panel(Panel("A", "A  SPELL list ({HERO}, Lv 1: STONE / BRACE, Pass 6 §1). C2 rows `STONE    2/2`; PAGE_L/R greyed", d,
                           mode="list", enemies=DUNERATS, crumb=["SPELL ▸ pick a spell"]), spell),
         build_panel(Panel("B", "B  STONE ▸ enemy target (1 foe). DUNERAT A pre-highlighted: 1 tap confirms", d,
                           mode="target", enemies=DUNERATS, crumb=["SPELL ▸ STONE ▸ target"]),
@@ -285,21 +314,22 @@ def screens():
                      ("tgt_row_1", "DUNERAT B", "tap = move cursor (3rd tap confirms)", "enabled", ""), None, None, None],
                     enemy_targets=True),
     ]
-    items1 = [("itm_0", "DRAUGHT", "heals 60 HP, 1 ally -> party target", "highlighted", "×2 (count PLACEHOLDER)"),
-              ("itm_1", "BITTERS", "cures poison, 1 ally -> party target", "enabled", "×1 (count PLACEHOLDER)"),
+    items1 = [("itm_0", "DRAUGHT", "heals 60 HP, 1 ally -> party target", "highlighted", item_text("DRAUGHT", 2)),
+              ("itm_1", "BITTERS", "cures poison, 1 ally -> party target", "enabled", item_text("BITTERS", 1)),
               None, None, None]
     many = ["DRAUGHT", "BITTERS", "EYEWASH", "SALTS", "SMOKEPOT", "BEDROLL", "FIREPOT"]
-    items2 = [(f"itm_{i}", n, "cursor; tap highlighted = CONFIRM", "highlighted" if i == 0 else "enabled", "×n PLACEHOLDER")
+    counts = [99, 9, 3, 12, 1, 2, 5]      # example counts (bag contents PLACEHOLDER); 99 = stack cap (C2)
+    items2 = [(f"itm_{i}", n, "cursor; tap highlighted = CONFIRM", "highlighted" if i == 0 else "enabled", item_text(n, counts[i]))
               for i, n in enumerate(many[:5])]
-    items_p2 = [("itm_5", "BEDROLL", "field only: greyed in battle (PROPOSAL)", "disabled", "×n PLACEHOLDER"),
-                ("itm_6", "FIREPOT", "80 fire, all foes", "highlighted", "×n PLACEHOLDER"), None, None, None]
+    items_p2 = [("itm_5", "BEDROLL", "none: field-only, greyed in battle; tap does nothing (C3, Pass 11 §6)", "disabled", item_text("BEDROLL", counts[5])),
+                ("itm_6", "FIREPOT", "80 fire, all foes", "highlighted", item_text("FIREPOT", counts[6])), None, None, None]
     out["battle-item"] = [
-        build_panel(Panel("A", "A  ITEM list, Ch 1 bag (Tamar stall sells DRAUGHT, BITTERS; Pass 7 §7). 1 page", d,
+        build_panel(Panel("A", "A  ITEM list, Ch 1 bag (Tamar stall: DRAUGHT, BITTERS; Pass 7 §7). C2 rows `DRAUGHT : 2`", d,
                           mode="list", enemies=DUNERATS, crumb=["ITEM ▸ pick an item"]), items1),
-        build_panel(Panel("B", "B  ITEM list paging, page 1/2 (names Pass 9 §3; bag contents PLACEHOLDER). PAGE_R live", d,
+        build_panel(Panel("B", "B  ITEM paging 1/2 (names Pass 9 §3; contents PLACEHOLDER; 99 = stack cap). PAGE_R live", d,
                           mode="list", enemies=DUNERATS, crumb=["ITEM ▸ page 1/2"]), items2,
                     foot_state=("disabled", "enabled", "enabled")),
-        build_panel(Panel("C", "C  ITEM list page 2/2. PAGE_L live, PAGE_R greyed. Field-only item greyed", d,
+        build_panel(Panel("C", "C  ITEM page 2/2. PAGE_L live, PAGE_R greyed. Field-only BEDROLL greyed (C3)", d,
                           mode="list", enemies=DUNERATS, crumb=["ITEM ▸ page 2/2"]), items_p2,
                     foot_state=("enabled", "disabled", "enabled")),
     ]
@@ -323,24 +353,24 @@ def screens():
                     party_rows(0, False)[:1] + [None] * 4, party_targets=1),
     ]
     out["battle-run-blocked"] = [
-        build_panel(Panel("A", "A  Boss (BELL WARDEN, 64×64): RUN greyed (RUN% = 0 vs bosses, Pass 12 §2). CALL greyed", d,
+        build_panel(Panel("A", "A  Boss (BELL WARDEN, 64×64): RUN greyed in place (C4, Pass 11 §6; RUN% 0 backstop, Pass 12 §2)", d,
                           mode="command", enemies=[("WARDEN", WARDEN)]), cmd_rows(run_disabled=True)),
-        build_panel(Panel("B", "B  Tap on greyed RUN: no state change, error sfx + 2-frame shake (PROPOSAL). Cursor stays", d,
+        build_panel(Panel("B", "B  Tap on greyed RUN: no state change, cursor stays; error sfx + 2-frame shake (feedback PROPOSAL)", d,
                           mode="command", enemies=[("WARDEN", WARDEN)], crumb=["RUN: tap gives error feedback only"]),
                     cmd_rows(run_disabled=True)),
     ]
     out["battle-modal-box"] = [
         build_panel(Panel("A", "A  Tutorial box up (R4): every tap advances the box and is consumed; column inert", d,
-                          mode="modal", round=1, enemies=DUNERATS,
+                          mode="modal", round=1, scripted=True, enemies=DUNERATS,
                           box_text=("SYSTEM", False, ["Tap a command. FIGHT", "swings your sword."])), cmd_rows()),
         build_panel(Panel("B", "B  Portrait box in battle (TOBIN, Pass 7 §7 battle tutorial): portrait window + tag x 72", d,
-                          mode="modal", enemies=DUNERATS,
+                          mode="modal", round=1, scripted=True, enemies=DUNERATS,
                           box_text=("TOBIN", True, ["Rats in the grain sacks.", "Earn your geld, {HERO}."])), cmd_rows()),
-        build_panel(Panel("C", "C  Scripted fight 1: RUN greyed with its box (\"RUN won't work here.\" Pass 7 §7)", d,
-                          mode="modal", enemies=DUNERATS,
+        build_panel(Panel("C", "C  Scripted fight 1: RUN greyed in place (C4) + its box (\"RUN won't work here.\" Pass 7 §7)", d,
+                          mode="modal", round=1, scripted=True, enemies=DUNERATS,
                           box_text=("SYSTEM", False, ["RUN won't work here.", "Finish the job."])), cmd_rows(run_disabled=True)),
         build_panel(Panel("D", "D  Last box closed: commands enable (FIGHT highlighted). Round 1: REPEAT greyed (A-03)", d,
-                          mode="command", round=1, enemies=DUNERATS), cmd_rows(run_disabled=True)),
+                          mode="command", round=1, scripted=True, enemies=DUNERATS), cmd_rows(run_disabled=True)),
     ]
     two = [("ENEMY A", ENEMY_SLOTS[0]), ("ENEMY C", ENEMY_SLOTS[2])]   # ENEMY B died last round
     ed = "tap = select member; tap highlighted = edit this member's command"

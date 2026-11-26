@@ -6,9 +6,9 @@
 <text x="30" y="68" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#222" text-anchor="start" font-weight="normal" >Scale ×4 from the live safe area (Pass 11 §2, CC-01): min(1920/256, 1080/224) = 4. ×5 = 1280×1120 px does not fit. Image at 448,92 px; side bars 448 px = 448 pt.</text>
 <text x="30" y="82" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#222" text-anchor="start" font-weight="normal" >Legend: red hatch = safe-area inset (nothing allowed) · green dashed = live safe area · navy = letterbox/pillarbox (region-tinted, Pass 11 §2) · blue = PRIMARY side-bar target · dashed white/yellow = SECONDARY in-image padded target</text>
 <text x="30" y="96" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#222" text-anchor="start" font-weight="normal" >lilac dashed = locked dialogue regions (Pass 11 §4), no touch · yellow = highlighted (cursor). Confirm = 2nd tap on the highlighted item (Pass 11 §6). Every rect is also in the panel's data-* attributes, which check_layout.py reads.</text>
-<text x="30" y="110" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#222" text-anchor="start" font-weight="normal" >PC: no insets, no orientation. 1 pt = 1 DIP (100% scaling); at 125–150% scaling the DIP column is larger in px. Touch column on PC is a PROPOSAL (bible: on PC touchscreens both surfaces work, Pass 11 §6).</text>
+<text x="30" y="110" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#222" text-anchor="start" font-weight="normal" >PC: no insets, no orientation. 1 pt = 1 DIP (100% scaling); at 125–150% scaling the DIP column is larger in px. Touchscreen PC: column width capped at 240 DIP (LOCKED, decisions log); both surfaces work (Pass 11 §6). Showing it after the first touch is a PROPOSAL.</text>
 <text x="48" y="152" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >A  Windows 1080p default: keyboard/gamepad, NO touch column (Pass 11 §6)</text>
-<g id="windows-1080p-A" data-panel="A" data-device="win1080" data-platform="pc" data-dev-px="1920,1080" data-scale-pt="1" data-insets="0,0,0,0" data-fallback="0" data-k="4" data-hand="right" data-mode="command" data-touch-ui="0" data-island="none" data-round="2" data-party-changed="0" transform="translate(48,166) scale(0.44)">
+<g id="windows-1080p-A" data-panel="A" data-device="win1080" data-platform="pc" data-dev-px="1920,1080" data-scale-pt="1" data-insets="0,0,0,0" data-fallback="0" data-k="4" data-hand="right" data-mode="command" data-touch-ui="0" data-island="none" data-round="2" data-party-changed="0" data-scripted="0" transform="translate(48,166) scale(0.44)">
 <rect x="-31.55" y="-31.55" width="1983.1" height="1143.1" rx="18.03" fill="#26262b" stroke="none" stroke-width="1" />
 <rect x="0" y="0" width="1920" height="1080" rx="0" fill="#0d0f14" stroke="none" stroke-width="1" data-region="screen"/>
 <rect x="0" y="0" width="1920" height="1080" rx="0" fill="#151826" stroke="#2e8b57" stroke-width="3.38" data-region="safe" data-px="0,0,1920,1080" stroke-dasharray="5 3"/>
@@ -22,10 +22,10 @@
 <text x="1328" y="512.51" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.39" fill="#fff" text-anchor="middle" font-weight="normal" >SEFA</text>
 <rect x="1280" y="604" width="96" height="128" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-3" data-game="208,128,24,32"/>
 <text x="1328" y="672.51" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.39" fill="#fff" text-anchor="middle" font-weight="normal" >OTT</text>
-<rect x="1360" y="156" width="64" height="64" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="1360" y="316" width="64" height="64" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="1360" y="476" width="64" height="64" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="1360" y="636" width="64" height="64" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="1392" y="156" width="64" height="64" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-0" data-game="236,16,16,16"/>
+<rect x="1392" y="316" width="64" height="64" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-1" data-game="236,56,16,16"/>
+<rect x="1392" y="476" width="64" height="64" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-2" data-game="236,96,16,16"/>
+<rect x="1392" y="636" width="64" height="64" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-3" data-game="236,136,16,16"/>
 <rect x="512" y="156" width="128" height="128" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-0" data-game="16,16,32,32"/>
 <text x="576" y="224.51" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.27" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY A</text>
 <rect x="704" y="284" width="128" height="128" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-1" data-game="64,48,32,32"/>
@@ -44,8 +44,8 @@
 <text x="930" y="170" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >HIT AREAS: rect pt (x, y, w×h) · px</text>
 <text x="930" y="180.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >none: no touch UI on this panel</text>
 <text x="930" y="191" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >safe 1920×1080 pt · image ×4</text>
-<text x="48" y="706.25" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >B  PROPOSAL: touchscreen PC, column shown after the first touch; hides on key/pad input</text>
-<g id="windows-1080p-B" data-panel="B" data-device="win1080" data-platform="pc" data-dev-px="1920,1080" data-scale-pt="1" data-insets="0,0,0,0" data-fallback="0" data-k="4" data-hand="right" data-mode="command" data-touch-ui="1" data-island="none" data-round="2" data-party-changed="0" transform="translate(48,720.25) scale(0.44)">
+<text x="48" y="706.25" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >B  Touchscreen PC: column capped at 240 DIP (LOCKED). Show-after-first-touch = PROPOSAL</text>
+<g id="windows-1080p-B" data-panel="B" data-device="win1080" data-platform="pc" data-dev-px="1920,1080" data-scale-pt="1" data-insets="0,0,0,0" data-fallback="0" data-k="4" data-hand="right" data-mode="command" data-touch-ui="1" data-island="none" data-round="2" data-party-changed="0" data-scripted="0" transform="translate(48,720.25) scale(0.44)">
 <rect x="-31.55" y="-31.55" width="1983.1" height="1143.1" rx="18.03" fill="#26262b" stroke="none" stroke-width="1" />
 <rect x="0" y="0" width="1920" height="1080" rx="0" fill="#0d0f14" stroke="none" stroke-width="1" data-region="screen"/>
 <rect x="0" y="0" width="1920" height="1080" rx="0" fill="#151826" stroke="#2e8b57" stroke-width="3.38" data-region="safe" data-px="0,0,1920,1080" stroke-dasharray="5 3"/>
@@ -59,10 +59,10 @@
 <text x="1328" y="512.51" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.39" fill="#fff" text-anchor="middle" font-weight="normal" >SEFA</text>
 <rect x="1280" y="604" width="96" height="128" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-3" data-game="208,128,24,32"/>
 <text x="1328" y="672.51" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.39" fill="#fff" text-anchor="middle" font-weight="normal" >OTT</text>
-<rect x="1360" y="156" width="64" height="64" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="1360" y="316" width="64" height="64" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="1360" y="476" width="64" height="64" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="1360" y="636" width="64" height="64" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="1392" y="156" width="64" height="64" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-0" data-game="236,16,16,16"/>
+<rect x="1392" y="316" width="64" height="64" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-1" data-game="236,56,16,16"/>
+<rect x="1392" y="476" width="64" height="64" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-2" data-game="236,96,16,16"/>
+<rect x="1392" y="636" width="64" height="64" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-3" data-game="236,136,16,16"/>
 <rect x="512" y="156" width="128" height="128" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-0" data-game="16,16,32,32"/>
 <text x="576" y="224.51" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.27" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY A</text>
 <rect x="704" y="284" width="128" height="128" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-1" data-game="64,48,32,32"/>
@@ -133,8 +133,8 @@
 <text x="930" y="871.25" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >5×56+4×8+8+44 = 364 pt; slack 716 pt</text>
 <text x="930" y="881.75" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >anchor: safe.right, centred on safe centre Y</text>
 <text x="930" y="892.25" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >safe 1920×1080 pt · image ×4</text>
-<text x="48" y="1260.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >C  PROPOSAL: touchscreen PC, target select (both surfaces work, Pass 11 §6)</text>
-<g id="windows-1080p-C" data-panel="C" data-device="win1080" data-platform="pc" data-dev-px="1920,1080" data-scale-pt="1" data-insets="0,0,0,0" data-fallback="0" data-k="4" data-hand="right" data-mode="target" data-touch-ui="1" data-island="none" data-round="2" data-party-changed="0" transform="translate(48,1274.5) scale(0.44)">
+<text x="48" y="1260.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >C  Touchscreen PC, target select: both surfaces work (Pass 11 §6); 240 DIP cap LOCKED</text>
+<g id="windows-1080p-C" data-panel="C" data-device="win1080" data-platform="pc" data-dev-px="1920,1080" data-scale-pt="1" data-insets="0,0,0,0" data-fallback="0" data-k="4" data-hand="right" data-mode="target" data-touch-ui="1" data-island="none" data-round="2" data-party-changed="0" data-scripted="0" transform="translate(48,1274.5) scale(0.44)">
 <rect x="-31.55" y="-31.55" width="1983.1" height="1143.1" rx="18.03" fill="#26262b" stroke="none" stroke-width="1" />
 <rect x="0" y="0" width="1920" height="1080" rx="0" fill="#0d0f14" stroke="none" stroke-width="1" data-region="screen"/>
 <rect x="0" y="0" width="1920" height="1080" rx="0" fill="#151826" stroke="#2e8b57" stroke-width="3.38" data-region="safe" data-px="0,0,1920,1080" stroke-dasharray="5 3"/>
@@ -148,10 +148,10 @@
 <text x="1328" y="512.51" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.39" fill="#fff" text-anchor="middle" font-weight="normal" >SEFA</text>
 <rect x="1280" y="604" width="96" height="128" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-3" data-game="208,128,24,32"/>
 <text x="1328" y="672.51" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.39" fill="#fff" text-anchor="middle" font-weight="normal" >OTT</text>
-<rect x="1360" y="156" width="64" height="64" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="1360" y="316" width="64" height="64" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="1360" y="476" width="64" height="64" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="1360" y="636" width="64" height="64" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="1392" y="156" width="64" height="64" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-0" data-game="236,16,16,16"/>
+<rect x="1392" y="316" width="64" height="64" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-1" data-game="236,56,16,16"/>
+<rect x="1392" y="476" width="64" height="64" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-2" data-game="236,96,16,16"/>
+<rect x="1392" y="636" width="64" height="64" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-3" data-game="236,136,16,16"/>
 <rect x="512" y="156" width="128" height="128" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-0" data-game="16,16,32,32"/>
 <text x="576" y="224.51" font-family="DejaVu Sans, Arial, sans-serif" font-size="11.27" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY A</text>
 <rect x="704" y="284" width="128" height="128" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-1" data-game="64,48,32,32"/>

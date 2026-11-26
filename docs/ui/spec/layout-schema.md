@@ -45,4 +45,4 @@ Status: PROPOSAL from the UI/UX Lead (M1-07 batch 2), for the Code Lead to accep
 ## Open for the CL
 1. JSON vs Godot `.tres` resource. JSON is proposed because the checker and spec generator are Python and the files diff cleanly.
 2. Whether `rect_pt` is stored at all, or only slots/anchors/minimums with the example in tests. Rec: store it; it's the contract the checker verifies.
-3. PC column width cap (240 DIP, PROPOSAL) needs a `max_w_pt` field on the bar if accepted.
+3. PC column width cap (240 DIP, LOCKED by SL approval) needs a `max_w_pt` field on the bar (schema still PROPOSAL).
