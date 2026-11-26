@@ -1,0 +1,107 @@
+{
+ "schema": "hollowing.anim/0.1 (PROPOSAL, to agree with Code Lead)",
+ "sheet": "pilgrim.png",
+ "frame_size": [
+  16,
+  24
+ ],
+ "frame_count": 9,
+ "layout": "horizontal strip, frame i at x = 16*i",
+ "frame_names": [
+  "down_step_a",
+  "down_stand",
+  "down_step_b",
+  "up_step_a",
+  "up_stand",
+  "up_step_b",
+  "left_step_a",
+  "left_stand",
+  "left_step_b"
+ ],
+ "states": {
+  "idle_down": {
+   "frames": [
+    1
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true
+  },
+  "idle_up": {
+   "frames": [
+    4
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true
+  },
+  "idle_left": {
+   "frames": [
+    7
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true
+  },
+  "idle_right": {
+   "frames": [
+    7
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true,
+   "flip_h": true
+  },
+  "walk_down": {
+   "frames": [
+    0,
+    2
+   ],
+   "ticks": [
+    16,
+    16
+   ],
+   "loop": true
+  },
+  "walk_up": {
+   "frames": [
+    3,
+    5
+   ],
+   "ticks": [
+    16,
+    16
+   ],
+   "loop": true
+  },
+  "walk_left": {
+   "frames": [
+    6,
+    8
+   ],
+   "ticks": [
+    16,
+    16
+   ],
+   "loop": true
+  },
+  "walk_right": {
+   "frames": [
+    6,
+    8
+   ],
+   "ticks": [
+    16,
+    16
+   ],
+   "loop": true,
+   "flip_h": true
+  }
+ },
+ "notes": "Right facing is a runtime horizontal flip of left (same as field Edric). Ticks are 60 Hz frames. Pivot: feet at (8, 23). 2-frame walk at 16 ticks/frame (PLACEHOLDER; NPC walk rule). Edric stays at 8. The bible has them moving: 'Pilgrims in gray walk behind' (L1111). One palette, no swaps (ruling #8; SL PASS 10:10 PT, bible 16b5643f / L4392). Look approved: mid-gray robe, hood down, taupe cord, satchel; no stole, bell, sash or olive. Rev b: robe hem drops to the ankles and hides the boots so the silhouette is a robe, not a Tally body in gray. Walk is kept; only a hint of feet shows at the hem on the step frames. On the caravan road (M1-32) the pilgrims stand (wagons stopped for the axles). They stay at the wagons; not on the Tamar day street (L4365 / L4372).",
+ "bible": "Pass 11 sec.3 (16x24); SL ruling #8 (Pilgrim (gray)); L1111 gray, walk behind the wagons; hum L1121-1132; 'Hush, sister' L1231 (one shared sprite); placement L4365 / L4372 (wagons, not the Tamar day street). Look is SL PASS 10:10 PT (bible 16b5643f / L4392); rev b is the ankle-hem fix."
+}

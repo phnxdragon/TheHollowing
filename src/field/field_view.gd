@@ -201,6 +201,14 @@ func _physics_process(_d: float) -> void:
 func _update() -> void:
 	if model == null:
 		return
+	# Horizontal follow on maps wider than the 256 px field (caravan road is 3 screens).
+	# The map is 14 metatiles tall = 224 px, so there is no vertical scroll.
+	var mt := _mt()
+	var view_w := 256
+	var map_w: int = model.map.size.x * mt
+	var focus := int(round(model.pixel_pos().x + mt * 0.5))
+	position.x = -float(clampi(focus - view_w / 2, 0, maxi(0, map_w - view_w)))
+	position.y = 0.0
 	edric.position = _sprite_pos(model.pixel_pos())
 	_anim_tick += 1
 	_update_edric()

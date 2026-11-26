@@ -89,7 +89,10 @@ func test_backdrops_warden_gray_cistern_b1_b2_only() -> void:
 	check(String(w[0]).contains("tamar_well_dusk") and not String(w[0]).contains("cistern"), "never the cistern for the Warden")
 	eq(BattleView.backdrop_for("CIST1_A").size(), 2, "B1 uses the cistern")
 	eq(BattleView.backdrop_for("CIST2_A").size(), 2, "B2 uses the cistern")
-	eq(BattleView.backdrop_for("ROAD_A"), [], "road: none yet")
+	var road := BattleView.backdrop_for("ROAD_TUTORIAL")
+	eq(road.size(), 2, "ROAD_TUTORIAL uses the caravan_road backdrop")
+	check(String(road[0]).contains("caravan_road"), "fight 1 far layer")
+	eq(BattleView.backdrop_for("ROAD_A").size(), 2, "road randoms share the same map backdrop")
 
 func test_battle_edric_drawn_in_frame_rect_and_backdrops_behind() -> void:
 	var r := Pcg32.new()

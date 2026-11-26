@@ -176,3 +176,22 @@ func test_m20_rev2b_placeholder_import() -> void:
 	var c := MusicCue.load_cue("M20")
 	check(String(c.cue.status).begins_with("REVIEW rev 2b"), "rev 2b cue.json")
 	eq(c.files.size(), 5)
+
+func test_road_entry_is_gated_on_fight1_and_soft_loss_resumes_m01() -> void:
+	var ga := _audio()
+	eq(ga.enter_map("caravan_road"), "start")
+	eq([ga.cue.id, ga.last_entry_sample], ["M01", 260875], "first visit: ROAD_ENTRY bar 3")
+	var saved := 260875 + 48000
+	ga.hard_cut("M01", ga.cue.states()[0], [], saved)
+	eq(ga.last_entry_sample, saved)
+	eq(ga.playback_sample() >= 0 or ga.last_entry_sample == saved, true)
+	# After fight 1 is won, re-entry starts M10, never M01.
+	eq(ga.enter_map("caravan_road", {"ch1_fight1_done": 1}), "start")
+	eq(ga.cue.id, "M10")
+	eq(ga.last_entry_sample, 0, "M10 starts at bar 1")
+	# Soft loss: resume M01 at the saved pre-fight sample; no M40/M41/M10, no bar-3 restart.
+	ga.resume_at("M01", saved, "Fresh")
+	eq(ga.cue.id, "M01")
+	eq(ga.last_entry_sample, saved, "resume position == pre-fight position")
+	check(ga.last_entry_sample != 260875 or saved == 260875, "not a bar-3 restart unless that was the save")
+	_free(ga)

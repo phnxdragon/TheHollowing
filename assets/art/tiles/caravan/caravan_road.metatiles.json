@@ -1,0 +1,162 @@
+{
+ "schema": "hollowing.metatiles/0.2 (PROPOSAL, to agree with Code Lead)",
+ "layer": "ground",
+ "opaque": true,
+ "transparency": null,
+ "tile_size": 8,
+ "metatile_size": 16,
+ "sheet": "caravan_road.png",
+ "sheet_columns": 16,
+ "tile_count": 96,
+ "order": "tl,tr,bl,br tile indices (row-major, 16 per row)",
+ "palette": "palettes/kesh/tamar_town.gpl",
+ "note": "Reuses the Tamar / Kesh town palette exactly. 0 new region colours. Noon only; no mist sheet in this file.",
+ "multi_metatile_objects": {},
+ "animations": {},
+ "metatiles": {
+  "sand_a": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "sand_b": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "sand_c": [
+   8,
+   9,
+   10,
+   11
+  ],
+  "sand_d": [
+   12,
+   13,
+   14,
+   15
+  ],
+  "sand_e": [
+   16,
+   17,
+   18,
+   19
+  ],
+  "sand_f": [
+   20,
+   21,
+   22,
+   23
+  ],
+  "sand_shadow": [
+   24,
+   25,
+   26,
+   27
+  ],
+  "road_a": [
+   28,
+   29,
+   30,
+   31
+  ],
+  "road_b": [
+   32,
+   33,
+   34,
+   35
+  ],
+  "road_c": [
+   36,
+   37,
+   38,
+   39
+  ],
+  "road_d": [
+   40,
+   41,
+   42,
+   43
+  ],
+  "dune_fill_a": [
+   44,
+   45,
+   46,
+   47
+  ],
+  "dune_fill_b": [
+   48,
+   49,
+   50,
+   51
+  ],
+  "dune_n_a": [
+   52,
+   53,
+   54,
+   55
+  ],
+  "dune_n_b": [
+   56,
+   57,
+   58,
+   59
+  ],
+  "dune_s_a": [
+   60,
+   61,
+   62,
+   63
+  ],
+  "dune_s_b": [
+   64,
+   65,
+   66,
+   67
+  ],
+  "dune_w": [
+   68,
+   69,
+   70,
+   71
+  ],
+  "dune_e_a": [
+   72,
+   73,
+   74,
+   75
+  ],
+  "dune_e_b": [
+   76,
+   77,
+   78,
+   79
+  ],
+  "dune_nw": [
+   80,
+   81,
+   82,
+   83
+  ],
+  "dune_sw": [
+   84,
+   85,
+   86,
+   87
+  ],
+  "dune_ne": [
+   88,
+   89,
+   90,
+   91
+  ],
+  "dune_se": [
+   92,
+   93,
+   94,
+   95
+  ]
+ }
+}

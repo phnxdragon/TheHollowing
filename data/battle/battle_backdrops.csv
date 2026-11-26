@@ -2,3 +2,4 @@ map,far,near,status,source
 tamar_well_dusk,res://assets/art/backdrops/tamar_well_dusk/far.png,res://assets/art/backdrops/tamar_well_dusk/near.png,BIBLE,Decisions log SL art QA well-at-dusk backdrop rev 4c cleared for the Warden (hint L4354 L4348)
 cistern_b1,res://assets/art/backdrops/well_cistern/far.png,res://assets/art/backdrops/well_cistern/near.png,BIBLE,Decisions log SL QA rev 3b ruling R1 cistern backdrop for B1/B2 random battles (hint L4348)
 cistern_b2,res://assets/art/backdrops/well_cistern/far.png,res://assets/art/backdrops/well_cistern/near.png,BIBLE,Decisions log SL QA rev 3b ruling R1 cistern backdrop for B1/B2 random battles (hint L4348)
+caravan_road,res://assets/art/backdrops/caravan_road/far.png,res://assets/art/backdrops/caravan_road/near.png,BIBLE,"Decisions log SL art QA 10:41 PT caravan_road backdrop rev c M1 final (hint L4403 bible md5 30b44957). Hooks ROAD_TUTORIAL and all caravan_road formations."

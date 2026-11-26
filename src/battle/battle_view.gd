@@ -20,6 +20,7 @@ class_name BattleView
 extends Node2D
 
 signal finished(result: int)
+signal need_tutorial(beat: String)
 
 const WARDEN_TEX := "res://assets/art/sprites/battle/bell_warden.png"
 const WARDEN_ANIM := "res://assets/art/sprites/battle/bell_warden.anim.json"
@@ -60,9 +61,14 @@ var result_menu_visible := false
 var result_cursor := 0
 const PHASE_COMMAND := &"command"
 const PHASE_TARGET := &"target"
+const PHASE_SPELL := &"spell"
 var phase: StringName = PHASE_COMMAND
 var pending_cmd := ""
 var target_kind := ""          # "enemy" or "party"
+var commands_locked := false  # R4: modal SYSTEM tutorial box is up
+var ignore_input_frames := 0
+var tutorial_flags: Dictionary = {}    # shared with PlaySession.event_flags when hooked
+var spell_cursor := 0
 var target_index := 0          # 0-based index into the current target list
 var _image_tap := Vector2i(-1, -1)
 const POP_PARTY := Vector2i(0, 12)
@@ -138,6 +144,10 @@ func enemy_index_at(pos: Vector2i) -> int:
 	for r in CsvTable.load_file(SLOTS).rows:
 		if r["formation"] != model.formation:
 			continue
+		# KO'd frames are untappable (M1-07 / battle-targeting).
+		if i < model.enemies.size() and int(model.enemies[i].hp) <= 0:
+			i += 1
+			continue
 		var er := Rect2i(int(r["x"]), int(r["y"]), int(r["w"]), int(r["h"]))
 		if er.has_point(pos):
 			return i
@@ -158,6 +168,8 @@ func enemy_target_count() -> int:
 ## the highlight; anything else (wrong phase, miss) is ignored.
 func apply_enemy_tap(index: int) -> StringName:
 	if phase != PHASE_TARGET or target_kind != "enemy" or index < 0:
+		return &"ignore"
+	if model != null and (index >= model.enemies.size() or int(model.enemies[index].hp) <= 0):
 		return &"ignore"
 	if index == target_index:
 		return &"confirm"
@@ -253,13 +265,17 @@ func _tick_edric() -> void:
 
 func labels() -> PackedStringArray:
 	var out := PackedStringArray()
+	if phase == PHASE_SPELL:
+		for s in model.spell_entries():
+			out.append(String(s.text))
+		return out
 	for c in model.commands():
 		out.append(String(c.id))
 	return out
 
 func _sync_touch() -> void:
 	if touch and touch.has_method("set_items"):
-		touch.set_items(labels(), cursor)
+		touch.set_items(labels(), spell_cursor if phase == PHASE_SPELL else cursor)
 
 func warden_state() -> String:
 	if _show > 0 and _qi < _queue.size():
@@ -306,10 +322,19 @@ func _physics_process(_d: float) -> void:
 		if _show == 0 and model.result != BattleModel.Result.NONE:
 			_done = true
 			finished.emit(model.result)
+		elif _show == 0:
+			_maybe_tutorial()
 		queue_redraw()
 		return
+	_maybe_tutorial()
 	var gi := get_node_or_null("/root/GameInput")
 	_handle_input(gi)
+	# Consume the dismiss frame after input is blocked, so a tap/CONFIRM that
+	# closed a modal box cannot fall through and confirm a target (R4 / M1-07).
+	if ignore_input_frames > 0:
+		_image_tap = Vector2i(-1, -1)
+		_select = -1
+		ignore_input_frames -= 1
 	queue_redraw()
 
 func _draw() -> void:
@@ -318,13 +343,19 @@ func _draw() -> void:
 	if far_layer == null:
 		var g := BattleModel.r("BACKDROP_GRAY_VALUE") / 255.0   # flat mid-value gray box (PLACEHOLDER)
 		draw_rect(Rect2(0, 0, 256, 224), Color(g, g, g))
-	var er := enemy_rect(model.formation)
-	var ep := Vector2(er.position)
-	if _warden_tex and not _anim.is_empty():
-		var fs := Vector2(_anim.frame_size[0], _anim.frame_size[1])
-		draw_texture_rect_region(_warden_tex, Rect2(ep, fs), Rect2(Vector2(fs.x * enemy_frame(), 0), fs))
-	else:
-		draw_rect(Rect2(er), GREY)
+	var ep := Vector2(enemy_rect(model.formation, 1).position)
+	for i in model.enemies.size():
+		if int(model.enemies[i].hp) <= 0:
+			continue
+		var er := enemy_rect(model.formation, i + 1)
+		var pos := Vector2(er.position)
+		if i == 0:
+			ep = pos
+		if String(model.enemies[i].id) == "WARDEN" and _warden_tex and not _anim.is_empty():
+			var fs := Vector2(_anim.frame_size[0], _anim.frame_size[1])
+			draw_texture_rect_region(_warden_tex, Rect2(pos, fs), Rect2(Vector2(fs.x * enemy_frame(), 0), fs))
+		else:
+			draw_rect(Rect2(er), GREY)
 	var pr := edric_rect()
 	var pp := Vector2(pr.position)
 	if _edric_tex and not _edric.is_empty():
@@ -335,7 +366,10 @@ func _draw() -> void:
 	if pop != "":
 		var e: Dictionary = _queue[_qi]
 		var on_enemy: bool = e.who == "EDRIC" and e.what != "heal"
-		DevFont.draw(self, Vector2i(ep + Vector2(POP_ENEMY)) if on_enemy else Vector2i(pp + Vector2(POP_PARTY)), pop)
+		var pop_ep := ep
+		if e.has("slot"):
+			pop_ep = Vector2(enemy_rect(model.formation, int(e.slot) + 1).position)
+		DevFont.draw(self, Vector2i(pop_ep + Vector2(POP_ENEMY)) if on_enemy else Vector2i(pp + Vector2(POP_PARTY)), pop)
 	var box := current_box()
 	if not box.is_empty():
 		var br := message_box_rect()
@@ -365,7 +399,58 @@ func _draw() -> void:
 	DevFont.draw(self, Vector2i(120, BoxLayout.LINE_TOPS[0]), hp)
 	DevFont.draw(self, Vector2i(120, BoxLayout.LINE_TOPS[1]), MenuFormat.item_row("DRAUGHT", model.draughts))
 
+func _living_target_indices() -> Array:
+	var out: Array = []
+	if model == null:
+		return out
+	for i in model.enemies.size():
+		if int(model.enemies[i].hp) > 0:
+			out.append(i)
+	return out
+
+func _step_target(delta: int) -> void:
+	var live := _living_target_indices()
+	if live.is_empty():
+		return
+	var i := live.find(target_index)
+	if i < 0:
+		target_index = int(live[0])
+		return
+	target_index = int(live[(i + delta) % live.size()])
+
+
+func _maybe_tutorial() -> void:
+	# SL 10:38 PT (L4402): 02–08 fire only at Edric's command prompt, before command
+	# input enables, and never mid-targeting or mid-SPELL list. KO_01 still follows
+	# "after the first enemy KO", on the next command prompt.
+	if model == null or model.result != BattleModel.Result.NONE:
+		return
+	if commands_locked or ignore_input_frames > 0:
+		return
+	if phase != PHASE_COMMAND:
+		return
+	var ids := BattleTutorials.pending(String(model.formation), tutorial_flags, model.round_no,
+		int(model.party.hp), int(model.party.max_hp), model.tutorial_first_ko)
+	if ids.is_empty():
+		return
+	if model.tutorial_first_ko and "ko" in ids:
+		model.tutorial_first_ko = false
+	need_tutorial.emit(",".join(ids))
+
+
+## R4: while a modal SYSTEM box is up, battle input is blocked and queued taps are dropped.
+func set_modal_lock(on: bool) -> void:
+	commands_locked = on
+	_image_tap = Vector2i(-1, -1)
+	_select = -1
+	if not on:
+		ignore_input_frames = maxi(ignore_input_frames, 1)
+
 func _handle_input(gi: Node) -> void:
+	if commands_locked or ignore_input_frames > 0:
+		_image_tap = Vector2i(-1, -1)
+		_select = -1
+		return
 	if _image_tap.x >= 0:
 		var idx := enemy_index_at(_image_tap)
 		_image_tap = Vector2i(-1, -1)
@@ -375,17 +460,25 @@ func _handle_input(gi: Node) -> void:
 	if gi == null:
 		return
 	var cmds := model.commands()
+	if phase == PHASE_SPELL:
+		_handle_spell_input(gi)
+		return
 	if phase == PHASE_TARGET:
 		if gi.pressed(&"cancel"):
 			_cancel_target()
 			_sync_touch()
 			return
 		var n := enemy_target_count() if target_kind == "enemy" else 1
-		if gi.pressed(&"down"):
+		if target_kind == "enemy":
+			if gi.pressed(&"down"):
+				_step_target(1)
+			elif gi.pressed(&"up"):
+				_step_target(-1)
+		elif gi.pressed(&"down"):
 			target_index = (target_index + 1) % maxi(n, 1)
 		elif gi.pressed(&"up"):
 			target_index = (target_index + maxi(n, 1) - 1) % maxi(n, 1)
-		elif gi.pressed(&"confirm"):
+		if gi.pressed(&"confirm"):
 			_confirm_target()
 		_select = -1
 		return
@@ -412,11 +505,16 @@ func _confirm_command(i: int) -> void:
 	if i < 0 or i >= cmds.size() or not cmds[i].enabled:
 		return
 	var id := String(cmds[i].id)
-	if id == "FIGHT":
+	if id == "SPELL":
+		phase = PHASE_SPELL
+		spell_cursor = 0
+		pending_cmd = ""
+		_sync_touch()
+	elif id == "FIGHT":
 		phase = PHASE_TARGET
 		pending_cmd = id
 		target_kind = "enemy"
-		target_index = 0
+		target_index = model.first_living_index()
 		_sync_touch()
 	elif id == "ITEM":
 		phase = PHASE_TARGET
@@ -433,13 +531,71 @@ func _confirm_target() -> void:
 	_play_command(pending_cmd)
 
 func _cancel_target() -> void:
+	# CANCEL from STONE's enemy-target step returns to the SPELL list, not the command column.
+	if pending_cmd == "STONE":
+		phase = PHASE_SPELL
+		target_kind = ""
+		target_index = 0
+		return
 	phase = PHASE_COMMAND
 	pending_cmd = ""
 	target_kind = ""
 	target_index = 0
 
+func cancel_spell() -> void:
+	phase = PHASE_COMMAND
+	pending_cmd = ""
+	_sync_touch()
+
+func confirm_spell(i: int) -> void:
+	var spells: Array = model.spell_entries()
+	if i < 0 or i >= spells.size():
+		return
+	var sp: Dictionary = spells[i]
+	if not bool(sp.enabled):
+		return    # 0 charges: greyed; error sfx is a UI/UX PROPOSAL, not wired
+	var sid := String(sp.id)
+	pending_cmd = sid
+	if String(sp.target) == "self":
+		_play_command(sid)
+		return
+	phase = PHASE_TARGET
+	target_kind = "enemy"
+	target_index = model.first_living_index()
+	_sync_touch()
+
+func _handle_spell_input(gi: Node) -> void:
+	var spells: Array = model.spell_entries()
+	if spells.is_empty():
+		cancel_spell()
+		return
+	if gi.pressed(&"cancel"):
+		cancel_spell()
+		return
+	var pick := -1
+	if _select >= 0:
+		if _select == spell_cursor:
+			pick = spell_cursor
+		spell_cursor = clampi(_select, 0, spells.size() - 1)
+		_select = -1
+		_sync_touch()
+	if gi.pressed(&"down"):
+		spell_cursor = (spell_cursor + 1) % spells.size()
+		_sync_touch()
+	elif gi.pressed(&"up"):
+		spell_cursor = (spell_cursor + spells.size() - 1) % spells.size()
+		_sync_touch()
+	elif gi.pressed(&"confirm"):
+		pick = spell_cursor
+	if pick >= 0:
+		confirm_spell(pick)
+
 func _play_command(id: String) -> void:
-	model.play_round(id)
+	var t := target_index
+	if id == "FIGHT" and model.enemies.size() > 0:
+		if t < 0 or t >= model.enemies.size() or int(model.enemies[t].hp) <= 0:
+			t = model.first_living_index()
+	model.play_round(id, t)
 	_queue = model.log.duplicate()
 	_qi = 0
 	_show = BattleModel.r("ACTION_SHOW_FRAMES") if not _queue.is_empty() else 1

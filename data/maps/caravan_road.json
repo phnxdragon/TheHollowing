@@ -1,0 +1,205 @@
+{
+ "id": "caravan_road",
+ "status": "Tiles and objects imported (SL art QA 10:34 PT, bible md5 2c3748c7). Layout and NPC cells are bible M1-32 / L1136-L1153 (10:06–10:16 PT). A rock_a at [37,5] closes the wagon-shoulder bypass around the x 37 trigger. Tamar arrival is [2,6] facing east (west gate on the main street); [7,12] is the south end of the N-S street. Event flag ids are not named in the bible. caravan_road battle backdrop is rev c, M1 final (SL QA 10:41 PT, bible md5 30b44957).",
+ "size": [
+  48,
+  14
+ ],
+ "ground_sheet": "res://assets/art/tiles/caravan/caravan_road.metatiles.json",
+ "objects_sheet": "res://assets/art/tiles/caravan/caravan_road_objects.metatiles.json",
+ "ground_legend": {
+  ".": "sand_a",
+  "=": "road_a",
+  "-": "road_b",
+  "+": "road_c",
+  "*": "road_d",
+  "A": "dune_fill_a",
+  "B": "dune_fill_b",
+  "C": "dune_e_a",
+  "E": "dune_e_b",
+  "F": "dune_se",
+  "G": "dune_s_a",
+  "H": "dune_s_b",
+  "N": "dune_n_a",
+  "O": "dune_n_b",
+  "P": "dune_ne"
+ },
+ "ground": [
+  "CABABAABBBBABAABAABBBABBAAAABABABAABABAABAABBABA",
+  "EBAABABABABABBBBAABABAABABAAAAABAABAABAABABAAABB",
+  "CBABBABBABAABBBBAABAAAABABBABBBBBBBBAAABAABABBBB",
+  "EAAABBBAABBBBBBABAAAAABABABBABBABABBBBBBBBBBABAB",
+  "FBAABBBBAAAAAABBABAAABAABAAABBBBABAAABAAABBABAAA",
+  "F...............................................",
+  "C-=+*-**+-*+=-+**++-**=--=*+***-=*--+++=**-=**+=",
+  "E-====**-=**++++*-+-=+*==*++-+-+++-+*+*+--==--=+",
+  "C-=**-=-=*-=-+*-=*+-++==-*+---*-=-=+++++-=*-+++*",
+  "E+==--*--**-+=+-=+++**=****+**=-**--=+--==**=-==",
+  "PONONONONONONONONONONONONONONONONONONONONONONONO",
+  "PBABABABAAABBBAAABABAABABAABBAABAAAAABABBABBAAAA",
+  "CBAABAABABBABBABAAABABABAAAAABBBBAABBABBBAAAAABB",
+  "EAABBBABBBABBAAAAAAABBABBAAAAAABBAABABABBABBBAAB"
+ ],
+ "objects_legend": {
+  "T": "wagon_tl",
+  "U": "wagon_tr",
+  "W": "wagon_bl",
+  "R": "wagon_br",
+  "r": "rock_a",
+  "k": "rock_b",
+  "s": "scrub_a",
+  "b": "scrub_b"
+ },
+ "objects": [
+  "................................................",
+  "........k.......................................",
+  ".........s..........r..............s............",
+  "..r...........b............b................k...",
+  "......TU....TU....TU....TU....TU......TU........",
+  "......WR....WR....WR....WR....WR.....rWR........",
+  "................................................",
+  "................................................",
+  "................................................",
+  "................................................",
+  "................................................",
+  "...........s....k................r..............",
+  "...r..................s..................b......",
+  "................................................"
+ ],
+ "solid_ground": [
+  "dune_fill_a",
+  "dune_fill_b",
+  "dune_e_a",
+  "dune_e_b",
+  "dune_se",
+  "dune_s_a",
+  "dune_s_b",
+  "dune_n_a",
+  "dune_n_b",
+  "dune_ne"
+ ],
+ "solid_objects": [
+  "wagon_tl",
+  "wagon_tr",
+  "wagon_bl",
+  "wagon_br",
+  "rock_a",
+  "rock_b",
+  "scrub_a",
+  "scrub_b"
+ ],
+ "start": {
+  "cell": [
+   3,
+   8
+  ],
+  "facing": "right"
+ },
+ "npcs": [
+  {
+   "id": "AXLE_HAND",
+   "cell": [
+    7,
+    7
+   ],
+   "facing": "left",
+   "beat": "",
+   "sprite": "tally",
+   "palette": "tally_hand"
+  },
+  {
+   "id": "PILGRIM_A",
+   "cell": [
+    4,
+    6
+   ],
+   "facing": "right",
+   "beat": "",
+   "sprite": "pilgrim",
+   "palette": "pilgrim"
+  },
+  {
+   "id": "PILGRIM_HUMMER",
+   "cell": [
+    5,
+    9
+   ],
+   "facing": "up",
+   "beat": "",
+   "sprite": "pilgrim",
+   "palette": "pilgrim"
+  },
+  {
+   "id": "PILGRIM_C",
+   "cell": [
+    8,
+    9
+   ],
+   "facing": "right",
+   "beat": "",
+   "sprite": "pilgrim",
+   "palette": "pilgrim"
+  },
+  {
+   "id": "HOLLIN_HAND",
+   "cell": [
+    25,
+    7
+   ],
+   "facing": "down",
+   "beat": "ch1_hollin_1",
+   "sprite": "tally",
+   "palette": "tally_hand"
+  },
+  {
+   "id": "TOBIN",
+   "cell": [
+    39,
+    7
+   ],
+   "facing": "left",
+   "beat": "ch1_tobin_after_1",
+   "sprite": "tobin",
+   "palette": "tobin"
+  }
+ ],
+ "auto_scene": {
+  "beat": "ch1_road_2",
+  "flag": "ch1_road_opener_done"
+ },
+ "triggers": [
+  {
+   "id": "FIGHT_1",
+   "column": 37,
+   "y0": 6,
+   "y1": 9,
+   "kind": "scene_battle",
+   "beats": [
+    "ch1_road_scene_a_1",
+    "ch1_grain_wagon_1"
+   ],
+   "formation": "ROAD_TUTORIAL",
+   "set_flag": "ch1_fight1_done",
+   "seen_flag": "ch1_scene_a_done",
+   "repeat_beats": [
+    "ch1_grain_wagon_1"
+   ]
+  }
+ ],
+ "exits": [
+  {
+   "id": "TO_TAMAR_DAY",
+   "column": 47,
+   "y0": 6,
+   "y1": 9,
+   "to": "TAMAR_DEV",
+   "need_flag": "ch1_fight1_done",
+   "arrival": [
+    2,
+    6
+   ],
+   "facing": "right",
+   "note": "Tamar west gate, main E-W street. [7,12] is the south end of the N-S street, not the west gate."
+  }
+ ]
+}

@@ -1,2 +1,3 @@
 id,file,location,status,source
 TAMAR_DEV,res://data/maps/tamar_dev.json,tamar,PLACEHOLDER,none
+caravan_road,res://data/maps/caravan_road.json,caravan_road,PLACEHOLDER,none

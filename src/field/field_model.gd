@@ -15,6 +15,7 @@ var move_from := Vector2i.ZERO
 var move_frame := 0
 var steps := 0
 var walk_frames := 16
+var flags := {}                 # event flags (shared with PlaySession when one is running)
 
 func _init(m: FieldMap = null) -> void:
 	walk_frames = DataTables.int_of(RULES, "WALK_FRAMES_PER_METATILE")
@@ -45,9 +46,13 @@ func tick(act: Dictionary) -> Array:
 			moving = false
 			steps += 1
 			ev.append({"type": "step", "cell": cell})
-			var t := map.trigger_at(cell)
+			var t := map.trigger_at(cell, flags)
 			if not t.is_empty():
 				ev.append({"type": "trigger", "trigger": t})
+				return ev
+			var ex := map.exit_at(cell, flags)
+			if not ex.is_empty():
+				ev.append({"type": "exit", "exit": ex})
 				return ev
 		else:
 			return ev

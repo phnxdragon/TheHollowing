@@ -14,3 +14,7 @@ CMD_LABEL_FIGHT,FIGHT,BIBLE,Pass11 §6 battle commands (hint L3917)
 CMD_LABEL_ITEM,ITEM,BIBLE,Pass11 §6 battle commands (hint L3917)
 CMD_LABEL_RUN,RUN,BIBLE,Pass11 §6 battle commands (hint L3917)
 SPEECH_OTTILIE_SILENCE,Hit the silence!,BIBLE,Decisions log Ottilie Ch 7 Colossus line (hint L4370 L4371); pending Brad veto of the Pass 8 edit
+CMD_STONE,STONE,BIBLE,Pass6 L517 G-01 actor / command (hint L4362)
+CMD_BRACE,BRACE,BIBLE,Pass6 L517 G-01 actor / command (hint L4362)
+CMD_LABEL_SPELL,SPELL,BIBLE,Pass11 §6 battle commands (hint L3917)
+CMD_LABEL_CALL,CALL,BIBLE,Pass11 §6 battle commands (hint L3917)

@@ -109,13 +109,30 @@ func music_event(event: String) -> String:
 	return String(r.op)
 
 ## Entering a map: its map and map-kind events (shrine / save point -> M07 bar 1).
-func enter_map(map_id: String) -> String:
+func enter_map(map_id: String, flags: Dictionary = {}) -> String:
+	# L4360 / L4398: once fight 1 is won, M10 owns the caravan road. ROAD_ENTRY (M01 bar 3)
+	# must not fire on a re-entry (return from Tamar, suspend resume).
+	if map_id == "caravan_road" and int(flags.get("ch1_fight1_done", 0)) != 0:
+		var c := MusicCue.load_cue("M10")
+		hard_cut("M10", c.states()[0], [], 0)
+		last_placement = "ROAD_FIELD_M10"
+		return "start"
 	var op := "none"
 	for e in MusicDirector.map_events(map_id):
 		var o := music_event(e)
 		if o != "none":
 			op = o
 	return op
+
+## Current playback position in the cue's samples, or -1 if nothing is playing.
+func playback_sample() -> int:
+	if cue == null or not player.playing:
+		return -1
+	return int(player.get_playback_position() * cue.sample_rate())
+
+## Resume a cue at a saved sample (soft-loss M01: L4398). Same as hard_cut at that sample.
+func resume_at(cue_id: String, from_sample: int, st: String = "Fresh") -> void:
+	hard_cut(cue_id, st, [], from_sample)
 
 ## A whisper box is showing. The Gone wind is never ducked by whispers (L4356); there is no
 ## whisper duck on music in the bible either, so nothing changes.

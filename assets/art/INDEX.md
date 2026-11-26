@@ -6,6 +6,8 @@
 | tiles/tamar/tamar_town_mist.png — ground, Mist redraw | Pass 11 §3 Mist rules | 128×80, same layout | palettes/shared/mist_gray_ramp (8 + transparent; values PROPOSAL) | CLEARED |
 | tiles/tamar/tamar_town_objects.png (+ tamar_town_objects.metatiles.json) — object layer, index 0 colour key; rev 3c: stall_empty CUT (SL: dusk map leaves the object off); identical to rev 2 | Pass 11 §3; stall L1232–1250; L1257 | 128×40 sheet, 65 tiles (tile 0 empty), 18 metatiles; no index moved | palettes/kesh/tamar_town | CLEARED |
 | tiles/tamar/tamar_town_objects_mist.png — objects, Mist redraw | Pass 11 §3 | 128×40, same layout | palettes/shared/mist_gray_ramp | CLEARED |
+| tiles/caravan/caravan_road.png (+ caravan_road.metatiles.json) — M1-32 caravan road / wagon camp ground, noon. Sand matches Tamar's ramp (same tamar_town palette, 0 new Kesh colours). East-west road ruts on rows 6–9; dune edges on every border except the east (exit to Tamar by day). No mist sheet (noon). | Pass 11 §3; SL 2026-11-26 10:06 PT (L4391); SL art QA 10:34 PT PASS (bible md5 2c3748c7) | 128×48 sheet, 96 8×8 tiles, 24 metatiles | palettes/kesh/tamar_town (shared, 15 + transparent) | CLEARED |
+| tiles/caravan/caravan_road_objects.png (+ caravan_road_objects.metatiles.json) — M1-32 objects, index 0 colour key. One 2×2 wagon graphic (3/4 from the south) used for all six wagons; bottom row on y 5, top on y 4, at x 6, 12, 18, 24, 30 and the grain wagon at x 38. Scrub-and-rock set; rock_a at [37,5] closes the shoulder bypass. No cookfire. | same | 128×24 sheet, 33 tiles (tile 0 empty), 8 metatiles (wagon_tl/tr/bl/br, scrub_a/b, rock_a/b) | palettes/kesh/tamar_town (shared) | CLEARED |
 | sprites/field/edric.png (+ edric.anim.json) — **rev 3b**: hood set back (hair + lit young face), brass hilt at hip front/back, left step B legs separated; C3 gear | Pass 11 §3 (16×24); C3 L4030; SL rev 3 QA (bible c48dcdd9); Brad 2026-11-26 | 144×24 strip, 9 frames, same names/layout as rev 2/3 | palettes/sprites/edric_field (15 + transparent; slot 'w' iron highlight → 'c' skin light, unused before) | CLEARED |
 | sprites/field/townsman.png (+ townsman.anim.json) — 16×24 civilian, 9-frame strip, 3 palette swaps (stall_keeper default, camel_trader, old man in gray and indigo, approved); pivot (8,23); 2-frame walk at 16 ticks (PLACEHOLDER, data) | Pass 11 §3 (16×24); SL Townsman QA PASS, bible a44fb334 / L4364 (c) | 144×24 strip, 9 frames, same layout as field Edric | palettes/sprites/townsman_stall_keeper (default) + townsman_camel_trader, townsman_old_man (15 + transparent) | CLEARED |
 | sprites/field/townswoman.png (+ townswoman.anim.json) — 16×24 washerwoman, 9-frame strip, **no swaps**; pivot (8,23); 2-frame walk at 16 ticks (PLACEHOLDER, data). **Rev b** (not rev a): mid-dark clay dress reads against Tamar sand at ×1; apron cream; dark skirt outline. | Pass 11 §3 (16×24); SL Townswoman rev b PASS, bible f6e8b7ee / L4367 | 144×24 strip, 9 frames, same layout as field Edric | palettes/sprites/townswoman (15 + transparent) | CLEARED |
@@ -13,14 +15,17 @@
 | sprites/field/tobin.png (+ tobin.anim.json) — 16×24 guildmaster, 9-frame strip, **no swaps**, stand-only for Ch 1 (walk slots are copies of the stand of that facing); pivot (8,23); deep olive coat, gold Tally sash, ledger at the hip; no hood. Off the Tamar day street. No portrait in this file. | Pass 11 §3 (16×24); SL Tobin field base PASS as proposed, bible 21155e9b / L4373 | 144×24 strip, 9 frames, same layout as field Edric | palettes/sprites/tobin (15 + transparent) | CLEARED |
 | sprites/field/precentor.png (+ precentor.anim.json) — 16×24 shared Precentor base, 9-frame strip, **no swaps**, stand-only for M1 (walk slots are copies of the stand; walk due before Ch 5); pivot (8,23). **Rev b** (not rev a): 4-row belt bell reads at 1×, dark hard-edged cowl, face in cowl shadow with two pale 1 px eye points. Stationed at the Tamar well [11,9]. | Pass 11 §3 (16×24); SL Precentor rev b PASS, bible 5f596d65 / L4374 | 144×24 strip, 9 frames, same layout as field Edric | palettes/sprites/precentor (15 + transparent) | CLEARED |
 | sprites/field/tally.png (+ tally.anim.json) — 16×24 Tally base, 9-frame strip, **two palettes**: tally_hand (default) and tally_guard (swap); 2-frame walk at 16 ticks (PLACEHOLDER, as authored). Gold sash mid locked at (152,120,40); no olive. Tamar day street uses the tally sheet + tally_guard palette at the well approach [10,10] (moved from [13,6], which was not at the well). tally_hand stays authored for the wagon road crew; no wagon map exists yet, so the hand is not placed. | Pass 11 §3 (16×24); SL Tally base PASS, bible 5f596d65 / L4374 | 144×24 strip, 9 frames (2-frame walk @ 16 ticks PLACEHOLDER) | palettes/sprites/tally (= tally_hand, 15 + transparent); palettes/sprites/tally_guard (swap) | CLEARED |
+| sprites/field/pilgrim.png (+ pilgrim.anim.json) — 16×24 Pilgrim base, 9-frame strip, **one gray palette, no swaps**. Look approved 10:10 PT (mid-gray robe, hood down, taupe cord, satchel; no stole, bell, sash or olive). **Rev a stand-in** (handoff art-src/pilgrim_rev_a/); rev b (ankle hem, hides boots) will replace the PNG later with no data change. Walk frames are kept in the sheet (2-frame @ 16 ticks PLACEHOLDER); on the caravan road map the pilgrims stand. Not on the Tamar day street. | Pass 11 §3 (16×24); SL Pilgrim look PASS, bible 16b5643f / L4392 | 144×24 strip, 9 frames (2-frame walk @ 16 ticks PLACEHOLDER) | palettes/sprites/pilgrim (15 + transparent); no swaps | CLEARED (rev a stand-in) |
 | sprites/battle/edric.png (+ edric.anim.json) — rev 3c: adult proportions (head 8 px of 31, ~1/4), hood down, lit face, C3 gear; faces left | Pass 11 §3 (battle party 24×32); C3; SL QA 2026-11-26 (head fix) | 240×32 strip, 10 frames: idle_0–1 (unchanged slots), attack_0–1, cast_0–1, hit, ko, victory_0–1; non-idle ticks PROPOSAL; `pivot_frame_local: true`, pivot (12,31) → screen (220, y+31) at R3 | palettes/sprites/edric_field (shared) | CLEARED |
 | sprites/battle/bell_warden.png (+ bell_warden.anim.json) — v3: thicker legs/arms; locked animation minimum | L288; Pass 8 §1 L3085; Pass 12 L4148; SL note (1) L4342 | 512×64 strip, 8 frames: idle_0–3 (8 ticks), tell_0–1 (6), attack (16), hit (12); non-idle ticks PROPOSAL | palettes/sprites/bell_warden (unchanged; slot 15 'G' used only in tell_1) | CLEARED |
 | backdrops/well_cistern/far.png — opaque; rev 3c re-layout: short back wall y 0–37, floor from y 38 so every sprite row (y 14–160) stands on floor; vents moved into the arch passages (y 21–25), no orange on the floor | Pass 11 §3; dungeon L427/L1299; SL notes L4342 + QA 2026-11-26 | 256×224 | palettes/kesh/cistern (unchanged; min luma 67) | CLEARED (rev 4) |
 | backdrops/well_cistern/near.png — index-0 keyed cutout (pillars, thin lintel, short chain) | Pass 11 §3 | 256×224 | palettes/kesh/cistern | CLEARED (rev 4) |
 | backdrops/tamar_well_dusk/far.png — NEW, opaque: dusk sky bands, adobe row with lamplit windows, palms, the well with the Tuning Bell on its frame, mauve sand plaza | L711 Scene A; L4169 (Warden fought at the well); SL QA 2026-11-26 | 256×224 | palettes/kesh/tamar_well_dusk (11 reused from tamar_town + 4 new; min luma 65 vs Warden bronze 1 = 31) | CLEARED (rev 4c far.png; near + palette rev 4) |
 | backdrops/tamar_well_dusk/near.png — NEW, index-0 cutout (palm left, adobe corner right) | Pass 11 §3 | 256×224 | palettes/kesh/tamar_well_dusk | CLEARED (rev 4c far.png; near + palette rev 4) |
+| backdrops/caravan_road/far.png — M1-32 fight-1 / ROAD_TUTORIAL backdrop, **rev c, M1 final**. Far layer (opaque). Rev b layout passed 10:34 PT; rev c (10:41 PT) replaces the random sky speckle with banded Bayer dither. Pale noon sky and a flat dune line. 2-layer parallax. No Mist. Shares palettes/kesh/tamar_town (0 new Kesh colours). | Pass 11 §3; SL 10:18 / 10:34 / 10:41 PT (bible md5 30b44957) | 256×224 | palettes/kesh/tamar_town (shared, 15 + transparent) | CLEARED (rev c, M1 final) |
+| backdrops/caravan_road/near.png — near layer, index-0 keyed cutout, **rev c, M1 final**. Packed noon road with one wagon wheel and sacks in the clear strip x 160–203. Rev c cuts the ground speckle by about half, especially in the enemy area, so a sand-toned DUNERAT still reads. Layers, size, palette and prop placement are unchanged from the rev b layout pass. Enemy area has 0 prop pixels. | Pass 11 §3; SL QA 2026-11-26 10:41 PT (bible md5 30b44957) | 256×224 | palettes/kesh/tamar_town (shared) | CLEARED (rev c, M1 final) |
 
-Kesh tile-palette count (unique colours): tamar_town 15 + cistern 15 + tamar_well_dusk 4 new = 34 / 48 (sprite palettes and the Mist ramp excluded per SL ruling).
+Kesh tile-palette count (unique colours): tamar_town 15 + cistern 15 + tamar_well_dusk 4 new = 34 / 48 (sprite palettes and the Mist ramp excluded per SL ruling). The M1-32 caravan road tiles and the caravan_road battle backdrop both reuse palettes/kesh/tamar_town, so they add 0 new region colours.
 
 Both backdrop layers are assumed to draw behind all sprites (SNES BG order); the near layer never covers party, companion or enemy sprites.
 
@@ -66,12 +71,20 @@ Both backdrop layers are assumed to draw behind all sprites (SNES BG order); the
 
 - 2026-11-26 10:00 PST: Tally base imported after SL QA PASS (bible 5f596d65, L4374): sprites/field/tally.* + palettes/sprites/tally (= tally_hand, default) and tally_guard (swap). 2-frame walk at 16 ticks (PLACEHOLDER, as authored). Hash-locked. Tamar day TALLY_GUARD slot wired to sprite tally + palette tally_guard, posted at the well approach [10,10] (moved from [13,6], which was not at the well; nearest open south-approach tile, directly south of the well and east of the warden trigger, so the scripted walk from the girl still reaches [9,10]). tally_hand is not on TAMAR_DEV (wagon maps do not exist yet). Day-street palette cap stays 8.
 
+- 2026-11-26 10:10 PST: Pilgrim field base imported as a **rev a stand-in** after SL look PASS (bible 16b5643f, L4392): sprites/field/pilgrim.* + palettes/sprites/pilgrim (no swaps). PNG is art-src/pilgrim_rev_a/ (md5 5b77738434ad6b72613d26bb3c42f0cb), not the later handoff assets copy (7a149b5943a2fb6c474be11bb9380cad, likely the hem-fix wip). Hex is identical across both. Anim notes record the 10:10 PASS and the rev b hem fix; frame data is unchanged. Hash-locked by sprite id pilgrim so rev b is a PNG swap. Walk frames kept; not placed on TAMAR_DEV.
+
+- 2026-11-26 10:34 PST: Caravan road tiles and objects imported after SL art QA PASS (bible 2c3748c7, 10:34 PT): tiles/caravan/caravan_road{,_objects}.{png,metatiles.json}. Reuses palettes/kesh/tamar_town (0 new Kesh colours). md5 caravan_road.png 104cbf5c5821397007d08ad1cc6303ec, caravan_road.metatiles.json 5c0d051533bdc624d22f34be9f249e0f, caravan_road_objects.png 565fb41207916e48686c8d73962c44ac, caravan_road_objects.metatiles.json 92d8c17b57e13e92be439f61ddeb5cb0. Replaces gray-box tiles on caravan_road; wagons are 2×2 (tops y 4, bottoms y 5); rock_a at [37,5] closes the shoulder bypass. Hash-locked.
+
+- 2026-11-26 10:41 PST: Caravan road battle backdrop imported as **rev c, M1 final** after SL QA PASS (bible 30b44957, 10:41 PT): backdrops/caravan_road/{far,near}.png. Rev b was not committed (handoff assets had already moved to rev c; rev b remains in art-src/caravan_road_backdrop_rev_b/). far.md5 702a230b2bb370a07205baa01d7b6035 (sha256 1780b16d…), near.md5 23ec326d65230a0a9417fd68efd2da78 (sha256 4605bc79…). Same layers, size and tamar_town palette as rev b. Hooked via battle_backdrops.csv map id caravan_road (ROAD_TUTORIAL and all road formations). Hash-locked.
+
 ## Import hashes (md5, paths from the repo root)
 ```md5
 5d37f19d1408a6c51bda04ccee42e677  assets/art/backdrops/tamar_well_dusk/far.png
 b6a718d8aef05a5385def4fdce80e495  assets/art/backdrops/tamar_well_dusk/near.png
 021acb22d9a4369d95c669e854f0e543  assets/art/backdrops/well_cistern/far.png
 d525aa021da566f1aefb9dbd15eb31bc  assets/art/backdrops/well_cistern/near.png
+702a230b2bb370a07205baa01d7b6035  assets/art/backdrops/caravan_road/far.png
+23ec326d65230a0a9417fd68efd2da78  assets/art/backdrops/caravan_road/near.png
 4beb9789afe6b821adc577d83da1e8a8  assets/art/palettes/kesh/cistern.gpl
 083f1f0a9cb4dc5ae7110c0f93f86d1a  assets/art/palettes/kesh/cistern.hex
 5c7b5f860a6fc13a01baed83ebd2bc4e  assets/art/palettes/kesh/tamar_town.gpl
@@ -96,6 +109,10 @@ e46d885baba98e12718072c5ec4c6f2a  assets/art/sprites/battle/bell_warden.png
 e5d66833ebb1f8cbe522438a8ec670e5  assets/art/tiles/tamar/tamar_town_objects.metatiles.json
 555c50996c832342af58c09a0d43d17a  assets/art/tiles/tamar/tamar_town_objects.png
 edc6beb48318cae1a1df08d52a47b934  assets/art/tiles/tamar/tamar_town_objects_mist.png
+5c0d051533bdc624d22f34be9f249e0f  assets/art/tiles/caravan/caravan_road.metatiles.json
+104cbf5c5821397007d08ad1cc6303ec  assets/art/tiles/caravan/caravan_road.png
+92d8c17b57e13e92be439f61ddeb5cb0  assets/art/tiles/caravan/caravan_road_objects.metatiles.json
+565fb41207916e48686c8d73962c44ac  assets/art/tiles/caravan/caravan_road_objects.png
 4bb9d3ad27f9d16fb26588fe3b0b626f  assets/art/sprites/field/townsman.png
 a59d614c7d46e5c87a2f174236ce9253  assets/art/sprites/field/townsman.anim.json
 ba9511310d77c6838ef1ad4a48c7a846  assets/art/palettes/sprites/townsman.gpl
@@ -134,6 +151,10 @@ d8422f09ed7b6f41333c810fb05e8bc1  assets/art/sprites/field/tally.anim.json
 69b391d7d97e1751f271f62e6a7c5cd5  assets/art/palettes/sprites/tally_guard.hex
 03fdacd2f6d40fd9376ec37c4940fb5d  assets/art/palettes/sprites/tally_hand.gpl
 2fc13a8e454be138feb0d1a54ed7e56d  assets/art/palettes/sprites/tally_hand.hex
+5b77738434ad6b72613d26bb3c42f0cb  assets/art/sprites/field/pilgrim.png
+b323d598f1c40f8774c67e0b30a7c7ed  assets/art/sprites/field/pilgrim.anim.json
+152de35a1da3e853ebd52c5bf29a1a2b  assets/art/palettes/sprites/pilgrim.gpl
+a66f4d3a43b37c3be3826deb67960ccd  assets/art/palettes/sprites/pilgrim.hex
 ```
 
 ## Imported, not hash-locked (PLACEHOLDER)

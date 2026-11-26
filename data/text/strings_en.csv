@@ -12,6 +12,7 @@ CH1_ROAD_06,ch1_road,ch1_road_2,{HERO},1,white,any,normal,default,They pay tripl
 CH1_SCENE_A_OPEN_01,ch1_road_scene_a,ch1_road_scene_a_1,TOBIN,1,white,any,normal,default,"Easy money, {HERO}.\nPilgrims, one oasis,\nno bandits.",BIBLE,Pass7 §5 (hint L700-703)
 CH1_SCENE_A_OPEN_02,ch1_road_scene_a,ch1_road_scene_a_1,{HERO},1,white,any,normal,default,Pilgrims don't pay triple.,BIBLE,Pass7 §5 (hint L705-706)
 CH1_SCENE_A_OPEN_03,ch1_road_scene_a,ch1_road_scene_a_1,TOBIN,1,white,any,normal,default,These do. Don't ask.,BIBLE,Pass7 §5 (hint L708-709)
+CH1_TOBIN_AFTER_01,ch1_tobin_after,ch1_tobin_after_1,TOBIN,1,white,any,normal,default,These do. Don't ask.,BIBLE,Pass7 §5 (hint L708-709); after fight 1 talk repeat (hint L1149)
 CH1_HOLLIN_01,ch1_hollin,ch1_hollin_1,TALLY HAND,0,white,any,normal,default,Used to run salt north.\nVillage up in Varrow.\nHol-something.,BIBLE,Pass7 §7 (hint L1138-1141)
 CH1_HOLLIN_02,ch1_hollin,ch1_hollin_1,TALLY HAND,0,white,any,normal,default,Can't picture it now.\nFunny. I sold there\ntwenty years.,BIBLE,Pass7 §7 (hint L1143-1146)
 CH1_TUTORIAL_01,ch1_grain_wagon,ch1_grain_wagon_1,TOBIN,1,white,any,normal,default,"Rats in the grain sacks.\nEarn your geld, {HERO}.",BIBLE,Pass7 §7 (hint L1149-1153); field portrait box at the grain wagon before fight 1 (hint L4370)

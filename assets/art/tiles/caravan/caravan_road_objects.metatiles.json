@@ -1,0 +1,68 @@
+{
+ "schema": "hollowing.metatiles/0.2 (PROPOSAL, to agree with Code Lead)",
+ "layer": "objects",
+ "opaque": false,
+ "transparency": "index 0 = transparent hard cutout (colour key, not translucency; Pass 11 sec.3)",
+ "tile_size": 8,
+ "metatile_size": 16,
+ "sheet": "caravan_road_objects.png",
+ "sheet_columns": 16,
+ "tile_count": 33,
+ "order": "tl,tr,bl,br tile indices (row-major, 16 per row)",
+ "palette": "palettes/kesh/tamar_town.gpl",
+ "note": "Reuses the Tamar / Kesh town palette exactly. 0 new region colours. Noon only; no mist sheet in this file.",
+ "multi_metatile_objects": {
+  "wagon": "2x2 (_tl,_tr,_bl,_br)"
+ },
+ "animations": {},
+ "metatiles": {
+  "wagon_tl": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "wagon_tr": [
+   5,
+   6,
+   7,
+   8
+  ],
+  "wagon_bl": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "wagon_br": [
+   13,
+   14,
+   15,
+   16
+  ],
+  "scrub_a": [
+   17,
+   18,
+   19,
+   20
+  ],
+  "scrub_b": [
+   21,
+   22,
+   23,
+   24
+  ],
+  "rock_a": [
+   25,
+   26,
+   27,
+   28
+  ],
+  "rock_b": [
+   29,
+   30,
+   31,
+   32
+  ]
+ }
+}
