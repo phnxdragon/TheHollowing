@@ -1,4 +1,4 @@
-# md5 hash lock of imported audio (written 2026-11-26 02:20 PST); PLACEHOLDER cues excluded. Check: rg -v '^#' | md5sum -c
+# md5 hash lock of imported audio (written 2026-11-26 03:13 PST); PLACEHOLDER cues excluded. Check: rg -v '^#' | md5sum -c
 6dd2a084e138a91562272b91ed12b8dd  assets/audio/music/M10/M10_V1_lead.ogg
 ea02853bd62c6120ba2f47aff01ebd22  assets/audio/music/M10/M10_V1_lead_fading.ogg
 016273e41cf431044ceaefd7cb68f7a1  assets/audio/music/M10/M10_V2_harmony.ogg
@@ -49,4 +49,30 @@ f3469952b53adb6a4c65f057c9b60caa  assets/audio/music/M40/M40_V8_heavy.ogg
 c21542d4a06fdf17a7a9fcd0a9c7c7e7  assets/audio/music/M41/M41_V1_lead.ogg
 5415a5e1af00c80e8e8ce2911a8bbf28  assets/audio/music/M41/M41_V3_bass.ogg
 b75194c97e84aaa2228febecb939a0ee  assets/audio/music/M41/M41.cue.json
+09fda86785066c419af4cdf3690b9a48  assets/audio/music/M43/M43_V1_lead.ogg
+a699debc24af87a687427c9f75c90438  assets/audio/music/M43/M43_V2_harmony.ogg
+ee335b5447a446a23dc0d510fd519a88  assets/audio/music/M43/M43_V3_bass.ogg
+a70dce818c67e6c5c0ad83ce35ac87ab  assets/audio/music/M43/M43_V4_drums.ogg
+4e64429eaa0ac917c023f27d2e871473  assets/audio/music/M43/M43_V5_bell.ogg
+917a81a36afce47dd8fdb58d612fe0e6  assets/audio/music/M43/M43_V6_pad1.ogg
+24610b4752cdf807e78406c63d3e3f2b  assets/audio/music/M43/M43_V7_pad2.ogg
+4c128e20d80a78d93d8c5d6413632817  assets/audio/music/M43/M43_V8_heavy.ogg
+9e82b3d4ec548ef4e466700c7eac85ed  assets/audio/music/M43/M43.cue.json
+ef322cf632a4b4416877c1d7a0a79627  assets/audio/music/M02/M02_V1_lead.ogg
+d12c5d807ccdb44d0abbc901bafa0168  assets/audio/music/M02/M02_V3_bass.ogg
+73db82cbe88ae0d29a569b10008afa24  assets/audio/music/M02/M02.cue.json
+f0fab73904fb532ae7c203d811047e3a  assets/audio/music/M01/M01_V1_lead.ogg
+e008a31cc507131bca2e27a0b6e58014  assets/audio/music/M01/M01_V2_harmony.ogg
+036e77ab179cfc07f06c8f5c64c93657  assets/audio/music/M01/M01_V3_bass.ogg
+3cec3db3274e47fd3dd87e85c0adfe6c  assets/audio/music/M01/M01_V4_perc.ogg
+10d4051513280ba08015ccd1d6820e80  assets/audio/music/M01/M01_V5_bell.ogg
+986d25667146cede0c6d5e508a13c2c4  assets/audio/music/M01/M01_V6_pad1.ogg
+b3ef7b088f4bc59df41b5e7d23a85099  assets/audio/music/M01/M01_V7_pad2.ogg
+12c13f4a4955fb42bc94c40964cf637d  assets/audio/music/M01/M01_V8_heavy.ogg
+0db2677724ddcf36a5799d96f9517474  assets/audio/music/M01/M01.cue.json
+1c0b29338d1f1cb319089801237947e2  assets/audio/music/M07/M07_V1_lead.ogg
+9108a1ac80613132c37d3e74e9bba630  assets/audio/music/M07/M07_V3_bass.ogg
+f2baf2409af388e8d5516c457f17fbaa  assets/audio/music/M07/M07_V4_breath.ogg
+55aa5adee1ac6ba0f5419357c08e792f  assets/audio/music/M07/M07.cue.json
 acc2acf20d930a46d8aa85064ad6448e  assets/audio/sfx/tuning_bell.wav
+ade268c10eab5e977cf6fb903501f89e  assets/audio/sfx/amb_wind_gone.ogg

@@ -70,9 +70,9 @@ func test_gone_stops_music_and_plays_wind_on_sfx_bus() -> void:
 	eq(ga.ambience_id(), "AMB_WIND_GONE")
 	eq(String(ga.ambience.bus), "SFX")
 	check(ga.ambience.playing, "wind loop playing")
-	eq(DataTables.row("res://data/audio/sfx.csv", "AMB_WIND_GONE").status, "PLACEHOLDER", "silent stand-in")
+	eq(DataTables.row("res://data/audio/sfx.csv", "AMB_WIND_GONE").status, "BIBLE", "cleared L4356")
 	ga.set_state_from_save({"town_text": {"TAMAR": 3}})
-	eq(ga.ambience_id(), "", "wind stops when music returns")
+	eq(ga.ambience_id(), "", "wind fades out when music returns")
 	ga.stop()
 	ga.queue_free()
 

@@ -1,0 +1,161 @@
+{
+ "cue": "M01",
+ "name": "Aelmoor",
+ "status": "CLEARED (SL 2026-11-26 02:38 PT, bible md5 144bb112; M1-22). Brad can veto by ear.",
+ "bible_ref": "Pass 10 \u00a73 Track list, M01 row (L3545); \u00a72 main theme (L3536), H (L3531) + D3 (L4307)",
+ "bpm": 92,
+ "bpm_exact": 91.9981,
+ "meter": "4/4",
+ "bars": 20,
+ "mode": "A Aeolian (PROPOSAL)",
+ "format": {
+  "codec": "ogg_vorbis",
+  "quality": 6,
+  "sample_rate": 48000,
+  "channels": 2
+ },
+ "loop": {
+  "start_sample": 0,
+  "end_sample": 2504400,
+  "length_samples": 2504400,
+  "length_seconds": 52.175,
+  "lead_in_samples": 0
+ },
+ "one_shot": false,
+ "length_samples": 2504400,
+ "length_seconds": 52.175,
+ "voices_used": 8,
+ "voice_limit": 8,
+ "echo_sends": 1,
+ "echo": {
+  "edl": 20,
+  "fir": [
+   0.5,
+   0.25,
+   0.125,
+   0.0625,
+   0.03125,
+   0,
+   0,
+   0
+  ],
+  "efb": 0.4,
+  "evol": 0.3,
+  "delay_ms": 320,
+  "echo_on": [
+   "V1",
+   "V2",
+   "V5",
+   "V6",
+   "V7"
+  ]
+ },
+ "stems": [
+  {
+   "file": "M01_V1_lead.ogg",
+   "voice": "V1",
+   "group": "Lead",
+   "instrument": "horn"
+  },
+  {
+   "file": "M01_V2_harmony.ogg",
+   "voice": "V2",
+   "group": "Harmony",
+   "instrument": "oud"
+  },
+  {
+   "file": "M01_V3_bass.ogg",
+   "voice": "V3",
+   "group": "Bass",
+   "instrument": "bass"
+  },
+  {
+   "file": "M01_V4_perc.ogg",
+   "voice": "V4",
+   "group": "Perc",
+   "instrument": "snare"
+  },
+  {
+   "file": "M01_V5_bell.ogg",
+   "voice": "V5",
+   "group": "Bell voice: timpani, then the single toll",
+   "instrument": "timpani"
+  },
+  {
+   "file": "M01_V6_pad1.ogg",
+   "voice": "V6",
+   "group": "Pads (extra layer)",
+   "instrument": "strings"
+  },
+  {
+   "file": "M01_V7_pad2.ogg",
+   "voice": "V7",
+   "group": "Pads (extra layer)",
+   "instrument": "strings"
+  },
+  {
+   "file": "M01_V8_heavy.ogg",
+   "voice": "V8",
+   "group": "Heavy (extra layer)",
+   "instrument": "heavy"
+  }
+ ],
+ "alternates": [],
+ "review_only": [
+  "M01_mix.ogg"
+ ],
+ "states": {
+  "Default": [
+   "V1_lead",
+   "V2_harmony",
+   "V3_bass",
+   "V4_perc",
+   "V5_bell",
+   "V6_pad1",
+   "V7_pad2",
+   "V8_heavy"
+  ]
+ },
+ "states_note": "M01 is a core cue, not a region or town cue: no Mist states (SL 2026-11-26 02:32 ruling on Pass 10 \u00a74); no Hunger variants (\u00a75: M25/M26/M34 only). One Default state, no alternates.",
+ "placement": "Title (bar 1) -> New Game: M02 on naming -> name confirmed -> caravan road M01 from bar 3 -> Fight 1 -> M40 -> M10. Backing out of naming cuts M02 and restarts M01 from the top (bar 1).",
+ "entry_points_48k": {
+  "title": {
+   "bar": 1,
+   "sample": 0
+  },
+  "caravan_road": {
+   "bar": 3,
+   "sample": 260875,
+   "note": "after M02: opens straight on H, no second intro"
+  }
+ },
+ "sections_48k": {
+  "intro (1-2)": 0,
+  "H + answer (3-6)": 250440,
+  "H 8va + answer (7-10)": 751320,
+  "middle (11-14)": 1252200,
+  "climax (15-18)": 1753080,
+  "toll (20)": 2379180
+ },
+ "motifs": {
+  "H": "bars 3-4, 7-8 (8va), 15-16 (climax); A-E-D-B, never resolves",
+  "answer": "bars 5-6, 9-10",
+  "M": "none",
+  "U": "none",
+  "B": "none (the end is one E4 toll, not the 2-note B)"
+ },
+ "m47_note": "Pass 10 \u00a75: M47 reuses this theme; H sits on whole bars (3-4, 7-8, 15-16) and the extra layers are separate stems (V6, V7, V8).",
+ "proposals_accepted_by_SL": [
+  "A Aeolian, 4/4, 20 bars (52.17 s)",
+  "form: intro / H+answer / H 8va+answer / middle / climax / thinning to the toll",
+  "horn lead, oud harmony, plucked bass, string pads, soft snare, timpani + bell on V5, heavy brass on V8",
+  "echo 320 ms, fb 0.40, on Lead/Harmony/Bell/Pads; Bass, Heavy, Perc dry",
+  "both entries at bar 1 (no offset)"
+ ],
+ "switch_point": "M01 holds on the caravan road from road entry (bar 3) through Scene A's first three boxes and the scripted tutorial fight (Fight 1). After that fight's M40, the field music returns as M10 Kesh, which owns the Kesh overworld from then on (rest of the road and its random battles). Battles keep their battle cue.",
+ "sl_rulings_2026_11_26": [
+  "Move to A Aeolian and all proposals accepted.",
+  "Title enters at bar 1; caravan road at bar 3 (260,875), no second intro.",
+  "Switch point: after Fight 1's M40, M10 owns the Kesh overworld."
+ ]
+}

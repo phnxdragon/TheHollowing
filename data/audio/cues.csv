@@ -6,3 +6,7 @@ M31,rev1b,1,BIBLE,Pass10 decisions log M31 cleared (hint L4339) + Composer re-re
 M20,rev2,0,PLACEHOLDER,none
 M40,rev1,1,BIBLE,Pass10 decisions log M40 Victory cleared one-shot (hint L4349)
 M41,rev1,1,BIBLE,Pass10 decisions log M41 Fallen cleared one-shot (hint L4349)
+M43,rev2,1,BIBLE,Pass10 decisions log M43 rev 2 cleared for hash-lock one-shot (hint L4355)
+M02,rev1,1,BIBLE,Pass10 decisions log M02 cleared (hint L4357)
+M01,rev1,1,BIBLE,Pass10 decisions log M01 cleared (hint L4359)
+M07,rev1,1,BIBLE,Pass10 decisions log M07 cleared -4.0 dBFS peak exception (hint L4360)

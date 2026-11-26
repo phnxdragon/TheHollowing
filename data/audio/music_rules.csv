@@ -5,3 +5,6 @@ M16_RESTORED_AS_FRESH,M16,Restored,Fresh,PLACEHOLDER,none
 GONE_AMBIENCE,any,Gone,AMB_WIND_GONE,BIBLE,Pass10 §4 Gone row + decisions log M16 cleared (hint L3600 L4336)
 M20_FADING_LEAD_REST,M20,Fading,lead_rests_every_4th_bar,PLACEHOLDER,none
 M20_MUST_NOT_PLAY_GONE,M20,Gone,must_not_play,BIBLE,Pass10 decisions log M20 cleared Q1 (hint L4340)
+M43_TILE_GRAY_SYNC,M43,sync,drop_points_48k,PLACEHOLDER,none
+GONE_NO_BREATH,any,Gone,no_breath,BIBLE,Pass10 decisions log amb_wind_gone cleared R1 Gone towns get no breath (hint L4356)
+GONE_AMBIENCE_NOT_DUCKED,any,Gone,whispers_do_not_duck,BIBLE,Pass10 decisions log amb_wind_gone cleared R4 whispers do not duck the wind (hint L4356)

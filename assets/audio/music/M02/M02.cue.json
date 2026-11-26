@@ -1,0 +1,96 @@
+{
+ "cue": "M02",
+ "name": "What's It Pay?",
+ "status": "CLEARED (SL 2026-11-26 02:32 PT, bible md5 0b4610ca; M1-22). Brad can veto by ear.",
+ "bible_ref": "Pass 10 \u00a73 Track list, M02 row (L3546); \u00a72 Leitmotifs, H (L3531) + D3 (L4307)",
+ "bpm": 84,
+ "bpm_exact": 83.9969,
+ "meter": "4/4",
+ "bars": 16,
+ "mode": "D Dorian (PROPOSAL)",
+ "format": {
+  "codec": "ogg_vorbis",
+  "quality": 6,
+  "sample_rate": 48000,
+  "channels": 2
+ },
+ "loop": {
+  "start_sample": 0,
+  "end_sample": 2194368,
+  "length_samples": 2194368,
+  "length_seconds": 45.716,
+  "lead_in_samples": 0
+ },
+ "one_shot": false,
+ "length_samples": 2194368,
+ "length_seconds": 45.716,
+ "voices_used": 2,
+ "voice_limit": 8,
+ "echo_sends": 1,
+ "echo": {
+  "edl": 8,
+  "fir": [
+   0.6,
+   0.25,
+   0.1,
+   0.05,
+   0,
+   0,
+   0,
+   0
+  ],
+  "efb": 0.2,
+  "evol": 0.22,
+  "delay_ms": 128,
+  "echo_on": [
+   "V1"
+  ]
+ },
+ "stems": [
+  {
+   "file": "M02_V1_lead.ogg",
+   "voice": "V1",
+   "group": "Lead",
+   "instrument": "horn"
+  },
+  {
+   "file": "M02_V3_bass.ogg",
+   "voice": "V3",
+   "group": "Bass",
+   "instrument": "bass"
+  }
+ ],
+ "alternates": [],
+ "review_only": [
+  "M02_mix.ogg"
+ ],
+ "states": {
+  "Default": [
+   "V1_lead",
+   "V3_bass"
+  ]
+ },
+ "states_note": "Character themes do not follow the Mist (SL 02:32): M02 is Default only everywhere, including the Ch 7 home hold. No Fading stem. Pass 10 \u00a74 states apply to region and town cues only.",
+ "motifs": {
+  "H": "bars 1-2 (D4-A4-G4-E5, 2nd held), bars 3-4, bars 11-12 (compressed); never resolves",
+  "M": "none",
+  "U": "none",
+  "B": "none"
+ },
+ "proposals_accepted_by_SL": [
+  "D Dorian, 4/4, 16 bars (45.71 s)",
+  "horn lead + plucked walking bass, 2 voices",
+  "echo on the Lead only, 128 ms / fb 0.20 / vol 0.22",
+  "chords Dm G Dm G | Dm G Em Am | F G Dm Am | F G Em G"
+ ],
+ "placement": {
+  "ch1": "Naming screen (\"Name the sellsword\"): M02 runs from New Game until the player confirms the name (YES). Order: title M01 -> naming M02 -> caravan road M01.",
+  "edge_cases": "SL 02:34 (UI/UX M1-07): backing out of naming to the title cuts M02 and restarts M01 from the top; New Game always restarts M02 from bar 1; a suspend during naming resumes on the naming screen with M02 from bar 1, not mid-loop.",
+  "other": "Edric's scenes; Ch 7 home hold."
+ },
+ "sl_rulings_2026_11_26": [
+  "\"Ch 1 opening\" = the naming screen; order M01 (title) -> M02 (naming) -> M01 (caravan road).",
+  "Character themes do not follow Mist states: Default only, no Fading stem.",
+  "Naming edge cases (02:34) as in placement.edge_cases."
+ ]
+}

@@ -1,0 +1,202 @@
+{
+ "cue": "M43",
+ "name": "The Summoning",
+ "status": "CLEARED (SL 2026-11-26 02:24 PT, bible md5 9c020467): rev 2 cleared for hash-lock (M1-22). Brad can veto by ear.",
+ "bible_ref": "Pass 10 \u00a73 M43 row; \u00a72 (U, B); \u00a74 (M43 drop order); Pass 7 \u00a77 Ch 1 script",
+ "bpm": "90 -> 60",
+ "bpm_exact": "90.0 at bar 1, easing linearly per beat to 60.0 at bar 12; 60 after",
+ "meter": "4/4",
+ "bars": 14,
+ "mode": "E major (PROPOSAL)",
+ "format": {
+  "codec": "ogg_vorbis",
+  "quality": 6,
+  "sample_rate": 48000,
+  "channels": 2
+ },
+ "loop": null,
+ "one_shot": true,
+ "length_samples": 2286984,
+ "length_seconds": 47.645,
+ "voices_used": 8,
+ "voice_limit": 8,
+ "echo_sends": 1,
+ "echo": {
+  "edl": 12,
+  "fir": [
+   0.45,
+   0.3,
+   0.15,
+   0.1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "efb": 0.45,
+  "evol": 0.32,
+  "delay_ms": 192,
+  "echo_on": [
+   "V1",
+   "V2",
+   "V5",
+   "V6",
+   "V7",
+   "V8"
+  ]
+ },
+ "stems": [
+  {
+   "file": "M43_V1_lead.ogg",
+   "voice": "V1",
+   "group": "Lead (U)",
+   "instrument": "flute"
+  },
+  {
+   "file": "M43_V2_harmony.ogg",
+   "voice": "V2",
+   "group": "Harmony",
+   "instrument": "strings"
+  },
+  {
+   "file": "M43_V3_bass.ogg",
+   "voice": "V3",
+   "group": "Bass",
+   "instrument": "sub_bass"
+  },
+  {
+   "file": "M43_V4_drums.ogg",
+   "voice": "V4",
+   "group": "Perc: drums, then the breath",
+   "instrument": "timpani"
+  },
+  {
+   "file": "M43_V5_bell.ogg",
+   "voice": "V5",
+   "group": "Bell: the strike (E4) and the last toll (B)",
+   "instrument": "bell"
+  },
+  {
+   "file": "M43_V6_pad1.ogg",
+   "voice": "V6",
+   "group": "Pad 1",
+   "instrument": "strings"
+  },
+  {
+   "file": "M43_V7_pad2.ogg",
+   "voice": "V7",
+   "group": "Pad 2",
+   "instrument": "pad"
+  },
+  {
+   "file": "M43_V8_heavy.ogg",
+   "voice": "V8",
+   "group": "Heavy",
+   "instrument": "heavy"
+  }
+ ],
+ "alternates": [],
+ "review_only": [
+  "M43_mix.ogg"
+ ],
+ "entry": {
+  "where": "Ch 1 Tamar well-cistern, last room (Pass 7 \u00a77 script; SL Q2 ruling, decisions log 2026-11-26)",
+  "cut_from": "M20 hard-cuts on the bell strike; M43 sample 0 IS that strike (V5 Tuning Bell E4)",
+  "also_used": "Harrowmouth on screen (Ch 4), Ch 9 city bells (same cue)"
+ },
+ "drop_order": "Pass 10 \u00a74: V8_heavy (bar 3) > V6_pad1+V7_pad2 (bar 5) > V2_harmony (bar 7) > V4_drums (bar 9) > V1_lead (bar 11) > V3_bass (bar 12) > V4_breath (bar 13) > silence > one E4 toll (bar 14)",
+ "drop_points_48k": {
+  "V8_heavy": {
+   "bar": 3,
+   "sample_48k": 263056,
+   "seconds": 5.48
+  },
+  "V6_pad1": {
+   "bar": 5,
+   "sample_48k": 543590,
+   "seconds": 11.325
+  },
+  "V7_pad2": {
+   "bar": 5,
+   "sample_48k": 543590,
+   "seconds": 11.325
+  },
+  "V2_harmony": {
+   "bar": 7,
+   "sample_48k": 844088,
+   "seconds": 17.585
+  },
+  "V4_drums": {
+   "bar": 9,
+   "sample_48k": 1167612,
+   "seconds": 24.325
+  },
+  "V1_lead": {
+   "bar": 11,
+   "sample_48k": 1517985,
+   "seconds": 31.625
+  },
+  "V3_bass": {
+   "bar": 12,
+   "sample_48k": 1704710,
+   "seconds": 35.515
+  },
+  "V4_breath": {
+   "bar": 13,
+   "sample_48k": 1896710,
+   "seconds": 39.515
+  },
+  "breath_only_from": {
+   "bar": 12,
+   "sample_48k": 1704710
+  },
+  "silence_from": {
+   "bar": 13,
+   "sample_48k": 1896710
+  },
+  "toll": {
+   "bar": 14,
+   "sample_48k": 2088710
+  }
+ },
+ "states": {
+  "Default": [
+   "V1_lead",
+   "V2_harmony",
+   "V3_bass",
+   "V4_drums",
+   "V5_bell",
+   "V6_pad1",
+   "V7_pad2",
+   "V8_heavy"
+  ]
+ },
+ "states_note": "The drops are baked into the stems at bar lines (Pass 10 \u00a74 fixed order), so the engine grays tiles on the listed drop points instead of muting layers. Not a region/town cue: no Fresh/Fading/Gone/Restored, no Hunger, no MistTile.",
+ "flags": {
+  "start": "PLACEHOLDER (Code Lead): cistern_last_room_bell -> hard-cut M20, start M43 at sample 0 (no bell SFX on that beat)",
+  "tile_gray_sync": "APPROVED by SL 2026-11-26; PLACEHOLDER (Code Lead) until the tile system ships: gray tile groups on drop_points_48k"
+ },
+ "sl_rulings_2026_11_26": [
+  "1: the opening strike lives only in M43 V5 at sample 0; the engine fires no bell SFX on that beat",
+  "2: tile_gray_sync APPROVED: the music leads, tiles go gray on drop_points_48k (flag stays PLACEHOLDER until the tile system ships)",
+  "3: the final toll is ONE E4 strike on the opening sample, not motif B (rev 2)",
+  "4: Ch 9 city bells reuse M43 unchanged; a post-reveal variant is an open item for the Ch 9 audio pass (out of M1 scope)"
+ ],
+ "proposals_deferred_by_SL": [
+  "E major hymn + answering phrase",
+  "14-bar plan",
+  "tempo eases per beat 90 -> 60 over bars 1-12",
+  "instrument choices (flute, strings, pad doubling U, sustained bass, heavy brass, timpani + shaker)",
+  "echo EDL 12 / EFB 0.45 with V3 and V4 dry",
+  "drops baked in at bar lines (now covered by ruling 2)"
+ ],
+ "revision": "rev 2 (single E4 toll). Rev 1 for A/B: assets/audio/music/M43/rev1/ (not for import)",
+ "import_rule": "Import from assets/audio/music/M43/ (root) only. Never import anything from M43/rev1/ (archived A/B reference).",
+ "sl_clearance_2026_11_26": [
+  "All 8 stems and the mix verified at 2,286,984 samples (47.645 s).",
+  "Exactly 4.0 s of silence between the breath drop (1,896,710) and the toll (2,088,710).",
+  "Final toll: single E4 on the opening bell sample.",
+  "drop_points_48k are canonical for tile_gray_sync, which stays PLACEHOLDER until the tile system ships.",
+  "Rev 1 archived; must not be imported."
+ ]
+}

@@ -12,6 +12,8 @@ def main() -> int:
     cue_path = sys.argv[1]
     check = "--check" in sys.argv
     cue = json.load(open(cue_path))
+    if cue_path.endswith(".sfx.json"):
+        return sfx(cue_path, cue, check)
     loop = cue["loop"]
     sr = cue["format"]["sample_rate"]
     if loop is None:
@@ -35,6 +37,26 @@ def main() -> int:
                 open(p, "w").write(want); print("set", p)
     print("CUE %s files=%d loop=%d..%d lead_in=0 %s" % (cue["cue"], len(files), loop["start_sample"], loop["end_sample"], "FAIL" if bad else "OK"))
     return 1 if bad else 0
+
+def sfx(path, d, check) -> int:
+    """SFX/ambience (.sfx.json beside the audio): loop flag + start sample -> Godot import params."""
+    lp = d["loop"]
+    sr = d["format"]["sample_rate"]
+    if lp.get("lead_in_samples", 0) != 0 or lp["end_sample"] != lp["length_samples"]:
+        print("FAIL %s: lead-in or loop end not at stream end" % d["asset"]); return 1
+    p = os.path.join(os.path.dirname(path), d["file"] + ".import")
+    txt = open(p).read()
+    want = re.sub(r"(?m)^loop=.*$", "loop=%s" % ("true" if lp["loop"] else "false"), txt)
+    off = lp["start_sample"] / sr
+    want = re.sub(r"(?m)^loop_offset=.*$", "loop_offset=%s" % (repr(off) if off else "0"), want)
+    bad = 0
+    if want != txt:
+        if check:
+            print("FAIL %s loop params differ from sfx.json" % p); bad = 1
+        else:
+            open(p, "w").write(want); print("set", p)
+    print("CUE %s sfx loop=%s %d..%d %s" % (d["asset"], lp["loop"], lp["start_sample"], lp["end_sample"], "FAIL" if bad else "OK"))
+    return bad
 
 def one_shot(cue_path, cue, check) -> int:
     """Jingles (M40/M41): loop null + one_shot true -> every stem/alternate imports loop=false."""
