@@ -1,0 +1,20 @@
+GIMP Palette
+Name: Ottilie portrait (approved SL 11:10)
+Columns: 16
+#
+  0   0   0	transparent
+ 24  24  40	outline (cool)
+168 128 128	skin shadow
+224 184 168	skin
+248 224 208	skin light
+144 120  80	hair dark (straw)
+200 176 120	hair (pale blonde)
+232 216 160	hair light
+ 40  48  72	habit dark
+ 72  88 120	habit (slate)
+120 144 176	habit light
+160 176 200	collar shadow
+216 224 232	collar (ice white)
+ 64  40  16	bronze dark (Precentor)
+112  88  24	bronze (Precentor)
+200 160  48	bronze highlight (Precentor)

@@ -1,0 +1,20 @@
+GIMP Palette
+Name: Nell portrait (approved SL 11:10)
+Columns: 16
+#
+  0   0   0	transparent
+ 24  16  24	outline
+168 104  88	skin shadow / freckles
+224 168 136	skin
+248 208 176	skin light
+ 88  32  24	hair dark (auburn)
+144  64  40	hair
+192 104  56	hair light
+ 24  40  56	oilskin dark
+ 40  72  88	oilskin (sea blue)
+ 80 112 120	oilskin light
+152 136 112	knit shadow
+216 200 168	knit (cream)
+ 72  48  32	strap leather dark
+120  88  56	strap leather
+ 64  96  88	eye (gray-green)

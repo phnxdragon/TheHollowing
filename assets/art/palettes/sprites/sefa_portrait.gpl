@@ -1,0 +1,20 @@
+GIMP Palette
+Name: Sefa portrait (approved SL 11:10)
+Columns: 16
+#
+  0   0   0	transparent
+ 24  16  16	outline
+ 96  56  40	skin shadow
+144  88  56	skin
+184 120  80	skin light
+ 16  16  16	hair dark
+ 48  40  40	hair
+ 72  40  24	leather dark
+120  72  40	leather
+160 104  64	leather light
+104  32  24	fire wrap dark (rev b: lips only)
+168  56  32	fire wrap (rev b: 1 px collar trim only)
+ 96  72  24	Tally gold dark
+152 120  40	Tally gold (LOCKED mark)
+216 184  96	gold light (sash edge, earring)
+ 40  24  16	leather darkest (reserved, unused in rev a)
