@@ -104,6 +104,7 @@ func _start_naming() -> void:
 	naming_view.model = naming_model
 	world.add_child(naming_view)
 	_raise_text()
+	_bind_naming_touch()
 	_confirm_latch = true
 	_set_state(&"naming")
 	var ga := get_node_or_null("/root/GameAudio")
@@ -139,7 +140,7 @@ func _set_state(s: StringName) -> void:
 	if gi:
 		gi.context = "field_idle" if s == &"field" else ""
 	if touch:
-		var modes := {&"field": TouchLayer.Mode.FIELD, &"text": TouchLayer.Mode.TEXT, &"battle": TouchLayer.Mode.MENU, &"naming": TouchLayer.Mode.TEXT}
+		var modes := {&"field": TouchLayer.Mode.FIELD, &"text": TouchLayer.Mode.TEXT, &"battle": TouchLayer.Mode.MENU, &"naming": TouchLayer.Mode.NAMING}
 		if modes.has(s):
 			touch.set_mode(modes[s])
 	state_changed.emit(s)
@@ -212,6 +213,23 @@ var _talk_npc := ""
 ## The CONFIRM that closes a box or ends a battle must not also act on the field (it would
 ## re-open the talk). Field CONFIRM waits until the button is released once.
 var _confirm_latch := false
+
+func _bind_naming_touch() -> void:
+	var gi := _gi()
+	if gi and gi.has_signal("pointer_image") and not gi.pointer_image.is_connected(_on_naming_image_tap):
+		gi.pointer_image.connect(_on_naming_image_tap)
+
+func _unbind_naming_touch() -> void:
+	var gi := _gi()
+	if gi and gi.has_signal("pointer_image") and gi.pointer_image.is_connected(_on_naming_image_tap):
+		gi.pointer_image.disconnect(_on_naming_image_tap)
+
+func _on_naming_image_tap(p: Vector2i) -> void:
+	if state != &"naming" or naming_model == null:
+		return
+	naming_model.tap(NamingView.cell_at(p, naming_model.cells.size()))
+	if naming_model.done:
+		_on_name_entered()
 
 func _tick_naming() -> void:
 	var gi := _gi()
@@ -373,6 +391,7 @@ func _on_text_done(choices: Dictionary) -> void:
 		if naming_view != null:
 			naming_view.queue_free()
 			naming_view = null
+		_unbind_naming_touch()
 		_load_field(NEW_GAME_MAP)
 		_enter_field()
 		_maybe_auto_scene()

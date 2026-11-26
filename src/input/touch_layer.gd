@@ -7,11 +7,13 @@
 ##          tap on the highlighted row = CONFIRM. Footer = PAGE_L, PAGE_R, BACK.
 ##   TEXT:  tap anywhere advances (CONFIRM); holding speeds text (CANCEL held). The text
 ##          engine enforces that holds are never skipped.
+##   NAMING: image taps go to NamingModel.tap(cell_at) via GameInput.image_tap. Nothing
+##          injects CONFIRM or CANCEL (QC-012). BACK and END are their own cells.
 ## PC: mouse works as touch through emulate_touch_from_mouse.
 class_name TouchLayer
 extends Control
 
-enum Mode { FIELD, MENU, TEXT }
+enum Mode { FIELD, MENU, TEXT, NAMING }
 
 var mode := Mode.FIELD
 var column := ThumbColumn.new()
@@ -91,6 +93,12 @@ func _press(idx: int, p: Vector2) -> void:
 			GameInput.inject_tap(&"confirm")
 			_held[idx] = &"cancel"   # holding speeds text (never skips holds)
 			GameInput.inject(&"cancel", true)
+		Mode.NAMING:
+			# QC-012: no CONFIRM/CANCEL inject. A tap on a cell is handled by PlaySession.
+			if _display and _display.layout:
+				var ip: Vector2i = _display.layout.image_pos(p)
+				if ip.x >= 0:
+					GameInput.image_tap(ip)
 		Mode.FIELD:
 			var a := TouchPad.dpad_action(p, _dpad_center, _dpad_size)
 			if a == &"":
