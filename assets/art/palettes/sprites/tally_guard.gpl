@@ -1,0 +1,20 @@
+GIMP Palette
+Name: Tally guard (PROPOSAL, sash locked bible 21155e9b)
+Columns: 16
+#
+  0   0   0	transparent
+ 32  16  16	outline
+152  88  64	skin shadow
+208 144 104	skin
+240 192 152	skin light
+ 32  24  24	hair dark
+ 56  48  48	hair
+ 40  24  16	jerkin dark
+ 72  48  32	jerkin / leather
+104  72  48	jerkin light
+ 96  72  24	sash dark (Tobin gold dark)
+152 120  40	sash gold (LOCKED Tally mark, Tobin mid)
+ 48  32  24	trousers
+ 24  16  16	boots
+ 56  56  64	weapon dark
+160 160 176	weapon light

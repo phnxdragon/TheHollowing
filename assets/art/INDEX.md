@@ -12,6 +12,7 @@
 | sprites/field/child.png (+ child.anim.json) — 16×24, 9-frame strip; 20 px visible (4 empty rows at top, 8-row head); pivot (8,23); 2-frame walk at 16 ticks (PLACEHOLDER, data); 2 palettes: **child_girl default** (Mira, the well girl, dusty rose) and child_child (dusty teal); same silhouette, no gendered accessory. | Pass 11 §3 (16×24); SL Child PASS, bible f6e8b7ee / L4367 | 144×24 strip, 9 frames, same layout as field Edric | palettes/sprites/child_girl (default, same as child.hex) + child_child (15 + transparent) | CLEARED |
 | sprites/field/tobin.png (+ tobin.anim.json) — 16×24 guildmaster, 9-frame strip, **no swaps**, stand-only for Ch 1 (walk slots are copies of the stand of that facing); pivot (8,23); deep olive coat, gold Tally sash, ledger at the hip; no hood. Off the Tamar day street. No portrait in this file. | Pass 11 §3 (16×24); SL Tobin field base PASS as proposed, bible 21155e9b / L4373 | 144×24 strip, 9 frames, same layout as field Edric | palettes/sprites/tobin (15 + transparent) | CLEARED |
 | sprites/field/precentor.png (+ precentor.anim.json) — 16×24 shared Precentor base, 9-frame strip, **no swaps**, stand-only for M1 (walk slots are copies of the stand; walk due before Ch 5); pivot (8,23). **Rev b** (not rev a): 4-row belt bell reads at 1×, dark hard-edged cowl, face in cowl shadow with two pale 1 px eye points. Stationed at the Tamar well [11,9]. | Pass 11 §3 (16×24); SL Precentor rev b PASS, bible 5f596d65 / L4374 | 144×24 strip, 9 frames, same layout as field Edric | palettes/sprites/precentor (15 + transparent) | CLEARED |
+| sprites/field/tally.png (+ tally.anim.json) — 16×24 Tally base, 9-frame strip, **two palettes**: tally_hand (default) and tally_guard (swap); 2-frame walk at 16 ticks (PLACEHOLDER, as authored). Gold sash mid locked at (152,120,40); no olive. Tamar day street uses the tally sheet + tally_guard palette at the well approach [10,10] (moved from [13,6], which was not at the well). tally_hand stays authored for the wagon road crew; no wagon map exists yet, so the hand is not placed. | Pass 11 §3 (16×24); SL Tally base PASS, bible 5f596d65 / L4374 | 144×24 strip, 9 frames (2-frame walk @ 16 ticks PLACEHOLDER) | palettes/sprites/tally (= tally_hand, 15 + transparent); palettes/sprites/tally_guard (swap) | CLEARED |
 | sprites/battle/edric.png (+ edric.anim.json) — rev 3c: adult proportions (head 8 px of 31, ~1/4), hood down, lit face, C3 gear; faces left | Pass 11 §3 (battle party 24×32); C3; SL QA 2026-11-26 (head fix) | 240×32 strip, 10 frames: idle_0–1 (unchanged slots), attack_0–1, cast_0–1, hit, ko, victory_0–1; non-idle ticks PROPOSAL; `pivot_frame_local: true`, pivot (12,31) → screen (220, y+31) at R3 | palettes/sprites/edric_field (shared) | CLEARED |
 | sprites/battle/bell_warden.png (+ bell_warden.anim.json) — v3: thicker legs/arms; locked animation minimum | L288; Pass 8 §1 L3085; Pass 12 L4148; SL note (1) L4342 | 512×64 strip, 8 frames: idle_0–3 (8 ticks), tell_0–1 (6), attack (16), hit (12); non-idle ticks PROPOSAL | palettes/sprites/bell_warden (unchanged; slot 15 'G' used only in tell_1) | CLEARED |
 | backdrops/well_cistern/far.png — opaque; rev 3c re-layout: short back wall y 0–37, floor from y 38 so every sprite row (y 14–160) stands on floor; vents moved into the arch passages (y 21–25), no orange on the floor | Pass 11 §3; dungeon L427/L1299; SL notes L4342 + QA 2026-11-26 | 256×224 | palettes/kesh/cistern (unchanged; min luma 67) | CLEARED (rev 4) |
@@ -62,6 +63,8 @@ Both backdrop layers are assumed to draw behind all sprites (SNES BG order); the
 - 2026-11-26 09:48 PST: Tobin field base imported after SL QA PASS as proposed (bible 21155e9b, L4373): sprites/field/tobin.* + palettes/sprites/tobin (no swaps). Stand-only for Ch 1. Gold sash is the Tally guild mark; olive is Tobin's alone. Hash-locked. Not placed on TAMAR_DEV (day street stays at 8 palettes). The Precentor is still not imported (3 look fixes pending).
 
 - 2026-11-26 10:00 PST: Precentor rev b imported after SL QA PASS (bible 5f596d65, L4374): sprites/field/precentor.* + palettes/sprites/precentor (no swaps). Import is rev b (4-row belt bell, hard-edged cowl, two eye points in shadow); rev a in handoff art-src/precentor_rev_a/ was not imported. Hash-locked. Wired to the TAMAR_DEV well slot [11,9]. Stand-only for M1.
+
+- 2026-11-26 10:00 PST: Tally base imported after SL QA PASS (bible 5f596d65, L4374): sprites/field/tally.* + palettes/sprites/tally (= tally_hand, default) and tally_guard (swap). 2-frame walk at 16 ticks (PLACEHOLDER, as authored). Hash-locked. Tamar day TALLY_GUARD slot wired to sprite tally + palette tally_guard, posted at the well approach [10,10] (moved from [13,6], which was not at the well; nearest open south-approach tile, directly south of the well and east of the warden trigger, so the scripted walk from the girl still reaches [9,10]). tally_hand is not on TAMAR_DEV (wagon maps do not exist yet). Day-street palette cap stays 8.
 
 ## Import hashes (md5, paths from the repo root)
 ```md5
@@ -123,6 +126,14 @@ f85fc0742d62293776235c5a2d4dce86  assets/art/sprites/field/precentor.png
 fddf6e20e56c8e6f8779daa8f92f73b1  assets/art/sprites/field/precentor.anim.json
 c5f5c20df7ea56dc906cfebe9093fd2d  assets/art/palettes/sprites/precentor.gpl
 3e2e6126c304cf78cfeceffa1a34e52a  assets/art/palettes/sprites/precentor.hex
+8c6cdc3fa68b1c004163b2291c54cefe  assets/art/sprites/field/tally.png
+d8422f09ed7b6f41333c810fb05e8bc1  assets/art/sprites/field/tally.anim.json
+03fdacd2f6d40fd9376ec37c4940fb5d  assets/art/palettes/sprites/tally.gpl
+2fc13a8e454be138feb0d1a54ed7e56d  assets/art/palettes/sprites/tally.hex
+9b19cd738268c484f8865695448296b7  assets/art/palettes/sprites/tally_guard.gpl
+69b391d7d97e1751f271f62e6a7c5cd5  assets/art/palettes/sprites/tally_guard.hex
+03fdacd2f6d40fd9376ec37c4940fb5d  assets/art/palettes/sprites/tally_hand.gpl
+2fc13a8e454be138feb0d1a54ed7e56d  assets/art/palettes/sprites/tally_hand.hex
 ```
 
 ## Imported, not hash-locked (PLACEHOLDER)

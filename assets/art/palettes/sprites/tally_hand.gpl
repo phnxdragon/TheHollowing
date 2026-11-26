@@ -1,0 +1,20 @@
+GIMP Palette
+Name: Tally hand (PROPOSAL, sash locked bible 21155e9b)
+Columns: 16
+#
+  0   0   0	transparent
+ 32  16  16	outline
+152  88  64	skin shadow
+208 144 104	skin
+240 192 152	skin light
+ 40  24  16	hair dark
+ 80  56  32	hair
+ 56  32  16	jerkin dark
+ 96  64  40	jerkin / leather
+136  96  56	jerkin light
+ 96  72  24	sash dark (Tobin gold dark)
+152 120  40	sash gold (LOCKED Tally mark, Tobin mid)
+ 64  48  32	trousers
+ 40  24  16	boots
+ 72  40  16	weapon dark
+136  88  32	weapon light

@@ -121,7 +121,7 @@ func test_npc_walk_is_16_ticks_edric_stays_8() -> void:
 			for tick in anim.states[k].ticks:
 				eq(int(tick), 8, String(k))
 
-func test_townswoman_and_child_sheets_are_imported_tally_guard_is_not() -> void:
+func test_townswoman_child_precentor_and_tally_sheets_are_imported() -> void:
 	check(FileAccess.file_exists("res://assets/art/sprites/field/townsman.png"))
 	check(FileAccess.file_exists("res://assets/art/palettes/sprites/townsman_old_man.hex"))
 	check(FileAccess.file_exists("res://assets/art/sprites/field/townswoman.png"))
@@ -129,10 +129,30 @@ func test_townswoman_and_child_sheets_are_imported_tally_guard_is_not() -> void:
 	check(FileAccess.file_exists("res://assets/art/sprites/field/child.png"))
 	check(FileAccess.file_exists("res://assets/art/palettes/sprites/child_girl.hex"))
 	check(FileAccess.file_exists("res://assets/art/palettes/sprites/child_child.hex"))
-	check(not FileAccess.file_exists("res://assets/art/sprites/field/tally_guard.png"), "tally guard not delivered")
 	check(FileAccess.file_exists("res://assets/art/sprites/field/precentor.png"))
 	check(FileAccess.file_exists("res://assets/art/palettes/sprites/precentor.hex"))
+	check(FileAccess.file_exists("res://assets/art/sprites/field/tally.png"))
+	check(FileAccess.file_exists("res://assets/art/palettes/sprites/tally.hex"))
+	check(FileAccess.file_exists("res://assets/art/palettes/sprites/tally_hand.hex"))
+	check(FileAccess.file_exists("res://assets/art/palettes/sprites/tally_guard.hex"))
+	check(not FileAccess.file_exists("res://assets/art/sprites/field/tally_guard.png"), "tally is one sheet; guard is a palette")
 	check(FileAccess.file_exists("res://assets/art/palettes/sprites/townsman_camel_trader.hex"), "camel trader swap stays authored")
+	var m := FieldMap.load_map("TAMAR_DEV")
+	var pr: Dictionary = {}
+	var tg: Dictionary = {}
+	for n in m.npcs:
+		if String(n.id) == "PRECENTOR":
+			pr = n
+		elif String(n.id) == "TALLY_GUARD":
+			tg = n
+	eq(String(pr.sprite), "precentor")
+	eq(String(pr.palette), "precentor")
+	eq(pr.cell, Vector2i(11, 9))
+	check(not str(pr.get("status", "")).begins_with("PLACEHOLDER"))
+	eq(String(tg.sprite), "tally")
+	eq(String(tg.palette), "tally_guard")
+	eq(tg.cell, Vector2i(10, 10))
+	check(not str(tg.get("status", "")).begins_with("PLACEHOLDER"))
 
 func test_npc_without_a_beat_does_not_talk() -> void:
 	var map := FieldMap.load_map("TAMAR_DEV")

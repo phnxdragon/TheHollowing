@@ -8,3 +8,4 @@ TOWNSWOMAN,16,24,4,1,2,BIBLE,Pass11 §3 16x24 + decisions log Townswoman rev b P
 CHILD,16,24,4,1,2,BIBLE,Pass11 §3 16x24 + decisions log Child PASS girl default Mira (hint L4367)
 TOBIN,16,24,4,1,1,BIBLE,Pass11 §3 16x24 + decisions log Tobin field base PASS stand-only Ch 1 (hint L4373)
 PRECENTOR,16,24,4,1,1,BIBLE,Pass11 §3 16x24 + decisions log Precentor rev b PASS stand-only M1 (hint L4374)
+TALLY,16,24,4,1,2,BIBLE,Pass11 §3 16x24 + decisions log Tally base PASS 2-frame walk at 16 ticks PLACEHOLDER (hint L4374)

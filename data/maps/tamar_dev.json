@@ -191,14 +191,13 @@
   {
    "id": "TALLY_GUARD",
    "cell": [
-    13,
-    6
+    10,
+    10
    ],
-   "facing": "left",
+   "facing": "down",
    "beat": "ch1_tamar_5",
-   "sprite": "tally_guard",
-   "palette": "tally_guard",
-   "status": "PLACEHOLDER: art not delivered"
+   "sprite": "tally",
+   "palette": "tally_guard"
   }
  ],
  "triggers": [
