@@ -102,12 +102,12 @@ Status: OPEN (filed, waiting on SL/Brad) or RESOLVED (ruled; ruling cited).
    at the start of each logic tick.
 4. 30 fps battery saver (Pass 11 §2): render 30, logic stays 60 Hz (2 ticks/frame). Assumed; SL to confirm.
 
-## First playable (M1-11 / M1-17 placeholder) — PLACEHOLDERs and rulings (updated 2026-11-26, bible b3792d37)
+## First playable (M1-11 / M1-17 placeholder) — PLACEHOLDERs and rulings (updated 2026-11-26, bible 4a6f091c)
 Items 1–8 below were RULED by the SL (decisions log L4362, pacing amendment L4363) and are now data + tests
 (`data/battle/battle_rules.csv`, `battle_messages.csv`, `formation_slots.csv`; `tests/unit/test_battle_rulings.gd`).
 Still PLACEHOLDER (source `none` unless noted): walk speed `WALK_FRAMES_PER_METATILE` 16; field sprite foot offset 8;
 `NPC_WALK_TICKS_PER_FRAME` 16 (L4364 (e); Edric stays 8); TAMAR_DEV map (layout, collision, NPC positions, DEV_WARDEN
-trigger tile); townswoman / child / girl / Tally guard sheets (townswoman in SL review, not imported); DEV_START_DRAUGHTS 2;
+trigger tile); Tally guard and Precentor sheets (not passed; stay PLACEHOLDER gray boxes); DEV_START_DRAUGHTS 2;
 ACTION_SHOW_FRAMES 30 (now per message box); BACKDROP_GRAY_VALUE 128; `JINGLE_FADE_OUT_MS` 500 (SL value, marked
 PLACEHOLDER in L4363/L4364 (b)); `BATTLE_MUSIC_FADE_OUT_MS` 250 (G-03); battle message box (8,8,144,32) (G-04, UI/UX confirmed);
 Warden tell/attack/hit ticks 6/16/12 and battle Edric non-idle ticks; M40 PostReveal flag
@@ -116,11 +116,24 @@ Warden tell/attack/hit ticks 6/16/12 and battle Edric non-idle ticks; M40 PostRe
 0.0 dB (in its .sfx.json, read at runtime).
 1. Crit — RULED (L4362 (1)): permille 50 + Luck + 10 × gear crit%, rand(0..999), ⌊dmg × 3 ÷ 2⌋ at step 3. Lv 3 Edric 57.
    Gear crit% is read from the gear `effect` text ("Crit +10%"); no M1 gear has one.
-2. Messages — RULED (L4362 (2), G-01 at L4365): actor / command (EDRIC / ATTACK, EDRIC / DRAUGHT, WARDEN / TOLL);
-   a heal pops its number like damage (no "+"). DRAUGHT is in battle_messages.csv (CMD_ITEM).
+2. Messages — RULED (L4362 (2), G-01 at L4365, L4368, L4370 / L4371): actor / command
+   (EDRIC / ATTACK, EDRIC / DRAUGHT, WARDEN / TOLL); a heal pops its number like damage (no "+").
+   DRAUGHT is in battle_messages.csv (CMD_ITEM).
    G-04 / QC-003 (L4365, UI/UX confirmed): the battle message box is (8,8,144,32) PLACEHOLDER in
    battle_rules.csv, never covering a party sprite (x ≥ 208) or a pop; enemy slots start at y ≥ 48.
    `BattleView.layout_errors()` is a CI data check.
+   L4368 / L4370 (bible 35b6a382, abfd562a, be96b31b): battle boxes carry **no portraits**. The
+   rule covers character speech only. Mid-fight speech is the battle message box with the speaker
+   name on line 1 and up to 16 characters on line 2 (OTTILIE / "Hit the silence!", 16 chars,
+   pending Brad's veto of the Pass 8 line; L4370 / L4371). SYSTEM tutorial boxes stay in the
+   modal 28×3 box, with no portrait, even during the tutorial fight. Portrait dialogue is
+   field-only: Tobin's "Rats in the grain sacks." is a field portrait box at the grain wagon
+   (`ch1_grain_wagon`) just before fight 1. `BattleText.battle_text_errors()` is a CI text check
+   (`tools/check_text.gd`) that fails any battle box carrying a portrait, any stale "Hit between
+   / the tolls!" battle row, and any character-speech row left in a mid-fight 28×3 scene. There
+   is no Warden-vs-portrait-window check. The Warden stays at (48,64).
+   Field portrait art is not delivered (M1-06, 6 Ch 1 portraits). Until it lands, field portrait
+   boxes use a gray-box 40×48 PLACEHOLDER frame (Pass 7 / L633) in `TextBoxView`.
 3. Loss — RULED (L4362 (3)): M41, then WAKE AT CHECKPOINT / LOAD SAVE (strings SYS_WIPE_*).
    **M1 BUG (open):** neither option is wired; both return to the field (allowed for the first playable only).
 4. Result pacing — RULED (L4362 (4) amended by L4363, L4364 (a)(b), G-02/G-03 at L4365): victory input after
@@ -137,17 +150,28 @@ Warden tell/attack/hit ticks 6/16/12 and battle Edric non-idle ticks; M40 PostRe
    damage that round = THE TOLL BREAKS. and no Warden turn; else TOLL (no hit roll, 0 damage, sleep 100%, 2 rounds,
    a hit wakes).
 6. Enemy crits / physical element — RULED (L4362 (6)): none / non-elemental.
-7. Enemy placement — RULED (L4362 (7), L4363, QC-002 UI/UX): Warden (48,64), tap target its 64×64 frame with no
-   padding (formation_slots.csv). The hit rect is live only during the enemy target step: tap on the highlighted
-   target = CONFIRM, tap on an unhighlighted target moves the highlight, taps outside the target step are ignored.
-   **Gap (SL/UI-UX):** slot positions for the 13 regular formations (ROAD_*, CIST1_*, CIST2_*); no rows yet, a
-   formation without rows errors loudly. Not needed for the first playable.
-8. NPC sprites — RULED (L4362 (8), L4363, L4364): 16×24, own 16-color palette. Townsman imported (CLEARED, L4364 (c)),
-   with the 3 approved swaps (old-man indigo included), hash-locked. TAMAR_DEV is the Tamar day street: Edric + 3
-   townsman swaps + townswoman + child + girl + Tally guard = 8 palettes; no pilgrim and no Tally hand. Townswoman
-   is in SL review and is not imported; her slot (and child, girl, Tally guard) stay PLACEHOLDER gray boxes.
-   NPC walk 16 ticks/frame is PLACEHOLDER in `field_rules.csv` (L4364 (e)); Edric stays 8. Sprite palette cap:
-   `tools/check_data.gd` fails any map over 8 unique sprite palettes incl. Edric.
+7. Enemy placement — RULED (L4362 (7), L4363, QC-002 UI/UX, L4368): Warden stays at (48,64); no
+   backdrop rev. Tap target is its 64×64 frame with no padding (formation_slots.csv). The hit
+   rect is live only during the enemy target step: tap on the highlighted target = CONFIRM, tap
+   on an unhighlighted target moves the highlight, taps outside the target step are ignored.
+   **Gap (SL/UI-UX):** slot positions for the 13 regular formations (ROAD_*, CIST1_*, CIST2_*);
+   no rows yet, a formation without rows errors loudly. Not needed for the first playable.
+8. NPC sprites — RULED (L4362 (8), L4363, L4364, L4367, L4372): 16×24, own 16-color palette.
+   Townsman imported (CLEARED, L4364 (c)), with the 3 approved swaps (old-man indigo included),
+   hash-locked. The camel trader swap stays authored for later towns but is **not** on Tamar by
+   day. Townswoman rev b imported (CLEARED, L4367, bible f6e8b7ee): no swaps; mid-dark clay
+   dress; rev a was not imported. Child imported (CLEARED, L4367): child_girl is the default
+   sheet (Mira, the well girl / WELL_GIRL) and child_child is the swap.
+   Tamar by day (TAMAR_DEV, L4372, bible 4a6f091c) is 8 palettes: Edric, stall keeper, old man,
+   townswoman, child, girl, Tally guard, Precentor. No pilgrim, no Tally hand, no camel trader.
+   The Tally guard is not delivered and stays a PLACEHOLDER gray box; his two Fresh lines play
+   in order on beat `ch1_tamar_5` (the second is the moved camel-trader box: "Counted the camels
+   twice. / Came up one short. / Nobody's missing one."). The Precentor is stationed at the well
+   all day (beat `ch1_cistern_job_1`) as a PLACEHOLDER gray box: look approved as the shared
+   base, but 3 fixes are required before PASS, so the sheet is not imported.
+   NPC walk 16 ticks/frame is PLACEHOLDER in `field_rules.csv` (L4364 (e)); Edric stays 8.
+   Sprite palette cap: `tools/check_data.gd` fails any map over 8 unique sprite palettes incl.
+   Edric (unchanged).
 
 ## M1-22 music batch 2 (2026-11-26) — gaps
 - M20 rev 2b: imported from the handoff `M20/` root as PLACEHOLDER (status REVIEW, no hash-lock); L4347 says the
