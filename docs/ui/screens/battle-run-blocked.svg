@@ -107,7 +107,7 @@
 <text x="930" y="303" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >5×56+4×8+8+44 = 364 pt; slack 8 pt</text>
 <text x="930" y="313.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >anchor: safe.right, centred on safe centre Y</text>
 <text x="930" y="324" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >safe 734×372 pt · image ×4</text>
-<text x="48" y="606" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >B  Tap on greyed RUN: no state change, cursor stays; error sfx + 2-frame shake (feedback PROPOSAL)</text>
+<text x="48" y="606" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >B  Tap on greyed RUN: cursor can land; CONFIRM = error sfx (`sfx_error`); 2-frame shake remains feedback PROPOSAL</text>
 <g id="battle-run-blocked-B" data-panel="B" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,0,21" data-fallback="0" data-k="4" data-hand="right" data-mode="command" data-touch-ui="1" data-island="left" data-round="2" data-party-changed="0" data-scripted="0" data-gate="" data-context="battle" data-box-portrait="0" data-box-tag="" data-box-lines="" data-msg-lines="EDRIC|ATTACK" data-msg-overflow="" transform="translate(48,620.0) scale(1)">
 <rect x="-12" y="-12" width="876" height="417" rx="66" fill="#1b1b1f" stroke="none" stroke-width="1" />
 <rect x="0" y="0" width="852" height="393" rx="55" fill="#0d0f14" stroke="none" stroke-width="1" data-region="screen"/>
@@ -152,7 +152,7 @@
 <text x="157.17" y="160" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#9a9" text-anchor="middle" font-weight="bold" >OPPOSITE BAR</text>
 <text x="157.17" y="171" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#9a9" text-anchor="middle" font-weight="normal" >196.33 pt (589 px) · field: D-pad here</text>
 <text x="157.17" y="181" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#ffb347" text-anchor="middle" font-weight="normal" >REPEAT / SPEED here (A-03, Pass 11 §6)</text>
-<text x="157.17" y="215" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#ffd23f" text-anchor="middle" font-weight="bold" >RUN: tap gives error feedback only</text>
+<text x="157.17" y="215" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#ffd23f" text-anchor="middle" font-weight="bold" >RUN: cursor moves; CONFIRM = error sfx</text>
 <text x="157.17" y="226" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ccc" text-anchor="middle" font-weight="normal" >breadcrumb, non-interactive (PROPOSAL)</text>
 <rect data-target="cmd_fight" data-kind="primary" data-state="highlighted" data-min="56" data-px="1814,12,565,168" x="604.67" y="4" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#ffd23f" stroke-width="3" opacity="1"/>
 <text x="698.83" y="29" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >FIGHT ▶</text>
