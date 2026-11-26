@@ -1,0 +1,62 @@
+{
+ "schema": "hollowing.anim/0.1 (PROPOSAL, to agree with Code Lead)",
+ "sheet": "tobin.png",
+ "frame_size": [
+  16,
+  24
+ ],
+ "frame_count": 9,
+ "layout": "horizontal strip, frame i at x = 16*i",
+ "frame_names": [
+  "down_step_a",
+  "down_stand",
+  "down_step_b",
+  "up_step_a",
+  "up_stand",
+  "up_step_b",
+  "left_step_a",
+  "left_stand",
+  "left_step_b"
+ ],
+ "states": {
+  "idle_down": {
+   "frames": [
+    1
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true
+  },
+  "idle_up": {
+   "frames": [
+    4
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true
+  },
+  "idle_left": {
+   "frames": [
+    7
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true
+  },
+  "idle_right": {
+   "frames": [
+    7
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true,
+   "flip_h": true
+  }
+ },
+ "notes": "Right facing is a runtime horizontal flip of left (same as field Edric). Ticks are 60 Hz frames. Pivot: feet at (8, 23). Stand only: Ch 1 stations Tobin at the grain wagon (L1149-1152, L4370) and in a scripted talk on the road out of Tamar (L1360-1377). No walk is described, so walk states are not authored. Walk slots in the 144x24 / 9-frame strip are copies of the stand of that facing, so the layout matches the other NPC sheets. One palette; no swaps. Look is a PROPOSAL. No portrait in this file (M1-06 portraits follow the 7 field bases).",
+ "bible": "Pass 11 sec.3 (16x24); SL ruling #8 (Tobin); L169 Guildmaster; L662 voice; Ch 1 caravan road L1111-1152; contract break L1360-1377; portrait L634 (not in this file). Look is a PROPOSAL (no bible clothing visual). Walk not authored for Ch 1."
+}

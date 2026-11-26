@@ -145,3 +145,16 @@ func test_npc_without_a_beat_does_not_talk() -> void:
 	m.cell = silent.cell + Vector2i(-1, 0)
 	m.facing = &"right"
 	eq(m.tick({"confirm": true}), [], "no beat: no talk")
+
+func test_tobin_sheet_is_imported_and_is_not_on_tamar_day() -> void:
+	check(FileAccess.file_exists("res://assets/art/sprites/field/tobin.png"))
+	check(FileAccess.file_exists("res://assets/art/sprites/field/tobin.anim.json"))
+	check(FileAccess.file_exists("res://assets/art/palettes/sprites/tobin.hex"))
+	check(not FileAccess.file_exists("res://assets/art/sprites/field/precentor.png"), "precentor still held")
+	var m := FieldMap.load_map("TAMAR_DEV")
+	var pals := FieldMap.sprite_palettes(m.npcs)
+	eq(pals.size(), 8, ",".join(pals))
+	eq(FieldMap.palette_cap_error("TAMAR_DEV", m.npcs), "")
+	check(not ("tobin" in pals), "Tobin is off the Tamar day street")
+	var txt := FileAccess.get_file_as_string("res://data/maps/tamar_dev.json")
+	check(not txt.contains("tobin") and not txt.contains("TOBIN"))
