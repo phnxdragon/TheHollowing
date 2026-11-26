@@ -113,6 +113,11 @@ func test_location_order_locked() -> void:
 	eq(order, ["naming", "caravan_road", "tamar", "cistern", "tamar_well_dusk", "contract_break", "night_road", "broken_shrine", "chapter_end"])
 	eq(DataTables.row("res://data/audio/location_music.csv", "CISTERN").cue, "M20")
 
+func test_token_list_name_cap_8() -> void:
+	for id in DataTables.table("res://data/magic/tokens.csv"):
+		check(String(DataTables.table("res://data/magic/tokens.csv")[id].list_name).length() <= 8, id + " CC-05")
+	eq(DataTables.row("res://data/magic/tokens.csv", "TAMAR").list_name, "TAMAR")
+
 func test_name_caps_8() -> void:
 	for p in ["res://data/stats/enemies.csv", "res://data/items/items.csv", "res://data/items/gear.csv", "res://data/magic/spells.csv"]:
 		for id in DataTables.table(p):

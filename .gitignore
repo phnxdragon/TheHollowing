@@ -11,3 +11,7 @@ tools/ci-logs/
 *.p8
 *.cer
 secrets/
+
+# Python caches
+__pycache__/
+*.pyc

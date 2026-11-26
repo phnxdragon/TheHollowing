@@ -103,6 +103,17 @@ func test_checkpoint_restore_only_no_healing() -> void:
 	eq(gs.load_checkpoint().data.party[0].hp, 12)
 	gs.free()
 
+func test_checkpoint_cleared_when_boss_falls() -> void:
+	var gs := _fresh()
+	gs.write_manual("slot_001", _state())
+	gs.write_checkpoint("WARDEN", _state())
+	gs.on_boss_defeated("ORRIN")
+	check(gs.has_checkpoint(), "another boss falling keeps it")
+	gs.on_boss_defeated("WARDEN")
+	check(not gs.has_checkpoint(), "CC-03: cleared when its boss falls")
+	eq(gs.wipe_options(), PackedStringArray(["SYS_WIPE_LOAD_SAVE"]))
+	gs.free()
+
 func test_checkpoint_rules_from_data() -> void:
 	eq(load("res://src/save/game_save.gd").checkpoint_rule("WARDEN"), {"allowed": true, "location": "tamar_well_dusk"})
 	for b in ["MAW", "ECHO", "ORU", "MOUTH", "ORU_P2"]:

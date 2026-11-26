@@ -20,7 +20,7 @@ Status: OPEN (filed, waiting on SL/Brad) or RESOLVED (ruled; ruling cited).
 - **Rec:** iPhone 15/16 class = lead device; iPhone 11 class = 60 fps floor.
 - **Ruling (SL, 2026-11-25; in bible Pass 11 §2):** as recommended; "(the lead)" removed from the min-spec line.
 
-## CC-03 · OPEN · Pass 11 §5 (checkpoint scope after its boss)
+## CC-03 · RESOLVED · Pass 11 §5 (checkpoint scope after its boss)
 - **Problem:** §5 says the checkpoint is "overwritten each time" and "a wipe offers WAKE AT
   CHECKPOINT or LOAD SAVE". It doesn't say whether the checkpoint survives after its boss is
   beaten. If it does, a wipe in a random fight hours later could wake the party before the
@@ -30,23 +30,30 @@ Status: OPEN (filed, waiting on SL/Brad) or RESOLVED (ruled; ruling cited).
   (c) keep it, but offer it only on a wipe in that boss's fight.
 - **Rec:** (b). It's the classic behaviour, avoids surprise rollbacks, and is a one-line change in
   `GameSave.wipe_options()`.
-- **Build impact:** none until M1 battle flow. Default (a) is in place.
+- **Build impact:** none until M1 battle flow.
+- **Ruling (SL, 2026-11-25; JP concurred; going into Pass 11):** (b). The checkpoint is cleared when its
+  boss falls. **Built:** `GameSave.on_boss_defeated()`, with a test.
 
-## CC-04 · OPEN · Pass 7 §1 / Pass 11 §4 (font glyph list)
+## CC-04 · RESOLVED · Pass 7 §1 / Pass 11 §4 (font glyph list)
 - **Problem:** the font is locked as "mixed-case, about 90 glyphs, 8×8 fixed-width" (L632, L3755),
   but no glyph list is locked. The validator's charset check needs one.
-- **Built (provisional):** printable ASCII minus `{`, `}` and `\` (92 glyphs). All 88 Ch 1 boxes pass.
+- **Built:** printable ASCII minus `{`, `}` and `\` (92 glyphs). All 88 Ch 1 boxes pass.
   The `▼` prompt is a UI tile, not a text glyph.
 - **Rec:** the SL locks the glyph list with the pixel-art lead when the font is drawn, and I swap it
   in (`TextFit.FONT_CHARSET`). Non-blocking.
+- **Ruling (SL, 2026-11-25; going into Pass 11):** the 92-glyph ASCII set is the **locked** font set.
+  `FONT_CHARSET` is marked locked. The SL is checking the bible text against it.
 
-## CC-05 · OPEN · Pass 11 §4 (token display-name length)
+## CC-05 · RESOLVED · Pass 11 §4 (token display-name length)
 - **Problem:** the name-length table caps items, spells, companions and enemies at 8 (L3761), but
   says nothing about tokens. The locked text names "TAMAR TOKEN" (11 characters, L765). The TOKENS
   page needs a cap to lay out.
 - **Options:** (a) tokens show their place name only ("TAMAR", ≤ 8) on lists, and the full name in
   boxes; (b) a token-name cap of 12 for lists.
 - **Rec:** (a). It keeps the list column width the same as items. Non-blocking for M1 (one token).
+- **Ruling (SL, 2026-11-25; going into Pass 11):** (a). Token names on lists are capped at 8 like items, and lists
+  show the place name (TAMAR). **Built:** `tokens.csv` `list_name` (TAMAR), cap enforced in
+  `tools/check_text.gd`. Line ref to follow once Pass 11 is updated (source cites CC-05 for now).
 
 ## Ch 1 script 28×3 check (Brad LOCKED 2026-11-25)
 - All 80 Ch 1 + Scene A boxes, the 8 Kesh whispers and 2 UI labels pass: ≤ 28 × 3, ≤ 4 boxes per

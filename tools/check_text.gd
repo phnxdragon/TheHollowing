@@ -4,6 +4,8 @@ extends SceneTree
 
 const NAME_TABLES := ["res://data/stats/enemies.csv", "res://data/items/items.csv",
 	"res://data/items/gear.csv", "res://data/magic/spells.csv"]
+## CC-05: token names on lists are the place name, capped at 8 like items.
+const LIST_NAME_TABLES := {"res://data/magic/tokens.csv": "list_name"}
 
 func _initialize() -> void:
 	var errs := 0
@@ -35,6 +37,12 @@ func _initialize() -> void:
 			var nm: String = r.get("name", r.get("id", ""))
 			if nm.length() > TextFit.NAME_MAX:
 				printerr("TEXT ERROR %s:%d name '%s' over %d (L3761)" % [p, r["_line"], nm, TextFit.NAME_MAX])
+				errs += 1
+	for p in LIST_NAME_TABLES:
+		for r in CsvTable.load_file(p).rows:
+			var ln: String = r[LIST_NAME_TABLES[p]]
+			if ln.length() > TextFit.NAME_MAX:
+				printerr("TEXT ERROR %s:%d list name '%s' over %d (CC-05)" % [p, r["_line"], ln, TextFit.NAME_MAX])
 				errs += 1
 	print("TEXT boxes=%d errors=%d (28x3, <=4/turn, charset, holds, Oru/whisper rules, name caps)" % [n, errs])
 	quit(1 if errs > 0 else 0)
