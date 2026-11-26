@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bbmvx8j32faf5"
+
+[deps]
+
+files=["res://data/art/sprite_sizes.w.translation", "res://data/art/sprite_sizes.h.translation", "res://data/art/sprite_sizes.facings.translation", "res://data/art/sprite_sizes.mirror.translation", "res://data/art/sprite_sizes.walk.translation", "res://data/art/sprite_sizes.status.translation", "res://data/art/sprite_sizes.source.translation"]
+
+source_file="res://data/art/sprite_sizes.csv"
+dest_files=["res://data/art/sprite_sizes.w.translation", "res://data/art/sprite_sizes.h.translation", "res://data/art/sprite_sizes.facings.translation", "res://data/art/sprite_sizes.mirror.translation", "res://data/art/sprite_sizes.walk.translation", "res://data/art/sprite_sizes.status.translation", "res://data/art/sprite_sizes.source.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true
