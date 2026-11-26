@@ -33,6 +33,7 @@ const TABLES := {
 	"res://data/stats/rules.csv": {"key": "id", "required": ["id", "value", "status", "source"]},
 	"res://data/stats/start.csv": {"key": "id", "required": ["id", "value", "status", "source"]},
 	"res://data/stats/xp_curve.csv": {"key": "id", "required": ["id", "value", "status", "source"]},
+	"res://data/text/portraits.csv": {"key": "id", "required": ["id", "speaker_tags", "status", "source"]},
 	"res://data/text/strings_en.csv": {"key": "key", "required": ["key", "scene", "beat", "speaker", "portrait", "border", "input", "mode", "speed", "text", "status", "source"], "text": true, "may_be_blank": ["speaker", "text"]},
 	"res://data/text/whispers_en.csv": {"key": "key", "required": ["key", "region", "phase", "mimic", "text", "status", "source"], "text": true, "whispers": true},
 }
