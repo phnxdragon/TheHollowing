@@ -67,11 +67,18 @@ func _physics_process(_d: float) -> void:
 	match step:
 		"boot":
 			s = boot.get("session")
-			if s != null and s.state == &"naming":
+			if s != null and (s.state == &"naming" or s.state == &"text"):
 				s.rng.seed_with(seed_value, 0x46_50)
 				s.battle_finished.connect(_on_battle)
 				_log("naming start")
+				step = "name_prompt"
+		"name_prompt":
+			if s.state == &"naming":
 				step = "name_menu"
+			elif s.state == &"text":
+				_advance_text()
+			else:
+				_done(false, "expected naming prompt, state=%s" % s.state)
 		"name_menu":
 			_tap_action(&"menu")
 			step = "name_confirm"

@@ -39,7 +39,19 @@ func _physics_process(_d: float) -> void:
 	s = boot.get("session")
 	match step:
 		"boot":
-			if s != null and s.state == &"naming":
+			if s != null and (s.state == &"naming" or s.state == &"text"):
+				step = "prompt"
+		"prompt":
+			if s.state == &"text" and s.text != null and s.text.is_modal():
+				if not _assert_box("naming_prompt"):
+					return
+				step = "prompt_advance"
+			elif s.state == &"naming":
+				step = "name_end"
+		"prompt_advance":
+			if s.state == &"text":
+				_tap_action(&"confirm")
+			elif s.state == &"naming":
 				step = "name_end"
 		"name_end":
 			_tap_action(&"menu")

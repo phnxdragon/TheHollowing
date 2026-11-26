@@ -14,7 +14,17 @@ func _session() -> Array:
 	world.add_child(s)
 	s.audio_on = false
 	s.start(world, null, 7, "")
+	_drain_naming_prompt(s)
 	return [world, s]
+
+func _drain_naming_prompt(s: PlaySession) -> void:
+	var guard := 0
+	while s.state == &"text" and s._naming_prompt and guard < 400:
+		if s.text != null and s.text.model != null:
+			s.text.model.tick({"confirm": true})
+			if not s.text.model.active():
+				s._on_text_done(s.text.model.choices)
+		guard += 1
 
 func _free(world: Node, s: PlaySession) -> void:
 	if s != null and is_instance_valid(s):
@@ -33,6 +43,7 @@ func test_naming_uses_naming_mode_not_text() -> void:
 	world.add_child(s)
 	s.audio_on = false
 	s.start(world, touch, 7, "")
+	_drain_naming_prompt(s)
 	eq(s.state, &"naming")
 	eq(touch.mode, TouchLayer.Mode.NAMING, "naming is not TEXT mode")
 	s._unbind_naming_touch()

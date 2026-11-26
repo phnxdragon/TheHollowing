@@ -38,6 +38,7 @@ var _pending_lose_cell := Vector2i.ZERO
 var _pending_seen_flag := ""
 var _auto_flag := ""
 var _naming_confirming := false
+var _naming_prompt := false  # CH1_NAMING_01 plays before the grid (Pass 7 §7 Ch 1 §1)
 var naming_view: NamingView
 var naming_model: NamingModel
 var party_hp := 0
@@ -106,8 +107,9 @@ func _start_naming() -> void:
 	_raise_text()
 	_bind_naming_touch()
 	_confirm_latch = true
-	_set_state(&"naming")
-	_sync_naming_column()
+	# Pass 7 §7 Ch 1 §1 / bible 455fb3cc: CH1_NAMING_01 shows before the grid.
+	_naming_prompt = true
+	_play_beats(["ch1_naming_1"])
 	var ga := get_node_or_null("/root/GameAudio")
 	if ga and audio_on:
 		ga.music_event("screen:naming")
@@ -442,6 +444,12 @@ func _finish_battle_tutorial() -> void:
 	_set_state(&"battle")
 
 func _on_text_done(choices: Dictionary) -> void:
+	if _naming_prompt:
+		_naming_prompt = false
+		_confirm_latch = true
+		_set_state(&"naming")
+		_sync_naming_column()
+		return
 	if _battle_tutorial:
 		var flag := BattleTutorials.flag_for(_tutorial_kind)
 		if flag != "":

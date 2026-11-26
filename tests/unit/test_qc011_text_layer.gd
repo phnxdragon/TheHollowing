@@ -16,7 +16,18 @@ func _session(world: Node, map_id: String = "") -> PlaySession:
 	world.add_child(s)
 	s.audio_on = false
 	s.start(world, null, 7, map_id)
+	if map_id == "":
+		_drain_naming_prompt(s)
 	return s
+
+func _drain_naming_prompt(s: PlaySession) -> void:
+	var guard := 0
+	while s.state == &"text" and s._naming_prompt and guard < 400:
+		if s.text != null and s.text.model != null:
+			s.text.model.tick({"confirm": true})
+			if not s.text.model.active():
+				s._on_text_done(s.text.model.choices)
+		guard += 1
 
 func _free(world: Node, s: PlaySession) -> void:
 	if s != null and is_instance_valid(s):
