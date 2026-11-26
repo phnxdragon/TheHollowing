@@ -1,4 +1,17 @@
 id,name,price,effect,status,source
 DRAUGHT,DRAUGHT,25,"Heals 60 HP, 1 ally",BIBLE,Pass9 L3299 Pass12 L4046
+BALM,BALM,240,"Heals 300 HP, 1 ally",BIBLE,Pass9 §3 (hint L3300)
+OASIS,OASIS,1500,"Full HP, 1 ally",BIBLE,Pass9 §3 (hint L3301)
 BITTERS,BITTERS,20,Cures poison,BIBLE,Pass9 L3302
+EYEWASH,EYEWASH,30,Cures blind,BIBLE,Pass9 §3 (hint L3303)
+SALTS,SALTS,45,"Cures sleep, paralysis and confusion",BIBLE,Pass9 §3 (hint L3304)
+SAINTWTR,SAINTWTR,120,Cures FOG and other Mist statuses,BIBLE,Pass9 §3 (hint L3305)
+WAKEBELL,WAKEBELL,400,Revives 1 ally at 25% HP,BIBLE,Pass9 §3 (hint L3306)
+NIGHTTEA,NIGHTTEA,900,"Restores 1 charge at each spell level, 1 ally. Never token charge",BIBLE,Pass9 §3 (hint L3307)
+LAMPOIL,LAMPOIL,80,In battle: cures blind for the whole party. In the field: +2 sight tiles in dark rooms and the Mistwalk for 64 steps,BIBLE,Pass9 §3 (hint L3308)
 FIREPOT,FIREPOT,100,80 fire damage to all foes,BIBLE,Pass9 L3309
+FROSTJAR,FROSTJAR,450,220 ice damage to all foes,BIBLE,Pass9 §3 (hint L3310)
+SMOKEPOT,SMOKEPOT,75,Guaranteed escape (not from bosses),BIBLE,Pass9 §3 (hint L3311)
+WARDSALT,WARDSALT,150,No random encounters for 128 steps. No effect on Mist tiles,BIBLE,Pass9 §3 (hint L3312)
+BEDROLL,BEDROLL,60,Field only: party heals 30% HP,BIBLE,Pass9 §3 (hint L3313)
+CAMPKIT,CAMPKIT,600,"Field only, never in dungeons: full HP and spell charges (an inn in a bag). Never token charge",BIBLE,Pass9 §3 (hint L3314)

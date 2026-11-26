@@ -154,7 +154,7 @@ func test_pass11_s6_touch_rulings() -> void:
 	var ys := []
 	for s in ["1", "2", "3", "4"]:
 		eq(DataTables.int_of(P, s, "x"), 208)
-		eq(DataTables.int_of(P, s, "companion_x"), 228)
+		eq(DataTables.int_of(P, s, "companion_x"), 236, "C1: 4 px gap (Pass 11 §6)")
 		ys.append(DataTables.int_of(P, s, "y"))
 	eq(ys, [8, 48, 88, 128])
 	var S := "res://data/art/sprite_sizes.csv"

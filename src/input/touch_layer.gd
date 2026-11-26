@@ -54,7 +54,8 @@ func _relayout() -> void:
 	var pt := _display.pt_scale()
 	var phone := OS.has_feature("mobile")
 	_col = ThumbBarLayout.compute(_thumb_bar(), pt, ThumbBarLayout.PHONE_ROWS,
-		ThumbBarLayout.PHONE_ROWS if phone else 12, GameInput.handedness != &"left")
+		ThumbBarLayout.PHONE_ROWS if phone else 12, GameInput.handedness != &"left",
+		0 if phone else ThumbBarLayout.pc_col_max_pt())
 	column.rows_per_page = _col.rows
 	var db := _dpad_bar()
 	_dpad_size = minf(db.size.x, db.size.y) * 0.8

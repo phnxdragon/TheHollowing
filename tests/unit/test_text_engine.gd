@@ -181,4 +181,4 @@ func test_confirm_glyph() -> void:
 	var b := InputBindings.new()
 	b.map = InputBindings.defaults()
 	eq(b.confirm_glyph(&"gamepad"), "A")
-	eq(b.confirm_glyph(&"keyboard"), "Z")
+	eq(b.confirm_glyph(&"keyboard"), "ENT", "Enter is the first CONFIRM key (ruling)")

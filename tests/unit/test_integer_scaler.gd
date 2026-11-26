@@ -86,3 +86,23 @@ func test_left_handed_column() -> void:
 func test_pc_can_use_more_rows() -> void:
 	var l := _pc(1920, 1080)
 	check(ThumbBarLayout.compute(l.right_bar, 1.0, 5, 12).rows > 5)
+
+## Pass 11 §6 (decisions log 2026-11-26, APPROVED): touchscreen PC column capped at 240 DIP.
+func test_pc_column_capped_at_240_dip() -> void:
+	eq(ThumbBarLayout.pc_col_max_pt(), 240)
+	var l := _pc(1920, 1080)
+	var full := ThumbBarLayout.compute(l.right_bar, 1.0, 5, 12)
+	check(full.rows_px[0].size.x > 240, "uncapped would be a %d px slab" % full.rows_px[0].size.x)
+	for pt in [1.0, 1.5, 2.0]:
+		var t := ThumbBarLayout.compute(l.right_bar, pt, 5, 12, true, ThumbBarLayout.pc_col_max_pt())
+		check(t.rows_px[0].size.x <= int(240 * pt), "row width <= 240 DIP at %s" % pt)
+		eq(t.rows_px[0].position.x - l.game_rect.end.x, int(ceil(8 * pt)), "8 DIP from the image")
+		check(l.right_bar.encloses(t.rows_px[0]) and l.right_bar.encloses(t.footer_px[2]))
+		check(t.fits, "fits at %s" % pt)
+	# left-hand mode: hugs the image on the other side
+	var lt := ThumbBarLayout.compute(l.left_bar, 1.0, 5, 12, false, 240)
+	eq(l.game_rect.position.x - lt.rows_px[0].end.x, 8)
+	eq(lt.rows_px[0].size.x, 240)
+	# phones are never capped: full bar width as before
+	var ph := _phone(2556, 1179, 59, 59, 21)
+	eq(ThumbBarLayout.compute(ph.right_bar, 3.0).rows_px[0].size.x, ph.right_bar.size.x - 24)

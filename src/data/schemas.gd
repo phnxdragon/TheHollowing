@@ -30,6 +30,7 @@ const TABLES := {
 	"res://data/magic/token_list_names.csv": {"key": "id", "required": ["id", "kind", "element", "list_name", "marker_icon", "status", "source"]},
 	"res://data/text/target_names.csv": {"key": "id", "required": ["id", "name", "status", "source"]},
 	"res://data/maps/checkpoints.csv": {"key": "id", "required": ["id", "checkpoint", "location", "topup_pct", "status", "source"]},
+	"res://data/ui/menu_rules.csv": {"key": "id", "required": ["id", "value", "status", "source"]},
 	"res://data/maps/heal_rules.csv": {"key": "id", "required": ["id", "value", "status", "source"]},
 	"res://data/maps/location_order.csv": {"key": "id", "required": ["id", "chapter", "order", "location", "status", "source"]},
 	"res://data/stats/characters.csv": {"key": "id", "required": ["id", "name", "element", "role", "hp_base", "hp_gain", "hp_k", "str_base", "str_rate10", "mag_base", "mag_rate10", "vit_base", "vit_rate10", "agi_base", "agi_rate10", "luck_base", "luck_rate10", "status", "source"]},
