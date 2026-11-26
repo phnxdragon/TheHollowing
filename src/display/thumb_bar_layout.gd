@@ -17,9 +17,19 @@ const MARGIN_PT := 8          # >= 8 pt gap on the image side (in-image rows are
                               # The outer edge is the safe-area edge already, so no margin there.
 const FOOTER_BUTTONS := 3     # PAGE_L, PAGE_R, BACK
 const MIN_TARGET_PT := 44
+const TOUCH := "res://data/ui/touch_rules.csv"
+
+static func row_pt() -> int:
+	return DataTables.int_of(TOUCH, "TOUCH_ROW_PT")
+
+static func gap_pt() -> int:
+	return DataTables.int_of(TOUCH, "TOUCH_GAP_PT")
+
+static func margin_pt() -> int:
+	return DataTables.int_of(TOUCH, "TOUCH_MARGIN_PT")
 
 static func column_height_pt(rows: int) -> int:
-	return rows * ROW_PT + (rows - 1) * GAP_PT + GAP_PT + FOOTER_PT
+	return rows * row_pt() + (rows - 1) * gap_pt() + gap_pt() + FOOTER_PT
 
 ## bar: the side-bar rect in px (from IntegerScaler). pt_px: px per pt (iOS @3x = 3).
 ## rows: PHONE_ROWS on phones; on tablets/PC pass max_rows to use more if they fit.
@@ -36,16 +46,16 @@ static func compute(bar: Rect2i, pt_px: float, rows: int = PHONE_ROWS, max_rows:
 	r.rows = n
 	r.height_pt = column_height_pt(n)
 	var h := int(ceil(r.height_pt * pt_px))
-	var margin := int(ceil(MARGIN_PT * pt_px))
+	var margin := int(ceil(margin_pt() * pt_px))
 	var w := bar.size.x - margin
 	if max_w_pt > 0:
 		w = mini(w, int(floor(max_w_pt * pt_px)))
 	var footer_w := (w - (FOOTER_BUTTONS - 1) * int(ceil(GAP_PT * pt_px))) / FOOTER_BUTTONS
-	r.fits = h <= bar.size.y and w >= int(ceil(ROW_PT * pt_px)) and footer_w >= int(ceil(MIN_TARGET_PT * pt_px))
+	r.fits = h <= bar.size.y and w >= int(ceil(row_pt() * pt_px)) and footer_w >= int(ceil(MIN_TARGET_PT * pt_px))
 	var y := bar.position.y + (bar.size.y - h) / 2
 	var x := bar.position.x + margin if image_on_left else bar.end.x - margin - w
-	var row_h := int(round(ROW_PT * pt_px))
-	var gap := int(round(GAP_PT * pt_px))
+	var row_h := int(round(row_pt() * pt_px))
+	var gap := int(round(gap_pt() * pt_px))
 	for i in n:
 		r.rows_px.append(Rect2i(x, y, w, row_h))
 		y += row_h + gap
