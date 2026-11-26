@@ -22,8 +22,10 @@
 | backdrops/well_cistern/near.png — index-0 keyed cutout (pillars, thin lintel, short chain) | Pass 11 §3 | 256×224 | palettes/kesh/cistern | CLEARED (rev 4) |
 | backdrops/tamar_well_dusk/far.png — NEW, opaque: dusk sky bands, adobe row with lamplit windows, palms, the well with the Tuning Bell on its frame, mauve sand plaza | L711 Scene A; L4169 (Warden fought at the well); SL QA 2026-11-26 | 256×224 | palettes/kesh/tamar_well_dusk (11 reused from tamar_town + 4 new; min luma 65 vs Warden bronze 1 = 31) | CLEARED (rev 4c far.png; near + palette rev 4) |
 | backdrops/tamar_well_dusk/near.png — NEW, index-0 cutout (palm left, adobe corner right) | Pass 11 §3 | 256×224 | palettes/kesh/tamar_well_dusk | CLEARED (rev 4c far.png; near + palette rev 4) |
+| backdrops/caravan_road/far.png — M1-32 fight-1 / ROAD_TUTORIAL backdrop, **rev c, M1 final**. Far layer (opaque). Rev b layout passed 10:34 PT; rev c (10:41 PT) replaces the random sky speckle with banded Bayer dither. Pale noon sky and a flat dune line. 2-layer parallax. No Mist. Shares palettes/kesh/tamar_town (0 new Kesh colours). | Pass 11 §3; SL 10:18 / 10:34 / 10:41 PT (bible md5 30b44957) | 256×224 | palettes/kesh/tamar_town (shared, 15 + transparent) | CLEARED (rev c, M1 final) |
+| backdrops/caravan_road/near.png — near layer, index-0 keyed cutout, **rev c, M1 final**. Packed noon road with one wagon wheel and sacks in the clear strip x 160–203. Rev c cuts the ground speckle by about half, especially in the enemy area, so a sand-toned DUNERAT still reads. Layers, size, palette and prop placement are unchanged from the rev b layout pass. Enemy area has 0 prop pixels. | Pass 11 §3; SL QA 2026-11-26 10:41 PT (bible md5 30b44957) | 256×224 | palettes/kesh/tamar_town (shared) | CLEARED (rev c, M1 final) |
 
-Kesh tile-palette count (unique colours): tamar_town 15 + cistern 15 + tamar_well_dusk 4 new = 34 / 48 (sprite palettes and the Mist ramp excluded per SL ruling). The M1-32 caravan road tiles reuse palettes/kesh/tamar_town, so they add 0 new region colours.
+Kesh tile-palette count (unique colours): tamar_town 15 + cistern 15 + tamar_well_dusk 4 new = 34 / 48 (sprite palettes and the Mist ramp excluded per SL ruling). The M1-32 caravan road tiles and the caravan_road battle backdrop both reuse palettes/kesh/tamar_town, so they add 0 new region colours.
 
 Both backdrop layers are assumed to draw behind all sprites (SNES BG order); the near layer never covers party, companion or enemy sprites.
 
@@ -73,6 +75,7 @@ Both backdrop layers are assumed to draw behind all sprites (SNES BG order); the
 
 - 2026-11-26 10:34 PST: Caravan road tiles and objects imported after SL art QA PASS (bible 2c3748c7, 10:34 PT): tiles/caravan/caravan_road{,_objects}.{png,metatiles.json}. Reuses palettes/kesh/tamar_town (0 new Kesh colours). md5 caravan_road.png 104cbf5c5821397007d08ad1cc6303ec, caravan_road.metatiles.json 5c0d051533bdc624d22f34be9f249e0f, caravan_road_objects.png 565fb41207916e48686c8d73962c44ac, caravan_road_objects.metatiles.json 92d8c17b57e13e92be439f61ddeb5cb0. Replaces gray-box tiles on caravan_road; wagons are 2×2 (tops y 4, bottoms y 5); rock_a at [37,5] closes the shoulder bypass. Hash-locked.
 
+- 2026-11-26 10:41 PST: Caravan road battle backdrop imported as **rev c, M1 final** after SL QA PASS (bible 30b44957, 10:41 PT): backdrops/caravan_road/{far,near}.png. Rev b was not committed (handoff assets had already moved to rev c; rev b remains in art-src/caravan_road_backdrop_rev_b/). far.md5 702a230b2bb370a07205baa01d7b6035 (sha256 1780b16d…), near.md5 23ec326d65230a0a9417fd68efd2da78 (sha256 4605bc79…). Same layers, size and tamar_town palette as rev b. Hooked via battle_backdrops.csv map id caravan_road (ROAD_TUTORIAL and all road formations). Hash-locked.
 
 ## Import hashes (md5, paths from the repo root)
 ```md5
@@ -80,6 +83,8 @@ Both backdrop layers are assumed to draw behind all sprites (SNES BG order); the
 b6a718d8aef05a5385def4fdce80e495  assets/art/backdrops/tamar_well_dusk/near.png
 021acb22d9a4369d95c669e854f0e543  assets/art/backdrops/well_cistern/far.png
 d525aa021da566f1aefb9dbd15eb31bc  assets/art/backdrops/well_cistern/near.png
+702a230b2bb370a07205baa01d7b6035  assets/art/backdrops/caravan_road/far.png
+23ec326d65230a0a9417fd68efd2da78  assets/art/backdrops/caravan_road/near.png
 4beb9789afe6b821adc577d83da1e8a8  assets/art/palettes/kesh/cistern.gpl
 083f1f0a9cb4dc5ae7110c0f93f86d1a  assets/art/palettes/kesh/cistern.hex
 5c7b5f860a6fc13a01baed83ebd2bc4e  assets/art/palettes/kesh/tamar_town.gpl
