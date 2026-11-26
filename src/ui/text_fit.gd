@@ -4,7 +4,7 @@
 ##  - one row = one box; lines split on "\n" (literal backslash-n in CSV); <= 3 lines;
 ##    each line <= 28 display chars ({HERO} = 5, {CONFIRM} = 3, L1070)
 ##  - wrap: no empty line inside a box, no leading/trailing/double spaces, no tabs
-##  - font charset: the locked 92-glyph 8x8 set (FONT_CHARSET, CC-04)
+##  - font charset: the locked 93-glyph 8x8 set (FONT_CHARSET, CC-04)
 ##  - holds: mode=hold has no text, no speaker, no portrait (never skippable: engine)
 ##  - <= 4 boxes per speaker turn inside a beat; a touch/press pair counts as one box
 ##    (only one of the pair shows, L1071); a choice box ends the turn; holds don't count
@@ -27,9 +27,9 @@ const COMBO_LINE_MAX := 16
 const MAX_BOXES_PER_TURN := 4
 const ORU_REVEAL_CHAPTER := 9
 const TOKENS := {"{HERO}": 5, "{CONFIRM}": 3}
-## LOCKED font set (CC-04, SL ruling 2026-11-25): printable ASCII minus the token braces
-## and backslash, 92 glyphs.
-const FONT_CHARSET := " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz|~"
+## LOCKED font set (CC-04, SL 2026-11-25, Pass 11): printable ASCII minus the token braces
+## and backslash (92) plus the em dash U+2014 (used for interruptions in Ch 2+) = 93 glyphs.
+const FONT_CHARSET := " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz|~\u2014"
 
 static func display_len(s: String) -> int:
 	var n := s.length()
