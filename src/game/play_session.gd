@@ -44,6 +44,10 @@ var naming_view: NamingView
 var naming_model: NamingModel
 var party_hp := 0
 var party_max_hp := 0
+var party_xp := 0
+var party_level := 0
+var level_up_message := ""
+var _xp_awarded := false
 var mp_charges: Array = []     # per spell level, refilled on a fight-1 soft loss
 var pre_fight_sample := -1     # test hook: M01 sample saved before fight 1
 var resumed_sample := -1       # test hook: sample M01 was resumed at
@@ -84,6 +88,9 @@ func _raise_text() -> void:
 
 func _init_party() -> void:
 	var lv := BattleModel.r("WARDEN_PARTY_LEVEL")
+	party_level = lv
+	party_xp = PartyStats.starting_xp()
+	level_up_message = ""
 	party_max_hp = PartyStats.stat("EDRIC", lv, "hp")
 	party_hp = party_max_hp
 	mp_charges = []
@@ -92,6 +99,7 @@ func _init_party() -> void:
 	while table.has("SL%d" % sl):
 		mp_charges.append(PartyStats.charges(lv, sl))
 		sl += 1
+	_sync_party_save()
 
 func _refill_party() -> void:
 	party_hp = party_max_hp
@@ -506,6 +514,7 @@ func _on_text_done(choices: Dictionary) -> void:
 
 func _battle(formation: String) -> void:
 	last_result = BattleModel.Result.NONE
+	_xp_awarded = false
 	battle_model = BattleModel.new(formation, rng)
 	battle_model.mp_charges = mp_charges
 	if party_hp > 0:
@@ -608,8 +617,40 @@ func _drop_road_tutorials() -> void:
 	if party_hp >= 0 and battle_model != null:
 		party_hp = int(battle_model.party.hp)
 
+func award_xp(n: int) -> void:
+	# Earned, shown (victory box) and stored. M1 does not level (SG-12 / L4423).
+	party_xp += n
+	level_up_message = ""
+	if PartyStats.m1_level_up():
+		var want := PartyStats.level_for_total(party_xp)
+		if want > party_level:
+			level_up_message = "Lv %d" % want
+			party_level = want
+			party_max_hp = PartyStats.stat("EDRIC", party_level, "hp")
+	_sync_party_save()
+
+func _sync_party_save() -> void:
+	var loop := Engine.get_main_loop()
+	if loop == null:
+		return
+	var gs: Node = loop.root.get_node_or_null("/root/GameSave")
+	if gs == null:
+		return
+	if gs.live.is_empty():
+		gs.live = SaveState.empty()
+	gs.live["party"] = [{
+		"id": "EDRIC",
+		"level": party_level,
+		"xp": party_xp,
+		"hp": party_hp,
+		"mp_charges": mp_charges.duplicate(),
+	}]
+
 func _on_battle_done(result: int) -> void:
 	last_result = result
+	if result == BattleModel.Result.WIN and battle_model != null and not _xp_awarded:
+		_xp_awarded = true
+		award_xp(battle_model.formation_xp())
 	_drop_road_tutorials()
 	if result == BattleModel.Result.LOSE and battle_model != null and String(battle_model.formation) == "ROAD_TUTORIAL":
 		# Soft loss: no game-over screen, no M41. Fade + resume is in _tick_soft_loss_fade.
