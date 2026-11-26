@@ -8,6 +8,7 @@
 extends Node
 
 signal pointer_select(index: int)
+signal pointer_image(pos: Vector2i)
 signal input_kind_changed(kind: StringName)
 
 const ACTIONS := InputBindings.ACTIONS
@@ -119,6 +120,9 @@ func inject_tap(action: StringName) -> void:
 
 func select(index: int) -> void:
 	pointer_select.emit(index)
+
+func image_tap(pos: Vector2i) -> void:
+	pointer_image.emit(pos)
 
 ## {CONFIRM} text for press-tutorial boxes (Pass 7 §7: the platform's confirm glyph, <= 3 chars).
 func confirm_glyph() -> String:
