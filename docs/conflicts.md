@@ -102,44 +102,52 @@ Status: OPEN (filed, waiting on SL/Brad) or RESOLVED (ruled; ruling cited).
    at the start of each logic tick.
 4. 30 fps battery saver (Pass 11 §2): render 30, logic stays 60 Hz (2 ticks/frame). Assumed; SL to confirm.
 
-## First playable (M1-11 / M1-17 placeholder) — PLACEHOLDERs and rulings (updated 2026-11-26, bible c93d4495)
+## First playable (M1-11 / M1-17 placeholder) — PLACEHOLDERs and rulings (updated 2026-11-26, bible b3792d37)
 Items 1–8 below were RULED by the SL (decisions log L4362, pacing amendment L4363) and are now data + tests
 (`data/battle/battle_rules.csv`, `battle_messages.csv`, `formation_slots.csv`; `tests/unit/test_battle_rulings.gd`).
 Still PLACEHOLDER (source `none` unless noted): walk speed `WALK_FRAMES_PER_METATILE` 16; field sprite foot offset 8;
-TAMAR_DEV map (layout, collision, NPC WELL_GIRL position, DEV_WARDEN trigger tile); DEV_START_DRAUGHTS 2;
+`NPC_WALK_TICKS_PER_FRAME` 16 (L4364 (e); Edric stays 8); TAMAR_DEV map (layout, collision, NPC positions, DEV_WARDEN
+trigger tile); townswoman / child / girl / Tally guard sheets (townswoman in SL review, not imported); DEV_START_DRAUGHTS 2;
 ACTION_SHOW_FRAMES 30 (now per message box); BACKDROP_GRAY_VALUE 128; `JINGLE_FADE_OUT_MS` 500 (SL value, marked
-PLACEHOLDER in L4363); Warden tell/attack/hit ticks 6/16/12 and battle Edric non-idle ticks; M40 PostReveal flag
+PLACEHOLDER in L4363/L4364 (b)); `BATTLE_MUSIC_FADE_OUT_MS` 250 (G-03); battle message box (8,8,144,32) (G-04, UI/UX confirmed);
+Warden tell/attack/hit ticks 6/16/12 and battle Edric non-idle ticks; M40 PostReveal flag
 `story:reveal_seen`; mist-tile flag `battle:on_mist_tile`; M20->M43 cut flag `cistern_last_room_bell`; M43
 `tile_gray_sync` (music_rules.csv `M43_TILE_GRAY_SYNC`, until the tile system ships); amb_wind_gone fades 1.0 s / gain
 0.0 dB (in its .sfx.json, read at runtime).
 1. Crit — RULED (L4362 (1)): permille 50 + Luck + 10 × gear crit%, rand(0..999), ⌊dmg × 3 ÷ 2⌋ at step 3. Lv 3 Edric 57.
    Gear crit% is read from the gear `effect` text ("Crit +10%"); no M1 gear has one.
-2. Messages — RULED (L4362 (2)). Open (UI/UX): the box sits in the top window (BoxLayout.BOX_TOP) one log entry at a
-   time; ITEM shows the item's data name on line 2 (EDRIC / DRAUGHT) since the ruling names no ITEM word; a heal pops
-   its number only (no "+").
+2. Messages — RULED (L4362 (2), G-01 at L4365): actor / command (EDRIC / ATTACK, EDRIC / DRAUGHT, WARDEN / TOLL);
+   a heal pops its number like damage (no "+"). DRAUGHT is in battle_messages.csv (CMD_ITEM).
+   G-04 / QC-003 (L4365, UI/UX confirmed): the battle message box is (8,8,144,32) PLACEHOLDER in
+   battle_rules.csv, never covering a party sprite (x ≥ 208) or a pop; enemy slots start at y ≥ 48.
+   `BattleView.layout_errors()` is a CI data check.
 3. Loss — RULED (L4362 (3)): M41, then WAKE AT CHECKPOINT / LOAD SAVE (strings SYS_WIPE_*).
    **M1 BUG (open):** neither option is wired; both return to the field (allowed for the first playable only).
-4. Result pacing — RULED (L4362 (4) amended by L4363): victory input after `VICTORY_INPUT_AFTER_MS` 3000; game over
-   options + input (CONFIRM or a tap anywhere) after `GAME_OVER_INPUT_AFTER_MS` 4000 (M41's first bar line); on advance
-   the jingle fades over `JINGLE_FADE_OUT_MS` 500 (PLACEHOLDER), then the field and its cue start.
-   Confirmed by L4364 (a)(b): victory gate 3.0 s from the cue start (M40's music ends at sample 144,000; the rest to
-   194,157 is release/echo), both jingles fade 0.5 s on advance.
-   Victory's 3.0 s is a fixed gate, not the cue end (SL, bible c93d4495): no mismatch with M40's 4.045 s file; an
-   advance after 3.0 s fades the rest of M40 over 0.5 s.
-   Open (UI/UX): victory is two boxes (VICTORY, then 135 XP / 90 GELD); the first CONFIRM after the gate shows the
-   second, the next advances.
+4. Result pacing — RULED (L4362 (4) amended by L4363, L4364 (a)(b), G-02/G-03 at L4365): victory input after
+   `VICTORY_INPUT_AFTER_MS` 3000 from the M40 cue start (tap-anywhere or CONFIRM). Game over options + input after
+   `GAME_OVER_INPUT_AFTER_MS` 4000 (M41's first bar line): no tap-anywhere; WAKE AT CHECKPOINT and LOAD SAVE are
+   side-bar rows 1 and 2 (188.33×56 pt on iPhone 15, same as battle command rows, 8 pt gap; TOUCH_ROW_PT / TOUCH_GAP_PT
+   in data). Tap on the highlighted row confirms, tap on the other row moves the highlight, taps elsewhere do nothing.
+   Both rows are inactive until the gate. G-03: as the last combatant falls, battle music fades over
+   `BATTLE_MUSIC_FADE_OUT_MS` 250 (PLACEHOLDER), then M40/M41 starts; Hush stays the only hard cut. On advance the
+   jingle fades over `JINGLE_FADE_OUT_MS` 500 (PLACEHOLDER), then the field and its cue start.
+   Victory is two boxes (VICTORY, then 135 XP / 90 GELD); the first CONFIRM after the gate shows the second, the next
+   advances.
 5. Warden pattern — RULED (L4362 (5)): glow is the whole action on rounds 3/6/9; it acts last the next round; Edric
    damage that round = THE TOLL BREAKS. and no Warden turn; else TOLL (no hit roll, 0 damage, sleep 100%, 2 rounds,
    a hit wakes).
 6. Enemy crits / physical element — RULED (L4362 (6)): none / non-elemental.
-7. Enemy placement — RULED (L4362 (7), L4363): Warden (48,64), tap target its 64×64 frame (formation_slots.csv).
+7. Enemy placement — RULED (L4362 (7), L4363, QC-002 UI/UX): Warden (48,64), tap target its 64×64 frame with no
+   padding (formation_slots.csv). The hit rect is live only during the enemy target step: tap on the highlighted
+   target = CONFIRM, tap on an unhighlighted target moves the highlight, taps outside the target step are ignored.
    **Gap (SL/UI-UX):** slot positions for the 13 regular formations (ROAD_*, CIST1_*, CIST2_*); no rows yet, a
    formation without rows errors loudly. Not needed for the first playable.
-8. NPC sprites — RULED (L4362 (8), L4363, L4364): 16×24, own 16-color palette; Townsman first (replaces the WELL_GIRL
-   gray box). L4364 (c) records the Townsman base as PASS, but the Code Lead's instruction (04:12) is to keep it in
-   REVIEW and not import it: **not imported; needs the import go-ahead.** NPC walk 16 ticks/frame is PLACEHOLDER (L4364 (e)).
-   Sprite palette cap: `tools/check_data.gd` fails any map over 8 unique sprite palettes incl. Edric (`data/maps/map_rules.csv`,
-   NPC `palette` key in map JSON; L4364 (d)).
+8. NPC sprites — RULED (L4362 (8), L4363, L4364): 16×24, own 16-color palette. Townsman imported (CLEARED, L4364 (c)),
+   with the 3 approved swaps (old-man indigo included), hash-locked. TAMAR_DEV is the Tamar day street: Edric + 3
+   townsman swaps + townswoman + child + girl + Tally guard = 8 palettes; no pilgrim and no Tally hand. Townswoman
+   is in SL review and is not imported; her slot (and child, girl, Tally guard) stay PLACEHOLDER gray boxes.
+   NPC walk 16 ticks/frame is PLACEHOLDER in `field_rules.csv` (L4364 (e)); Edric stays 8. Sprite palette cap:
+   `tools/check_data.gd` fails any map over 8 unique sprite palettes incl. Edric.
 
 ## M1-22 music batch 2 (2026-11-26) — gaps
 - M20 rev 2b: imported from the handoff `M20/` root as PLACEHOLDER (status REVIEW, no hash-lock); L4347 says the
