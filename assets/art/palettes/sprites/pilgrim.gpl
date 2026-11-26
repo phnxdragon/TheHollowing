@@ -1,0 +1,20 @@
+GIMP Palette
+Name: Pilgrim gray default (PROPOSAL, bible 5f596d65)
+Columns: 16
+#
+  0   0   0	transparent
+ 32  16  16	outline
+152  88  64	skin shadow
+208 144 104	skin
+240 192 152	skin light
+ 40  24  16	hair dark
+ 80  56  40	hair
+ 56  56  64	robe dark
+ 88  88  96	robe
+120 120 128	robe light
+ 96  80  64	cord belt
+ 40  40  48	hem / lower robe
+ 40  32  32	shoes
+ 80  64  48	satchel
+120  96  72	satchel light
+ 64  48  40	hair/hood seam
