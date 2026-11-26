@@ -130,7 +130,7 @@ def draw_panel(D, p, ox, oy, disp_w=852):
         x, y, w, h = P(t.px)
         meta = (f'data-target="{t.id}" data-kind="{t.kind}" data-state="{t.state}" data-min="{t.min_pt}" data-px="{csv(t.px)}"'
                 + (f' data-game="{csv(t.game)}"' if t.game else "") + (f' data-sprite="{csv(t.sprite)}"' if t.sprite else "")
-                + (f' data-text="{E(t.text)}" data-font-n="{t.font_n}"' if t.text else ""))
+                + (f' data-text="{E(t.text)}" data-font-n="{t.font_n}" data-glyph-px="{csv(t.glyph_px)}" data-font-src="{M.FONT_SHEET}" data-font-filter="{M.FONT_FILTER}"' if t.text else ""))
         if t.kind == "advance":
             D.add(f'<rect {meta} x="{fm(x)}" y="{fm(y)}" width="{fm(w)}" height="{fm(h)}" fill="{C["hi"]}" fill-opacity="0.07" '
                   f'stroke="{C["hi"]}" stroke-width="{fm(1.2*u)}" stroke-dasharray="8 4"/>')
@@ -149,8 +149,8 @@ def draw_panel(D, p, ox, oy, disp_w=852):
             big = t.min_pt >= 56
             if big and t.text:
                 n = t.font_n; gh = M.FONT_PX * n / S; tw = len(t.text) * M.FONT_PX * n / S
-                tx0 = x + M.ROW_TEXT_PAD_PT
-                D.add(f'<text x="{fm(tx0)}" y="{fm(y + h/2 + gh*0.4)}" font-family="DejaVu Sans Mono, monospace" font-size="{fm(gh)}" '
+                gx, gy = t.glyph_px; tx0 = x + (gx - t.px[0]) / S; ty0 = y + (gy - t.px[1]) / S
+                D.add(f'<text x="{fm(tx0)}" y="{fm(ty0 + gh*0.9)}" font-family="DejaVu Sans Mono, monospace" font-size="{fm(gh)}" '
                       f'fill="#fff" textLength="{fm(tw)}" lengthAdjust="spacingAndGlyphs" xml:space="preserve">{E(t.text)}</text>')
                 D.text(x + w - 4 * u, y + 9 * u, f"{fm(w)}×{fm(h)} pt · 8×8 font ×{n} ({fm(gh)} pt glyph)", 5 * u, "#e6eeff", "end")
                 tag = {"disabled": "greyed", "inert": "inert: box up", "highlighted": "▶ highlighted"}.get(t.state, "")

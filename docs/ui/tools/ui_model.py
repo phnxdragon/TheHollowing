@@ -123,6 +123,16 @@ def spell_text(name, cur, mx):
 def item_text(name, n):
     assert len(name) <= 8 and 0 <= n <= 99
     return f"{name:<8}:{n:>2}"
+# F1 (LOCKED, decisions log; Pass 11 §6): side-bar font scale is independent of the image scale, a whole
+# number, an integer multiple of the one x1 font sheet, nearest-neighbour, no hi-res redraw, glyph edges on
+# whole device pixels.
+FONT_SHEET = "menu8x8@1x"; FONT_FILTER = "nearest"
+def glyph_origin(row_px, s, n):
+    """Top-left of the first glyph cell in device px: 8 pt in from the row's left edge, vertically centred,
+    floored to a whole device pixel (all later glyph edges are origin + i*8n, so also whole)."""
+    x = row_px[0] + ROW_TEXT_PAD_PT * s
+    y = row_px[1] + (row_px[3] - FONT_PX * n) // 2
+    return (int(x), int(y))
 def font_scale(row_px, s, nchars):
     """Largest integer scale n of the 8x8 font so nchars fit the row with 8 pt padding each side
     (and the glyph height fits the row). Native side-bar text, independent of the image scale."""
@@ -150,6 +160,7 @@ class Target:
     flag: str = ""           # A-03 review: fallback flag shown on the row
     text: str = ""           # C2 row string in the 8x8 font (lists)
     font_n: int = 0          # integer font scale used in the side bar
+    glyph_px: tuple = ()     # F1: first glyph cell origin, whole device px
 
 
 @dataclass
@@ -196,6 +207,7 @@ def build_panel(p: Panel, rows_spec, foot_state=("disabled", "disabled", "enable
         if tid.startswith(("spl_", "itm_")):
             t.text = sub
             t.font_n = font_scale(t.px, p.device.s, len(sub))
+            t.glyph_px = glyph_origin(t.px, p.device.s, t.font_n)
         p.targets.append(t)
     for (tid, lab, act), st, r in zip([("foot_page_l", "PAGE_L", "PAGE_L"), ("foot_page_r", "PAGE_R", "PAGE_R"),
                                        ("foot_back", "BACK", "CANCEL")], foot_state, col["footer"]):
@@ -406,3 +418,23 @@ def screens():
                           crumb=["REVIEW round"]), review, foot_state=("disabled", "disabled", "enabled")),
     ]
     return out
+
+
+# Input map (LOCKED: Pass 11 §6 button table + physical mapping P1; decisions log batch-2 rulings, K1/P1/F1).
+# PAD_SNES = the Pass 11 §6 table letters, which are SNES *positions* (A right, B bottom, X top, Y left).
+# PAD_GODOT = Godot 4 JoyButton indices (positional SDL: A bottom, B right, X left, Y top) for the default
+# (Xbox / PlayStation / Deck) layout. Nintendo-layout pads and the Options toggle swap CONFIRM/CANCEL only.
+INPUT_MAP = {
+    "UP":      {"keys": ["Up", "W"], "pad_snes": "D-pad up", "pad_godot": "JOY_BUTTON_DPAD_UP"},
+    "DOWN":    {"keys": ["Down", "S"], "pad_snes": "D-pad down", "pad_godot": "JOY_BUTTON_DPAD_DOWN"},
+    "LEFT":    {"keys": ["Left", "A"], "pad_snes": "D-pad left", "pad_godot": "JOY_BUTTON_DPAD_LEFT"},
+    "RIGHT":   {"keys": ["Right", "D"], "pad_snes": "D-pad right", "pad_godot": "JOY_BUTTON_DPAD_RIGHT"},
+    "CONFIRM": {"keys": ["Enter", "Z"], "pad_snes": "A", "pad_godot": "JOY_BUTTON_A", "nintendo_godot": "JOY_BUTTON_B"},
+    "CANCEL":  {"keys": ["Escape", "X"], "pad_snes": "B", "pad_godot": "JOY_BUTTON_B", "nintendo_godot": "JOY_BUTTON_A"},
+    "MENU":    {"keys": ["C"], "pad_snes": "X", "pad_godot": "JOY_BUTTON_Y"},
+    "PAGE_L":  {"keys": ["Q"], "pad_snes": "L", "pad_godot": "JOY_BUTTON_LEFT_SHOULDER"},
+    "PAGE_R":  {"keys": ["E"], "pad_snes": "R", "pad_godot": "JOY_BUTTON_RIGHT_SHOULDER"},
+    "PAUSE":   {"keys": ["P", "Escape (field, nothing open)"], "pad_snes": "Start", "pad_godot": "JOY_BUTTON_START"},
+    "REPEAT":  {"keys": ["R"], "pad_snes": "Y", "pad_godot": "JOY_BUTTON_X"},
+    "SPEED":   {"keys": ["Tab"], "pad_snes": "Select", "pad_godot": "JOY_BUTTON_BACK"},
+}

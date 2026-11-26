@@ -25,13 +25,47 @@ import re as _re
 SPELL_RE = _re.compile(r"^[A-Z{}]{1,8} {0,7} [0-9]/[0-9]$")    # C2: name padded to 8, space, cur/max
 ITEM_RE = _re.compile(r"^[A-Z{}]{1,8} {0,7}:[ 0-9][0-9]$")    # C2: name padded to 8, ':', count right-aligned 2
 FONT_PX, TEXT_PAD_PT = 8, 8
+EXPECT_FONT_N = {"iphone15": 5, "iphone16pro": 4, "iphone11": 3, "win1080": 2}   # F1, decisions log
 FIELD_ONLY = {"BEDROLL", "CAMPKIT"}                            # C3: greyed in battle, tap does nothing
 SVGNS = "{http://www.w3.org/2000/svg}"
 
 here = os.path.dirname(os.path.abspath(__file__))
 args = [a for a in sys.argv[1:] if not a.startswith("-")]
 quiet = "-q" in sys.argv
-files = args or sorted(glob.glob(os.path.join(here, "..", "layouts", "*.svg")) + glob.glob(os.path.join(here, "..", "screens", "*.svg")))
+files = args or sorted(glob.glob(os.path.join(here, "..", "layouts", "*.svg")) + glob.glob(os.path.join(here, "..", "screens", "*.svg"))) + [os.path.join(here, "..", "spec", "input-map.json")]
+
+# LOCKED input map (Pass 11 §6 table + P1 physical mapping; decisions log batch-2, K1/P1). Independent of ui_model.
+EXPECT_KEYS = {"UP": {"Up", "W"}, "DOWN": {"Down", "S"}, "LEFT": {"Left", "A"}, "RIGHT": {"Right", "D"},
+               "CONFIRM": {"Enter", "Z"}, "CANCEL": {"Escape", "X"}, "MENU": {"C"}, "PAGE_L": {"Q"}, "PAGE_R": {"E"},
+               "PAUSE": {"P", "Escape (field, nothing open)"}, "REPEAT": {"R"}, "SPEED": {"Tab"}}
+EXPECT_SNES = {"CONFIRM": "A", "CANCEL": "B", "MENU": "X", "REPEAT": "Y", "PAGE_L": "L", "PAGE_R": "R", "PAUSE": "Start", "SPEED": "Select"}
+EXPECT_GODOT = {"CONFIRM": "JOY_BUTTON_A", "CANCEL": "JOY_BUTTON_B", "MENU": "JOY_BUTTON_Y", "REPEAT": "JOY_BUTTON_X",
+                "PAGE_L": "JOY_BUTTON_LEFT_SHOULDER", "PAGE_R": "JOY_BUTTON_RIGHT_SHOULDER", "PAUSE": "JOY_BUTTON_START", "SPEED": "JOY_BUTTON_BACK"}
+def check_input_map(fn):
+    import json
+    P = f"[{os.path.basename(fn)}]"
+    m = json.load(open(fn))["actions"]
+    ok(set(m) == set(EXPECT_KEYS), f"{P} abstract actions = Pass 11 §6 set")
+    for a, keys in EXPECT_KEYS.items():
+        got = set(m.get(a, {}).get("keys", []))
+        ok(got == keys, f"{P} {a} keys {sorted(got)} = {sorted(keys)}")
+    for a, b in EXPECT_SNES.items():
+        ok(m.get(a, {}).get("pad_snes") == b, f"{P} {a} SNES position {m.get(a, {}).get('pad_snes')} = {b}")
+    for a, b in EXPECT_GODOT.items():
+        ok(m.get(a, {}).get("pad_godot") == b, f"{P} {a} Godot index {m.get(a, {}).get('pad_godot')} = {b}")
+    ok(m["CONFIRM"].get("nintendo_godot") == "JOY_BUTTON_B" and m["CANCEL"].get("nintendo_godot") == "JOY_BUTTON_A"
+       and all("nintendo_godot" not in v for k, v in m.items() if k not in ("CONFIRM", "CANCEL")),
+       f"{P} Nintendo layout swaps CONFIRM/CANCEL only")
+    seen = {}
+    for a, v in m.items():
+        for k in v.get("keys", []):
+            if k.startswith("Escape"): k = "Escape"
+            seen.setdefault(k, set()).add(a)
+    dup = {k: sorted(v) for k, v in seen.items() if len(v) > 1 and v != {"CANCEL", "PAUSE"}}
+    ok(not dup, f"{P} no key bound to two actions (Esc CANCEL/PAUSE split is context-ruled) {dup}")
+    pads = {}
+    for a, v in m.items(): pads.setdefault(v.get("pad_godot"), set()).add(a)
+    ok(all(len(v) == 1 for v in pads.values()), f"{P} no pad button bound to two actions")
 fails = passes = warns = 0
 
 
@@ -96,7 +130,7 @@ def check_panel(fn, g):
     T_ = []
     for el in g.iter():
         if el.get("data-target"):
-            T_.append(dict(text=el.get("data-text"), fn=int(el.get("data-font-n") or 0), id=el.get("data-target"), kind=el.get("data-kind"), st=el.get("data-state"), mn=int(el.get("data-min")),
+            T_.append(dict(text=el.get("data-text"), fn=float(el.get("data-font-n") or 0), gpx=el.get("data-glyph-px"), fsrc=el.get("data-font-src"), ffil=el.get("data-font-filter"), id=el.get("data-target"), kind=el.get("data-kind"), st=el.get("data-state"), mn=int(el.get("data-min")),
                            r=R(el.get("data-px")), game=R(el.get("data-game")) if el.get("data-game") else None,
                            spr=R(el.get("data-sprite")) if el.get("data-sprite") else None))
     ids = [t["id"] for t in T_]
@@ -187,6 +221,19 @@ def check_panel(fn, g):
                     ok(t["st"] == "disabled", f"{P} {t['id']} field-only {tx.split(':')[0].strip()} greyed in battle (C3)")
                 ok(bool(ITEM_RE.match(tx)) and len(tx) == 11 and 0 <= int(tx[9:]) <= 99, f"{P} {t['id']} C2 item row {tx!r} (count <= 99)")
             n = t["fn"]; pad = TEXT_PAD_PT * S
+            # F1 (LOCKED): whole-number scale of the one x1 sheet, nearest-neighbour, glyph edges on whole device px
+            ok(n == int(n) and n >= 1, f"{P} {t['id']} F1 font scale x{n:g} is a whole number")
+            want = EXPECT_FONT_N.get(g.get("data-device"))
+            if want: ok(n == want, f"{P} {t['id']} F1 font scale x{n:g} = x{want} for {g.get('data-device')}")
+            ok(t["fsrc"] == "menu8x8@1x" and t["ffil"] == "nearest", f"{P} {t['id']} F1 font from the x1 sheet, nearest ({t['fsrc']}, {t['ffil']})")
+            gp = [float(v) for v in (t["gpx"] or "nan,nan").split(",")]
+            whole = all(v == int(v) for v in gp if v == v) and all(v == v for v in gp)
+            ok(whole and abs(n * FONT_PX - round(n * FONT_PX)) < 1e-9, f"{P} {t['id']} F1 glyph origin {t['gpx']} on whole device px (@{S}x), cell {n*FONT_PX:g} px")
+            if whole:
+                r = t["r"]; g_in = (gp[0] >= r[0] + pad and gp[1] >= r[1] and gp[0] + len(tx) * FONT_PX * n <= r[0] + r[2] - pad
+                                      and gp[1] + FONT_PX * n <= r[1] + r[3])
+                ok(g_in, f"{P} {t['id']} glyph run inside the row with 8 pt padding")
+            n = int(n) if n == int(n) else n
             fits_w = len(tx) * FONT_PX * n <= t["r"][2] - 2 * pad; fits_h = FONT_PX * n <= t["r"][3] - 2 * pad
             larger = (len(tx) * FONT_PX * (n + 1) <= t["r"][2] - 2 * pad) and (FONT_PX * (n + 1) <= t["r"][3] - 2 * pad)
             ok(n >= 2 and fits_w and fits_h and not larger, f"{P} {t['id']} text x{n} fits row ({len(tx)*FONT_PX*n} px in {t['r'][2]-2*pad} px), largest integer")
@@ -209,6 +256,8 @@ def check_panel(fn, g):
 
 
 for fn in files:
+    if fn.endswith(".json"):
+        check_input_map(fn); continue
     root = ET.parse(fn).getroot()
     panels = [g for g in root.iter(SVGNS + "g") if g.get("data-panel")]
     ok(len(panels) >= 1, f"[{os.path.basename(fn)}] has panels ({len(panels)})")

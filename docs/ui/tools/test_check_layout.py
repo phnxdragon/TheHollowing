@@ -38,17 +38,27 @@ cases = [
      r'(data-panel="D".*?data-target="cmd_run" data-kind="primary" data-state=")disabled', r'\g<1>enabled'),
     ("PC touch column wider than the 240 DIP cap", os.path.join(here, "..", "layouts", "windows-1080p-landscape-battle.svg"),
      r'(data-panel="B".*?data-target="cmd_fight" data-kind="primary" data-state="[a-z]+" data-min="56" data-px="[0-9]+,[0-9]+,)240,', r'\g<1>248,'),
+    ("F1 non-integer font scale", os.path.join(here, "..", "screens", "battle-spell.svg"),
+     r'(data-text="STONE    2/2" data-font-n=")5"', r'\g<1>4.5"'),
+    ("F1 fractional glyph origin", os.path.join(here, "..", "screens", "battle-item.svg"),
+     r'(data-text="DRAUGHT : 2" data-font-n="5" data-glyph-px="\d+,)(\d+)"', r'\g<1>\g<2>.5"'),
+    ("F1 hi-res redraw instead of the x1 sheet", os.path.join(here, "..", "screens", "battle-item.svg"),
+     r'data-font-src="menu8x8@1x"', 'data-font-src="menu8x8@3x"'),
+    ("K1 paging back on A/S", os.path.join(here, "..", "spec", "input-map.json"),
+     r'("PAGE_L": \{\s*"keys": \[\s*)"Q"', r'\g<1>"A"'),
+    ("P1 MENU on the Xbox X (left) button", os.path.join(here, "..", "spec", "input-map.json"),
+     r'"pad_godot": "JOY_BUTTON_Y"', '"pad_godot": "JOY_BUTTON_X"'),
     ("row height 54 pt", L, r'(data-target="cmd_spell"[^>]*?data-px="\d+,\d+,\d+,)168', r'\g<1>162'),
 ]
 bad = 0
-for f in sorted(glob.glob(os.path.join(here, "..", "layouts", "*.svg")) + glob.glob(os.path.join(here, "..", "screens", "*.svg"))):
+for f in sorted(glob.glob(os.path.join(here, "..", "layouts", "*.svg")) + glob.glob(os.path.join(here, "..", "screens", "*.svg"))) + [os.path.join(here, "..", "spec", "input-map.json")]:
     r = run(f)
     if r.returncode != 0: bad += 1; print("FAIL clean sheet fails:", os.path.basename(f)); print(r.stdout[-800:])
 print("clean sheets:", "all exit 0" if not bad else f"{bad} failed")
 for name, f, pat, rep in cases:
     src = open(f).read(); mut, n = re.subn(pat, rep, src, count=1, flags=re.S)
     if n != 1: bad += 1; print(f"FAIL mutation '{name}' did not apply"); continue
-    with tempfile.NamedTemporaryFile("w", suffix=".svg", delete=False) as t: t.write(mut)
+    with tempfile.NamedTemporaryFile("w", suffix=os.path.splitext(f)[1], delete=False) as t: t.write(mut)
     r = run(t.name); os.unlink(t.name)
     nf = len([l for l in r.stdout.splitlines() if l.startswith("FAIL")])
     good = r.returncode == 1 and nf > 0
