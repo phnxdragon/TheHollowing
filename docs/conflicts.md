@@ -122,8 +122,8 @@ PLACEHOLDER in L4363); Warden tell/attack/hit ticks 6/16/12 and battle Edric non
 4. Result pacing — RULED (L4362 (4) amended by L4363): victory input after `VICTORY_INPUT_AFTER_MS` 3000; game over
    options + input (CONFIRM or a tap anywhere) after `GAME_OVER_INPUT_AFTER_MS` 4000 (M41's first bar line); on advance
    the jingle fades over `JINGLE_FADE_OUT_MS` 500 (PLACEHOLDER), then the field and its cue start.
-   **Flag (relay):** the Code Lead brief said game over at 3.0 s and a fade defaulting to 0; that predates the 03:12
-   amendment (L4363), which wins: 4.0 s and 0.5 s.
+   Confirmed by L4364 (a)(b): victory gate 3.0 s from the cue start (M40's music ends at sample 144,000; the rest to
+   194,157 is release/echo), both jingles fade 0.5 s on advance.
    Victory's 3.0 s is a fixed gate, not the cue end (SL, bible c93d4495): no mismatch with M40's 4.045 s file; an
    advance after 3.0 s fades the rest of M40 over 0.5 s.
    Open (UI/UX): victory is two boxes (VICTORY, then 135 XP / 90 GELD); the first CONFIRM after the gate shows the
@@ -135,8 +135,11 @@ PLACEHOLDER in L4363); Warden tell/attack/hit ticks 6/16/12 and battle Edric non
 7. Enemy placement — RULED (L4362 (7), L4363): Warden (48,64), tap target its 64×64 frame (formation_slots.csv).
    **Gap (SL/UI-UX):** slot positions for the 13 regular formations (ROAD_*, CIST1_*, CIST2_*); no rows yet, a
    formation without rows errors loudly. Not needed for the first playable.
-8. NPC sprites — RULED (L4362 (8), L4363): 16×24, own 16-color palette; Townsman first (replaces the WELL_GIRL gray
-   box). Not delivered; import waits for SL clearance.
+8. NPC sprites — RULED (L4362 (8), L4363, L4364): 16×24, own 16-color palette; Townsman first (replaces the WELL_GIRL
+   gray box). L4364 (c) records the Townsman base as PASS, but the Code Lead's instruction (04:12) is to keep it in
+   REVIEW and not import it: **not imported; needs the import go-ahead.** NPC walk 16 ticks/frame is PLACEHOLDER (L4364 (e)).
+   Sprite palette cap: `tools/check_data.gd` fails any map over 8 unique sprite palettes incl. Edric (`data/maps/map_rules.csv`,
+   NPC `palette` key in map JSON; L4364 (d)).
 
 ## M1-22 music batch 2 (2026-11-26) — gaps
 - M20 rev 2b: imported from the handoff `M20/` root as PLACEHOLDER (status REVIEW, no hash-lock); L4347 says the
