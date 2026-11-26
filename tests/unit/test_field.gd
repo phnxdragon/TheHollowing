@@ -79,12 +79,103 @@ func test_sprite_palette_cap_per_map() -> void:
 	var m := FieldMap.load_map("TAMAR_DEV")
 	eq(FieldMap.palette_cap_error("TAMAR_DEV", m.npcs), "")
 	eq(FieldMap.sprite_palettes(m.npcs)[0], "edric", "Edric counts")
-	# Tamar by day as ruled: Edric + 3 townsman swaps + townswoman, child, girl, Tally guard = 8
+	# Tamar by day (L4372): Edric, stall keeper, old man, townswoman, child, girl, Tally guard, Precentor = 8
 	var day := []
-	for p in ["townsman_stall_keeper", "townsman_camel_trader", "townsman_old_man", "townswoman", "child_child", "child_girl", "tally_guard"]:
+	for p in ["townsman_stall_keeper", "townsman_old_man", "townswoman", "child_child", "child_girl", "tally_guard", "precentor"]:
 		day.append({"sprite": p.get_slice("_", 0), "palette": p})
 	day.append({"sprite": "townsman", "palette": "townsman_old_man"})   # a second old man shares a palette
 	eq(FieldMap.sprite_palettes(day).size(), 8)
 	eq(FieldMap.palette_cap_error("TAMAR_DAY", day), "")
 	day.append({"sprite": "pilgrim", "palette": "pilgrim"})
 	check(FieldMap.palette_cap_error("TAMAR_DAY", day).begins_with("TAMAR_DAY: 9 sprite palettes > 8"), "9 fails")
+	# The first-playable day street is TAMAR_DEV: the ruled 8, no pilgrim, no Tally hand.
+	var pals := FieldMap.sprite_palettes(m.npcs)
+	eq(pals.size(), 8, ",".join(pals))
+	eq(FieldMap.palette_cap_error("TAMAR_DEV", m.npcs), "")
+	for want in ["edric", "townsman_stall_keeper", "townsman_old_man", "townswoman", "child_girl", "child_child", "tally_guard", "precentor"]:
+		check(want in pals, want)
+	for banned in ["pilgrim", "tally_hand", "graybox", "townsman_camel_trader"]:
+		check(not (banned in pals), "no " + banned)
+	var txt := FileAccess.get_file_as_string("res://data/maps/tamar_dev.json")
+	check(not txt.contains("pilgrim") and not txt.contains("tally_hand"))
+	check(not txt.contains("CAMEL_TRADER") and not txt.contains("townsman_camel_trader"), "camel trader is off the day street")
+	check(txt.contains("PRECENTOR"))
+	var girl: Dictionary = m.npcs[0]
+	eq(String(girl.id), "WELL_GIRL")
+	eq(String(girl.sprite), "child")
+	eq(String(girl.palette), "child_girl")
+	var kid: Dictionary = {}
+	for n in m.npcs:
+		if String(n.id) == "CHILD":
+			kid = n
+			break
+	eq(String(kid.sprite), "child")
+	eq(String(kid.palette), "child_child")
+
+func test_npc_walk_is_16_ticks_edric_stays_8() -> void:
+	eq(DataTables.int_of(FieldModel.RULES, "NPC_WALK_TICKS_PER_FRAME"), 16)
+	eq(DataTables.row(FieldModel.RULES, "NPC_WALK_TICKS_PER_FRAME").status, "PLACEHOLDER")
+	var anim: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/sprites/field/edric.anim.json"))
+	for k in anim.states:
+		if String(k).begins_with("walk_"):
+			for tick in anim.states[k].ticks:
+				eq(int(tick), 8, String(k))
+
+func test_townswoman_child_precentor_and_tally_sheets_are_imported() -> void:
+	check(FileAccess.file_exists("res://assets/art/sprites/field/townsman.png"))
+	check(FileAccess.file_exists("res://assets/art/palettes/sprites/townsman_old_man.hex"))
+	check(FileAccess.file_exists("res://assets/art/sprites/field/townswoman.png"))
+	check(FileAccess.file_exists("res://assets/art/palettes/sprites/townswoman.hex"))
+	check(FileAccess.file_exists("res://assets/art/sprites/field/child.png"))
+	check(FileAccess.file_exists("res://assets/art/palettes/sprites/child_girl.hex"))
+	check(FileAccess.file_exists("res://assets/art/palettes/sprites/child_child.hex"))
+	check(FileAccess.file_exists("res://assets/art/sprites/field/precentor.png"))
+	check(FileAccess.file_exists("res://assets/art/palettes/sprites/precentor.hex"))
+	check(FileAccess.file_exists("res://assets/art/sprites/field/tally.png"))
+	check(FileAccess.file_exists("res://assets/art/palettes/sprites/tally.hex"))
+	check(FileAccess.file_exists("res://assets/art/palettes/sprites/tally_hand.hex"))
+	check(FileAccess.file_exists("res://assets/art/palettes/sprites/tally_guard.hex"))
+	check(not FileAccess.file_exists("res://assets/art/sprites/field/tally_guard.png"), "tally is one sheet; guard is a palette")
+	check(FileAccess.file_exists("res://assets/art/palettes/sprites/townsman_camel_trader.hex"), "camel trader swap stays authored")
+	var m := FieldMap.load_map("TAMAR_DEV")
+	var pr: Dictionary = {}
+	var tg: Dictionary = {}
+	for n in m.npcs:
+		if String(n.id) == "PRECENTOR":
+			pr = n
+		elif String(n.id) == "TALLY_GUARD":
+			tg = n
+	eq(String(pr.sprite), "precentor")
+	eq(String(pr.palette), "precentor")
+	eq(pr.cell, Vector2i(11, 9))
+	check(not str(pr.get("status", "")).begins_with("PLACEHOLDER"))
+	eq(String(tg.sprite), "tally")
+	eq(String(tg.palette), "tally_guard")
+	eq(tg.cell, Vector2i(10, 10))
+	check(not str(tg.get("status", "")).begins_with("PLACEHOLDER"))
+
+func test_npc_without_a_beat_does_not_talk() -> void:
+	var map := FieldMap.load_map("TAMAR_DEV")
+	var silent: Dictionary = {}
+	for n in map.npcs:
+		if String(n.get("beat", "")) == "":
+			silent = n
+			break
+	check(not silent.is_empty(), "day street has beat-less NPCs")
+	var m := FieldModel.new(map)
+	m.cell = silent.cell + Vector2i(-1, 0)
+	m.facing = &"right"
+	eq(m.tick({"confirm": true}), [], "no beat: no talk")
+
+func test_tobin_sheet_is_imported_and_is_not_on_tamar_day() -> void:
+	check(FileAccess.file_exists("res://assets/art/sprites/field/tobin.png"))
+	check(FileAccess.file_exists("res://assets/art/sprites/field/tobin.anim.json"))
+	check(FileAccess.file_exists("res://assets/art/palettes/sprites/tobin.hex"))
+	check(FileAccess.file_exists("res://assets/art/sprites/field/precentor.png"))
+	var m := FieldMap.load_map("TAMAR_DEV")
+	var pals := FieldMap.sprite_palettes(m.npcs)
+	eq(pals.size(), 8, ",".join(pals))
+	eq(FieldMap.palette_cap_error("TAMAR_DEV", m.npcs), "")
+	check(not ("tobin" in pals), "Tobin is off the Tamar day street")
+	var txt := FileAccess.get_file_as_string("res://data/maps/tamar_dev.json")
+	check(not txt.contains("tobin") and not txt.contains("TOBIN"))

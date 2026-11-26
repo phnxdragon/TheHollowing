@@ -1,0 +1,62 @@
+{
+ "schema": "hollowing.anim/0.1 (PROPOSAL, to agree with Code Lead)",
+ "sheet": "precentor.png",
+ "frame_size": [
+  16,
+  24
+ ],
+ "frame_count": 9,
+ "layout": "horizontal strip, frame i at x = 16*i",
+ "frame_names": [
+  "down_step_a",
+  "down_stand",
+  "down_step_b",
+  "up_step_a",
+  "up_stand",
+  "up_step_b",
+  "left_step_a",
+  "left_stand",
+  "left_step_b"
+ ],
+ "states": {
+  "idle_down": {
+   "frames": [
+    1
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true
+  },
+  "idle_up": {
+   "frames": [
+    4
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true
+  },
+  "idle_left": {
+   "frames": [
+    7
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true
+  },
+  "idle_right": {
+   "frames": [
+    7
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true,
+   "flip_h": true
+  }
+ },
+ "notes": "Right facing is a runtime horizontal flip of left (same as field Edric). Ticks are 60 Hz frames. Pivot: feet at (8, 23). Stand only: Ch 1 stations the Precentor at the well (cistern job by day; 'the bell is set on the well' at dusk). Orrin pulls the Precentor out after the Warden fight (scripted exit). No walk is described, so walk states are not authored. Walk slots in the 144x24 / 9-frame strip are copies of the stand of that facing, so the layout matches the other NPC sheets. One Ch 1 palette; no swaps authored. The bible calls for later regional palette swaps (Tide, Kite, Frost, Storm/Vell, and a gray-washed Mist-touched Kite) on this shared sprite; those are not in this file. Look approved as the shared base (bible 21155e9b / L4372). Rev b: bigger belt-bell with a bright bronze highlight and a clapper pixel; cowl sides dark and hard-edged; face in cowl shadow with two pale 1-px eye points and no skin tone. Stand-only is fine for M1; a walk is required before Ch 5 and is not in this file.",
+ "bible": "Pass 11 sec.3 (16x24); SL ruling #8 (Precentor (shared sprite)); L51 rank; L56 Tuning Bell; L413 / L3210 / L3080 shared sprite + later swaps; Ch 1 day well L1275-1296; Scene A L711-723 / L1341-1356; no portrait L635. Look approved L4372; rev b 1x fix. Stand-only for M1; walk required before Ch 5."
+}

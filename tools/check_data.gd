@@ -14,6 +14,8 @@ func _initialize() -> void:
 		var e := FieldMap.palette_cap_error(String(r["id"]), FieldMap.load_map(String(r["id"])).npcs)
 		if e != "":
 			errs.append(e)
+	# Battle message box vs party sprites / pops, and formation y >= ENEMY_Y_MIN (G-04).
+	errs.append_array(BattleView.layout_errors())
 	for e in errs:
 		printerr("DATA ERROR ", e)
 	print("DATA tables=%d errors=%d" % [Schemas.TABLES.size(), errs.size()])

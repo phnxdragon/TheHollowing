@@ -53,7 +53,7 @@ func tick(act: Dictionary) -> Array:
 			return ev
 	if act.get("confirm", false):
 		var n := map.npc_at(facing_cell())
-		if not n.is_empty():
+		if not n.is_empty() and String(n.get("beat", "")) != "":
 			ev.append({"type": "talk", "npc": n})
 			return ev
 	for d in [&"up", &"down", &"left", &"right"]:

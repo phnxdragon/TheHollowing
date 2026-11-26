@@ -129,7 +129,7 @@ func test_modal_consumes_input() -> void:
 	check(not m.tick({"confirm": true}), "released after the last box")
 
 func test_every_ch1_box_renders_inside_28x3() -> void:
-	var rows := TextBoxModel.scene_rows(["ch1_naming", "ch1_road", "ch1_road_scene_a", "ch1_tutorial", "ch1_shrine_scene_a"])
+	var rows := TextBoxModel.scene_rows(["ch1_naming", "ch1_road", "ch1_road_scene_a", "ch1_grain_wagon", "ch1_tutorial", "ch1_shrine_scene_a"])
 	for kind in [&"touch", &"press"]:
 		var m := TextBoxModel.new(rows, "WWWWW", func() -> StringName: return kind, "ENT")
 		m.start()

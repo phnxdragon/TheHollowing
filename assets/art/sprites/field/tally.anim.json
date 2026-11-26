@@ -1,0 +1,112 @@
+{
+ "schema": "hollowing.anim/0.1 (PROPOSAL, to agree with Code Lead)",
+ "sheet": "tally.png",
+ "frame_size": [
+  16,
+  24
+ ],
+ "frame_count": 9,
+ "layout": "horizontal strip, frame i at x = 16*i",
+ "frame_names": [
+  "down_step_a",
+  "down_stand",
+  "down_step_b",
+  "up_step_a",
+  "up_stand",
+  "up_step_b",
+  "left_step_a",
+  "left_stand",
+  "left_step_b"
+ ],
+ "states": {
+  "idle_down": {
+   "frames": [
+    1
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true
+  },
+  "idle_up": {
+   "frames": [
+    4
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true
+  },
+  "idle_left": {
+   "frames": [
+    7
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true
+  },
+  "idle_right": {
+   "frames": [
+    7
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true,
+   "flip_h": true
+  },
+  "walk_down": {
+   "frames": [
+    0,
+    2
+   ],
+   "ticks": [
+    16,
+    16
+   ],
+   "loop": true
+  },
+  "walk_up": {
+   "frames": [
+    3,
+    5
+   ],
+   "ticks": [
+    16,
+    16
+   ],
+   "loop": true
+  },
+  "walk_left": {
+   "frames": [
+    6,
+    8
+   ],
+   "ticks": [
+    16,
+    16
+   ],
+   "loop": true
+  },
+  "walk_right": {
+   "frames": [
+    6,
+    8
+   ],
+   "ticks": [
+    16,
+    16
+   ],
+   "loop": true,
+   "flip_h": true
+  }
+ },
+ "notes": "Right facing is a runtime horizontal flip of left (same as field Edric). Ticks are 60 Hz frames. Pivot: feet at (8, 23). 2-frame walk at 16 ticks/frame (PLACEHOLDER; NPC walk rule). Edric stays at 8. The bible does not script a specific walk beat; the guard is a Tamar day street NPC and the hand is caravan road crew, so both are treated as movers. Default swap is tally_hand (listed first). The guard is the same silhouette with steel and darker leather. Gold sash mid is locked at (152,120,40). Olive is not used (Tobin only). Look is a PROPOSAL except the sash/olive rule.",
+ "bible": "Pass 11 sec.3 (16x24); SL ruling #8 (Tally (hand and guard by palette swap)); SL 09:48 PT sash/olive rule (bible 21155e9b); hand L1113-1148 / L4364; guard L1219-1238 / L4372 (on the Tamar-by-day 8).",
+ "palette_swaps": {
+  "hand": "palettes/sprites/tally_hand",
+  "guard": "palettes/sprites/tally_guard"
+ },
+ "default_swap": "hand"
+}

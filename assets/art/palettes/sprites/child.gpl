@@ -1,0 +1,20 @@
+GIMP Palette
+Name: Child girl (PROPOSAL)
+Columns: 16
+#
+  0   0   0	transparent
+ 32  16  16	outline
+152  88  64	skin shadow
+208 144 104	skin
+240 192 152	skin light (lit face)
+ 40  24  16	hair dark
+ 80  48  32	hair
+128  80  56	hair light
+ 96  40  48	tunic dark
+136  64  72	tunic
+168  96 104	tunic light
+160  80  72	collar / belt
+200 136  96	leg
+152  88  64	leg shadow
+104  64  40	sandal
+ 48  24  16	sandal dark

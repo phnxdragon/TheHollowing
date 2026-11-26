@@ -1,0 +1,20 @@
+GIMP Palette
+Name: Tobin Hask field (PROPOSAL)
+Columns: 16
+#
+  0   0   0	transparent
+ 32  16  16	outline
+152  88  64	skin shadow
+208 144 104	skin
+240 192 152	skin light
+ 32  24  24	hair dark
+ 72  56  48	hair
+120 112 104	hair gray (temples)
+ 24  32  24	coat dark
+ 40  56  40	coat
+ 64  88  56	coat light
+120 104  80	shirt
+ 96  72  24	gold dark
+152 120  40	gold
+ 64  48  32	trousers
+ 40  32  24	boots

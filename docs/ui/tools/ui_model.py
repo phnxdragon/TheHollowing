@@ -108,9 +108,16 @@ PARTY = [(PARTY_NAMES[i], (208, 8 + 40 * i, 24, 32)) for i in range(4)]
 COMPANIONS = [(f"c{i+1}", (236, 16 + 40 * i, 16, 16)) for i in range(4)]
 # Party padded secondary target: 33x33 game px (= 44 pt at x4@3x, the tightest phone).
 PARTY_PAD = lambda r: (r[0] - 4, r[1] - 1, 33, 33)
-# Enemies (PLACEHOLDER positions on the 16 px grid; kept clear of the portrait window + box).
-ENEMY_SLOTS = [(16, 16, 32, 32), (64, 48, 32, 32), (80, 96, 32, 32)]
-WARDEN = (48, 16, 64, 64)      # Bell Warden 64x64 (SL ruling, Pass 8); position PLACEHOLDER
+# Battle message box (G-04, decisions log QC-M1 spec gaps + G-02 detail; PLACEHOLDER size): top-left,
+# 2 lines <= 16 chars, actor line 1, command line 2. Never covers a party sprite (x >= 208) or a number.
+MSG_BOX = (8, 8, 144, 32)
+ENEMY_MIN_Y = 48               # G-04: formation slots start at y >= 48 (clear of MSG_BOX)
+ENEMY_MAX_X = 160              # decisions log ruling (7): enemies left of x 160, 16 px grid
+# Example enemy slots (PLACEHOLDER; real slots per formation in data/battle/formation_slots.csv).
+ENEMY_SLOTS = [(16, 48, 32, 32), (64, 64, 32, 32), (112, 96, 32, 32)]
+# Bell Warden 64x64 at (48,64): decisions log ruling (7) + 03:12 amendment; data/battle/formation_slots.csv WARDEN_1.
+# QC-002: tap target = the full 64x64 frame, no padding.
+WARDEN = (48, 64, 64, 64)
 PAD2 = lambda r: (r[0] - 2, r[1] - 2, r[2] + 4, r[3] + 4)
 
 
@@ -175,13 +182,17 @@ class Panel:
     touch_ui: bool = True    # False = PC default, no touch column
     targets: list = field(default_factory=list)
     enemies: list = field(default_factory=list)   # (name, game rect)
-    box_text: list = None    # (tag, portrait?, lines) when a box is up
+    box_text: list = None    # (tag, portrait?, lines) when a box is up; portrait must be False in battle (SL 09:34)
+    msg: tuple = ("EDRIC", "ATTACK")   # G-04 message box lines (speaker/actor, line 2)
+    msg_overflow: str = ""   # copy that doesn't fit the 2x16 message box (flagged, never rewritten)
+    context: str = "battle"  # battle | field (portraits only on the field)
     crumb: list = None
     notes: list = field(default_factory=list)
     round: int = 2           # battle round shown (A-03: REPEAT greyed on round 1)
     party_changed: bool = False
     scripted: bool = False   # scripted fight (C4: RUN greyed in place)
     speed: str = "1x"
+    gate: str = ""           # game over (G-02): "before" / "after" the 4.0 s input gate
 
 
 def layout(p: Panel):
@@ -209,6 +220,8 @@ def build_panel(p: Panel, rows_spec, foot_state=("disabled", "disabled", "enable
             t.font_n = font_scale(t.px, p.device.s, len(sub))
             t.glyph_px = glyph_origin(t.px, p.device.s, t.font_n)
         p.targets.append(t)
+    if p.mode == "gameover":   # G-02: rows 1-2 only; no footer, no A-03, no tap-anywhere
+        return p
     for (tid, lab, act), st, r in zip([("foot_page_l", "PAGE_L", "PAGE_L"), ("foot_page_r", "PAGE_R", "PAGE_R"),
                                        ("foot_back", "BACK", "CANCEL")], foot_state, col["footer"]):
         p.targets.append(Target(tid, lab, act, "primary", r, FOOTER_PT, st))
@@ -242,7 +255,7 @@ def build_panel(p: Panel, rows_spec, foot_state=("disabled", "disabled", "enable
     if enemy_targets:
         for i, (nm, g) in enumerate(p.enemies):
             st = rows_spec[i][3] if i < len(rows_spec) and rows_spec[i] else "enabled"
-            pg = PAD2(g)
+            pg = g if g[2] >= 64 else PAD2(g)    # QC-002: boss frame = target, no padding
             p.targets.append(Target(f"img_enemy_{i}", nm, f"same as row {i+1} (secondary)", "secondary",
                                     g2px(img, k, pg), MIN_PT, st, game=pg, sprite=g))
     if party_targets:
@@ -364,6 +377,20 @@ def screens():
                           mode="party", enemies=DUNERATS, crumb=["ITEM ▸ DRAUGHT ▸ ally"]),
                     party_rows(0, False)[:1] + [None] * 4, party_targets=1),
     ]
+    out["battle-targeting"].append(
+        build_panel(Panel("E", "E  QC-002 Bell Warden target step: tap target = full 64×64 frame at (48,64), no padding (formation_slots.csv WARDEN_1)", d,
+                          mode="target", enemies=[("WARDEN", WARDEN)], crumb=["FIGHT ▸ choose target"]),
+                    [("tgt_row_0", "WARDEN", "tap highlighted = CONFIRM", "highlighted", ""), None, None, None, None], enemy_targets=True))
+    go = lambda live: [("go_wake", "WAKE AT CHECKPOINT", "tap highlighted = CONFIRM" if live else "inactive until the 4.0 s gate",
+                        "highlighted" if live else "inert", ""),
+                       ("go_load", "LOAD SAVE", "tap = move highlight" if live else "inactive until the 4.0 s gate",
+                        "enabled" if live else "inert", ""), None, None, None]
+    out["battle-game-over"] = [
+        build_panel(Panel("A", "A  Game over (M41), 0-4.0 s: both rows inactive; all taps ignored (G-02)", d,
+                          mode="gameover", gate="before", enemies=[]), go(False)),
+        build_panel(Panel("B", "B  Game over after the 4.0 s gate: tap highlighted = CONFIRM, other = move highlight; no tap-anywhere", d,
+                          mode="gameover", gate="after", enemies=[]), go(True)),
+    ]
     out["battle-run-blocked"] = [
         build_panel(Panel("A", "A  Boss (BELL WARDEN, 64×64): RUN greyed in place (C4, Pass 11 §6; RUN% 0 backstop, Pass 12 §2)", d,
                           mode="command", enemies=[("WARDEN", WARDEN)]), cmd_rows(run_disabled=True)),
@@ -371,13 +398,18 @@ def screens():
                           mode="command", enemies=[("WARDEN", WARDEN)], crumb=["RUN: tap gives error feedback only"]),
                     cmd_rows(run_disabled=True)),
     ]
+    out["battle-run-blocked"].append(
+        build_panel(Panel("C", "C  Mid-fight speech in the message box, no portrait (SL 09:34/09:38): OTTILIE / Hit the silence! (Brad may veto)", d,
+                          mode="playback", enemies=[("COLOSSUS (pos PLACEHOLDER)", WARDEN)],
+                          msg=("OTTILIE", "Hit the silence!")),
+                    [(t, l, "none: action playback (message on screen)", "disabled", sub) for t, l, a, st, sub in cmd_rows(run_disabled=True)]))
     out["battle-modal-box"] = [
         build_panel(Panel("A", "A  Tutorial box up (R4): every tap advances the box and is consumed; column inert", d,
                           mode="modal", round=1, scripted=True, enemies=DUNERATS,
                           box_text=("SYSTEM", False, ["Tap a command. FIGHT", "swings your sword."])), cmd_rows()),
-        build_panel(Panel("B", "B  Portrait box in battle (TOBIN, Pass 7 §7 battle tutorial): portrait window + tag x 72", d,
+        build_panel(Panel("B", "B  SYSTEM tutorial box, modal 28×3, no portrait (Pass 7 §7). TOBIN's opener moved to the field (grain wagon, SL 09:38)", d,
                           mode="modal", round=1, scripted=True, enemies=DUNERATS,
-                          box_text=("TOBIN", True, ["Rats in the grain sacks.", "Earn your geld, {HERO}."])), cmd_rows()),
+                          box_text=("SYSTEM", False, ["Tap SPELL, then STONE.", "Earth. Costs 1 charge.", "Inns refill charges."])), cmd_rows()),
         build_panel(Panel("C", "C  Scripted fight 1: RUN greyed in place (C4) + its box (\"RUN won't work here.\" Pass 7 §7)", d,
                           mode="modal", round=1, scripted=True, enemies=DUNERATS,
                           box_text=("SYSTEM", False, ["RUN won't work here.", "Finish the job."])), cmd_rows(run_disabled=True)),

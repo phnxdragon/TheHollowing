@@ -130,7 +130,9 @@ func _physics_process(_d: float) -> void:
 					_tap_action(&"confirm")      # result screen: presses before the gate are dropped
 				return
 			var bm := s.battle_model
-			if bm.party.hp <= 30 and bm.draughts > 0 and bv.cursor == 0:
+			if bv.phase == BattleView.PHASE_TARGET:
+				_tap_action(&"confirm")          # QC-001: second confirm is the default target
+			elif bm.party.hp <= 30 and bm.draughts > 0 and bv.cursor == 0:
 				_tap_action(&"down")             # cursor to ITEM
 			else:
 				_tap_action(&"confirm")

@@ -112,6 +112,10 @@ func _press(idx: int, p: Vector2) -> void:
 				GameInput.select(out["select"])
 			elif out.has("action"):
 				GameInput.inject_tap(out["action"])
+			elif out.is_empty() and _display and _display.layout:
+				var ip: Vector2i = _display.layout.image_pos(p)
+				if ip.x >= 0:
+					GameInput.image_tap(ip)
 			queue_redraw()
 
 func _release(idx: int) -> void:

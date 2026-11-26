@@ -106,3 +106,32 @@ func test_pc_column_capped_at_240_dip() -> void:
 	# phones are never capped: full bar width as before
 	var ph := _phone(2556, 1179, 59, 59, 21)
 	eq(ThumbBarLayout.compute(ph.right_bar, 3.0).rows_px[0].size.x, ph.right_bar.size.x - 24)
+
+
+func test_image_pos_converts_window_px_to_game_px() -> void:
+	var l := _phone(2556, 1179, 59, 59, 21)
+	eq(l.scale, 4)
+	eq(l.image_pos(Vector2(-1, -1)), Vector2i(-1, -1))
+	var origin := Vector2(l.game_rect.position)
+	eq(l.image_pos(origin), Vector2i(0, 0))
+	# Warden top-left (48,64) in game px
+	var warden := origin + Vector2(48, 64) * l.scale
+	eq(l.image_pos(warden), Vector2i(48, 64))
+	eq(l.image_pos(Vector2(l.game_rect.end)), Vector2i(-1, -1), "end is outside")
+
+func test_game_over_sidebar_rows_match_battle_command_rows() -> void:
+	# G-02 / UI/UX: WAKE AT CHECKPOINT and LOAD SAVE are side-bar rows 1 and 2,
+	# 188.33x56 pt on iPhone 15 (same as battle commands), 8 pt gap. From data.
+	eq(ThumbBarLayout.row_pt(), 56)
+	eq(ThumbBarLayout.gap_pt(), 8)
+	eq(DataTables.int_of("res://data/ui/touch_rules.csv", "TOUCH_ROW_PT"), 56)
+	eq(DataTables.int_of("res://data/ui/touch_rules.csv", "TOUCH_GAP_PT"), 8)
+	var l := _phone(2556, 1179, 59, 59, 21)
+	var col := ThumbBarLayout.compute(l.right_bar, 3.0)
+	eq(col.rows_px.size() >= 2, true)
+	# 196.33 pt bar - 8 pt margin = 188.33 pt; @3x that's 565 px, 56 pt = 168 px, 8 pt = 24 px
+	eq(col.rows_px[0].size, Vector2i(l.right_bar.size.x - 24, 168))
+	eq(col.rows_px[1].size, col.rows_px[0].size)
+	eq(col.rows_px[1].position.y - col.rows_px[0].end.y, 24, "8 pt gap")
+	var width_pt := col.rows_px[0].size.x / 3.0
+	check(abs(width_pt - 188.33) < 0.02, "width %s pt" % width_pt)

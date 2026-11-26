@@ -46,5 +46,13 @@ class Layout:
 	var left_bar := Rect2i()
 	var right_bar := Rect2i()
 
+	## Window px -> 256x224 image px, or (-1,-1) if the point is outside the image.
+	func image_pos(screen: Vector2) -> Vector2i:
+		var p := Vector2i(screen)
+		if not game_rect.has_point(p):
+			return Vector2i(-1, -1)
+		var q := p - game_rect.position
+		return Vector2i(q.x / scale, q.y / scale)
+
 	func _to_string() -> String:
 		return "scale=x%d game=%s safe=%s bars L%s R%s fits=%s" % [scale, game_rect, safe, left_bar.size, right_bar.size, fits]

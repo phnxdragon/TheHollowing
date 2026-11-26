@@ -1,0 +1,113 @@
+{
+ "schema": "hollowing.anim/0.1 (PROPOSAL, to agree with Code Lead)",
+ "sheet": "townsman.png",
+ "frame_size": [
+  16,
+  24
+ ],
+ "frame_count": 9,
+ "layout": "horizontal strip, frame i at x = 16*i",
+ "frame_names": [
+  "down_step_a",
+  "down_stand",
+  "down_step_b",
+  "up_step_a",
+  "up_stand",
+  "up_step_b",
+  "left_step_a",
+  "left_stand",
+  "left_step_b"
+ ],
+ "states": {
+  "idle_down": {
+   "frames": [
+    1
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true
+  },
+  "idle_up": {
+   "frames": [
+    4
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true
+  },
+  "idle_left": {
+   "frames": [
+    7
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true
+  },
+  "idle_right": {
+   "frames": [
+    7
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true,
+   "flip_h": true
+  },
+  "walk_down": {
+   "frames": [
+    0,
+    2
+   ],
+   "ticks": [
+    16,
+    16
+   ],
+   "loop": true
+  },
+  "walk_up": {
+   "frames": [
+    3,
+    5
+   ],
+   "ticks": [
+    16,
+    16
+   ],
+   "loop": true
+  },
+  "walk_left": {
+   "frames": [
+    6,
+    8
+   ],
+   "ticks": [
+    16,
+    16
+   ],
+   "loop": true
+  },
+  "walk_right": {
+   "frames": [
+    6,
+    8
+   ],
+   "ticks": [
+    16,
+    16
+   ],
+   "loop": true,
+   "flip_h": true
+  }
+ },
+ "notes": "Right facing is a runtime horizontal flip of left (same as field Edric; pouch flips side). Ticks are 60 Hz frames. Walk is 2 frames (SL ruling #8), 16 ticks/frame (PLACEHOLDER; NPC walk rule, bible a44fb334). Edric stays at 8. Pivot: feet at (8, 23), approved. Default sheet palette is stall_keeper. camel_trader and old_man are remap palettes on the same pixels (old man: gray hair/beard and muted indigo robe, approved).",
+ "bible": "Pass 11 sec.3 (16x24); SL ruling #8 Ch 1 NPC scope; SL PASS 2026-11-26 03:24 PT (bible md5 a44fb334). Tamar by day L1194-1256; Kesh L36. Look and old-man indigo approved.",
+ "palette_swaps": {
+  "stall_keeper": "palettes/sprites/townsman_stall_keeper",
+  "camel_trader": "palettes/sprites/townsman_camel_trader",
+  "old_man": "palettes/sprites/townsman_old_man"
+ },
+ "default_swap": "stall_keeper"
+}

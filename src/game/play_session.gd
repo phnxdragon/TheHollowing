@@ -76,6 +76,7 @@ func _enter_field() -> void:
 
 func _physics_process(_d: float) -> void:
 	if state == &"battle":
+		_tick_battle_end_fade()
 		_process_result()
 		return
 	if state != &"field" or text.is_modal():
@@ -132,6 +133,9 @@ func _battle(formation: String) -> void:
 	_set_state(&"battle")
 	battle_view.setup(battle_model)
 	battle_view.finished.connect(_on_battle_done)
+	_end_fade_started = false
+	_battle_fade_left = 0
+	_jingle_pending = false
 	var ga := get_node_or_null("/root/GameAudio")
 	if ga and audio_on:
 		ga.play_battle(formation)
@@ -146,6 +150,9 @@ var result_input_open_frame := -1   # test hooks
 var result_advance_frame := -1
 var result_choice := ""
 var result_boxes_seen: Array = []
+var _end_fade_started := false
+var _battle_fade_left := 0
+var _jingle_pending := false
 
 static func ms_to_frames(ms: int) -> int:
 	return int(ceil(float(ms) * Engine.physics_ticks_per_second / 1000.0))
@@ -155,27 +162,28 @@ func _on_battle_done(result: int) -> void:
 	var win := result == BattleModel.Result.WIN
 	var ev := "BATTLE_WIN" if win else "GAME_OVER"
 	jingle_cue = MusicCue.jingle_for(ev)
-	var ga := get_node_or_null("/root/GameAudio")
-	if ga and audio_on:
-		ga.play_jingle(ev, {})
-		jingle_played = ga.cue.id if ga.cue else ""
-	_result_gate = ms_to_frames(BattleModel.r("VICTORY_INPUT_AFTER_MS" if win else "GAME_OVER_INPUT_AFTER_MS"))
-	_result_frames = 0
 	_result_latch = true
 	result_input_open_frame = -1
 	result_advance_frame = -1
 	result_choice = ""
 	result_boxes_seen = []
-	if touch:
-		touch.set_mode(TouchLayer.Mode.TEXT)     # CONFIRM or a tap anywhere (L4363)
+	_result_frames = -1
+	_result_gate = 0
+	_jingle_pending = true
 	if win:
 		battle_view.result_boxes = BattleText.victory_boxes(battle_model.enemy)
 		battle_view.result_box = 0
 		result_boxes_seen.append(battle_view.result_boxes[0])
+		if touch:
+			touch.set_mode(TouchLayer.Mode.TEXT)   # G-02: tap-anywhere is victory only
 	else:
 		battle_view.result_menu = BattleText.game_over_options()
 		battle_view.result_menu_visible = false
 		battle_view.result_cursor = 0
+		if touch:
+			touch.set_mode(TouchLayer.Mode.MENU)
+			touch.set_items(PackedStringArray(), 0)   # inactive until the 4.0 s gate
+	_maybe_start_jingle()
 
 func _process_result() -> void:
 	if _fade_wait >= 0:
@@ -200,15 +208,28 @@ func _process_result() -> void:
 		result_input_open_frame = _result_frames
 	var win := last_result == BattleModel.Result.WIN
 	if not win:
-		battle_view.result_menu_visible = true
+		if not battle_view.result_menu_visible:
+			battle_view.result_menu_visible = true
+			if touch:
+				touch.set_mode(TouchLayer.Mode.MENU)
+				touch.set_items(battle_view.result_menu, battle_view.result_cursor)
 		var n := battle_view.result_menu.size()
 		if gi and gi.pressed(&"down"):
 			battle_view.result_cursor = (battle_view.result_cursor + 1) % n
 		elif gi and gi.pressed(&"up"):
 			battle_view.result_cursor = (battle_view.result_cursor + n - 1) % n
 		if tap >= 0 and tap < n:
+			# first tap on a row only moves the highlight (ThumbColumn already does
+			# this; a second tap on the highlighted row injects CONFIRM).
 			battle_view.result_cursor = tap
-	if not (confirm or tap >= 0):
+			if touch:
+				touch.set_items(battle_view.result_menu, battle_view.result_cursor)
+			tap = -1
+		if touch:
+			touch.column.set_highlight(battle_view.result_cursor)
+	# Victory: confirm or TEXT-mode tap-anywhere (injects confirm). Game over: confirm
+	# only (sidebar second-tap or A), never tap-anywhere.
+	if not confirm:
 		return
 	if win and battle_view.result_box < battle_view.result_boxes.size() - 1:
 		battle_view.result_box += 1
@@ -239,3 +260,36 @@ func _return_from_battle() -> void:
 	battle_view = null
 	_enter_field()
 	battle_finished.emit(result)
+
+## G-03: fade battle music as the last combatant falls, then start M40/M41.
+func _tick_battle_end_fade() -> void:
+	if battle_model and battle_model.result != BattleModel.Result.NONE and not _end_fade_started:
+		_end_fade_started = true
+		var ms := BattleModel.r("BATTLE_MUSIC_FADE_OUT_MS")
+		var ga := get_node_or_null("/root/GameAudio")
+		if ga and audio_on:
+			ga.fade_out(ms / 1000.0)
+		_battle_fade_left = ms_to_frames(ms) if audio_on else 0
+	if _battle_fade_left > 0:
+		_battle_fade_left -= 1
+		if _battle_fade_left <= 0:
+			_battle_fade_left = 0
+			_maybe_start_jingle()
+
+func _maybe_start_jingle() -> void:
+	if not _jingle_pending:
+		return
+	if _battle_fade_left > 0:
+		return
+	var win := last_result == BattleModel.Result.WIN
+	var ev := "BATTLE_WIN" if win else "GAME_OVER"
+	var ga := get_node_or_null("/root/GameAudio")
+	if ga and audio_on:
+		ga.play_jingle(ev, {})
+		jingle_played = ga.cue.id if ga.cue else ""
+	else:
+		jingle_played = MusicCue.jingle_for(ev)
+	_jingle_pending = false
+	_result_gate = ms_to_frames(BattleModel.r("VICTORY_INPUT_AFTER_MS" if win else "GAME_OVER_INPUT_AFTER_MS"))
+	_result_frames = 0
+	_result_latch = true

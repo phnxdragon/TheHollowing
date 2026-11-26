@@ -1,0 +1,20 @@
+GIMP Palette
+Name: Townsman old man (PROPOSAL)
+Columns: 16
+#
+  0   0   0	transparent
+ 32  16  16	outline
+152  88  64	skin shadow
+208 144 104	skin
+240 192 152	skin light (lit face)
+ 64  64  72	hair/beard dark
+128 128 136	hair/beard
+192 192 200	hair/beard light
+ 48  48  72	tunic dark
+ 80  80 112	tunic
+120 120 152	tunic light
+120  80  48	sash/headband dark
+168 128  80	sash/headband light
+ 56  48  48	trouser/sandal dark
+ 96  80  72	trousers
+104  80  64	pouch / sandal strap

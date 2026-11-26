@@ -50,6 +50,22 @@ func test_pad_layout_detection_by_name() -> void:
 	eq(InputBindings.layout_for_pad_name("PS5 Controller"), InputBindings.PAD_CONVENTIONAL)
 	eq(InputBindings.layout_for_pad_name("Steam Deck"), InputBindings.PAD_CONVENTIONAL)
 
+## G-05 (L4365, L3878 wording): CONFIRM is A (right face) on Nintendo layouts, and the
+## bottom face on Xbox and PlayStation. Godot JOY_BUTTON_B is the right face, JOY_BUTTON_A the bottom.
+func test_confirm_is_nintendo_right_face_and_xbox_playstation_bottom() -> void:
+	var n := InputBindings.new()
+	n.set_pad_layout(InputBindings.PAD_NINTENDO)
+	eq(InputBindings.pad_faces(InputBindings.PAD_NINTENDO)[&"confirm"], JOY_BUTTON_B, "Nintendo A = right face")
+	var evb := InputEventJoypadButton.new(); evb.button_index = JOY_BUTTON_B
+	eq(n.actions_for(evb), [&"confirm"])
+	for layout_name in ["Xbox Series Controller", "PS5 Controller", "DualSense Wireless Controller"]:
+		eq(InputBindings.layout_for_pad_name(layout_name), InputBindings.PAD_CONVENTIONAL, layout_name)
+	var x := InputBindings.new()
+	x.set_pad_layout(InputBindings.PAD_CONVENTIONAL)
+	eq(InputBindings.pad_faces(InputBindings.PAD_CONVENTIONAL)[&"confirm"], JOY_BUTTON_A, "Xbox/PS bottom face")
+	var eva := InputEventJoypadButton.new(); eva.button_index = JOY_BUTTON_A
+	eq(x.actions_for(eva), [&"confirm"])
+
 func test_swap_toggle_leaves_keyboard_and_survives_settings() -> void:
 	var b := InputBindings.new()
 	b.set_swap_confirm_cancel(true)
@@ -119,6 +135,18 @@ func test_rebinding_lives_in_non_synced_settings_file() -> void:
 	check(not SettingsStore.DEFAULT_PATH.begins_with("user://saves/"), "settings outside the synced save dir")
 	eq(s2.get_value("device_id"), s.get_value("device_id"), "device id stable")
 	DirAccess.remove_absolute(p)
+
+func test_game_over_rows_tap_highlighted_confirms_other_moves() -> void:
+	# G-02 / UI/UX: WAKE AT CHECKPOINT (row 0) and LOAD SAVE (row 1).
+	var c := ThumbColumn.new()
+	c.rows_per_page = 5
+	c.set_items(2, 0)
+	eq(c.tap_row(0), {"action": &"confirm"}, "tap on the highlighted row confirms")
+	c.set_items(2, 0)
+	eq(c.tap_row(1), {"select": 1}, "tap on the other row moves the highlight")
+	eq(c.highlighted, 1)
+	eq(c.tap_row(1), {"action": &"confirm"}, "second tap on the new highlight confirms")
+	eq(c.tap_row(3), {}, "taps on empty rows do nothing")
 
 func test_thumb_column_second_tap_confirms() -> void:
 	var c := ThumbColumn.new()
