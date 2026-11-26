@@ -15,6 +15,8 @@ for i, t in enumerate(new, 1):
     index.setdefault(t, []).append(i)
 
 def remap(n):
+    if n < 1 or n > len(old):
+        return None          # ref beyond the old bible (written against a newer one): reported
     t = old[n - 1]
     if not t.strip():
         return None
