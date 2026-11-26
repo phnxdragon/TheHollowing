@@ -27,11 +27,16 @@ func test_caravan_road_loads_48x14_noon_layout_and_start() -> void:
 	check(map.blocked(Vector2i(0, 8)), "west end is dune")
 	check(map.blocked(Vector2i(3, 0)) and map.blocked(Vector2i(3, 13)), "north/south edges are dune")
 	check(not map.blocked(Vector2i(47, 8)), "east exit lane is walkable")
-	# Six wagons on row 5, grain wagon at x 38 (2 metatiles wide).
+	# Six 2x2 wagons (tops on row 4, bottoms on row 5), grain wagon at x 38.
+	check(FileAccess.file_exists("res://assets/art/tiles/caravan/caravan_road.png"))
+	check(FileAccess.file_exists("res://assets/art/tiles/caravan/caravan_road_objects.png"))
 	for x in [6, 12, 18, 24, 30, 38]:
 		check(map.blocked(Vector2i(x, 5)) and map.blocked(Vector2i(x + 1, 5)), "wagon at x %d" % x)
-		eq(String(map.objects[5][x]), "wagon_w")
-		eq(String(map.objects[5][x + 1]), "wagon_e")
+		eq(String(map.objects[4][x]), "wagon_tl")
+		eq(String(map.objects[4][x + 1]), "wagon_tr")
+		eq(String(map.objects[5][x]), "wagon_bl")
+		eq(String(map.objects[5][x + 1]), "wagon_br")
+	eq(String(map.objects[5][37]), "rock_a")
 
 func test_caravan_road_uses_four_of_eight_sprite_palettes() -> void:
 	var map := FieldMap.load_map("caravan_road")
@@ -102,7 +107,7 @@ func test_opener_auto_scene_and_fight1_trigger_block_the_exit() -> void:
 	eq(String(ex.to), "TAMAR_DEV")
 	check(map.exit_at(Vector2i(47, 8), {}).is_empty(), "exit shut until the flag")
 	# Can't reach the exit without crossing the trigger: dunes close y 0–4 and 10–13,
-	# and a PLACEHOLDER rock at [37,5] closes the wagon-shoulder bypass (1-tile fix).
+	# and a rock_a at [37,5] closes the wagon-shoulder bypass (1-tile fix).
 	check(map.blocked(Vector2i(37, 5)), "rock at 37,5 closes the shoulder bypass")
 	for y in range(14):
 		if y >= 6 and y <= 9:

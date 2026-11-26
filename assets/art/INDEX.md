@@ -6,6 +6,8 @@
 | tiles/tamar/tamar_town_mist.png — ground, Mist redraw | Pass 11 §3 Mist rules | 128×80, same layout | palettes/shared/mist_gray_ramp (8 + transparent; values PROPOSAL) | CLEARED |
 | tiles/tamar/tamar_town_objects.png (+ tamar_town_objects.metatiles.json) — object layer, index 0 colour key; rev 3c: stall_empty CUT (SL: dusk map leaves the object off); identical to rev 2 | Pass 11 §3; stall L1232–1250; L1257 | 128×40 sheet, 65 tiles (tile 0 empty), 18 metatiles; no index moved | palettes/kesh/tamar_town | CLEARED |
 | tiles/tamar/tamar_town_objects_mist.png — objects, Mist redraw | Pass 11 §3 | 128×40, same layout | palettes/shared/mist_gray_ramp | CLEARED |
+| tiles/caravan/caravan_road.png (+ caravan_road.metatiles.json) — M1-32 caravan road / wagon camp ground, noon. Sand matches Tamar's ramp (same tamar_town palette, 0 new Kesh colours). East-west road ruts on rows 6–9; dune edges on every border except the east (exit to Tamar by day). No mist sheet (noon). | Pass 11 §3; SL 2026-11-26 10:06 PT (L4391); SL art QA 10:34 PT PASS (bible md5 2c3748c7) | 128×48 sheet, 96 8×8 tiles, 24 metatiles | palettes/kesh/tamar_town (shared, 15 + transparent) | CLEARED |
+| tiles/caravan/caravan_road_objects.png (+ caravan_road_objects.metatiles.json) — M1-32 objects, index 0 colour key. One 2×2 wagon graphic (3/4 from the south) used for all six wagons; bottom row on y 5, top on y 4, at x 6, 12, 18, 24, 30 and the grain wagon at x 38. Scrub-and-rock set; rock_a at [37,5] closes the shoulder bypass. No cookfire. | same | 128×24 sheet, 33 tiles (tile 0 empty), 8 metatiles (wagon_tl/tr/bl/br, scrub_a/b, rock_a/b) | palettes/kesh/tamar_town (shared) | CLEARED |
 | sprites/field/edric.png (+ edric.anim.json) — **rev 3b**: hood set back (hair + lit young face), brass hilt at hip front/back, left step B legs separated; C3 gear | Pass 11 §3 (16×24); C3 L4030; SL rev 3 QA (bible c48dcdd9); Brad 2026-11-26 | 144×24 strip, 9 frames, same names/layout as rev 2/3 | palettes/sprites/edric_field (15 + transparent; slot 'w' iron highlight → 'c' skin light, unused before) | CLEARED |
 | sprites/field/townsman.png (+ townsman.anim.json) — 16×24 civilian, 9-frame strip, 3 palette swaps (stall_keeper default, camel_trader, old man in gray and indigo, approved); pivot (8,23); 2-frame walk at 16 ticks (PLACEHOLDER, data) | Pass 11 §3 (16×24); SL Townsman QA PASS, bible a44fb334 / L4364 (c) | 144×24 strip, 9 frames, same layout as field Edric | palettes/sprites/townsman_stall_keeper (default) + townsman_camel_trader, townsman_old_man (15 + transparent) | CLEARED |
 | sprites/field/townswoman.png (+ townswoman.anim.json) — 16×24 washerwoman, 9-frame strip, **no swaps**; pivot (8,23); 2-frame walk at 16 ticks (PLACEHOLDER, data). **Rev b** (not rev a): mid-dark clay dress reads against Tamar sand at ×1; apron cream; dark skirt outline. | Pass 11 §3 (16×24); SL Townswoman rev b PASS, bible f6e8b7ee / L4367 | 144×24 strip, 9 frames, same layout as field Edric | palettes/sprites/townswoman (15 + transparent) | CLEARED |
@@ -21,7 +23,7 @@
 | backdrops/tamar_well_dusk/far.png — NEW, opaque: dusk sky bands, adobe row with lamplit windows, palms, the well with the Tuning Bell on its frame, mauve sand plaza | L711 Scene A; L4169 (Warden fought at the well); SL QA 2026-11-26 | 256×224 | palettes/kesh/tamar_well_dusk (11 reused from tamar_town + 4 new; min luma 65 vs Warden bronze 1 = 31) | CLEARED (rev 4c far.png; near + palette rev 4) |
 | backdrops/tamar_well_dusk/near.png — NEW, index-0 cutout (palm left, adobe corner right) | Pass 11 §3 | 256×224 | palettes/kesh/tamar_well_dusk | CLEARED (rev 4c far.png; near + palette rev 4) |
 
-Kesh tile-palette count (unique colours): tamar_town 15 + cistern 15 + tamar_well_dusk 4 new = 34 / 48 (sprite palettes and the Mist ramp excluded per SL ruling).
+Kesh tile-palette count (unique colours): tamar_town 15 + cistern 15 + tamar_well_dusk 4 new = 34 / 48 (sprite palettes and the Mist ramp excluded per SL ruling). The M1-32 caravan road tiles reuse palettes/kesh/tamar_town, so they add 0 new region colours.
 
 Both backdrop layers are assumed to draw behind all sprites (SNES BG order); the near layer never covers party, companion or enemy sprites.
 
@@ -69,6 +71,9 @@ Both backdrop layers are assumed to draw behind all sprites (SNES BG order); the
 
 - 2026-11-26 10:10 PST: Pilgrim field base imported as a **rev a stand-in** after SL look PASS (bible 16b5643f, L4392): sprites/field/pilgrim.* + palettes/sprites/pilgrim (no swaps). PNG is art-src/pilgrim_rev_a/ (md5 5b77738434ad6b72613d26bb3c42f0cb), not the later handoff assets copy (7a149b5943a2fb6c474be11bb9380cad, likely the hem-fix wip). Hex is identical across both. Anim notes record the 10:10 PASS and the rev b hem fix; frame data is unchanged. Hash-locked by sprite id pilgrim so rev b is a PNG swap. Walk frames kept; not placed on TAMAR_DEV.
 
+- 2026-11-26 10:34 PST: Caravan road tiles and objects imported after SL art QA PASS (bible 2c3748c7, 10:34 PT): tiles/caravan/caravan_road{,_objects}.{png,metatiles.json}. Reuses palettes/kesh/tamar_town (0 new Kesh colours). md5 caravan_road.png 104cbf5c5821397007d08ad1cc6303ec, caravan_road.metatiles.json 5c0d051533bdc624d22f34be9f249e0f, caravan_road_objects.png 565fb41207916e48686c8d73962c44ac, caravan_road_objects.metatiles.json 92d8c17b57e13e92be439f61ddeb5cb0. Replaces gray-box tiles on caravan_road; wagons are 2×2 (tops y 4, bottoms y 5); rock_a at [37,5] closes the shoulder bypass. Hash-locked.
+
+
 ## Import hashes (md5, paths from the repo root)
 ```md5
 5d37f19d1408a6c51bda04ccee42e677  assets/art/backdrops/tamar_well_dusk/far.png
@@ -99,6 +104,10 @@ e46d885baba98e12718072c5ec4c6f2a  assets/art/sprites/battle/bell_warden.png
 e5d66833ebb1f8cbe522438a8ec670e5  assets/art/tiles/tamar/tamar_town_objects.metatiles.json
 555c50996c832342af58c09a0d43d17a  assets/art/tiles/tamar/tamar_town_objects.png
 edc6beb48318cae1a1df08d52a47b934  assets/art/tiles/tamar/tamar_town_objects_mist.png
+5c0d051533bdc624d22f34be9f249e0f  assets/art/tiles/caravan/caravan_road.metatiles.json
+104cbf5c5821397007d08ad1cc6303ec  assets/art/tiles/caravan/caravan_road.png
+92d8c17b57e13e92be439f61ddeb5cb0  assets/art/tiles/caravan/caravan_road_objects.metatiles.json
+565fb41207916e48686c8d73962c44ac  assets/art/tiles/caravan/caravan_road_objects.png
 4bb9d3ad27f9d16fb26588fe3b0b626f  assets/art/sprites/field/townsman.png
 a59d614c7d46e5c87a2f174236ce9253  assets/art/sprites/field/townsman.anim.json
 ba9511310d77c6838ef1ad4a48c7a846  assets/art/palettes/sprites/townsman.gpl
