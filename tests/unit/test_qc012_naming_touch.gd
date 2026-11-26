@@ -180,3 +180,39 @@ func test_naming_column_cmds_and_confirm_no_returns_to_end() -> void:
 	check(s.naming_model.on_end, "cursor is back on END")
 	check(not s.naming_model.done)
 	_free(world, s)
+
+func test_end_tap_through_the_touch_layer_opens_confirm() -> void:
+	# Naming touch merge gate: END must be two-tapped through TouchLayer, not via
+	# NamingModel.tap or _on_naming_cmd directly, and the confirm box must open.
+	var tree := Engine.get_main_loop() as SceneTree
+	var touch := TouchLayer.new()
+	tree.root.add_child(touch)
+	var disp := GameDisplay.new()
+	disp.layout = IntegerScaler.compute(Vector2i(256, 224), Rect2i(0, 0, 256, 224))
+	touch._display = disp
+	var world := Node2D.new()
+	tree.root.add_child(world)
+	var s := PlaySession.new()
+	world.add_child(s)
+	s.audio_on = false
+	s.start(world, touch, 7, "")
+	_drain_naming_prompt(s)
+	eq(s.state, &"naming")
+	eq(touch.mode, TouchLayer.Mode.NAMING)
+	check(s.naming_model.on_end, "END starts highlighted")
+	var p := Vector2(NamingView.STRIP_END.get_center())
+	# Q1: already highlighted, one tap fires; send a second in case.
+	touch._press(0, p)
+	touch._release(0)
+	if not s.naming_model.done:
+		touch._press(0, p)
+		touch._release(0)
+	check(s.naming_model.done, "END fired through the touch layer")
+	eq(s.state, &"text", "confirm box opened")
+	eq(s.text.model.current().get("key", ""), "CH1_NAMING_02")
+	s._unbind_naming_touch()
+	s.free()
+	world.free()
+	touch.free()
+	disp.free()
+
