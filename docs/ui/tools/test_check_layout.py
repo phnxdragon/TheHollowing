@@ -60,7 +60,9 @@ cases = [
      r'(data-panel="B".*?data-target="go_load"[^>]*?data-px="\d+,)(\d+)', lambda m: m.group(1) + str(int(m.group(2)) + 192)),
     ("battle box carrying a portrait (SL 09:34)", M, r'(data-panel="A"[^>]*?data-box-portrait=")0', r'\g<1>1'),
     ("portrait window drawn in battle", M, r'data-region="no-touch-prompt"', 'data-region="no-touch-portrait_window"'),
-    ("G-04 message line over 16 chars", RB, r'data-msg-lines="OTTILIE\|Hit between"', 'data-msg-lines="OTTILIE|Hit between the tolls!"'),
+    ("G-04 message line over 16 chars", RB, r'data-msg-lines="OTTILIE\|Hit the silence!"', 'data-msg-lines="OTTILIE|Hit between the tolls!"'),
+    ("speech overflowing to a 3rd message line", RB, r'(data-msg-lines="OTTILIE\|Hit the silence!" data-msg-overflow=")"', r'\g<1>the tolls!"'),
+    ("character speech in the battle 28x3 box (TOBIN)", M, r'(data-panel="B"[^>]*?data-box-tag=")SYSTEM', r'\g<1>TOBIN'),
     ("row height 54 pt", L, r'(data-target="cmd_spell"[^>]*?data-px="\d+,\d+,\d+,)168', r'\g<1>162'),
 ]
 bad = 0

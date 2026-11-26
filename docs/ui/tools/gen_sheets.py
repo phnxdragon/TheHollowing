@@ -40,7 +40,7 @@ def draw_panel(D, p, ox, oy, disp_w=852):
     D.add(f'<g id="{p.sheet}-{p.key}" data-panel="{p.key}" data-device="{d.id}" data-platform="{d.platform}" '
           f'data-dev-px="{d.px[0]},{d.px[1]}" data-scale-pt="{S}" data-insets="{L},{R},{T},{B}" '
           f'data-fallback="{int(p.fallback)}" data-k="{p.k}" data-hand="{p.hand}" data-mode="{p.mode}" '
-          f'data-touch-ui="{int(p.touch_ui)}" data-island="{p.island}" data-round="{p.round}" data-party-changed="{int(p.party_changed)}" data-scripted="{int(p.scripted)}" data-gate="{p.gate}" data-context="{p.context}" data-box-portrait="{int(bool(p.box_text and p.box_text[1]))}" '
+          f'data-touch-ui="{int(p.touch_ui)}" data-island="{p.island}" data-round="{p.round}" data-party-changed="{int(p.party_changed)}" data-scripted="{int(p.scripted)}" data-gate="{p.gate}" data-context="{p.context}" data-box-portrait="{int(bool(p.box_text and p.box_text[1]))}" data-box-tag="{E(p.box_text[0]) if p.box_text else ""}" '
           f'data-box-lines="{E("|".join(p.box_text[2])) if p.box_text else ""}" data-msg-lines="{E("|".join(p.msg))}" data-msg-overflow="{E(p.msg_overflow)}" transform="translate({ox},{oy}) scale({fm(f)})">')
     if d.platform == "pc":
         D.rect((-14 * u, -14 * u, W + 28 * u, H + 28 * u), "#26262b", rx=8 * u)

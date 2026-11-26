@@ -124,12 +124,14 @@ def check_panel(fn, g):
         ok(not por and g.get("data-box-portrait") == "0", f"{P} battle: no portrait window/art/tag, box carries no portrait {por}")
         bl = [x for x in (g.get("data-box-lines") or "").split("|") if x]
         ok(len(bl) <= 3 and all(len(x) <= 28 for x in bl), f"{P} battle text box (if up) <= 3 lines x 28 chars (Pass 11 §4)")
+        # SL 09:38 scope: only SYSTEM tutorial boxes use the modal 28x3 box in battle; character speech goes in the message box
+        if bl:
+            ok(g.get("data-box-tag") == "SYSTEM", f"{P} battle 28x3 box is SYSTEM only (speech -> message box), tag {g.get('data-box-tag')!r}")
         if mode != "gameover":
             ml = (g.get("data-msg-lines") or "").split("|")
             ok(len(ml) == 2 and all(1 <= len(x) <= 16 for x in ml) and ml[0] == ml[0].upper(),
                f"{P} G-04 message box: speaker/actor on line 1 + line 2, each <= 16 chars {ml}")
-            if g.get("data-msg-overflow"):
-                warn(f"{P} COPY-FIT: {g.get('data-msg-overflow')!r} does not fit the 2x16 message box with the speaker on line 1 (SL copy call)")
+            ok(not g.get("data-msg-overflow"), f"{P} G-04 message box: no overflow copy (speaker line 1 + <= 16 chars line 2, SL 09:38)")
     else:
         want.update({"no-touch-portrait_window": PORTRAIT_WIN, "no-touch-portrait_art": PORTRAIT_ART, "no-touch-tag": TAG})
     for n, gv in want.items():

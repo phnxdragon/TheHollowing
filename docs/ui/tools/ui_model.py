@@ -399,15 +399,15 @@ def screens():
                     cmd_rows(run_disabled=True)),
     ]
     out["battle-run-blocked"].append(
-        build_panel(Panel("C", "C  Mid-fight speech in the message box, no portrait (SL 09:34). OTTILIE line: COPY-FIT FLAG (3rd line)", d,
+        build_panel(Panel("C", "C  Mid-fight speech in the message box, no portrait (SL 09:34/09:38): OTTILIE / Hit the silence! (Brad may veto)", d,
                           mode="playback", enemies=[("COLOSSUS (pos PLACEHOLDER)", WARDEN)],
-                          msg=("OTTILIE", "Hit between"), msg_overflow="the tolls!"),
+                          msg=("OTTILIE", "Hit the silence!")),
                     [(t, l, "none: action playback (message on screen)", "disabled", sub) for t, l, a, st, sub in cmd_rows(run_disabled=True)]))
     out["battle-modal-box"] = [
         build_panel(Panel("A", "A  Tutorial box up (R4): every tap advances the box and is consumed; column inert", d,
                           mode="modal", round=1, scripted=True, enemies=DUNERATS,
                           box_text=("SYSTEM", False, ["Tap a command. FIGHT", "swings your sword."])), cmd_rows()),
-        build_panel(Panel("B", "B  SYSTEM tutorial box, no portrait (Pass 7 §7). No portrait box in battle (SL 09:34): TOBIN's opener is FLAGGED", d,
+        build_panel(Panel("B", "B  SYSTEM tutorial box, modal 28×3, no portrait (Pass 7 §7). TOBIN's opener moved to the field (grain wagon, SL 09:38)", d,
                           mode="modal", round=1, scripted=True, enemies=DUNERATS,
                           box_text=("SYSTEM", False, ["Tap SPELL, then STONE.", "Earth. Costs 1 charge.", "Inns refill charges."])), cmd_rows()),
         build_panel(Panel("C", "C  Scripted fight 1: RUN greyed in place (C4) + its box (\"RUN won't work here.\" Pass 7 §7)", d,
