@@ -58,7 +58,7 @@ func tick(act: Dictionary) -> Array:
 			return ev
 	if act.get("confirm", false):
 		var n := map.npc_at(facing_cell())
-		if not n.is_empty() and String(n.get("beat", "")) != "":
+		if not n.is_empty() and npc_talkable(n, flags):
 			ev.append({"type": "talk", "npc": n})
 			return ev
 	for d in [&"up", &"down", &"left", &"right"]:
@@ -74,3 +74,14 @@ func tick(act: Dictionary) -> Array:
 				move_frame = 0
 			break
 	return ev
+
+## Talk if the NPC has a beat or pinned string keys, and any need_flag is set.
+static func npc_talkable(n: Dictionary, flags: Dictionary = {}) -> bool:
+	var need := String(n.get("need_flag", ""))
+	if need != "" and int(flags.get(need, 0)) == 0:
+		return false
+	if String(n.get("beat", "")) != "":
+		return true
+	var keys = n.get("keys", [])
+	return keys is Array and not keys.is_empty()
+

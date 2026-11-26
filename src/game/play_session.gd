@@ -238,7 +238,11 @@ func _on_name_entered() -> void:
 
 func _talk(npc: Dictionary) -> void:
 	_talk_npc = String(npc.id)
-	_play_beats([String(npc.beat)])
+	var keys = npc.get("keys", [])
+	if keys is Array and not keys.is_empty():
+		_play_keys(keys)
+	else:
+		_play_beats([String(npc.beat)])
 
 func _play_beats(beats: Array) -> void:
 	var rows := []
