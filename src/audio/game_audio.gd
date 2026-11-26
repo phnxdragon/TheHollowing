@@ -56,6 +56,10 @@ func play_location(loc: String, body: Dictionary) -> void:
 			return
 
 func play_cue(cue_id: String, st: String = "Fresh", with_mods: Array = []) -> void:
+	if _music_tween != null and _music_tween.is_valid():
+		_music_tween.kill()
+		_music_tween = null
+		player.volume_db = 0.0
 	if cue == null or cue.id != cue_id:
 		player.stop()
 		cue = MusicCue.load_cue(cue_id)
@@ -145,6 +149,21 @@ func play_jingle(event: String, flags: Dictionary = {}) -> float:
 	var c := MusicCue.load_cue(id)
 	hard_cut(c.id, c.flag_state(flags), c.mods_for(flags))
 	return c.length_seconds()
+
+## Jingle advance (L4363): the current cue fades out over `secs` and then stops; never a hard
+## cut. The caller starts the next cue after the fade.
+var fading_out_seconds := -1.0
+var _music_tween: Tween
+func fade_out(secs: float) -> void:
+	fading_out_seconds = secs
+	if _music_tween != null and _music_tween.is_valid():
+		_music_tween.kill()
+	if secs <= 0.0 or not player.playing:
+		player.stop()
+		return
+	_music_tween = create_tween()
+	_music_tween.tween_property(player, "volume_db", MusicCue.MUTE_DB, secs)
+	_music_tween.tween_callback(player.stop)
 
 ## Fresh/Fading/Restored switch layers in place; Gone stops the music and plays the wind.
 func set_state(st: String) -> void:

@@ -45,6 +45,8 @@ const TABLES := {
 	"res://data/field/field_rules.csv": {"key": "id", "required": ["id", "value", "status", "source"]},
 	"res://data/maps/field_maps.csv": {"key": "id", "required": ["id", "file", "location", "status", "source"]},
 	"res://data/battle/battle_rules.csv": {"key": "id", "required": ["id", "value", "status", "source"]},
+	"res://data/battle/formation_slots.csv": {"key": "id", "required": ["id", "formation", "slot", "member", "x", "y", "w", "h", "status", "source"]},
+	"res://data/battle/battle_messages.csv": {"key": "id", "required": ["id", "text", "status", "source"]},
 	"res://data/battle/battle_backdrops.csv": {"key": "map", "required": ["map", "status", "source"]},
 	"res://data/ui/menu_rules.csv": {"key": "id", "required": ["id", "value", "status", "source"]},
 	"res://data/maps/heal_rules.csv": {"key": "id", "required": ["id", "value", "status", "source"]},

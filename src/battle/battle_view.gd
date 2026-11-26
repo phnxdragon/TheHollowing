@@ -8,6 +8,11 @@
 ## a frame-local pivot (12,31) lands at (220, y+31) (UI/UX M1-07 note).
 ## Input comes only from GameInput actions and pointer_select (touch rows). Presentation pacing
 ## (ACTION_SHOW_FRAMES) is PLACEHOLDER and never changes the model (A-03).
+## Messages (BattleText, L4362 (2)): each log entry shows its 2-line box (top) for
+## ACTION_SHOW_FRAMES with its number/MISS pop. Enemy top-left + tap rect come from
+## data/battle/formation_slots.csv (Warden (48,64), 64x64; L4362 (7), L4363).
+## Result screen (PlaySession drives pacing): result_boxes (VICTORY, XP/GELD) and the game-over
+## menu (result_menu, shown once its input gate opens).
 class_name BattleView
 extends Node2D
 
@@ -16,6 +21,7 @@ signal finished(result: int)
 const WARDEN_TEX := "res://assets/art/sprites/battle/bell_warden.png"
 const WARDEN_ANIM := "res://assets/art/sprites/battle/bell_warden.anim.json"
 const BACKDROPS := "res://data/battle/battle_backdrops.csv"
+const SLOTS := "res://data/battle/formation_slots.csv"
 const PARTY_POS := "res://data/ui/battle_party_positions.csv"
 const PARTY_FRAME := Vector2i(24, 32)   # Pass 11 §3 battle party frame (data/art/sprite_sizes.csv)
 const EDRIC_TEX := "res://assets/art/sprites/battle/edric.png"
@@ -41,6 +47,14 @@ var _edric: Dictionary = {}
 var _e_state := "idle"
 var _e_i := 0
 var _e_t := 0
+var _queue: Array = []        # log entries of the last round, shown one at a time
+var _qi := 0
+var hero := ""                # actor name for Edric (GameSave hero name), "" = data name
+var result_boxes: Array = []  # result screen boxes (PackedStringArray each)
+var result_box := -1          # index shown, -1 = none
+var result_menu := PackedStringArray()
+var result_menu_visible := false
+var result_cursor := 0
 
 ## Frame rect of party slot n (1..4): top-left from R3 (battle_party_positions.csv), 24x32.
 static func party_rect(slot: int) -> Rect2i:
@@ -59,8 +73,35 @@ static func backdrop_for(formation: String) -> Array:
 		return []
 	return [String(row.far), String(row.near)]
 
+## Top-left + size of a formation slot (enemy sprite rect and its tap target).
+static func enemy_rect(formation: String, slot: int = 1) -> Rect2i:
+	for r in CsvTable.load_file(SLOTS).rows:
+		if r["formation"] == formation and int(r["slot"]) == slot:
+			return Rect2i(int(r["x"]), int(r["y"]), int(r["w"]), int(r["h"]))
+	push_error("no formation_slots row for %s slot %d (PLACEHOLDER gap)" % [formation, slot])
+	return Rect2i()
+
+## The message box (2 lines max) currently shown, or [].
+func current_box() -> PackedStringArray:
+	if result_box >= 0 and result_box < result_boxes.size():
+		return result_boxes[result_box]
+	if _show > 0 and _qi < _queue.size():
+		return BattleText.box_for(_queue[_qi], hero)
+	return PackedStringArray()
+
+func current_pop() -> String:
+	if _show > 0 and _qi < _queue.size():
+		return BattleText.pop_for(_queue[_qi])
+	return ""
+
+func _on_pointer(i: int) -> void:
+	_select = i
+
 func setup(m: BattleModel) -> void:
 	model = m
+	var gi := get_node_or_null("/root/GameInput") if is_inside_tree() else null
+	if gi and not gi.pointer_select.is_connected(_on_pointer):
+		gi.pointer_select.connect(_on_pointer)
 	if FileAccess.file_exists(WARDEN_ANIM):
 		_anim = JSON.parse_string(FileAccess.get_file_as_string(WARDEN_ANIM))
 	if ResourceLoader.exists(WARDEN_TEX):
@@ -93,7 +134,7 @@ func edric_state() -> String:
 		return "victory"
 	if model.result == BattleModel.Result.LOSE or int(model.party.hp) <= 0:
 		return "ko"
-	if _show > 0 and model.log.any(func(e): return e.who != "EDRIC" and e.what == "hit"):
+	if _show > 0 and _qi < _queue.size() and _queue[_qi].who != "EDRIC" and _queue[_qi].what == "hit":
 		return "hit"
 	return "idle"
 
@@ -112,9 +153,6 @@ func _tick_edric() -> void:
 		_e_t = 0
 		if bool(st.loop) or _e_i < st.frames.size() - 1:
 			_e_i = (_e_i + 1) % st.frames.size()
-	var gi := get_node_or_null("/root/GameInput")
-	if gi:
-		gi.pointer_select.connect(func(i: int) -> void: _select = i)
 	_sync_touch()
 	queue_redraw()
 
@@ -155,6 +193,9 @@ func _physics_process(_d: float) -> void:
 	_tick_anim()
 	if _show > 0:
 		_show -= 1
+		if _show == 0 and _qi + 1 < _queue.size():
+			_qi += 1
+			_show = BattleModel.r("ACTION_SHOW_FRAMES")
 		if _show == 0 and model.result != BattleModel.Result.NONE:
 			_done = true
 			finished.emit(model.result)
@@ -181,7 +222,9 @@ func _physics_process(_d: float) -> void:
 		pick = cursor
 	if pick >= 0 and cmds[pick].enabled:
 		model.play_round(String(cmds[pick].id))
-		_show = BattleModel.r("ACTION_SHOW_FRAMES")
+		_queue = model.log.duplicate()
+		_qi = 0
+		_show = BattleModel.r("ACTION_SHOW_FRAMES") if not _queue.is_empty() else 1
 		cursor = 0
 		_sync_touch()
 	queue_redraw()
@@ -192,29 +235,40 @@ func _draw() -> void:
 	if far_layer == null:
 		var g := BattleModel.r("BACKDROP_GRAY_VALUE") / 255.0   # flat mid-value gray box (PLACEHOLDER)
 		draw_rect(Rect2(0, 0, 256, 224), Color(g, g, g))
-	var ep := Vector2(BattleModel.r("ENEMY_X"), BattleModel.r("ENEMY_Y"))
+	var er := enemy_rect(model.formation)
+	var ep := Vector2(er.position)
 	if _warden_tex and not _anim.is_empty():
 		var fs := Vector2(_anim.frame_size[0], _anim.frame_size[1])
 		draw_texture_rect_region(_warden_tex, Rect2(ep, fs), Rect2(Vector2(fs.x * enemy_frame(), 0), fs))
 	else:
-		draw_rect(Rect2(ep, Vector2(64, 64)), GREY)
+		draw_rect(Rect2(er), GREY)
 	var pr := edric_rect()
 	var pp := Vector2(pr.position)
 	if _edric_tex and not _edric.is_empty():
 		draw_texture_rect_region(_edric_tex, Rect2(pr), Rect2(Vector2(pr.size.x * edric_frame(), 0), Vector2(pr.size)))
 	else:
 		draw_rect(Rect2(pr), GREY)                 # gray-box fallback in the R3 frame
-	for e in model.log:
-		var v := int(e.value)
-		if e.what == "hit" and v > 0:
-			var at := ep + Vector2(24, 24) if e.who == "EDRIC" else pp + Vector2(0, 12)
-			DevFont.draw(self, Vector2i(at), str(v))
-		elif e.what == "heal":
-			DevFont.draw(self, Vector2i(pp + Vector2(0, 12)), "+" + str(v))
-		elif e.what == "miss":
-			DevFont.draw(self, Vector2i((ep + Vector2(16, 24)) if e.who == "EDRIC" else (pp + Vector2(-8, 12))), "MISS")
+	var pop := current_pop()
+	if pop != "":
+		var e: Dictionary = _queue[_qi]
+		var on_enemy: bool = e.who == "EDRIC" and e.what != "heal"
+		DevFont.draw(self, Vector2i(ep + Vector2(24, 24)) if on_enemy else Vector2i(pp + Vector2(0, 12)), pop)
+	var box := current_box()
+	if not box.is_empty():
+		draw_rect(BoxLayout.BOX_TOP, BOX)
+		draw_rect(Rect2(BoxLayout.BOX_TOP.position + Vector2i(2, 2), BoxLayout.BOX_TOP.size - Vector2i(4, 4)), Color.WHITE, false, 2.0)
+		for li in box.size():
+			DevFont.draw(self, Vector2i(24, BoxLayout.BOX_TOP.position.y + BoxLayout.LINE_TOPS[li] - BoxLayout.BOX.position.y), box[li])
 	draw_rect(BoxLayout.BOX, BOX)
 	draw_rect(Rect2(BoxLayout.BOX.position + Vector2i(2, 2), BoxLayout.BOX.size - Vector2i(4, 4)), Color.WHITE, false, 2.0)
+	if _done:
+		if result_menu_visible:
+			for i in result_menu.size():
+				var y := BoxLayout.LINE_TOPS[i]
+				DevFont.draw(self, Vector2i(24, y), result_menu[i])
+				if i == result_cursor:
+					DevFont.draw(self, Vector2i(16, y), ">")
+		return
 	var cmds := model.commands()
 	for i in cmds.size():
 		var y := BoxLayout.LINE_TOPS[0] + i * 12 if i < 3 else BoxLayout.LINE_TOPS[2]

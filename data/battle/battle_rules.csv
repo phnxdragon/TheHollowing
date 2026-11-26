@@ -3,20 +3,30 @@ WARDEN_PARTY_LEVEL,3,BIBLE,Pass12 §1 checkpoints Lv 3 (Bell Warden) (hint L4021
 DEV_START_DRAUGHTS,2,PLACEHOLDER,none
 DRAUGHT_HEAL,60,BIBLE,Pass12 §2 item heals flat (hint L4055)
 SLEEP_MAX_ROUNDS,2,BIBLE,Pass12 §2 status lengths (hint L4101)
-TOLL_SLEEP_CHANCE_PCT,100,PLACEHOLDER,none
+TOLL_SLEEP_CHANCE_PCT,100,BIBLE,Pass12 §2 + decisions log conflicts rulings (5) TOLL sleep 100% base (hint L4362)
 GLOW_EVERY_N_ROUNDS,3,BIBLE,Pass8 §1 Bell Warden every 3rd round glows then TOLL (hint L3213)
-GLOW_ROUND_ALSO_STRIKES,0,PLACEHOLDER,none
-PHYSICAL_ELEMENT,none,PLACEHOLDER,none
-ENEMY_CAN_CRIT,0,PLACEHOLDER,none
-CRIT_BASE_PCT,5,BIBLE,Pass12 §2 crits (hint L4032)
-CRIT_MULT_PCT,150,BIBLE,Pass12 §2 crits x1.5 (hint L4032)
+GLOW_ROUND_ALSO_STRIKES,0,BIBLE,Pass12 §2 + decisions log conflicts rulings (5) the glow is the whole action (hint L4362)
+PHYSICAL_ELEMENT,none,BIBLE,Pass12 §2 + decisions log conflicts rulings (6) plain attacks non-elemental unless the weapon lists one (hint L4362)
+ENEMY_CAN_CRIT,0,BIBLE,Pass12 §2 + decisions log conflicts rulings (6) enemies never crit unless a skill says so (hint L4362)
+CRIT_BASE_PERMILLE,50,BIBLE,Pass12 §2 + decisions log conflicts rulings (1) crit_permille = 50 + Luck + 10 x gear crit% (hint L4065 L4362)
+CRIT_PERMILLE_PER_LUCK,1,BIBLE,Pass12 §2 + decisions log conflicts rulings (1) + Luck (hint L4362)
+CRIT_PERMILLE_PER_GEAR_PCT,10,BIBLE,Pass12 §2 + decisions log conflicts rulings (1) + 10 x gear crit% (hint L4362)
+CRIT_ROLL,1000,BIBLE,Pass12 §2 + decisions log conflicts rulings (1) crit when rand(0..999) < crit_permille (hint L4362)
+CRIT_MULT_NUM,3,BIBLE,Pass12 §2 + decisions log conflicts rulings (1) crit dmg = floor(dmg x 3 / 2) at special step 3 (hint L4065 L4362)
+CRIT_MULT_DEN,2,BIBLE,Pass12 §2 + decisions log conflicts rulings (1) crit dmg = floor(dmg x 3 / 2) at special step 3 (hint L4065 L4362)
 HIT_BASE,85,BIBLE,Pass12 §2 hit% (hint L4032)
 HIT_MIN,40,BIBLE,Pass12 §2 hit% clamp (hint L4032)
 HIT_MAX,99,BIBLE,Pass12 §2 hit% clamp (hint L4032)
 VARIANCE_MIN,90,BIBLE,Pass12 §2 variance (hint L4032)
 VARIANCE_MAX,110,BIBLE,Pass12 §2 variance (hint L4032)
 DAMAGE_CAP,9999,BIBLE,Pass12 §2 caps (hint L4032)
-ENEMY_X,40,PLACEHOLDER,none
-ENEMY_Y,48,PLACEHOLDER,none
+ENEMY_GRID,16,BIBLE,Pass12 §2 + decisions log conflicts rulings (7) enemy top-left positions on the 16 px grid (hint L4362)
+ENEMY_X_LIMIT,160,BIBLE,Pass12 §2 + decisions log conflicts rulings (7) enemies left of x 160 (hint L4362)
 ACTION_SHOW_FRAMES,30,PLACEHOLDER,none
 BACKDROP_GRAY_VALUE,128,PLACEHOLDER,none
+TOLL_CAN_MISS,0,BIBLE,Pass12 §2 + decisions log conflicts rulings (5) TOLL is a spell and spells always hit (hint L4362)
+TOLL_DAMAGE,0,BIBLE,Pass12 §2 + decisions log conflicts rulings (5) TOLL does no damage (hint L4362)
+TOLL_ROUND_WARDEN_ACTS_LAST,1,BIBLE,Pass12 §2 + decisions log conflicts rulings (5) the round after the glow the Warden always acts last (hint L4362)
+VICTORY_INPUT_AFTER_MS,3000,BIBLE,Decisions log pacing amendment victory accepts input after M40's 3.0 s of music (hint L4363)
+GAME_OVER_INPUT_AFTER_MS,4000,BIBLE,Decisions log pacing amendment game over options + input after 4.0 s = M41 first bar line (hint L4363; supersedes L4362 (4) 3.0 s)
+JINGLE_FADE_OUT_MS,500,PLACEHOLDER,none

@@ -1,7 +1,9 @@
 ## Headless first-playable test (CI step `playtest`): boots the real game scene with autoloads and
 ## drives it only through abstract input actions (as a player would): walk to the well girl, talk
 ## to the end, walk onto the dev Warden trigger, FIGHT (DRAUGHT when low) until the battle ends,
-## and check the game is back on the field. Prints PLAYTEST lines; exit 0 = pass.
+## press CONFIRM through the result screen (VICTORY -> XP/GELD, or the game-over menu: its
+## first option), and check the input gate, the result words and that the game is back on the
+## field. Prints PLAYTEST lines; exit 0 = pass.
 ## Args after "--": seed=<int> (battle RNG stream), max_frames=<int>, expect=win|lose.
 ## expect=lose is a test-only rig: at battle start Edric is set to 1 HP with no DRAUGHTs, so the
 ## LOSE path (M41, then back to the field) runs through the same game code.
@@ -37,7 +39,7 @@ func _on_talk(id: String) -> void:
 
 func _on_battle(r: int) -> void:
 	result = r
-	_log("result jingle cue=%s (held until it ended)" % s_jingle())
+	_log("result screen done, jingle cue=%s" % s_jingle())
 
 func _log(msg: String) -> void:
 	print("PLAYTEST f=%d %s" % [frame, msg])
@@ -123,6 +125,10 @@ func _physics_process(_d: float) -> void:
 			var bv := s.battle_view
 			if bv == null or bv._show > 0:
 				return
+			if bv._done:
+				if frame % 8 == 0:
+					_tap_action(&"confirm")      # result screen: presses before the gate are dropped
+				return
 			var bm := s.battle_model
 			if bm.party.hp <= 30 and bm.draughts > 0 and bv.cursor == 0:
 				_tap_action(&"down")             # cursor to ITEM
@@ -132,7 +138,15 @@ func _physics_process(_d: float) -> void:
 			if s.state == &"field" and s.field_view.visible:
 				var want := BattleModel.Result.LOSE if expect == "lose" else BattleModel.Result.WIN
 				var cue := "M41" if expect == "lose" else "M40"
-				if result == want and s.jingle_played == cue:
+				var gate := PlaySession.ms_to_frames(BattleModel.r("VICTORY_INPUT_AFTER_MS" if expect == "win" else "GAME_OVER_INPUT_AFTER_MS"))
+				_log("result input opened at frame %d of the result screen (gate %d), advanced at %d, boxes=%s choice=%s" % [s.result_input_open_frame, gate, s.result_advance_frame, s.result_boxes_seen, s.result_choice])
+				if s.result_input_open_frame != gate or s.result_advance_frame < gate:
+					_done(false, "result input gate")
+				elif expect == "win" and str(s.result_boxes_seen) != str([PackedStringArray(["VICTORY"]), PackedStringArray(["135 XP", "90 GELD"])]):
+					_done(false, "victory boxes " + str(s.result_boxes_seen))
+				elif expect == "lose" and s.result_choice != "SYS_WIPE_WAKE_AT_CHECKPOINT":
+					_done(false, "game over choice " + s.result_choice)
+				elif result == want and s.jingle_played == cue:
 					_done(true, "%s, %s played, back on the field cell=%s" % [expect, cue, s.field_model.cell])
 				else:
 					_done(false, "battle result %d jingle %s (expected %s, %s)" % [result, s.jingle_played, expect, cue])
