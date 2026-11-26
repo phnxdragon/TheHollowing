@@ -141,6 +141,10 @@ func enemy_index_at(pos: Vector2i) -> int:
 	for r in CsvTable.load_file(SLOTS).rows:
 		if r["formation"] != model.formation:
 			continue
+		# KO'd frames are untappable (M1-07 / battle-targeting).
+		if i < model.enemies.size() and int(model.enemies[i].hp) <= 0:
+			i += 1
+			continue
 		var er := Rect2i(int(r["x"]), int(r["y"]), int(r["w"]), int(r["h"]))
 		if er.has_point(pos):
 			return i
@@ -315,10 +319,14 @@ func _physics_process(_d: float) -> void:
 			_maybe_tutorial()
 		queue_redraw()
 		return
-	if ignore_input_frames > 0:
-		ignore_input_frames -= 1
 	var gi := get_node_or_null("/root/GameInput")
 	_handle_input(gi)
+	# Consume the dismiss frame after input is blocked, so a tap/CONFIRM that
+	# closed a modal box cannot fall through and confirm a target (R4 / M1-07).
+	if ignore_input_frames > 0:
+		_image_tap = Vector2i(-1, -1)
+		_select = -1
+		ignore_input_frames -= 1
 	queue_redraw()
 
 func _draw() -> void:
@@ -408,13 +416,27 @@ func _maybe_tutorial() -> void:
 	# ("After the first enemy KO"). CH1_TUTORIAL_02–08 have no trigger points in the bible.
 	if model == null or model.result != BattleModel.Result.NONE:
 		return
+	# Between steps only: never in the middle of targeting (M1-07 / battle-modal-box).
+	if phase == PHASE_TARGET:
+		return
 	if String(model.formation) != "ROAD_TUTORIAL" or not model.tutorial_first_ko:
 		return
 	model.tutorial_first_ko = false
 	need_tutorial.emit("ch1_tutorial_ko_1")
 
+
+## R4: while a modal SYSTEM box is up, battle input is blocked and queued taps are dropped.
+func set_modal_lock(on: bool) -> void:
+	commands_locked = on
+	_image_tap = Vector2i(-1, -1)
+	_select = -1
+	if not on:
+		ignore_input_frames = maxi(ignore_input_frames, 1)
+
 func _handle_input(gi: Node) -> void:
 	if commands_locked or ignore_input_frames > 0:
+		_image_tap = Vector2i(-1, -1)
+		_select = -1
 		return
 	if _image_tap.x >= 0:
 		var idx := enemy_index_at(_image_tap)

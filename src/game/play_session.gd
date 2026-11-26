@@ -285,7 +285,10 @@ func _on_battle_tutorial(beat: String) -> void:
 		return
 	_battle_tutorial = true
 	if battle_view != null:
-		battle_view.commands_locked = true
+		if battle_view.has_method("set_modal_lock"):
+			battle_view.set_modal_lock(true)
+		else:
+			battle_view.commands_locked = true
 	_play_beats([beat])
 
 func _on_text_done(choices: Dictionary) -> void:
@@ -293,8 +296,11 @@ func _on_text_done(choices: Dictionary) -> void:
 		_battle_tutorial = false
 		event_flags["ch1_tutorial_ko_done"] = 1
 		if battle_view != null:
-			battle_view.commands_locked = false
-			battle_view.ignore_input_frames = 1
+			if battle_view.has_method("set_modal_lock"):
+				battle_view.set_modal_lock(false)
+			else:
+				battle_view.commands_locked = false
+				battle_view.ignore_input_frames = 1
 		_set_state(&"battle")
 		return
 	if _naming_confirming:
