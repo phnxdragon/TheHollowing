@@ -333,6 +333,9 @@ func test_modal_tutorial_does_not_fire_during_targeting() -> void:
 	(Engine.get_main_loop() as SceneTree).root.add_child(bv)
 	var fired := []
 	bv.need_tutorial.connect(func(b): fired.append(b))
+	# This test is about the KO box, so the turn-1/2 command boxes are already marked done.
+	for f in [BattleTutorials.FLAG_FIGHT, BattleTutorials.FLAG_RUN, BattleTutorials.FLAG_STONE, BattleTutorials.FLAG_DRAUGHT]:
+		bv.tutorial_flags[f] = 1
 	bv._confirm_command(0)
 	eq(bv.phase, BattleView.PHASE_TARGET)
 	m.tutorial_first_ko = true
@@ -342,7 +345,7 @@ func test_modal_tutorial_does_not_fire_during_targeting() -> void:
 	bv._cancel_target()
 	eq(bv.phase, BattleView.PHASE_COMMAND)
 	bv._maybe_tutorial()
-	eq(fired, ["ch1_tutorial_ko_1"], "fires between steps, on the command step")
+	eq(fired, ["ko"], "fires between steps, on the command step")
 	eq(m.tutorial_first_ko, false)
 	bv.free()
 
@@ -375,4 +378,85 @@ func test_modal_dismiss_tap_does_not_confirm_a_target() -> void:
 	bv._physics_process(0.0)
 	bv._confirm_target()
 	check(m.round_no > rounds or not m.log.is_empty(), "a later confirm still plays")
+	bv.free()
+
+
+func test_command_tutorial_triggers_per_10_38_ruling() -> void:
+	var flags := {}
+	# Turn 1 (round_no 0): FIGHT then RUN.
+	eq(Array(BattleTutorials.pending("ROAD_TUTORIAL", flags, 0, 69, 69)), ["fight", "run"])
+	eq(Array(BattleTutorials.pending("WARDEN_FIGHT", flags, 0, 69, 69)), [], "only fight 1")
+	flags[BattleTutorials.FLAG_FIGHT] = 1
+	flags[BattleTutorials.FLAG_RUN] = 1
+	# Turn 2: STONE. HP still full: no DRAUGHT yet.
+	eq(Array(BattleTutorials.pending("ROAD_TUTORIAL", flags, 1, 69, 69)), ["stone"])
+	# DRAUGHT at the first under-50% prompt (34*2 == 68 < 69).
+	eq(Array(BattleTutorials.pending("ROAD_TUTORIAL", flags, 1, 34, 69)), ["stone", "draught"])
+	flags[BattleTutorials.FLAG_STONE] = 1
+	# Turn 3 forces DRAUGHT if it has not shown.
+	eq(Array(BattleTutorials.pending("ROAD_TUTORIAL", flags, 2, 69, 69)), ["draught"])
+	flags[BattleTutorials.FLAG_DRAUGHT] = 1
+	eq(Array(BattleTutorials.pending("ROAD_TUTORIAL", flags, 2, 10, 69)), [])
+	# KO joins the command-prompt queue, never mid-target.
+	eq(Array(BattleTutorials.pending("ROAD_TUTORIAL", flags, 1, 69, 69, true)), ["ko"])
+
+
+func test_unshown_tutorials_are_dropped_and_do_not_repeat() -> void:
+	var flags := {}
+	eq(Array(BattleTutorials.pending("ROAD_TUTORIAL", flags, 0, 69, 69)), ["fight", "run"])
+	BattleTutorials.drop_unshown(flags)
+	eq(Array(BattleTutorials.pending("ROAD_TUTORIAL", flags, 0, 69, 69)), [])
+	eq(Array(BattleTutorials.pending("ROAD_TUTORIAL", flags, 1, 10, 69, true)), [], "dropped boxes do not repeat after a soft loss")
+
+
+func test_command_tutorials_do_not_fire_mid_target_or_mid_spell() -> void:
+	var rng := Pcg32.new()
+	rng.seed_with(7, 0x4650)
+	var m := BattleModel.new("ROAD_TUTORIAL", rng)
+	var bv := BattleView.new()
+	bv.setup(m)
+	(Engine.get_main_loop() as SceneTree).root.add_child(bv)
+	var fired := []
+	bv.need_tutorial.connect(func(b): fired.append(b))
+	bv._confirm_command(0)    # FIGHT -> target
+	eq(bv.phase, BattleView.PHASE_TARGET)
+	bv._maybe_tutorial()
+	eq(fired, [])
+	bv._cancel_target()
+	# SPELL submenu is also not a command prompt.
+	# SPELL is command index 1.
+	bv._confirm_command(1)
+	eq(bv.phase, BattleView.PHASE_SPELL)
+	bv._maybe_tutorial()
+	eq(fired, [])
+	# Back on the command column, turn 1 boxes fire.
+	bv.phase = BattleView.PHASE_COMMAND
+	bv._maybe_tutorial()
+	eq(fired, ["fight,run"])
+	bv.free()
+
+
+func test_dismiss_of_command_tutorial_does_not_confirm_fight() -> void:
+	# Same latch as the KO-box fall-through test, covering 02/03 on the first prompt.
+	var rng := Pcg32.new()
+	rng.seed_with(7, 0x4650)
+	var m := BattleModel.new("ROAD_TUTORIAL", rng)
+	var bv := BattleView.new()
+	bv.setup(m)
+	(Engine.get_main_loop() as SceneTree).root.add_child(bv)
+	bv.set_modal_lock(true)
+	bv._select = 0
+	bv.set_modal_lock(false)
+	var gi := (Engine.get_main_loop() as SceneTree).root.get_node_or_null("/root/GameInput")
+	if gi:
+		Input.action_press("confirm")
+	bv._physics_process(0.0)
+	if gi:
+		Input.action_release("confirm")
+	eq(m.round_no, 0, "dismiss frame does not start a round")
+	eq(m.log, [])
+	bv.phase = BattleView.PHASE_COMMAND
+	bv.cursor = 0
+	bv._confirm_command(0)
+	eq(bv.phase, BattleView.PHASE_TARGET, "FIGHT still works after the latch")
 	bv.free()
