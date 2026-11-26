@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# QC-011 merge gate: capture naming YES/NO, the road opener, and one tutorial box.
+# QC-011 / QC-022 merge gate: capture naming YES/NO, the road opener, and a real
+# fight-1 tutorial prompt (02/03). The tutorial leg must fail when the text layer
+# is hidden (it samples the box interior, not the command-box border).
 # Needs a real renderer (xvfb + opengl3). --headless uses the dummy driver and cannot
 # read a viewport texture.
 set -euo pipefail
