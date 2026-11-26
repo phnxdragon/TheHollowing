@@ -124,9 +124,8 @@ PLACEHOLDER in L4363); Warden tell/attack/hit ticks 6/16/12 and battle Edric non
    the jingle fades over `JINGLE_FADE_OUT_MS` 500 (PLACEHOLDER), then the field and its cue start.
    **Flag (relay):** the Code Lead brief said game over at 3.0 s and a fade defaulting to 0; that predates the 03:12
    amendment (L4363), which wins: 4.0 s and 0.5 s.
-   **Flag (Composer/SL):** "M40's 3.0 s of music" vs the M40 file: 194,157 samples = 4.045 s. The gate uses the data
-   value 3000 ms, so an advance at 3.0 s fades ~1 s of M40 tail. Confirm 3.0 s is the music end (tail = ring-out) or
-   give the gate in samples.
+   Victory's 3.0 s is a fixed gate, not the cue end (SL, bible c93d4495): no mismatch with M40's 4.045 s file; an
+   advance after 3.0 s fades the rest of M40 over 0.5 s.
    Open (UI/UX): victory is two boxes (VICTORY, then 135 XP / 90 GELD); the first CONFIRM after the gate shows the
    second, the next advances.
 5. Warden pattern — RULED (L4362 (5)): glow is the whole action on rounds 3/6/9; it acts last the next round; Edric

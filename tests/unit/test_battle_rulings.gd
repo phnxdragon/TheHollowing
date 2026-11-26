@@ -156,7 +156,7 @@ func test_result_pacing_is_data() -> void:
 	eq(BattleModel.r("JINGLE_FADE_OUT_MS"), 500)
 	eq(DataTables.row(BattleModel.RULES, "JINGLE_FADE_OUT_MS").status, "PLACEHOLDER")
 	eq(PlaySession.ms_to_frames(3000), 3 * Engine.physics_ticks_per_second)
-	# flagged in docs/conflicts.md: the M40 file runs past the 3.0 s gate
+	# the 3.0 s victory gate is fixed, not M40's end (SL, c93d4495); M40 runs 4.045 s and fades on advance
 	check(MusicCue.load_cue("M40").length_seconds() > 3.0, "M40 is 194,157 samples (4.045 s)")
 
 func test_jingle_fade_out_is_not_a_hard_cut() -> void:
