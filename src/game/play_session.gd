@@ -481,6 +481,7 @@ func _on_text_done(choices: Dictionary) -> void:
 		_battle(f)
 
 func _battle(formation: String) -> void:
+	last_result = BattleModel.Result.NONE
 	battle_model = BattleModel.new(formation, rng)
 	battle_model.mp_charges = mp_charges
 	if party_hp > 0:
@@ -534,12 +535,11 @@ static func ms_to_frames(ms: int) -> int:
 	return int(ceil(float(ms) * Engine.physics_ticks_per_second / 1000.0))
 
 func _is_fight1_soft_loss() -> bool:
+	# QC-013: use only this fight's result. Falling back to last_result made a
+	# retry auto-lose while BattleModel.result was still NONE.
 	if battle_model == null or String(battle_model.formation) != "ROAD_TUTORIAL":
 		return false
-	var r: int = battle_model.result
-	if r == BattleModel.Result.NONE:
-		r = last_result
-	return r == BattleModel.Result.LOSE
+	return battle_model.result == BattleModel.Result.LOSE
 
 func _tick_soft_loss_fade() -> void:
 	if not _end_fade_started:

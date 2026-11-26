@@ -243,6 +243,40 @@ func test_fight1_soft_loss_resumes_m01_and_refills() -> void:
 	s.free()
 	world.free()
 
+func test_retry_after_soft_loss_is_not_an_auto_loss() -> void:
+	# QC-013: after one soft loss, the next ROAD_TUTORIAL must stay playable.
+	var tree := Engine.get_main_loop() as SceneTree
+	var world := Node2D.new()
+	tree.root.add_child(world)
+	var s := PlaySession.new()
+	world.add_child(s)
+	s.audio_on = false
+	s.start(world, null, 7, "caravan_road")
+	s.event_flags["ch1_road_opener_done"] = 1
+	s._auto_flag = ""
+	s.field_model.cell = Vector2i(36, 8)
+	s.field_model.facing = &"right"
+	s._battle("ROAD_TUTORIAL")
+	s.battle_model.result = BattleModel.Result.LOSE
+	s._end_fade_started = false
+	s._tick_soft_loss_fade()
+	s._battle_fade_left = 0
+	s._tick_soft_loss_fade()
+	eq(s.state, &"field")
+	eq(s.last_result, BattleModel.Result.LOSE)
+	eq(s.party_hp, s.party_max_hp)
+	s._battle("ROAD_TUTORIAL")
+	eq(s.last_result, BattleModel.Result.NONE, "retry clears the stale loss")
+	eq(s.battle_model.result, BattleModel.Result.NONE)
+	check(not s._is_fight1_soft_loss(), "retry is not a soft loss at start")
+	eq(s.state, &"battle")
+	eq(int(s.battle_model.party.hp), s.party_max_hp, "full HP at retry start")
+	if s.battle_view != null:
+		s.battle_view.free()
+		s.battle_view = null
+	s.free()
+	world.free()
+
 func test_road_tutorial_fights_both_dunerats() -> void:
 	var rng := Pcg32.new()
 	rng.seed_with(7, 0x4650)
