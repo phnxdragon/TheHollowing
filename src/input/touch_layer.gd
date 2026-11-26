@@ -108,7 +108,9 @@ func _press(idx: int, p: Vector2) -> void:
 			for i in _col.footer_px.size():
 				if Rect2(_col.footer_px[i]).has_point(p):
 					out = column.tap_footer(i)
-			if out.has("select"):
+			if bool(out.get("deny", false)):
+				_play_error_sfx()
+			elif out.has("select"):
 				GameInput.select(out["select"])
 			elif out.has("action"):
 				GameInput.inject_tap(out["action"])
@@ -127,11 +129,26 @@ func _release_all() -> void:
 	for i in _held.keys():
 		_release(i)
 
+func _play_error_sfx() -> void:
+	var ga := get_node_or_null("/root/GameAudio")
+	if ga and ga.has_method("play_sfx"):
+		ga.play_sfx("SFX_ERROR")
+
+func _draw_row_text(rect: Rect2i, text: String, color: Color) -> void:
+	if text == "":
+		return
+	var scale := DevFont.fit_scale(text, maxi(1, rect.size.x - 8), maxi(1, rect.size.y - 8))
+	var w := 8 * text.length() * scale
+	var h := 8 * scale
+	var pos := Vector2i(rect.position.x + (rect.size.x - w) / 2, rect.position.y + (rect.size.y - h) / 2)
+	DevFont.draw_scaled(self, pos, text, scale, color)
+
 func _draw() -> void:
 	if _col == null:
 		return
 	var col := Color(1, 1, 1, 0.25)
 	var hi := Color(1, 1, 1, 0.55)
+	var dim := Color(1, 1, 1, 0.12)
 	match mode:
 		Mode.MENU:
 			for i in _col.rows_px.size():
@@ -139,8 +156,17 @@ func _draw() -> void:
 				var idx := column.page * column.rows_per_page + i
 				if on:
 					draw_rect(Rect2(_col.rows_px[i]), hi if idx == column.highlighted else col)
-			for r in _col.footer_px:
-				draw_rect(Rect2(r), col)
+					var lab := labels[idx] if idx < labels.size() else ""
+					_draw_row_text(_col.rows_px[i], lab, Color.WHITE)
+			var foot := PackedStringArray(["<", ">", "BACK"])
+			for i in _col.footer_px.size():
+				var enabled := true
+				if i == 0:
+					enabled = column.can_page_l()
+				elif i == 1:
+					enabled = column.can_page_r()
+				draw_rect(Rect2(_col.footer_px[i]), col if enabled else dim)
+				_draw_row_text(_col.footer_px[i], foot[i] if i < foot.size() else "", Color.WHITE if enabled else Color(1, 1, 1, 0.45))
 		Mode.FIELD:
 			draw_rect(Rect2(_dpad_center - Vector2(_dpad_size, _dpad_size) / 2, Vector2(_dpad_size, _dpad_size)), col, false, 2.0)
 			for b in _buttons:

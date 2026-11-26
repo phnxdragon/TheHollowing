@@ -25,3 +25,21 @@ static func draw(ci: CanvasItem, pos: Vector2i, text: String, color := Color.WHI
 	for c in text:
 		ci.draw_texture_rect_region(t, Rect2(x, pos.y, 8, 8), glyph_rect(c), color)
 		x += 8
+
+static func draw_scaled(ci: CanvasItem, pos: Vector2i, text: String, scale: int = 1, color := Color.WHITE) -> void:
+	var t := texture()
+	var s := maxi(1, scale)
+	var x := pos.x
+	for c in text:
+		ci.draw_texture_rect_region(t, Rect2(x, pos.y, 8 * s, 8 * s), glyph_rect(c), color)
+		x += 8 * s
+
+## Largest whole-number glyph scale that fits in max_w x max_h.
+static func fit_scale(text: String, max_w: int, max_h: int) -> int:
+	if text == "" or max_w < 8 or max_h < 8:
+		return 1
+	var scale := 1
+	while 8 * (scale + 1) <= max_h and 8 * text.length() * (scale + 1) <= max_w:
+		scale += 1
+	return scale
+

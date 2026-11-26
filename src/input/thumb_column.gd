@@ -38,7 +38,18 @@ func tap_row(row: int) -> Dictionary:
 	highlighted = idx
 	return {"select": idx}
 
+func can_page_l() -> bool:
+	return page > 0
+
+func can_page_r() -> bool:
+	return page < page_count() - 1
+
 func tap_footer(i: int) -> Dictionary:
 	if i < 0 or i >= FOOTER.size():
 		return {}
-	return {"action": FOOTER[i]}
+	var a := FOOTER[i]
+	if a == &"page_l" and not can_page_l():
+		return {"deny": true, "action": a}
+	if a == &"page_r" and not can_page_r():
+		return {"deny": true, "action": a}
+	return {"action": a}
