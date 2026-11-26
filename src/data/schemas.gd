@@ -1,6 +1,6 @@
 ## Data-format schemas (owned by Code Lead; VALUES owned by Story Lead).
-## Every table: a key column + `status` + `source`. M0 skeleton: only key columns
-## are fixed; value columns are added when a section is transcribed from the bible.
+## Every table: a key column + `status` + `source`; all header columns are required
+## (blank = error, no silent defaults). Columns are fixed when a section is transcribed.
 ## See docs/data-format.md.
 class_name Schemas
 extends RefCounted
@@ -12,20 +12,27 @@ const BIBLE_SOURCE_RE := "(^|\\s)L\\d+"
 const PLACEHOLDER_SOURCE_RE := "^(none|Pass12-PROPOSED L\\d+(-\\d+)?)$"
 
 const TABLES := {
-	"res://data/stats/characters.csv": {"key": "id", "required": ["id", "status", "source"]},
-	"res://data/stats/growth.csv": {"key": "id", "required": ["id", "status", "source"]},
-	"res://data/stats/xp_curve.csv": {"key": "id", "required": ["id", "status", "source"]},
-	"res://data/stats/enemies.csv": {"key": "id", "required": ["id", "status", "source"]},
-	"res://data/stats/formations.csv": {"key": "id", "required": ["id", "status", "source"]},
-	"res://data/stats/encounters.csv": {"key": "id", "required": ["id", "status", "source"]},
-	"res://data/items/items.csv": {"key": "id", "required": ["id", "status", "source"]},
-	"res://data/items/gear.csv": {"key": "id", "required": ["id", "status", "source"]},
-	"res://data/items/shops.csv": {"key": "id", "required": ["id", "status", "source"]},
-	"res://data/magic/spells.csv": {"key": "id", "required": ["id", "status", "source"]},
-	"res://data/magic/tokens.csv": {"key": "id", "required": ["id", "status", "source"]},
+	"res://data/audio/location_music.csv": {"key": "id", "required": ["id", "location", "cue", "status", "source"]},
+	"res://data/items/gear.csv": {"key": "id", "required": ["id", "name", "slot", "tier", "atk", "hits", "def", "effect", "equip", "price", "status", "source"]},
+	"res://data/items/items.csv": {"key": "id", "required": ["id", "name", "price", "effect", "status", "source"]},
+	"res://data/items/shops.csv": {"key": "id", "required": ["id", "shop", "item", "lost_at", "status", "source"]},
 	"res://data/magic/combos.csv": {"key": "id", "required": ["id", "status", "source"]},
+	"res://data/magic/magic_rules.csv": {"key": "id", "required": ["id", "value", "status", "source"]},
+	"res://data/magic/spell_power.csv": {"key": "id", "required": ["id", "spell_level", "power", "unlock_lv", "status", "source"]},
+	"res://data/magic/spells.csv": {"key": "id", "required": ["id", "owner", "spell_level", "element", "target", "effect", "status", "source"]},
+	"res://data/magic/token_tiers.csv": {"key": "id", "required": ["id", "tier", "max_charge", "charge_cost", "power", "all_target", "tunebell_restore", "status", "source"]},
+	"res://data/magic/tokens.csv": {"key": "id", "required": ["id", "name", "element", "start_tier", "cracked", "t1_spell", "t2_spell", "status", "source"]},
+	"res://data/maps/checkpoints.csv": {"key": "id", "required": ["id", "checkpoint", "location", "status", "source"]},
+	"res://data/maps/location_order.csv": {"key": "id", "required": ["id", "chapter", "order", "location", "status", "source"]},
+	"res://data/stats/characters.csv": {"key": "id", "required": ["id", "name", "element", "role", "hp_base", "hp_gain", "hp_k", "str_base", "str_rate10", "mag_base", "mag_rate10", "vit_base", "vit_rate10", "agi_base", "agi_rate10", "luck_base", "luck_rate10", "status", "source"]},
+	"res://data/stats/encounters.csv": {"key": "id", "required": ["id", "map", "rate_256", "grace_steps", "status", "source"]},
+	"res://data/stats/enemies.csv": {"key": "id", "required": ["id", "name", "lv", "hp", "atk", "def", "mag", "mdef", "agi", "weak", "resist", "move", "xp", "geld", "drop_item", "drop_pct", "steal_item", "steal_pct", "boss", "status", "source"]},
+	"res://data/stats/formations.csv": {"key": "id", "required": ["id", "map", "members", "weight", "scripted", "run_allowed", "status", "source"]},
+	"res://data/stats/growth.csv": {"key": "id", "required": ["id", "character", "level", "hp", "str", "mag", "vit", "agi", "luck", "status", "source"]},
+	"res://data/stats/inflation.csv": {"key": "id", "required": ["id", "after", "regions_lost", "price_pct", "status", "source"]},
+	"res://data/stats/rules.csv": {"key": "id", "required": ["id", "value", "status", "source"]},
+	"res://data/stats/start.csv": {"key": "id", "required": ["id", "value", "status", "source"]},
+	"res://data/stats/xp_curve.csv": {"key": "id", "required": ["id", "value", "status", "source"]},
 	"res://data/text/strings_en.csv": {"key": "key", "required": ["key", "speaker", "text", "status", "source"], "text": true},
 	"res://data/text/whispers_en.csv": {"key": "key", "required": ["key", "text", "status", "source"], "text": true},
-	"res://data/maps/location_order.csv": {"key": "id", "required": ["id", "status", "source"]},
-	"res://data/maps/checkpoints.csv": {"key": "id", "required": ["id", "checkpoint", "location", "status", "source"]},
 }

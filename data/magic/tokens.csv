@@ -1,1 +1,2 @@
-id,status,source
+id,name,element,start_tier,cracked,t1_spell,t2_spell,status,source
+TAMAR,TAMAR TOKEN,FIRE,2,1,CINDER,SEAR,BIBLE,Pass6 L534 L542 Pass7 L765
