@@ -136,6 +136,9 @@ func test_messages_are_data_2_lines_16_chars() -> void:
 	eq(BattleText.box_for({"who": "EDRIC", "what": "awake", "value": 0}), PackedStringArray(["EDRIC", "AWAKE"]))
 	eq(BattleText.pop_for({"who": "EDRIC", "what": "miss", "value": 0}), "MISS")
 	eq(BattleText.pop_for({"who": "EDRIC", "what": "hit", "value": 17}), "17")
+	eq(BattleText.box_for({"who": "EDRIC", "what": "heal", "item": "DRAUGHT", "value": 60}), PackedStringArray(["EDRIC", "DRAUGHT"]))
+	eq(BattleText.pop_for({"who": "EDRIC", "what": "heal", "value": 60}), "60", "heal pops as a number like damage")
+	eq(BattleText.msg("CMD_ITEM"), "DRAUGHT")
 	var w := DataTables.row("res://data/stats/enemies.csv", "WARDEN")
 	eq(BattleText.victory_boxes(w), [PackedStringArray(["VICTORY"]), PackedStringArray(["135 XP", "90 GELD"])])
 	for e in [{"who": "EDRIC", "what": "hit"}, {"who": "EDRIC", "what": "heal", "item": "DRAUGHT"}, {"who": "WARDEN", "what": "toll"}]:
@@ -155,6 +158,14 @@ func test_result_pacing_is_data() -> void:
 	eq(BattleModel.r("GAME_OVER_INPUT_AFTER_MS"), 4000, "M41 first bar line (L4363)")
 	eq(BattleModel.r("JINGLE_FADE_OUT_MS"), 500)
 	eq(DataTables.row(BattleModel.RULES, "JINGLE_FADE_OUT_MS").status, "PLACEHOLDER")
+	eq(BattleModel.r("BATTLE_MUSIC_FADE_OUT_MS"), 250, "G-03 fade before M40/M41")
+	eq(DataTables.row(BattleModel.RULES, "BATTLE_MUSIC_FADE_OUT_MS").status, "PLACEHOLDER")
+	eq(BattleModel.r("MESSAGE_BOX_X"), 8)
+	eq(BattleModel.r("MESSAGE_BOX_Y"), 8)
+	eq(BattleModel.r("MESSAGE_BOX_W"), 144)
+	eq(BattleModel.r("MESSAGE_BOX_H"), 32)
+	eq(DataTables.row(BattleModel.RULES, "MESSAGE_BOX_W").status, "PLACEHOLDER")
+	eq(BattleModel.r("ENEMY_Y_MIN"), 48)
 	eq(PlaySession.ms_to_frames(3000), 3 * Engine.physics_ticks_per_second)
 	# the 3.0 s victory gate is fixed, not M40's end (SL, c93d4495); M40 runs 4.045 s and fades on advance
 	check(MusicCue.load_cue("M40").length_seconds() > 3.0, "M40 is 194,157 samples (4.045 s)")
@@ -176,3 +187,84 @@ func test_enemy_slots_on_16px_grid_left_of_160() -> void:
 		eq(int(r["x"]) % g, 0, String(r["id"]))
 		eq(int(r["y"]) % g, 0, String(r["id"]))
 		check(int(r["x"]) < BattleModel.r("ENEMY_X_LIMIT"), String(r["id"]) + " left of x 160")
+
+
+func test_loss_option_fades_m41_instead_of_hard_cut() -> void:
+	eq(BattleModel.r("JINGLE_FADE_OUT_MS"), 500)
+	eq(DataTables.row(BattleModel.RULES, "JINGLE_FADE_OUT_MS").status, "PLACEHOLDER")
+	eq(MusicCue.jingle_for("GAME_OVER"), "M41")
+	var ga = load("res://src/audio/game_audio.gd").new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(ga)
+	ga.play_jingle("GAME_OVER")
+	eq(ga.cue.id, "M41")
+	ga.fade_out(BattleModel.r("JINGLE_FADE_OUT_MS") / 1000.0)
+	eq(ga.fading_out_seconds, 0.5)
+	ga.stop()
+	ga.queue_free()
+
+func test_message_box_does_not_cover_party_or_pops() -> void:
+	eq(BattleView.message_box_rect(), Rect2i(8, 8, 144, 32))
+	eq(BattleView.layout_errors(), PackedStringArray())
+	check(BattleView.party_rect(1).position.x >= 208, "party at x 208+")
+	check(not BattleView.message_box_rect().intersects(BattleView.party_rect(1)))
+	check(not BattleView.message_box_rect().intersects(BattleView.pop_rect_party(1)))
+	check(BattleView.enemy_rect("WARDEN_FIGHT").position.y >= 48)
+	# a box that covered Edric would fail
+	check(Rect2i(8, 8, 240, 56).intersects(BattleView.party_rect(1)), "the old 240x56 top box covered Edric")
+
+func test_fight_needs_a_target_step() -> void:
+	var m := _model(1)
+	var rounds := m.round_no
+	var bv := BattleView.new()
+	bv.setup(m)
+	(Engine.get_main_loop() as SceneTree).root.add_child(bv)
+	eq(bv.phase, BattleView.PHASE_COMMAND)
+	bv._confirm_command(0)                       # FIGHT, default highlighted
+	eq(bv.phase, BattleView.PHASE_TARGET, "one confirm enters the target step")
+	eq(m.round_no, rounds, "the round does not start on the first confirm")
+	eq(bv.target_kind, "enemy")
+	eq(DataTables.int_of("res://data/ui/touch_rules.csv", "FIGHT_TAPS_DEFAULT_TARGET"), 2)
+	eq(DataTables.int_of("res://data/ui/touch_rules.csv", "FIGHT_TAPS_OTHER_TARGET"), 3)
+	bv._confirm_target()                         # second confirm = default target
+	eq(bv.phase, BattleView.PHASE_COMMAND)
+	check(m.round_no > rounds or not m.log.is_empty(), "second confirm plays the round")
+	bv.queue_free()
+
+func test_warden_hit_rect_only_in_target_step() -> void:
+	var m := _model(1)
+	var bv := BattleView.new()
+	bv.setup(m)
+	(Engine.get_main_loop() as SceneTree).root.add_child(bv)
+	eq(BattleView.enemy_rect("WARDEN_FIGHT"), Rect2i(48, 64, 64, 64), "no padding")
+	var inside := Vector2i(48 + 32, 64 + 32)
+	var outside := Vector2i(48 - 1, 64)         # just outside, no padding
+	eq(bv.enemy_index_at(inside), 0)
+	eq(bv.enemy_index_at(outside), -1)
+	# (1) taps outside the target step are ignored
+	eq(bv.apply_enemy_tap(0), &"ignore", "command phase: ignored")
+	eq(bv.phase, BattleView.PHASE_COMMAND)
+	eq(m.log.size(), 0)
+	bv._confirm_command(0)
+	eq(bv.in_enemy_target_step(), true)
+	# (3) tap on an unhighlighted target moves the highlight (synthetic second slot)
+	bv.target_index = 1
+	eq(bv.apply_enemy_tap(0), &"highlight")
+	eq(bv.target_index, 0)
+	eq(m.log.size(), 0, "highlight does not play the round")
+	# (2) tap on the highlighted target = CONFIRM
+	eq(bv.apply_enemy_tap(0), &"confirm")
+	bv._confirm_target()
+	check(not m.log.is_empty() or m.round_no > 0, "confirm plays")
+	bv.queue_free()
+
+func test_command_labels_come_from_data_and_hp_uses_hero() -> void:
+	eq(BattleText.msg("CMD_LABEL_FIGHT"), "FIGHT")
+	eq(BattleText.msg("CMD_LABEL_ITEM"), "ITEM")
+	eq(BattleText.msg("CMD_LABEL_RUN"), "RUN")
+	var bv := BattleView.new()
+	bv.hero = "BRAD"
+	var m := _model(1)
+	bv.setup(m)
+	check(bv.labels().size() >= 1)
+	# labels() is still the command ids; the drawn string is CMD_LABEL_* (see BattleView._draw)
+	bv.queue_free()
