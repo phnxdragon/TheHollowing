@@ -134,6 +134,18 @@
    "palette": "child_girl"
   },
   {
+   "id": "PRECENTOR",
+   "cell": [
+    11,
+    9
+   ],
+   "facing": "left",
+   "beat": "ch1_cistern_job_1",
+   "sprite": "precentor",
+   "palette": "precentor",
+   "status": "PLACEHOLDER: art not passed (3 look fixes pending, L4372)"
+  },
+  {
    "id": "STALL_KEEPER",
    "cell": [
     4,
@@ -143,17 +155,6 @@
    "beat": "",
    "sprite": "townsman",
    "palette": "townsman_stall_keeper"
-  },
-  {
-   "id": "CAMEL_TRADER",
-   "cell": [
-    12,
-    6
-   ],
-   "facing": "left",
-   "beat": "",
-   "sprite": "townsman",
-   "palette": "townsman_camel_trader"
   },
   {
    "id": "OLD_MAN",
@@ -195,7 +196,7 @@
     6
    ],
    "facing": "left",
-   "beat": "",
+   "beat": "ch1_tamar_5",
    "sprite": "tally_guard",
    "palette": "tally_guard",
    "status": "PLACEHOLDER: art not delivered"

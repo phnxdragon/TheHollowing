@@ -31,7 +31,7 @@ CH1_TAMAR_05,ch1_tamar,ch1_tamar_5,TALLY GUARD,0,white,any,normal,default,Tobin 
 CH1_TAMAR_06,ch1_tamar,ch1_tamar_6,CHILD,0,white,any,normal,default,A pilgrim gave me a bell.\nIt won't ring for me.,BIBLE,Pass7 §7 (hint L1221-1223)
 CH1_TAMAR_07,ch1_tamar,ch1_tamar_7,PILGRIM,0,white,any,normal,default,We came to hear the\nwell sing.,BIBLE,Pass7 §7 (hint L1225-1227)
 CH1_TAMAR_08,ch1_tamar,ch1_tamar_7,PILGRIM,0,white,any,normal,default,"Hush, sister.\nNot till dusk.",BIBLE,Pass7 §7 (hint L1229-1231)
-CH1_TAMAR_09,ch1_tamar,ch1_tamar_8,CAMEL TRADER,0,white,any,normal,default,Counted my camels twice.\nCame up one short.\nNobody's missing one.,BIBLE,Pass7 §7 (hint L1233-1236)
+CH1_TAMAR_09,ch1_tamar,ch1_tamar_5,TALLY GUARD,0,white,any,normal,default,Counted the camels twice.\nCame up one short.\nNobody's missing one.,BIBLE,Pass7 §7 (hint L1236-1238); camel-trader box moved to the Tally guard as his second line (hint L4372)
 CH1_STALL_01,ch1_stall,ch1_stall_1,STALL KEEPER,0,white,any,normal,default,DRAUGHTS and BITTERS.\nPilgrims bought the rest.,BIBLE,Pass7 §7 (hint L1241-1243)
 CH1_STALL_02,ch1_stall,ch1_stall_3,STALL KEEPER,0,white,any,normal,default,Good. Road's long.,BIBLE,Pass7 §7 (hint L1247-1248)
 CH1_STALL_03,ch1_stall,ch1_stall_4,STALL KEEPER,0,white,any,normal,default,"Geld first, sellsword.",BIBLE,Pass7 §7 (hint L1250-1251)

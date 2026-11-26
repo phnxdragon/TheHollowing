@@ -79,9 +79,9 @@ func test_sprite_palette_cap_per_map() -> void:
 	var m := FieldMap.load_map("TAMAR_DEV")
 	eq(FieldMap.palette_cap_error("TAMAR_DEV", m.npcs), "")
 	eq(FieldMap.sprite_palettes(m.npcs)[0], "edric", "Edric counts")
-	# Tamar by day as ruled: Edric + 3 townsman swaps + townswoman + child_girl + child_child + Tally guard = 8
+	# Tamar by day (L4372): Edric, stall keeper, old man, townswoman, child, girl, Tally guard, Precentor = 8
 	var day := []
-	for p in ["townsman_stall_keeper", "townsman_camel_trader", "townsman_old_man", "townswoman", "child_child", "child_girl", "tally_guard"]:
+	for p in ["townsman_stall_keeper", "townsman_old_man", "townswoman", "child_child", "child_girl", "tally_guard", "precentor"]:
 		day.append({"sprite": p.get_slice("_", 0), "palette": p})
 	day.append({"sprite": "townsman", "palette": "townsman_old_man"})   # a second old man shares a palette
 	eq(FieldMap.sprite_palettes(day).size(), 8)
@@ -92,12 +92,14 @@ func test_sprite_palette_cap_per_map() -> void:
 	var pals := FieldMap.sprite_palettes(m.npcs)
 	eq(pals.size(), 8, ",".join(pals))
 	eq(FieldMap.palette_cap_error("TAMAR_DEV", m.npcs), "")
-	for want in ["edric", "townsman_stall_keeper", "townsman_camel_trader", "townsman_old_man", "townswoman", "child_girl", "child_child", "tally_guard"]:
+	for want in ["edric", "townsman_stall_keeper", "townsman_old_man", "townswoman", "child_girl", "child_child", "tally_guard", "precentor"]:
 		check(want in pals, want)
-	for banned in ["pilgrim", "tally_hand", "graybox"]:
+	for banned in ["pilgrim", "tally_hand", "graybox", "townsman_camel_trader"]:
 		check(not (banned in pals), "no " + banned)
 	var txt := FileAccess.get_file_as_string("res://data/maps/tamar_dev.json")
 	check(not txt.contains("pilgrim") and not txt.contains("tally_hand"))
+	check(not txt.contains("CAMEL_TRADER") and not txt.contains("townsman_camel_trader"), "camel trader is off the day street")
+	check(txt.contains("PRECENTOR"))
 	var girl: Dictionary = m.npcs[0]
 	eq(String(girl.id), "WELL_GIRL")
 	eq(String(girl.sprite), "child")
@@ -128,6 +130,8 @@ func test_townswoman_and_child_sheets_are_imported_tally_guard_is_not() -> void:
 	check(FileAccess.file_exists("res://assets/art/palettes/sprites/child_girl.hex"))
 	check(FileAccess.file_exists("res://assets/art/palettes/sprites/child_child.hex"))
 	check(not FileAccess.file_exists("res://assets/art/sprites/field/tally_guard.png"), "tally guard not delivered")
+	check(not FileAccess.file_exists("res://assets/art/sprites/field/precentor.png"), "precentor not passed, 3 fixes pending")
+	check(FileAccess.file_exists("res://assets/art/palettes/sprites/townsman_camel_trader.hex"), "camel trader swap stays authored")
 
 func test_npc_without_a_beat_does_not_talk() -> void:
 	var map := FieldMap.load_map("TAMAR_DEV")
