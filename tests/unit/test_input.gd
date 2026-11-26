@@ -180,3 +180,56 @@ func test_repeat_speed_keyboard_rebindable() -> void:
 	b.rebind(&"speed", "key", [{"k": KEY_G}])
 	e.physical_keycode = KEY_G
 	eq(b.actions_for(e), [&"speed"])
+
+## UI/UX Lead's machine-readable map (docs/ui/spec/input-map.json, batch 4) must match
+## InputBindings.defaults() for both pad layouts x both swap states (single source check).
+const _PAD_NAMES := {
+	"JOY_BUTTON_A": JOY_BUTTON_A, "JOY_BUTTON_B": JOY_BUTTON_B, "JOY_BUTTON_X": JOY_BUTTON_X,
+	"JOY_BUTTON_Y": JOY_BUTTON_Y, "JOY_BUTTON_START": JOY_BUTTON_START, "JOY_BUTTON_BACK": JOY_BUTTON_BACK,
+	"JOY_BUTTON_LEFT_SHOULDER": JOY_BUTTON_LEFT_SHOULDER, "JOY_BUTTON_RIGHT_SHOULDER": JOY_BUTTON_RIGHT_SHOULDER,
+	"JOY_BUTTON_DPAD_UP": JOY_BUTTON_DPAD_UP, "JOY_BUTTON_DPAD_DOWN": JOY_BUTTON_DPAD_DOWN,
+	"JOY_BUTTON_DPAD_LEFT": JOY_BUTTON_DPAD_LEFT, "JOY_BUTTON_DPAD_RIGHT": JOY_BUTTON_DPAD_RIGHT,
+}
+
+func test_defaults_match_ui_input_map_json() -> void:
+	var spec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://docs/ui/spec/input-map.json"))
+	eq(spec.size() > 0, true, "input-map.json parses")
+	var acts: Dictionary = spec.actions
+	eq(acts.size(), InputBindings.ACTIONS.size(), "same action set")
+	for layout in [InputBindings.PAD_CONVENTIONAL, InputBindings.PAD_NINTENDO]:
+		for swap in [false, true]:
+			var m := InputBindings.defaults(layout, swap)
+			var tag := "%s swap=%s" % [layout, swap]
+			for name in acts:
+				var a := StringName(String(name).to_lower())
+				check(m.has(a), tag + " has " + a)
+				if not m.has(a):
+					continue
+				var row: Dictionary = acts[name]
+				# keyboard: plain keys in order, plus "Key (context)" entries as ctx bindings
+				var keys: Array = []
+				var ctx_keys: Array = []
+				for b in m[a]:
+					if b.has("k"):
+						(ctx_keys if b.has("ctx") else keys).append(OS.get_keycode_string(int(b.k)))
+				var want_keys: Array = []
+				var want_ctx: Array = []
+				for k in row.keys:
+					if " (" in String(k):
+						want_ctx.append(String(k).get_slice(" (", 0))
+					else:
+						want_keys.append(String(k))
+				eq(keys, want_keys, tag + " " + a + " keys")
+				eq(ctx_keys, want_ctx, tag + " " + a + " context keys")
+				# pad button: layout override, then the CONFIRM/CANCEL swap
+				var pad_name := String(row.pad_godot)
+				if layout == InputBindings.PAD_NINTENDO and row.has("nintendo_godot"):
+					pad_name = String(row.nintendo_godot)
+				if swap and a in [&"confirm", &"cancel"]:
+					var other: Dictionary = acts["CANCEL" if a == &"confirm" else "CONFIRM"]
+					pad_name = String(other.nintendo_godot if layout == InputBindings.PAD_NINTENDO and other.has("nintendo_godot") else other.pad_godot)
+				var pads: Array = []
+				for b in m[a]:
+					if b.has("jb"):
+						pads.append(int(b.jb))
+				eq(pads, [_PAD_NAMES[pad_name]], tag + " " + a + " pad " + pad_name)
