@@ -58,6 +58,9 @@ step playtest_win G --fixed-fps 60 res://tests/play/first_playable.tscn -- expec
 rg -q 'PLAYTEST .* PASS' "$LOG/playtest_win.log" || { echo "   FAIL playtest_win did not pass"; fail=1; }
 step playtest_lose G --fixed-fps 60 res://tests/play/first_playable.tscn -- expect=lose
 rg -q 'PLAYTEST .* PASS' "$LOG/playtest_lose.log" || { echo "   FAIL playtest_lose did not pass"; fail=1; }
+# M1-32 caravan road: naming -> road -> fight 1 -> Tamar west gate.
+step playtest_road G --fixed-fps 60 res://tests/play/caravan_road.tscn --
+rg -q 'PLAYTEST .* PASS' "$LOG/playtest_road.log" || { echo "   FAIL playtest_road did not pass"; fail=1; }
 mkdir -p exports && touch exports/.gdignore   # keep Godot from importing export output
 rm -rf exports/windows && mkdir -p exports/windows
 step export_windows G --export-release "Windows Desktop" exports/windows/Hollowing.exe
