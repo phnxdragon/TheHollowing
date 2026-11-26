@@ -1,0 +1,163 @@
+{
+  "schema": "hollowing.ui.layout",
+  "version": 1,
+  "device": "iphone15",
+  "status": "PROPOSAL",
+  "source": "docs/ui/layouts/iphone15-landscape-battle.svg",
+  "reference": {
+    "screen_px": [
+      2556,
+      1179
+    ],
+    "px_per_pt": 3,
+    "insets_pt": {
+      "l": 59,
+      "r": 59,
+      "t": 0,
+      "b": 21
+    },
+    "safe_pt": [
+      734.0,
+      372.0
+    ],
+    "scale": 4
+  },
+  "screens": {
+    "battle": {
+      "hand": "right",
+      "states": {
+        "command": {
+          "targets": [
+            {
+              "id": "cmd_fight",
+              "action": "CONFIRM_ROW",
+              "slot": 0,
+              "anchor": "thumb_bar",
+              "rect_pt": [
+                545.67,
+                4.0,
+                188.33,
+                56.0
+              ],
+              "min_pt": 56
+            },
+            {
+              "id": "cmd_spell",
+              "action": "CONFIRM_ROW",
+              "slot": 1,
+              "anchor": "thumb_bar",
+              "rect_pt": [
+                545.67,
+                68.0,
+                188.33,
+                56.0
+              ],
+              "min_pt": 56
+            },
+            {
+              "id": "cmd_call",
+              "action": "CONFIRM_ROW",
+              "slot": 2,
+              "anchor": "thumb_bar",
+              "rect_pt": [
+                545.67,
+                132.0,
+                188.33,
+                56.0
+              ],
+              "min_pt": 56
+            },
+            {
+              "id": "cmd_item",
+              "action": "CONFIRM_ROW",
+              "slot": 3,
+              "anchor": "thumb_bar",
+              "rect_pt": [
+                545.67,
+                196.0,
+                188.33,
+                56.0
+              ],
+              "min_pt": 56
+            },
+            {
+              "id": "cmd_run",
+              "action": "CONFIRM_ROW",
+              "slot": 4,
+              "anchor": "thumb_bar",
+              "rect_pt": [
+                545.67,
+                260.0,
+                188.33,
+                56.0
+              ],
+              "min_pt": 56
+            },
+            {
+              "id": "foot_page_l",
+              "action": "PAGE_L",
+              "anchor": "thumb_bar",
+              "rect_pt": [
+                545.67,
+                324.0,
+                57.33,
+                44.0
+              ],
+              "min_pt": 44
+            },
+            {
+              "id": "foot_page_r",
+              "action": "PAGE_R",
+              "anchor": "thumb_bar",
+              "rect_pt": [
+                611.0,
+                324.0,
+                57.33,
+                44.0
+              ],
+              "min_pt": 44
+            },
+            {
+              "id": "foot_back",
+              "action": "CANCEL",
+              "anchor": "thumb_bar",
+              "rect_pt": [
+                676.33,
+                324.0,
+                57.33,
+                44.0
+              ],
+              "min_pt": 44
+            },
+            {
+              "id": "a03_repeat",
+              "action": "REPEAT",
+              "anchor": "opposite_bar",
+              "rect_pt": [
+                0.0,
+                4.0,
+                188.33,
+                56.0
+              ],
+              "min_pt": 56,
+              "bible": "Pass 11 §6 A-03"
+            },
+            {
+              "id": "a03_speed",
+              "action": "SPEED",
+              "anchor": "opposite_bar",
+              "rect_pt": [
+                0.0,
+                68.0,
+                188.33,
+                44.0
+              ],
+              "min_pt": 44,
+              "bible": "Pass 11 §6 A-03"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

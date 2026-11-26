@@ -1,19 +1,18 @@
-# UI/UX toolchain (M1-07, checked 2026-11-26 12:14 AM PT on the shared box)
+# UI/UX toolchain (M1-07; re-checked 2026-11-26 12:35 AM PT, shared box)
 
 | Tool | Status | Use |
 |---|---|---|
-| python3 3.13.5 | installed | generators + rule check |
-| lxml 6.1.3, Pillow 13.0.0, numpy | installed | SVG parse (check), raster utils |
-| svgwrite 1.4.3, cairosvg 2.9.1 | **installed now** (pip, system) | optional; generators write SVG directly |
-| rsvg-convert 2.60.0 (librsvg2-bin) | **installed now** (apt) | SVG → PNG (`-z 3` = device px) |
-| ImageMagick 7.1.1-43 | **installed now** (apt) | crops, previews, `identify` |
-| xmllint (libxml2-utils) | **installed now** (apt) | SVG well-formedness |
-| Godot 4.7.2-stable (`/home/box/tools/godot-4.7.2/godot`) | installed (CL's pin) | later: mock scenes using the CL's `IntegerScaler`/`ThumbBarLayout` with `override_safe` |
-| node 24 / npm 11 | installed | not needed yet |
-| Inkscape | not installed | not needed (rsvg is enough) |
-| Figma | no access | needs Brad (account/file invite) if wanted; not required |
-| Physical iPhone / TestFlight | none | needs Brad/QC: safe-area readout, feel, miss rate |
+| python3 3.13.5 (stdlib only for every CI script) | installed | `ui_model.py`, generators, `check_layout.py`, `test_check_layout.py` |
+| rsvg-convert 2.60.0 (librsvg2-bin) | installed | SVG → PNG at 2× (generation only; not needed by CI) |
+| ImageMagick 7.1.1, xmllint | installed | previews, well-formedness |
+| lxml, svgwrite, cairosvg, Pillow | installed but **not used by CI scripts** | — |
+| Godot 4.7.2-stable (`/home/box/tools/godot-4.7.2/godot`) | installed (CL's pin) | later: mock scenes through `IntegerScaler` / `ThumbBarLayout` |
+| Inkscape / Figma | none | not needed; Figma needs Brad if wanted |
+| Physical iPhone / TestFlight | none | Brad / QC: safe-area readout (R1), feel, miss rate |
 
-## Pipeline
-`python3 docs/ui/tools/gen_battle_layout.py` (SVG + PNG) → `python3 docs/ui/tools/gen_battle_spec.py` (spec md) → `python3 docs/ui/tools/check_layout.py` (exit 1 on any rule failure).
-Single source: `docs/ui/tools/battle_layout_model.py` (mirrors `src/display/integer_scaler.gd` + `thumb_bar_layout.gd` math).
+## Pipeline (run from the repo root)
+1. `python3 docs/ui/tools/gen_sheets.py`: device sheets `docs/ui/layouts/*.svg` + screens `docs/ui/screens/*.svg` (+ PNG; `--no-png` skips rsvg).
+2. `python3 docs/ui/tools/gen_specs.py`: `docs/ui/spec/battle.md`, `devices.md`, `layout-schema.example.json`.
+3. **CI:** `python3 docs/ui/tools/check_layout.py -q` (exit 1 on any rule failure) and `python3 docs/ui/tools/test_check_layout.py` (clean sheets pass; deliberate corruptions must fail). Both stdlib only, no PNG needed.
+
+Single source: `docs/ui/tools/ui_model.py` (mirrors `src/display/integer_scaler.gd` + `thumb_bar_layout.gd`). The checker deliberately does **not** import the model: it reads the SVG's `data-*` attributes and carries its own expected insets, so a model bug can't pass itself.

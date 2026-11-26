@@ -1,22 +1,48 @@
 #!/usr/bin/env python3
-"""M1-07 rule check. Parses the generated SVG (the artifact, not the model) and asserts
-Pass 11 §2/§4/§6 + CC-01 touch rules. Exit 1 on any FAIL. WARN lines are risks, not failures.
-Usage: python3 docs/ui/tools/check_layout.py [path/to/layout.svg]"""
-import itertools, math, os, sys
-from lxml import etree
+"""UI layout rule check (stdlib only). Parses the generated SVG sheets (the artifacts, not the
+model) and asserts Pass 11 §2 / §4 / §6 + CC-01 + the SL's M1-07 rulings (R1-R4, Q1).
+Exit 1 on any FAIL. WARN lines are risks, not failures.
+Usage: python3 docs/ui/tools/check_layout.py [file.svg ...]   (default: docs/ui/layouts/*.svg + docs/ui/screens/*.svg)
+       add -q to print only FAIL/WARN lines and the summary."""
+import glob, itertools, math, os, sys
+import xml.etree.ElementTree as ET
 
-RULES = dict(min_pt=44, battle_row_pt=56, footer_pt=44, gap_pt=8, col_total_pt=364, rows=5, footer_btns=3)
+MIN_PT, ROW_PT, FOOTER_PT, GAP_PT, COL_PT, ROWS_ONLY_PT = 44, 56, 44, 8, 364, 312
 BASE = (256, 224)
-APPLE_INSETS = dict(left=59, right=59, top=0, bottom=21)   # iPhone 15/16 landscape, iOS 17/18
+# Independent expectations (do not import the model): landscape insets L, R, T, B in pt, px per pt.
+EXPECT = {
+    "iphone15": dict(px=(2556, 1179), s=3, ins=(59, 59, 0, 21), k=4),
+    "iphone16pro": dict(px=(2622, 1206), s=3, ins=(62, 62, 0, 21), k=5),
+    "iphone11": dict(px=(1792, 828), s=2, ins=(48, 48, 0, 21), k=3),
+    "iphone14": dict(px=(2532, 1170), s=3, ins=(47, 47, 0, 21), k=4),
+    "win1080": dict(px=(1920, 1080), s=1, ins=(0, 0, 0, 0), k=4),
+}
+R1_TOP = 20
+BOX = (8, 160, 240, 56); PORTRAIT_WIN = (8, 96, 56, 64); PORTRAIT_ART = (16, 104, 40, 48); TAG = (72, 160, 96, 8)
+PARTY_XY = [(208, 8), (208, 48), (208, 88), (208, 128)]      # SL ruling R3, Pass 11 §6
+SVGNS = "{http://www.w3.org/2000/svg}"
+
 here = os.path.dirname(os.path.abspath(__file__))
-svg = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "..", "layouts", "iphone15-landscape-battle.svg")
-ns = {"s": "http://www.w3.org/2000/svg"}
-doc = etree.parse(svg)
-fails = 0; passes = 0
+args = [a for a in sys.argv[1:] if not a.startswith("-")]
+quiet = "-q" in sys.argv
+files = args or sorted(glob.glob(os.path.join(here, "..", "layouts", "*.svg")) + glob.glob(os.path.join(here, "..", "screens", "*.svg")))
+fails = passes = warns = 0
+
+
 def ok(cond, msg):
     global fails, passes
-    if cond: passes += 1; print("PASS", msg)
-    else: fails += 1; print("FAIL", msg)
+    if cond:
+        passes += 1
+        if not quiet: print("PASS", msg)
+    else:
+        fails += 1; print("FAIL", msg)
+
+
+def warn(msg):
+    global warns
+    warns += 1; print("WARN", msg)
+
+
 def R(s): return tuple(int(v) for v in s.split(","))
 def inside(a, b): return a[0] >= b[0] and a[1] >= b[1] and a[0] + a[2] <= b[0] + b[2] and a[1] + a[3] <= b[1] + b[3]
 def inter(a, b): return a[0] < b[0] + b[2] and b[0] < a[0] + a[2] and a[1] < b[1] + b[3] and b[1] < a[1] + a[3]
@@ -24,75 +50,142 @@ def dist(a, b):
     dx = max(0, b[0] - (a[0] + a[2]), a[0] - (b[0] + b[2])); dy = max(0, b[1] - (a[1] + a[3]), a[1] - (b[1] + b[3]))
     return math.hypot(dx, dy)
 
-panels = doc.findall(".//s:g[@data-panel]", ns)
-ok(len(panels) == 4, f"4 panels present (found {len(panels)})")
-for g in panels:
-    P = g.get("data-panel"); S = int(g.get("data-scale-pt")); dev = R(g.get("data-dev-px")); k = int(g.get("data-k"))
-    reg = {e.get("data-region"): e for e in g.iter() if e.get("data-region")}
-    safe = R(reg["safe"].get("data-px")); img = R(reg["image"].get("data-px"))
-    pre = f"[{P}]"
-    exp_safe = (APPLE_INSETS["left"] * S, APPLE_INSETS["top"] * S,
-                dev[0] - (APPLE_INSETS["left"] + APPLE_INSETS["right"]) * S, dev[1] - (APPLE_INSETS["top"] + APPLE_INSETS["bottom"]) * S)
-    ok(safe == exp_safe, f"{pre} safe area {safe} == Apple insets 59/59/0/21 pt @3x {exp_safe}")
-    kmax = min(safe[2] // BASE[0], safe[3] // BASE[1])
-    ok(k == kmax == 4, f"{pre} scale x{k} is largest integer in safe area (x{kmax})")
-    ok(not (BASE[0] * (k + 1) <= safe[2] and BASE[1] * (k + 1) <= safe[3]),
-       f"{pre} x{k+1} ({BASE[0]*(k+1)}x{BASE[1]*(k+1)}) does not fit safe {safe[2]}x{safe[3]}")
-    ok(img[2:] == (BASE[0] * k, BASE[1] * k) and inside(img, safe), f"{pre} image {img} is 256x224 x{k} and inside safe area")
-    ok(img[0] - safe[0] == safe[0] + safe[2] - (img[0] + img[2]), f"{pre} image horizontally centred (bars equal)")
-    tg = [e for e in g.iter() if e.get("data-target")]
-    T = {e.get("data-target"): (e.get("data-kind"), R(e.get("data-px")), int(e.get("data-min")), e.get("data-state"),
-                                R(e.get("data-game")) if e.get("data-game") else None) for e in tg}
-    ok(len(T) == len(tg), f"{pre} target ids unique ({len(T)})")
-    notouch = {n: R(e.get("data-px")) for n, e in reg.items() if n.startswith("no-touch-")}
-    ok({"no-touch-box", "no-touch-portrait_window", "no-touch-tag", "no-touch-portrait_art"} <= set(notouch),
-       f"{pre} locked dialogue regions drawn: box, portrait window, portrait art, tag")
-    # locked §4 game-px values
-    want = {"no-touch-box": (8, 160, 240, 56), "no-touch-portrait_window": (8, 96, 56, 64),
-            "no-touch-portrait_art": (16, 104, 40, 48), "no-touch-tag": (72, 160, 96, 8)}
-    for n, gv in want.items():
-        ok(R(reg[n].get("data-game")) == gv, f"{pre} {n} game px == Pass 11 §4 {gv}")
-    for tid, (kind, r, mn, st, gm) in T.items():
-        w, h = r[2] / S, r[3] / S
-        ok(w >= RULES["min_pt"] and h >= RULES["min_pt"], f"{pre} {tid} {w:.2f}x{h:.2f} pt >= 44x44")
-        ok(h >= mn and (mn != 56 or w >= 56), f"{pre} {tid} meets its row minimum {mn} pt")
-        ok(inside(r, safe), f"{pre} {tid} inside safe area (no inset)")
-        if kind == "primary":
-            ok(not inter(r, img), f"{pre} {tid} primary not over the game image")
-        else:
-            ok(inside(r, img), f"{pre} {tid} secondary lies inside the image")
-            for n, nr in notouch.items():
-                ok(not inter(r, nr), f"{pre} {tid} clear of {n}")
-            ok(gm is not None and gm[2] * k == r[2] and img[0] + gm[0] * k == r[0], f"{pre} {tid} game-px rect matches device px")
-    for (a, (_, ra, *_r)), (b, (_, rb, *_s)) in itertools.combinations(T.items(), 2):
-        d = dist(ra, rb) / S
-        ok(d >= RULES["gap_pt"] - 1e-9, f"{pre} gap {a}<->{b} = {d:.2f} pt >= 8")
-    prim = sorted([v[1] for v in T.values() if v[0] == "primary"], key=lambda r: (r[1], r[0]))
-    rows = [r for r in prim if r[3] / S >= 56]; foot = [r for r in prim if r[3] / S < 56]
-    ok(len(foot) == 3, f"{pre} footer has PAGE_L, PAGE_R, BACK (3)")
-    if g.get("data-mode") == "command":
-        ok(len(rows) == 5, f"{pre} command column has 5 rows")
-        ok(all("cmd_call" != t or T[t][3] == "disabled" for t in T), f"{pre} CALL is greyed")
-    top = min(r[1] for r in prim); bot = max(r[1] + r[3] for r in prim)
-    # column height uses the full 5-row slot even when fewer rows are live
-    slot_h = (foot[0][1] + foot[0][3] - top) / S
-    ok(abs(slot_h - RULES["col_total_pt"]) < 1e-9, f"{pre} column slot height {slot_h:.2f} pt == 364 pt (5x56+4x8+8+44)")
-    ok(slot_h <= safe[3] / S, f"{pre} 364 pt fits safe height {safe[3]/S:.2f} pt (slack {safe[3]/S - slot_h:.2f})")
-    hand = g.get("data-hand")
-    bar = (img[0] + img[2], safe[0] + safe[2]) if hand == "right" else (safe[0], img[0])
-    ok(all(bar[0] <= r[0] and r[0] + r[2] <= bar[1] for r in prim), f"{pre} whole column inside the {hand} side bar")
-    edge = min(abs(r[0] - img[0] - img[2]) for r in prim) if hand == "right" else min(abs(img[0] - r[0] - r[2]) for r in prim)
-    ok(edge / S >= 8, f"{pre} column-to-image gap {edge/S:.2f} pt >= 8")
-    hi = [t for t, v in T.items() if v[3] == "highlighted"]
-    ok(len(hi) >= 1, f"{pre} highlighted target(s): {hi}")
 
-print("\n-- inset scenarios (WARN = risk, not a failure of this layout) --")
-for name, ins in {"Apple iOS 17/18 (this layout) 59/59/0/21": (59, 59, 0, 21),
-                  "Bible L3676 / CL unit test 59/59/0/20": (59, 59, 0, 20),
-                  "iOS 26 reported 59/59/20/20": (59, 59, 20, 20),
-                  "iOS 26 worst 59/59/20/21": (59, 59, 20, 21)}.items():
-    sh = 393 - ins[2] - ins[3]; sw = 852 - ins[0] - ins[1]
-    k = min(sw * 3 // 256, sh * 3 // 224); fit = sh >= 364
-    print(("OK  " if fit else "WARN"), f"{name}: safe {sw}x{sh} pt, scale x{k}, column 364 pt {'fits' if fit else 'DOES NOT FIT'} (slack {sh-364} pt)")
-print(f"\nRESULT: {passes} passed, {fails} failed")
+def check_panel(fn, g):
+    dev = g.get("data-device"); P = f"[{fn}:{g.get('data-panel')}]"
+    e = EXPECT.get(dev); ok(e is not None, f"{P} known device '{dev}'")
+    if not e: return
+    S = int(g.get("data-scale-pt")); px = R(g.get("data-dev-px")); k = int(g.get("data-k"))
+    fb = g.get("data-fallback") == "1"; hand = g.get("data-hand"); mode = g.get("data-mode")
+    touch = g.get("data-touch-ui") == "1"; plat = g.get("data-platform")
+    ok(S == e["s"] and px == e["px"], f"{P} device {px} @{S}x matches {dev}")
+    L, Rr, T, B = e["ins"]
+    if fb: T = R1_TOP
+    ok(R(g.get("data-insets")) == (L, Rr, T, B), f"{P} insets {g.get('data-insets')} == expected {L},{Rr},{T},{B} pt")
+    reg = {}
+    for el in g.iter():
+        if el.get("data-region"): reg[el.get("data-region")] = el
+    safe = R(reg["safe"].get("data-px")); img = R(reg["image"].get("data-px"))
+    exp_safe = (L * S, T * S, px[0] - (L + Rr) * S, px[1] - (T + B) * S)
+    ok(safe == exp_safe, f"{P} safe area {safe} == {exp_safe}")
+    kmax = min(safe[2] // BASE[0], safe[3] // BASE[1])
+    ok(k == kmax and (fb or k == e["k"]), f"{P} scale x{k} = largest integer in live safe area (x{kmax}; device table x{e['k']})")
+    ok(not (BASE[0] * (k + 1) <= safe[2] and BASE[1] * (k + 1) <= safe[3]), f"{P} x{k+1} does not fit")
+    ok(img[2:] == (BASE[0] * k, BASE[1] * k) and inside(img, safe), f"{P} image {img} is 256x224 x{k}, inside safe area")
+    ok(img[0] - safe[0] == safe[0] + safe[2] - img[0] - img[2], f"{P} image horizontally centred")
+    gp = lambda r: (img[0] + r[0] * k, img[1] + r[1] * k, r[2] * k, r[3] * k)
+    want = {"no-touch-box": BOX, "no-touch-portrait_window": PORTRAIT_WIN, "no-touch-portrait_art": PORTRAIT_ART, "no-touch-tag": TAG}
+    for n, gv in want.items():
+        ok(n in reg and R(reg[n].get("data-game")) == gv and R(reg[n].get("data-px")) == gp(gv), f"{P} {n} == Pass 11 §4 {gv}")
+    for i, xy in enumerate(PARTY_XY):
+        n = f"sprite-party-{i}"
+        ok(n in reg and R(reg[n].get("data-game")) == (xy[0], xy[1], 24, 32), f"{P} {n} at R3 position {xy} 24x32")
+    notouch = {n: R(el.get("data-px")) for n, el in reg.items() if n.startswith("no-touch-")}
+    T_ = []
+    for el in g.iter():
+        if el.get("data-target"):
+            T_.append(dict(id=el.get("data-target"), kind=el.get("data-kind"), st=el.get("data-state"), mn=int(el.get("data-min")),
+                           r=R(el.get("data-px")), game=R(el.get("data-game")) if el.get("data-game") else None,
+                           spr=R(el.get("data-sprite")) if el.get("data-sprite") else None))
+    ids = [t["id"] for t in T_]
+    ok(len(ids) == len(set(ids)), f"{P} target ids unique ({len(ids)})")
+    if not touch:
+        ok(len(T_) == 0, f"{P} touch UI off: no touch targets drawn (PC default)")
+        return
+    adv = [t for t in T_ if t["kind"] == "advance"]; real = [t for t in T_ if t["kind"] != "advance"]
+    if mode == "modal":
+        ok(len(adv) == 1 and adv[0]["r"] == safe, f"{P} R4 modal: one tap-anywhere advance region == safe area")
+        ok(all(t["st"] == "inert" for t in real), f"{P} R4 modal: every command/target inert while the box is up")
+    else:
+        ok(not adv, f"{P} no advance region outside modal state")
+        ok(not any(t["st"] == "inert" for t in real), f"{P} no inert targets outside modal state")
+    for t in real:
+        w, h = t["r"][2] / S, t["r"][3] / S; tid = t["id"]
+        ok(w >= MIN_PT and h >= MIN_PT, f"{P} {tid} {w:.2f}x{h:.2f} pt >= 44x44")
+        ok(h >= t["mn"] and (t["mn"] != ROW_PT or w >= ROW_PT), f"{P} {tid} meets its row minimum {t['mn']} pt")
+        ok(inside(t["r"], safe), f"{P} {tid} inside safe area (no inset)")
+        if t["kind"] == "primary":
+            ok(not inter(t["r"], img), f"{P} {tid} primary not over the game image")
+        else:
+            ok(inside(t["r"], img), f"{P} {tid} secondary inside the image")
+            for n, nr in notouch.items():
+                ok(not inter(t["r"], nr), f"{P} {tid} clear of {n}")
+            ok(t["game"] is not None and gp(t["game"]) == t["r"], f"{P} {tid} game-px rect matches device px")
+            ok(t["spr"] is not None and inside(t["spr"], t["game"]), f"{P} {tid} padded rect contains its sprite")
+    for a, b in itertools.combinations(real, 2):
+        d = dist(a["r"], b["r"]) / S
+        ok(d >= GAP_PT - 1e-9, f"{P} gap {a['id']}<->{b['id']} = {d:.2f} pt >= 8")
+    prim = [t for t in real if t["kind"] == "primary"]
+    a03 = {t["id"]: t for t in prim if t["id"].startswith("a03_")}
+    rows = sorted([t["r"] for t in prim if t["mn"] == ROW_PT and not t["id"].startswith("a03_")], key=lambda r: r[1])
+    foot = sorted([t["r"] for t in prim if t["id"].startswith("foot_")], key=lambda r: r[0])
+    ok(len(foot) == 3 and len({r[1] for r in foot}) == 1, f"{P} footer row = PAGE_L, PAGE_R, BACK on one line")
+    ok(1 <= len(rows) <= 5, f"{P} 1-5 list rows ({len(rows)})")
+    lb = (safe[0], img[0]); rb = (img[0] + img[2], safe[0] + safe[2])
+    side = rb if hand == "right" else lb; other = lb if hand == "right" else rb
+    within = lambda r, bar: bar[0] <= r[0] and r[0] + r[2] <= bar[1]
+    ok(all(within(r, side) for r in rows), f"{P} rows inside the {hand} side bar")
+    # row slots: rows sit on the 56+8 pitch from the first slot
+    pitch = (ROW_PT + GAP_PT) * S
+    if fb:
+        ok(all(within(r, other) for r in foot), f"{P} R1 fallback: footer in the opposite ({'left' if hand=='right' else 'right'}) bar")
+        top = foot[0][1] + foot[0][3] - ROWS_ONLY_PT * S       # rows block is bottom-aligned with the footer
+        ok(all((r[1] - top) % pitch == 0 and r[1] >= top for r in rows), f"{P} R1 fallback: rows on the 56/8 pt pitch")
+        ok(ROWS_ONLY_PT * S <= safe[3] and top >= safe[1] and foot[0][1] + foot[0][3] <= safe[1] + safe[3],
+           f"{P} R1 fallback: 312 pt rows block fits live safe height {safe[3]/S:.0f} pt")
+        if COL_PT * S <= safe[3]: warn(f"{P} R1 fallback drawn although 364 pt would fit {safe[3]/S:.0f} pt")
+    else:
+        ok(all(within(r, side) for r in foot), f"{P} footer in the same bar as the rows")
+        top = foot[0][1] + foot[0][3] - COL_PT * S
+        ok(all((r[1] - top) % pitch == 0 and r[1] >= top for r in rows), f"{P} rows on the 56/8 pt pitch above the footer")
+        ok(foot[0][1] - (top + 4 * pitch + ROW_PT * S) == GAP_PT * S, f"{P} 8 pt gap row 5 -> footer")
+        ok(COL_PT * S <= safe[3] and top >= safe[1], f"{P} 364 pt column fits live safe height {safe[3]/S:.0f} pt (slack {safe[3]/S-COL_PT:.0f})")
+    # A-03 (LOCKED, Pass 11 §6 / §7): REPEAT >= 56 pt, SPEED >= 44 pt, opposite bar (swaps with hand);
+    # REPEAT greyed on round 1, after a party change, and outside command entry; in REVIEW it is the
+    # highlighted confirm (2nd tap runs the round).
+    ok(set(a03) == {"a03_repeat", "a03_speed"}, f"{P} A-03 REPEAT + SPEED present")
+    if set(a03) == {"a03_repeat", "a03_speed"}:
+        ok(a03["a03_repeat"]["mn"] == ROW_PT and a03["a03_speed"]["mn"] == FOOTER_PT, f"{P} A-03 REPEAT min 56, SPEED min 44")
+        ok(all(within(t["r"], other) for t in a03.values()), f"{P} A-03 targets in the opposite bar")
+        if mode not in ("command", "modal", "review"):
+            ok(a03["a03_repeat"]["st"] == "disabled", f"{P} A-03 REPEAT disabled outside command entry")
+        if mode != "modal" and (g.get("data-round") == "1" or g.get("data-party-changed") == "1"):
+            ok(mode != "review" and a03["a03_repeat"]["st"] == "disabled", f"{P} A-03 REPEAT greyed on round 1 / after party change")
+        if mode == "review":
+            ok(a03["a03_repeat"]["st"] == "highlighted", f"{P} A-03 review: REPEAT is the highlighted confirm")
+            ok(a03["a03_speed"]["st"] == "enabled", f"{P} A-03 review: SPEED live")
+    if mode == "review":
+        rv = [t for t in prim if t["id"].startswith("rv_")]
+        ok(1 <= len(rv) <= 4, f"{P} A-03 review: one row per party member ({len(rv)})")
+        ok(not any(t["id"].startswith(("cmd_", "tgt_row_")) for t in prim), f"{P} A-03 review: no command/enemy rows")
+        ok(any(t["id"] == "foot_back" and t["st"] == "enabled" for t in prim), f"{P} A-03 review: BACK live (cancel review)")
+    gap_img = min(abs(r[0] - img[0] - img[2]) if r[0] >= img[0] + img[2] else abs(img[0] - r[0] - r[2]) for r in rows + foot + [t['r'] for t in a03.values()])
+    ok(gap_img / S >= GAP_PT, f"{P} side-bar-to-image gap {gap_img/S:.2f} pt >= 8")
+    if mode == "command":
+        ok(len(rows) == 5, f"{P} command mode: 5 rows FIGHT/SPELL/CALL/ITEM/RUN")
+        boss = any(el.get("data-region", "").startswith("sprite-enemy") and R(el.get("data-game"))[2] >= 64 for el in g.iter())
+        if boss:
+            ok(any(t["id"] == "cmd_run" and t["st"] == "disabled" for t in real), f"{P} boss on screen: RUN disabled (Pass 12 §2 RUN% 0)")
+    if mode == "party":
+        ok(any(t["id"].startswith("img_party_") for t in real), f"{P} R3: party sprites are secondary targets")
+        ok(not any(t["id"].startswith("tgt_row_") for t in real), f"{P} R3: no enemy rows in party-target mode")
+    if mode == "target":
+        ok(sum(t["st"] == "highlighted" for t in prim) == 1, f"{P} Q1: exactly one highlighted row (default target)")
+    hi = [t["id"] for t in real if t["st"] == "highlighted"]
+    if mode != "modal": ok(len(hi) >= 1, f"{P} highlighted target present {hi}")
+
+
+for fn in files:
+    root = ET.parse(fn).getroot()
+    panels = [g for g in root.iter(SVGNS + "g") if g.get("data-panel")]
+    ok(len(panels) >= 1, f"[{os.path.basename(fn)}] has panels ({len(panels)})")
+    for g in panels: check_panel(os.path.basename(fn), g)
+
+print("\n-- inset scenarios, iPhone 15/16 (WARN = device risk, not a sheet failure) --")
+for name, (t, b) in {"Apple iOS 17/18 0/21 (sheets)": (0, 21), "iOS 26 reported 20/20": (20, 20), "iOS 26 worst 20/21": (20, 21)}.items():
+    sh = 393 - t - b
+    msg = f"{name}: safe height {sh} pt; 364 pt column {'fits' if sh >= COL_PT else 'DOES NOT FIT -> R1 fallback (312 pt rows)'}; fallback fits: {sh >= ROWS_ONLY_PT}"
+    if sh >= COL_PT: print("OK  ", msg)
+    else: warn(msg)
+print(f"\nRESULT: {passes} passed, {fails} failed, {warns} warnings, {len(files)} files")
 sys.exit(1 if fails else 0)
