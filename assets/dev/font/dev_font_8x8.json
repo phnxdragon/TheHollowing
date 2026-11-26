@@ -1,0 +1,12 @@
+{
+ "cell": [
+  8,
+  8
+ ],
+ "columns": 16,
+ "order": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz|~—",
+ "placeholder_glyphs": {
+  "—": "PLACEHOLDER em dash, needs final art (pixel-art brief)"
+ },
+ "status": "DEV_ART"
+}
