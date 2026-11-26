@@ -8,6 +8,7 @@
 | tiles/tamar/tamar_town_objects_mist.png — objects, Mist redraw | Pass 11 §3 | 128×40, same layout | palettes/shared/mist_gray_ramp | CLEARED |
 | sprites/field/edric.png (+ edric.anim.json) — **rev 3b**: hood set back (hair + lit young face), brass hilt at hip front/back, left step B legs separated; C3 gear | Pass 11 §3 (16×24); C3 L4030; SL rev 3 QA (bible c48dcdd9); Brad 2026-11-26 | 144×24 strip, 9 frames, same names/layout as rev 2/3 | palettes/sprites/edric_field (15 + transparent; slot 'w' iron highlight → 'c' skin light, unused before) | CLEARED |
 | sprites/field/townsman.png (+ townsman.anim.json) — 16×24 civilian, 9-frame strip, 3 palette swaps (stall_keeper default, camel_trader, old man in gray and indigo, approved); pivot (8,23); 2-frame walk at 16 ticks (PLACEHOLDER, data) | Pass 11 §3 (16×24); SL Townsman QA PASS, bible a44fb334 / L4364 (c) | 144×24 strip, 9 frames, same layout as field Edric | palettes/sprites/townsman_stall_keeper (default) + townsman_camel_trader, townsman_old_man (15 + transparent) | CLEARED |
+| sprites/field/townswoman.png (+ townswoman.anim.json) — 16×24 washerwoman, 9-frame strip, **no swaps**; pivot (8,23); 2-frame walk at 16 ticks (PLACEHOLDER, data). **Rev b** (not rev a): mid-dark clay dress reads against Tamar sand at ×1; apron cream; dark skirt outline. | Pass 11 §3 (16×24); SL Townswoman rev b PASS, bible f6e8b7ee / L4367 | 144×24 strip, 9 frames, same layout as field Edric | palettes/sprites/townswoman (15 + transparent) | CLEARED |
 | sprites/battle/edric.png (+ edric.anim.json) — rev 3c: adult proportions (head 8 px of 31, ~1/4), hood down, lit face, C3 gear; faces left | Pass 11 §3 (battle party 24×32); C3; SL QA 2026-11-26 (head fix) | 240×32 strip, 10 frames: idle_0–1 (unchanged slots), attack_0–1, cast_0–1, hit, ko, victory_0–1; non-idle ticks PROPOSAL; `pivot_frame_local: true`, pivot (12,31) → screen (220, y+31) at R3 | palettes/sprites/edric_field (shared) | CLEARED |
 | sprites/battle/bell_warden.png (+ bell_warden.anim.json) — v3: thicker legs/arms; locked animation minimum | L288; Pass 8 §1 L3085; Pass 12 L4148; SL note (1) L4342 | 512×64 strip, 8 frames: idle_0–3 (8 ticks), tell_0–1 (6), attack (16), hit (12); non-idle ticks PROPOSAL | palettes/sprites/bell_warden (unchanged; slot 15 'G' used only in tell_1) | CLEARED |
 | backdrops/well_cistern/far.png — opaque; rev 3c re-layout: short back wall y 0–37, floor from y 38 so every sprite row (y 14–160) stands on floor; vents moved into the arch passages (y 21–25), no orange on the floor | Pass 11 §3; dungeon L427/L1299; SL notes L4342 + QA 2026-11-26 | 256×224 | palettes/kesh/cistern (unchanged; min luma 67) | CLEARED (rev 4) |
@@ -51,6 +52,8 @@ Both backdrop layers are assumed to draw behind all sprites (SNES BG order); the
 
 - 2026-11-26 09:15 PST: Townsman imported after SL QA PASS (bible a44fb334, L4364 (c)): sprites/field/townsman.* plus palettes/sprites/townsman{,_stall_keeper,_camel_trader,_old_man}. Old-man indigo approved. Hash-locked. Townswoman is in SL review and is not imported; her Tamar day-street slot stays a PLACEHOLDER gray box, as do the child, girl and Tally guard until those sheets are cleared.
 
+- 2026-11-26 09:30 PST: Townswoman rev b imported after SL QA PASS (bible f6e8b7ee, L4367): sprites/field/townswoman.* + palettes/sprites/townswoman (no swaps). Import is rev b (mid-dark clay dress); rev a in handoff art-src/townswoman_rev_a/ was not imported. Hash-locked.
+
 ## Import hashes (md5, paths from the repo root)
 ```md5
 5d37f19d1408a6c51bda04ccee42e677  assets/art/backdrops/tamar_well_dusk/far.png
@@ -91,6 +94,10 @@ f48874ff767ef212add5743141123fb3  assets/art/palettes/sprites/townsman.hex
 7b154ed4b91c2afa1a24510dddc42e9f  assets/art/palettes/sprites/townsman_old_man.hex
 ba9511310d77c6838ef1ad4a48c7a846  assets/art/palettes/sprites/townsman_stall_keeper.gpl
 f48874ff767ef212add5743141123fb3  assets/art/palettes/sprites/townsman_stall_keeper.hex
+07676a8858075710c6f5c84c450f2077  assets/art/sprites/field/townswoman.png
+e50b0b31b878056e4ac8f56ef9eb6e3c  assets/art/sprites/field/townswoman.anim.json
+024d400342dbf452f769611cec400103  assets/art/palettes/sprites/townswoman.gpl
+4aa374256ce929fdca89ef06555a38b5  assets/art/palettes/sprites/townswoman.hex
 ```
 
 ## Imported, not hash-locked (PLACEHOLDER)

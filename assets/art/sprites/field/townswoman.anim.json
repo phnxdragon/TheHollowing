@@ -1,0 +1,107 @@
+{
+ "schema": "hollowing.anim/0.1 (PROPOSAL, to agree with Code Lead)",
+ "sheet": "townswoman.png",
+ "frame_size": [
+  16,
+  24
+ ],
+ "frame_count": 9,
+ "layout": "horizontal strip, frame i at x = 16*i",
+ "frame_names": [
+  "down_step_a",
+  "down_stand",
+  "down_step_b",
+  "up_step_a",
+  "up_stand",
+  "up_step_b",
+  "left_step_a",
+  "left_stand",
+  "left_step_b"
+ ],
+ "states": {
+  "idle_down": {
+   "frames": [
+    1
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true
+  },
+  "idle_up": {
+   "frames": [
+    4
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true
+  },
+  "idle_left": {
+   "frames": [
+    7
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true
+  },
+  "idle_right": {
+   "frames": [
+    7
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true,
+   "flip_h": true
+  },
+  "walk_down": {
+   "frames": [
+    0,
+    2
+   ],
+   "ticks": [
+    16,
+    16
+   ],
+   "loop": true
+  },
+  "walk_up": {
+   "frames": [
+    3,
+    5
+   ],
+   "ticks": [
+    16,
+    16
+   ],
+   "loop": true
+  },
+  "walk_left": {
+   "frames": [
+    6,
+    8
+   ],
+   "ticks": [
+    16,
+    16
+   ],
+   "loop": true
+  },
+  "walk_right": {
+   "frames": [
+    6,
+    8
+   ],
+   "ticks": [
+    16,
+    16
+   ],
+   "loop": true,
+   "flip_h": true
+  }
+ },
+ "notes": "Right facing is a runtime horizontal flip of left (same as field Edric). Ticks are 60 Hz frames. Walk is 2 frames (SL ruling #8), 16 ticks/frame (PLACEHOLDER; NPC walk rule). Edric stays at 8. Pivot: feet at (8, 23). Frame, pivot, walk and look approved (bible md5 ced6b44f); no palette swaps. Rev b: dress is mid-dark clay so the skirt holds against Tamar sand; apron stays cream; skirt edge stays a dark outline. The bible names this base as the washerwoman only.",
+ "bible": "Pass 11 sec.3 (16x24); SL ruling #8 (Townswoman (washerwoman)); SL PASS of frame/pivot/walk/look 2026-11-26 (bible md5 ced6b44f); WASHERWOMAN L1212-1214; Kesh L36. Rev b: clay dress value fix."
+}

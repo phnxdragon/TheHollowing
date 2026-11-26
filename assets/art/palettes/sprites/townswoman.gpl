@@ -1,0 +1,20 @@
+GIMP Palette
+Name: Townswoman washerwoman rev b (dress value fix, bible ced6b44f)
+Columns: 16
+#
+  0   0   0	transparent
+ 32  16  16	outline
+152  88  64	skin shadow
+208 144 104	skin
+240 192 152	skin light (lit face)
+ 48  24  16	hair dark
+ 88  48  32	hair
+ 48  64  48	wrap dark
+ 80 104  72	wrap
+128 144 104	wrap light
+ 72  40  32	dress dark
+ 96  56  40	dress
+120  72  48	dress light
+232 216 176	apron
+184 168 128	apron shadow
+ 64  40  32	sandal
