@@ -101,3 +101,22 @@ Status: OPEN (filed, waiting on SL/Brad) or RESOLVED (ruled; ruling cited).
 3. Vsync on + input lag ≤ 1 frame (Pass 11 §2): needs on-device measurement. Mitigation: input read
    at the start of each logic tick.
 4. 30 fps battery saver (Pass 11 §2): render 30, logic stays 60 Hz (2 ticks/frame). Assumed; SL to confirm.
+
+## First playable (M1-11 / M1-17 placeholder) — PLACEHOLDERs and missing rules (2026-11-26, listed, not filled)
+Data PLACEHOLDERs (source `none`, all in data/): walk speed `WALK_FRAMES_PER_METATILE` 16; field sprite foot offset 8;
+TAMAR_DEV map (layout, collision, NPC WELL_GIRL position, DEV_WARDEN trigger tile); DEV_START_DRAUGHTS 2;
+TOLL_SLEEP_CHANCE_PCT 100; GLOW_ROUND_ALSO_STRIKES 0; PHYSICAL_ELEMENT none; ENEMY_CAN_CRIT 0; ENEMY_X/Y 40/48;
+ACTION_SHOW_FRAMES 30; BACKDROP_GRAY_VALUE 128 (maps with no backdrop); Warden backdrop tamar_well_dusk rev 4
+(4b coming); Warden tell/attack/hit ticks 6/16/12 and battle Edric non-idle ticks (art PROPOSALs approved as
+placeholders); M40 PostReveal flag name `story:reveal_seen`; M40/M31/M30 mist-tile flag `battle:on_mist_tile`;
+M20->M43 cut flag `cistern_last_room_bell` (cue rule BIBLE: bell strike, cistern last room; trigger name is ours).
+Rules the bible does not give (stubbed, need SL):
+1. Crit formula rounding: "5% + Luck ÷ 10%" implemented as integer `5 + luck/10`.
+2. Battle message text (hit/miss/heal/TOLL/sleep lines): numbers only shown, no strings invented.
+3. Lose path: the bible's WAKE AT CHECKPOINT (Pass 11 §5, A-01 top-up) is not wired; the first playable returns to
+   the field after M41.
+4. Result pacing: the screen holds until the M40/M41 jingle ends (M41 = 16.9 s); no skip rule exists.
+5. Does the Warden strike on its glow round? (stubbed: no.) TOLL hit chance (stubbed: always sleeps).
+6. Enemy crits (stubbed: none). Element of plain physical attacks (stubbed: none, x1).
+7. Enemy sprite position on the battle screen (stubbed 40,48; UI/UX R3 covers only party frames).
+8. NPC field sprite art (WELL_GIRL is a gray box).

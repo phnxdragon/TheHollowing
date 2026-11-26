@@ -1,0 +1,71 @@
+## M1-11 field logic (headless): grid walking with collision, facing, talk and trigger events.
+## Fed abstract actions once per 60 Hz tick (never devices, Pass 11 §6). Speed is data
+## (WALK_FRAMES_PER_METATILE, PLACEHOLDER until the SL sets walk speed).
+class_name FieldModel
+extends RefCounted
+
+const RULES := "res://data/field/field_rules.csv"
+const DIRS := {&"up": Vector2i(0, -1), &"down": Vector2i(0, 1), &"left": Vector2i(-1, 0), &"right": Vector2i(1, 0)}
+
+var map: FieldMap
+var cell := Vector2i.ZERO
+var facing := &"down"
+var moving := false
+var move_from := Vector2i.ZERO
+var move_frame := 0
+var steps := 0
+var walk_frames := 16
+
+func _init(m: FieldMap = null) -> void:
+	walk_frames = DataTables.int_of(RULES, "WALK_FRAMES_PER_METATILE")
+	if m != null:
+		map = m
+		cell = m.start_cell
+		facing = m.start_facing
+
+## Pixel offset of the walker inside the move (0..metatile px) for views.
+func pixel_pos() -> Vector2:
+	var mt := DataTables.int_of(RULES, "METATILE_PX")
+	var p := Vector2(cell * mt)
+	if moving:
+		var t := float(move_frame) / float(walk_frames)
+		p = Vector2(move_from * mt).lerp(p, t)
+	return p
+
+func facing_cell() -> Vector2i:
+	return cell + DIRS[facing]
+
+## act: {up,down,left,right: held bools, confirm: pressed bool}. Returns events:
+## [{type:"step", cell}, {type:"talk", npc}, {type:"trigger", trigger}, {type:"bump"}].
+func tick(act: Dictionary) -> Array:
+	var ev := []
+	if moving:
+		move_frame += 1
+		if move_frame >= walk_frames:
+			moving = false
+			steps += 1
+			ev.append({"type": "step", "cell": cell})
+			var t := map.trigger_at(cell)
+			if not t.is_empty():
+				ev.append({"type": "trigger", "trigger": t})
+				return ev
+		else:
+			return ev
+	if act.get("confirm", false):
+		var n := map.npc_at(facing_cell())
+		if not n.is_empty():
+			ev.append({"type": "talk", "npc": n})
+			return ev
+	for d in [&"up", &"down", &"left", &"right"]:
+		if act.get(String(d), false):
+			facing = d
+			var to: Vector2i = cell + DIRS[d]
+			if map.blocked(to):
+				ev.append({"type": "bump"})
+			else:
+				move_from = cell
+				cell = to
+				moving = true
+				move_frame = 0
+			break
+	return ev
