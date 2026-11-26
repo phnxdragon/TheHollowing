@@ -1,5 +1,5 @@
 id,name,price,effect,status,source
-DRAUGHT,DRAUGHT,25,"Heals 60 HP, 1 ally",BIBLE,Pass9 L3299 Pass12 L4054
+DRAUGHT,DRAUGHT,25,"Heals 60 HP, 1 ally",BIBLE,Pass9 L3299 Pass12 L4055
 BALM,BALM,240,"Heals 300 HP, 1 ally",BIBLE,Pass9 §3 (hint L3300)
 OASIS,OASIS,1500,"Full HP, 1 ally",BIBLE,Pass9 §3 (hint L3301)
 BITTERS,BITTERS,20,Cures poison,BIBLE,Pass9 L3302

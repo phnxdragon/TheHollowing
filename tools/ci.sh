@@ -11,7 +11,7 @@ step() { # name, cmd...
   local name="$1"; shift
   printf '== %s\n' "$name"
   if "$@" >"$LOG/$name.log" 2>&1; then
-    rg -N '^(TESTS|DATA|TEXT|ART|PLACEHOLDER|BOOT|EXPORT|LAYOUT)' "$LOG/$name.log" || true
+    rg -N '^(TESTS|DATA|TEXT|ART|PLACEHOLDER|BOOT|EXPORT|LAYOUT|CUE|AUDIO_SYNC)' "$LOG/$name.log" || true
     echo "   PASS"
   else
     rg -N 'ERROR|FAIL|error|Error' "$LOG/$name.log" | head -40
@@ -37,6 +37,9 @@ step text_28x3 G --script res://tools/check_text.gd
 if [ "${1:-}" = "--m1-exit" ]; then step placeholders G --script res://tools/placeholder_count.gd -- --require-zero
 else step placeholders G --script res://tools/placeholder_count.gd; fi
 step art_import G --script res://tools/check_art.gd
+# Music: loop import matches each cue.json; stems stay sample-aligned across 3 loops (M1-22/23).
+step audio_cue_import bash -c 'rg -v "^#" assets/audio/import_manifest.md5 | md5sum -c --quiet || exit 1; for c in assets/audio/music/*/*.cue.json; do python3 tools/audio/apply_cue_import.py "$c" --check || exit 1; done'
+step audio_sync tools/audio/sync_test.sh "$GODOT"
 step boot_check G --quit-after 400 -- --boot-check
 rg -q '^BOOT_CHECK' "$LOG/boot_check.log" || { echo "   FAIL boot check did not report"; fail=1; }
 rm -rf exports/windows && mkdir -p exports/windows

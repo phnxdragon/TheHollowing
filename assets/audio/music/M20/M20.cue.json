@@ -1,0 +1,112 @@
+{
+ "cue": "M20",
+ "name": "Below",
+ "status": "REVIEW rev 2 (Brad's note; rev 1 was SL-cleared, rev 2 changes key, voices and echo so needs re-clearance + Brad's ear)",
+ "bible_ref": "Pass 10 \u00a73 Track list, M20 row (D-SL3: Ch 1 Tamar well-cistern)",
+ "bpm": 80,
+ "bpm_exact": 80.0,
+ "meter": "4/4",
+ "bars": 16,
+ "mode": "D Phrygian over a D pedal (PROPOSAL, rev 2)",
+ "format": {
+  "codec": "ogg_vorbis",
+  "quality": 6,
+  "sample_rate": 48000,
+  "channels": 2
+ },
+ "loop": {
+  "start_sample": 0,
+  "end_sample": 2304000,
+  "length_samples": 2304000,
+  "length_seconds": 48.0,
+  "lead_in_samples": 0
+ },
+ "one_shot": false,
+ "length_samples": 2304000,
+ "length_seconds": 48.0,
+ "voices_used": 5,
+ "voice_limit": 8,
+ "echo_sends": 1,
+ "echo": {
+  "edl": 15,
+  "fir": [
+   0.35,
+   0.3,
+   0.2,
+   0.1,
+   0.05,
+   0,
+   0,
+   0
+  ],
+  "efb": 0.55,
+  "evol": 0.34,
+  "delay_ms": 240,
+  "echo_on": [
+   "V1",
+   "V4",
+   "V6"
+  ]
+ },
+ "stems": [
+  {
+   "file": "M20_V1_lead.ogg",
+   "voice": "V1",
+   "group": "Lead (sparse, low)",
+   "instrument": "flute_low"
+  },
+  {
+   "file": "M20_V3_bass.ogg",
+   "voice": "V3",
+   "group": "Bass ostinato (sustained)",
+   "instrument": "sub_bass"
+  },
+  {
+   "file": "M20_V4_perc.ogg",
+   "voice": "V4",
+   "group": "Perc drips (irregular)",
+   "instrument": "drip"
+  },
+  {
+   "file": "M20_V6_drone.ogg",
+   "voice": "V6",
+   "group": "Pad: dark drone D3 (PROPOSAL)",
+   "instrument": "drone"
+  },
+  {
+   "file": "M20_V7_sub.ogg",
+   "voice": "V7",
+   "group": "Pad: sub-octave bass doubling (PROPOSAL)",
+   "instrument": "sub_sine"
+  }
+ ],
+ "alternates": [],
+ "review_only": [
+  "M20_mix.ogg"
+ ],
+ "revision": "rev 2 (Brad: more bass, eerier, less upbeat). Rev 1 for A/B: handoff/composer/M20/rev1/",
+ "states": {
+  "Default": [
+   "V1_lead",
+   "V3_bass",
+   "V4_perc",
+   "V6_drone",
+   "V7_sub"
+  ]
+ },
+ "states_note": "SL rulings 2026-11-26 (bible decisions log): Q1 M20 follows its dungeon's own Mist flag: Fading = Lead rests every 4th bar; Gone = silence plus amb_wind_gone; Restored decided with the post-M1 stems. The Ch 1 cistern is Fresh only, so M1 ships Default only. Q2 at the cistern's last room M20 hard-cuts on the bell strike and M43 starts on it (engine). Q3 no hidden M in M20. No Hunger variants (\u00a75).",
+ "flags": {
+  "cue_change_last_room": "PLACEHOLDER (Code Lead): cistern_last_room_bell -> hard-cut M20 on the bell strike, start M43 on it (SL Q2)",
+  "mist_state": "PLACEHOLDER (Code Lead): dungeon Mist flag; Fading/Gone/Restored stems not needed for M1 (cistern Fresh only)"
+ },
+ "proposals": [
+  "rev 2: D Phrygian over a D pedal; blocks D / Eb (bII) / D / G# (tritone), 4 bars each, 16th grid",
+  "V3 sustained legato bass ostinato (4-bar cell, half/dotted-half/whole notes) + V7 sub-octave sine doubling",
+  "V6 detuned dark drone on D3 (extra voice beyond the row)",
+  "V1 low breathy flute, long notes, wide rests; V4 seeded irregular drips",
+  "one echo: EDL 15 (240 ms, SNES max), EFB 0.55, EVOL 0.34, on Lead + drips + drone"
+ ],
+ "rulings_applied": [
+  "SL Q1/Q2/Q3 2026-11-26 (rev 1 clearance)"
+ ]
+}

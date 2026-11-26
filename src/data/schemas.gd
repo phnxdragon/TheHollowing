@@ -12,6 +12,14 @@ const BIBLE_SOURCE_RE := "(^|\\s)L\\d+"
 const PLACEHOLDER_SOURCE_RE := "^(none|Pass12-PROPOSED L\\d+(-\\d+)?)$"
 
 const TABLES := {
+	"res://data/audio/music_state_flags.csv": {"key": "id", "required": ["id", "cue", "location", "flag", "status", "source"]},
+	"res://data/audio/music_rules.csv": {"key": "id", "required": ["id", "cue", "state", "value", "status", "source"]},
+	"res://data/audio/music_mods.csv": {"key": "id", "required": ["id", "cue", "mod", "op", "stem", "with", "status", "source"]},
+	"res://data/audio/battle_music.csv": {"key": "id", "required": ["id", "formation", "cue", "mods", "status", "source"]},
+	"res://data/audio/cues.csv": {"key": "id", "required": ["id", "rev", "hash_locked", "status", "source"]},
+	"res://data/audio/music_transitions.csv": {"key": "id", "required": ["id", "from", "to", "type", "status", "source"]},
+	"res://data/audio/bus_levels.csv": {"key": "id", "required": ["id", "bus", "db", "status", "source"]},
+	"res://data/audio/sfx.csv": {"key": "id", "required": ["id", "file", "bus", "loop", "status", "source"]},
 	"res://data/audio/location_music.csv": {"key": "id", "required": ["id", "location", "cue", "status", "source"]},
 	"res://data/items/gear.csv": {"key": "id", "required": ["id", "name", "slot", "tier", "atk", "hits", "def", "effect", "equip", "price", "status", "source"]},
 	"res://data/items/items.csv": {"key": "id", "required": ["id", "name", "price", "effect", "status", "source"]},

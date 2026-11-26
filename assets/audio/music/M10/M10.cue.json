@@ -1,0 +1,135 @@
+{
+ "cue": "M10",
+ "name": "Kesh Expanse",
+ "rev": 2,
+ "bible_ref": "Pass 10 \u00a73 M10 row (~L3553); SL rulings D1-D4/R1 in decisions log (~L4298), bible md5 942aaebd",
+ "status": "REVIEW (R-36 proof sample; awaits Brad's ear + CL Godot loop test)",
+ "bpm": 104,
+ "bpm_exact": 103.9989,
+ "meter": "3/4",
+ "bars": 16,
+ "mode": "E Phrygian dominant",
+ "format": {
+  "codec": "ogg_vorbis",
+  "quality": 6,
+  "sample_rate": 48000,
+  "channels": 2
+ },
+ "loop": {
+  "start_sample": 0,
+  "end_sample": 1329264,
+  "length_samples": 1329264,
+  "length_seconds": 27.693,
+  "lead_in_samples": 0
+ },
+ "voices_used": 7,
+ "voice_limit": 8,
+ "echo_sends": 1,
+ "echo": {
+  "edl": 18,
+  "delay_ms": 288,
+  "fir": [
+   0.5,
+   0.25,
+   0.125,
+   0.0625,
+   0.03125,
+   0,
+   0,
+   0
+  ],
+  "efb": 0.35,
+  "evol": 0.3,
+  "echo_on": [
+   "V1",
+   "V2",
+   "V4",
+   "V6",
+   "V7"
+  ],
+  "note": "echo return baked into each stem (linear), so muting a stem mutes its echo"
+ },
+ "stems": [
+  {
+   "file": "M10_V1_lead.ogg",
+   "voice": "V1",
+   "group": "Lead",
+   "instrument": "reed"
+  },
+  {
+   "file": "M10_V2_harmony.ogg",
+   "voice": "V2",
+   "group": "Harmony",
+   "instrument": "harpsichord"
+  },
+  {
+   "file": "M10_V3_bass.ogg",
+   "voice": "V3",
+   "group": "Bass",
+   "instrument": "driving pluck bass"
+  },
+  {
+   "file": "M10_V4_perc.ogg",
+   "voice": "V4",
+   "group": "Perc",
+   "instrument": "shaker"
+  },
+  {
+   "file": "M10_V5_kick.ogg",
+   "voice": "V5",
+   "group": "Bell voice (kick)",
+   "instrument": "kick"
+  },
+  {
+   "file": "M10_V6_pad1.ogg",
+   "voice": "V6",
+   "group": "Pads (extra layer, D2 approved)",
+   "instrument": "pipe organ"
+  },
+  {
+   "file": "M10_V7_pad2.ogg",
+   "voice": "V7",
+   "group": "Pads (extra layer, D2 approved)",
+   "instrument": "pipe organ"
+  }
+ ],
+ "alternates": [
+  {
+   "file": "M10_V1_lead_fading.ogg",
+   "replaces": "M10_V1_lead.ogg",
+   "serves": "Mist state Fading (Pass 10 \u00a74): Lead rests bars 4, 8, 12, 16",
+   "flag": "PLACEHOLDER (flag name owned by Code Lead)"
+  }
+ ],
+ "states": {
+  "Fresh": [
+   "V1_lead",
+   "V2_harmony",
+   "V3_bass",
+   "V4_perc",
+   "V5_kick",
+   "V6_pad1",
+   "V7_pad2"
+  ],
+  "Fading": [
+   "V1_lead_fading",
+   "V3_bass",
+   "V4_perc",
+   "V5_kick"
+  ],
+  "Gone": [],
+  "Restored": [
+   "V1_lead",
+   "V2_harmony",
+   "V3_bass",
+   "V4_perc",
+   "V5_kick",
+   "V6_pad1",
+   "V7_pad2"
+  ]
+ },
+ "states_note": "Restored = Fresh stems exactly (SL D4: no M bar). Gone = no music; engine wind/whisper SFX only.",
+ "review_only": [
+  "M10_mix.ogg"
+ ]
+}

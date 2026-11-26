@@ -1,0 +1,110 @@
+{
+ "cue": "M16",
+ "name": "Hearth",
+ "status": "CLEARED (SL 2026-11-26; Brad may veto by ear)",
+ "bible_ref": "Pass 10 \u00a73 Track list, M16 row; \u00a74 Mist and region rules (Gone row)",
+ "bpm": 100,
+ "bpm_exact": 100.0,
+ "meter": "4/4",
+ "bars": 16,
+ "mode": "G major (SL-accepted)",
+ "format": {
+  "codec": "ogg_vorbis",
+  "quality": 6,
+  "sample_rate": 48000,
+  "channels": 2
+ },
+ "loop": {
+  "start_sample": 0,
+  "end_sample": 1843200,
+  "length_samples": 1843200,
+  "length_seconds": 38.4,
+  "lead_in_samples": 0
+ },
+ "one_shot": false,
+ "length_samples": 1843200,
+ "length_seconds": 38.4,
+ "voices_used": 3,
+ "voice_limit": 8,
+ "echo_sends": 1,
+ "echo": {
+  "edl": 10,
+  "fir": [
+   0.55,
+   0.25,
+   0.12,
+   0.06,
+   0.02,
+   0,
+   0,
+   0
+  ],
+  "efb": 0.25,
+  "evol": 0.25,
+  "delay_ms": 160,
+  "echo_on": [
+   "V1",
+   "V2"
+  ]
+ },
+ "stems": [
+  {
+   "file": "M16_V1_lead.ogg",
+   "voice": "V1",
+   "group": "Lead",
+   "instrument": "flute"
+  },
+  {
+   "file": "M16_V2_harmony.ogg",
+   "voice": "V2",
+   "group": "Harmony",
+   "instrument": "oud"
+  },
+  {
+   "file": "M16_V3_bass.ogg",
+   "voice": "V3",
+   "group": "Bass",
+   "instrument": "bass"
+  }
+ ],
+ "alternates": [
+  {
+   "file": "M16_V1_lead_fading.ogg",
+   "voice": "V1",
+   "group": "Lead (Fading alternate)"
+  }
+ ],
+ "review_only": [
+  "M16_mix.ogg"
+ ],
+ "states": {
+  "Fresh": [
+   "V1_lead",
+   "V2_harmony",
+   "V3_bass"
+  ],
+  "Fading": [
+   "V1_lead_fading",
+   "V3_bass"
+  ],
+  "Gone": [],
+  "Restored": [
+   "V1_lead",
+   "V2_harmony_restored (DEFERRED post-M1)",
+   "V3_bass"
+  ]
+ },
+ "states_note": "Pass 10 \u00a74 Towns (SL 2026-11-26): one shared cue, per-map flag, 4 states. Fading = Harmony out, Lead rests bars 4/8/12/16. Gone = M16 must NOT play (MUST-FIX; Tamar from the moment it finishes misting in Ch 1): engine plays amb_wind_gone (SFX bus, dry; asset due after M43). Restored = full arrangement with one bar of M on Harmony: stem V2_harmony_restored is DEFERRED (post-M1, Act 3); not delivered and NOT the same as Fresh.",
+ "must_not_play_when": "town_mist_state == Gone  (PLACEHOLDER: flag name owned by Code Lead)",
+ "flags": {
+  "V1_lead_fading": "PLACEHOLDER (Code Lead): town mist state Fading",
+  "V2_harmony_restored": "PLACEHOLDER (Code Lead): town mist state Restored (stem DEFERRED post-M1)"
+ },
+ "deferred": [
+  "V2_harmony_restored.ogg: one bar of M on Harmony for Restored (post-M1)"
+ ],
+ "proposals_accepted_by_SL": [
+  "G major, 4/4, 16 bars",
+  "flute lead, plucked harmony and bass"
+ ]
+}

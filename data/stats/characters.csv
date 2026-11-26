@@ -1,5 +1,5 @@
 id,name,element,role,hp_base,hp_gain,hp_k,str_base,str_rate10,mag_base,mag_rate10,vit_base,vit_rate10,agi_base,agi_rate10,luck_base,luck_rate10,status,source
-EDRIC,EDRIC,EARTH,tank,40,14,4,12,13,6,8,12,12,8,7,6,5,BIBLE,Pass12 L4010
-NELL,NELL,WATER,healer,32,10,5,7,7,10,14,8,8,9,9,8,6,BIBLE,Pass12 L4011
-SEFA,SEFA,FIRE,damage,34,12,5,11,11,9,12,8,8,13,13,9,8,BIBLE,Pass12 L4012
-OTTILIE,OTTILIE,ICE,control,28,9,6,5,5,11,15,7,7,10,10,7,6,BIBLE,Pass12 L4013
+EDRIC,EDRIC,EARTH,tank,40,14,4,12,13,6,8,12,12,8,7,6,5,BIBLE,Pass12 L4011
+NELL,NELL,WATER,healer,32,10,5,7,7,10,14,8,8,9,9,8,6,BIBLE,Pass12 L4012
+SEFA,SEFA,FIRE,damage,34,12,5,11,11,9,12,8,8,13,13,9,8,BIBLE,Pass12 L4013
+OTTILIE,OTTILIE,ICE,control,28,9,6,5,5,11,15,7,7,10,10,7,6,BIBLE,Pass12 L4014

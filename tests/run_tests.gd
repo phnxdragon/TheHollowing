@@ -3,6 +3,7 @@
 extends SceneTree
 
 func _initialize() -> void:
+	await process_frame   # root is in the tree from here on (audio players need it)
 	var failed := 0
 	var passed := 0
 	for f in DirAccess.get_files_at("res://tests/unit"):

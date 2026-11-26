@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://wmvpcusg58tk"
+
+[deps]
+
+files=["res://data/audio/bus_levels.bus.translation", "res://data/audio/bus_levels.db.translation", "res://data/audio/bus_levels.status.translation", "res://data/audio/bus_levels.source.translation"]
+
+source_file="res://data/audio/bus_levels.csv"
+dest_files=["res://data/audio/bus_levels.bus.translation", "res://data/audio/bus_levels.db.translation", "res://data/audio/bus_levels.status.translation", "res://data/audio/bus_levels.source.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

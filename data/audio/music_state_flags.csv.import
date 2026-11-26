@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://dag2oklvaicbh"
+
+[deps]
+
+files=["res://data/audio/music_state_flags.cue.translation", "res://data/audio/music_state_flags.location.translation", "res://data/audio/music_state_flags.flag.translation", "res://data/audio/music_state_flags.status.translation", "res://data/audio/music_state_flags.source.translation"]
+
+source_file="res://data/audio/music_state_flags.csv"
+dest_files=["res://data/audio/music_state_flags.cue.translation", "res://data/audio/music_state_flags.location.translation", "res://data/audio/music_state_flags.flag.translation", "res://data/audio/music_state_flags.status.translation", "res://data/audio/music_state_flags.source.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

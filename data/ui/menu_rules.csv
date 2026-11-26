@@ -1,6 +1,6 @@
 id,value,status,source
-MENU_NAME_PAD,8,BIBLE,Pass11 §6 C2 menu text (decisions log hint L4313 L4314)
-ITEM_COUNT_DIGITS,2,BIBLE,Pass11 §6 C2 menu text (decisions log hint L4314)
-ITEM_STACK_CAP,99,BIBLE,Pass11 §6 C2 (decisions log hint L4315) conflicts Pass9 16x9 see CC-07
-FIELD_ONLY_ITEMS_IN_BATTLE,greyed,BIBLE,Pass11 §6 C3 (decisions log hint L4316)
-RUN_BOSS_AND_SCRIPTED,greyed,BIBLE,Pass11 §6 C4 RUN% stays 0 (decisions log hint L4317)
+MENU_NAME_PAD,8,BIBLE,Pass11 §6 C2 menu text (decisions log hint L4314 L4315)
+ITEM_COUNT_DIGITS,2,BIBLE,Pass11 §6 C2 menu text (decisions log hint L4315)
+ITEM_STACK_CAP,99,BIBLE,Pass11 §6 C2 (decisions log hint L4316) conflicts Pass9 16x9 see CC-07
+FIELD_ONLY_ITEMS_IN_BATTLE,greyed,BIBLE,Pass11 §6 C3 (decisions log hint L4317)
+RUN_BOSS_AND_SCRIPTED,greyed,BIBLE,Pass11 §6 C4 RUN% stays 0 (decisions log hint L4318)
