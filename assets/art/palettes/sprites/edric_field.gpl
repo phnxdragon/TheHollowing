@@ -1,5 +1,5 @@
 GIMP Palette
-Name: Edric field v3 (PROPOSAL)
+Name: Edric field v3b (PROPOSAL)
 Columns: 16
 #
   0   0   0	transparent
@@ -16,5 +16,5 @@ Columns: 16
 168 112  72	leather light
  72  72  88	iron dark
 136 144 160	iron
-216 224 232	iron highlight
+240 192 152	skin light (lit face)
 184 144  64	brass (buckle, hilt)

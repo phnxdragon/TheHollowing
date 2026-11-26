@@ -1,0 +1,20 @@
+GIMP Palette
+Name: Kesh cistern (PROPOSAL)
+Columns: 16
+#
+  0   0   0	transparent
+ 72  64  72	stone deep
+ 96  88  88	stone dark
+128 112 104	stone mid
+160 144 128	stone light
+200 184 152	stone highlight
+ 64  64  88	arch recess (deepest, still mid)
+ 88  80  96	mortar / recess light
+ 56  96 104	water dark
+ 88 136 136	water
+152 192 176	water glint
+ 96 112  88	damp / moss
+176 152 112	floor sand-stone
+120  72  56	vent iron (warm dark)
+216 112  48	vent glow
+248 200 104	vent core

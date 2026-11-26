@@ -17,6 +17,7 @@
   "stall": "2x2",
   "well": "2x2"
  },
+ "animations": {},
  "metatiles": {
   "palm_tl": [
    1,

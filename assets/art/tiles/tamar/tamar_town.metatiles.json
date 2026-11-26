@@ -8,11 +8,29 @@
  "sheet": "tamar_town.png",
  "mist_sheet": "tamar_town_mist.png",
  "sheet_columns": 16,
- "tile_count": 131,
+ "tile_count": 147,
  "order": "tl,tr,bl,br tile indices (row-major, 16 per row)",
  "palette": "palettes/kesh/tamar_town.gpl",
  "mist_palette": "palettes/shared/mist_gray_ramp.gpl",
  "multi_metatile_objects": {},
+ "animations": {
+  "sand_shimmer": {
+   "frames": [
+    "sand_shimmer_0",
+    "sand_shimmer_1",
+    "sand_shimmer_2",
+    "sand_shimmer_3"
+   ],
+   "ticks": [
+    10,
+    10,
+    10,
+    10
+   ],
+   "loop": true,
+   "note": "PROPOSAL tick count (6 fps). Swap the 4 metatiles in place on the ground layer; Kesh daytime only."
+  }
+ },
  "metatiles": {
   "sand_a": [
    0,
@@ -271,6 +289,30 @@
    128,
    129,
    130
+  ],
+  "sand_shimmer_0": [
+   131,
+   132,
+   133,
+   134
+  ],
+  "sand_shimmer_1": [
+   135,
+   136,
+   137,
+   138
+  ],
+  "sand_shimmer_2": [
+   139,
+   140,
+   141,
+   142
+  ],
+  "sand_shimmer_3": [
+   143,
+   144,
+   145,
+   146
   ]
  }
 }

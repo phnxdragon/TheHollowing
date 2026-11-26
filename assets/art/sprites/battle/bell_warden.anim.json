@@ -5,26 +5,68 @@
   64,
   64
  ],
- "frame_count": 1,
+ "frame_count": 8,
  "layout": "horizontal strip, frame i at x = 64*i",
  "frame_names": [
-  "idle_0"
+  "idle_0",
+  "idle_1",
+  "idle_2",
+  "idle_3",
+  "tell_0",
+  "tell_1",
+  "attack",
+  "hit"
  ],
  "states": {
   "idle": {
    "frames": [
-    0
+    0,
+    1,
+    2,
+    3
    ],
    "ticks": [
+    8,
+    8,
+    8,
     8
    ],
    "loop": true
+  },
+  "tell": {
+   "frames": [
+    4,
+    5
+   ],
+   "ticks": [
+    6,
+    6
+   ],
+   "loop": true
+  },
+  "attack": {
+   "frames": [
+    6
+   ],
+   "ticks": [
+    16
+   ],
+   "loop": false
+  },
+  "hit": {
+   "frames": [
+    7
+   ],
+   "ticks": [
+    12
+   ],
+   "loop": false
   }
  },
  "palette_notes": {
-  "15 (G, glow core)": "reserved, unused at idle; TOLL tell lights the hymn band + eye with E/G",
-  "13 (e) / 14 (E)": "eye ember at idle; E doubles as the tell glow"
+  "15 (G, glow core)": "reserved for the pre-TOLL tell: used only in tell_1 (eye core + hymn band)",
+  "13 (e) / 14 (E)": "eye ember at idle; E lights the hymn band and eye in tell_0/tell_1"
  },
- "notes": "v2 capability-check sample: idle frame 0 only. Locked minimum still to author: idle 4-frame loop ~8 fps (8 ticks/frame), tell 2 frames (glow before TOLL), attack/hit 2 frames (Pass 8 sec.1). Faces right.",
- "bible": "L288, Pass 8 L3213, Pass 12 L4148; 64x64 per SL 2026-11-26"
+ "notes": "Locked minimum (Pass 8 sec.1): idle 4 frames ~8 fps = 8 ticks @60 Hz; tell 2 frames alternate while the bell glows ('Hit it now, or it tolls'); attack/hit 2 frames = 1 attack (swing + clapper toll) + 1 hit recoil. Tick counts for tell/attack/hit are PROPOSAL. Legs stay planted; the bell bobs 1 px. Faces right. No rim light.",
+ "bible": "L288, Pass 8 L3213, Pass 12 L4148; 64x64 per SL 2026-11-26; thick limbs per Brad"
 }
