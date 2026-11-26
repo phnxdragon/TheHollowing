@@ -9,7 +9,23 @@
   - `PLACEHOLDER`: `source` is `none` or `Pass12-PROPOSED Lnnn`.
 - Text keys starting `PLACEHOLDER_` count as placeholders.
 - Blank required cells fail (no silent defaults).
-- M0 skeleton: stat/item/magic/map tables carry only `id,status,source` and no rows.
-  Value columns are added when each Pass 12 section is transcribed (with line refs).
+- Every header column is required (blank fails). `none` = the bible says there is none;
+  `n/a` = the bible does not state it for this row.
+- Decimal rates are stored ×10 as integers (`str_rate10=13` for 1.3); percentages as integers
+  (`XP_MULT_PCT=100`). All math is integer (Pass 11 §7, Pass 12 "round down at every step").
+- Line refs are to `/workspace/jrpg/game-bible.md` as of 2026-11-25 (4,202 lines). `log Lnnn` =
+  Decisions log entry.
+- **Ch 1 transcription (M1-02/03/04, Pass 12 LOCKED):** characters (growth lines), growth
+  (the bible's level checkpoints, used by tests to verify the formulas), xp_curve, enemies (Ch 1 +
+  Warden), formations, encounters (rate ÷ 256, 8 grace steps), rules (Pass 12 §2–4 constants),
+  inflation (Pass 9 §8; drops inflate, Brad C4), start (Edric's gear + 50 G), items/gear/shops
+  (Ch 1 rows), spell_power, spells (STONE/BRACE), token_tiers, tokens (TAMAR), magic_rules,
+  location_order (D-SL2), audio/location_music (cistern = M20, D-SL3), maps/checkpoints.
+- **Later chapters:** Pass 12 §6 per-enemy lines are TBD in the bible. No rows are added for
+  them (they'd be placeholders that block M1 exit for content outside M1). They come in when the
+  SL writes and locks them.
+- `tests/unit/test_data_ch1.gd` recomputes the bible's worked tables from its formulas (growth
+  checkpoints, XP totals, enemy XP and geld, inflation, the Warden check). A failure means a
+  transcription error or a bible inconsistency, to be filed and never "fixed" in data.
 - Text: `strings_en.csv` = `key,speaker,text,status,source`; `whispers_en.csv` =
   `key,text,status,source`. Line break = `\n`; box break = `{BOX}`.

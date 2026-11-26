@@ -1,0 +1,121 @@
+extends TestCase
+## Cross-checks on the Pass 12 Ch 1 transcription. These recompute the bible's own
+## worked tables from the bible's own formulas; a failure means a transcription error
+## or a bible inconsistency (file it, never "fix" a BIBLE value).
+
+const CH := "res://data/stats/characters.csv"
+const GR := "res://data/stats/growth.csv"
+const XP := "res://data/stats/xp_curve.csv"
+const EN := "res://data/stats/enemies.csv"
+const RU := "res://data/stats/rules.csv"
+
+func _i(p: String, id: String, c: String = "value") -> int:
+	return DataTables.int_of(p, id, c)
+
+## Pass 12 §1: HP(L) = base + gain(L-1) + floor((L-1)^2 / k); stat(L) = base + floor(rate(L-1)).
+func test_growth_formula_reproduces_checkpoint_table() -> void:
+	for id in DataTables.table(GR):
+		var g: Dictionary = DataTables.table(GR)[id]
+		var c := DataTables.row(CH, g.character)
+		var n := int(g.level) - 1
+		eq(int(c.hp_base) + int(c.hp_gain) * n + (n * n) / int(c.hp_k), int(g.hp), "%s hp" % id)
+		for s in ["str", "mag", "vit", "agi", "luck"]:
+			eq(int(c[s + "_base"]) + (int(c[s + "_rate10"]) * n) / 10, int(g[s]), "%s %s" % [id, s])
+
+## Pass 12 §3: XP to next = 15 x L^2; totals table.
+func test_xp_totals() -> void:
+	var m := _i(XP, "XP_NEXT_MULT")
+	for lv in [2, 3, 4, 5, 10, 15, 20, 25, 32, 40, 45, 50]:
+		var total := 0
+		for l in range(1, lv):
+			total += m * l * l
+		eq(total, _i(XP, "TOTAL_L%d" % lv), "reach Lv %d" % lv)
+
+## Pass 12 §3-4: regular XP = Lv^2 + 4, boss 15 Lv^2; geld floor(Lv^2/4) + 3Lv + 2 (RAIDER x2), boss 30 Lv.
+func test_enemy_xp_and_geld_follow_formulas() -> void:
+	for id in DataTables.table(EN):
+		var e: Dictionary = DataTables.table(EN)[id]
+		var lv := int(e.lv)
+		if e.boss == "1":
+			eq(int(e.xp), _i(XP, "BOSS_XP_MULT") * lv * lv, id + " boss xp")
+			eq(int(e.geld), _i(RU, "BOSS_GELD_MULT") * lv, id + " boss geld")
+		else:
+			eq(int(e.xp), lv * lv + _i(XP, "REGULAR_XP_ADD"), id + " xp")
+			var g := lv * lv / _i(RU, "REGULAR_GELD_SQ_DIV") + _i(RU, "REGULAR_GELD_LV_MULT") * lv + _i(RU, "REGULAR_GELD_ADD")
+			if id == "RAIDER":
+				g *= 2
+			eq(int(e.geld), g, id + " geld")
+
+## Brad C4 + Pass 9 §8: +10% per region lost, drops inflate too.
+func test_inflation_is_ten_percent_per_region() -> void:
+	for id in DataTables.table("res://data/stats/inflation.csv"):
+		var r: Dictionary = DataTables.table("res://data/stats/inflation.csv")[id]
+		eq(int(r.price_pct), 100 + 10 * int(r.regions_lost), id)
+	eq(_i(RU, "DROPS_INFLATE"), 1)
+
+func test_formation_weights_sum_100_and_members_exist() -> void:
+	var sums := {}
+	for id in DataTables.table("res://data/stats/formations.csv"):
+		var f: Dictionary = DataTables.table("res://data/stats/formations.csv")[id]
+		if f.scripted == "0":
+			sums[f.map] = sums.get(f.map, 0) + int(f.weight)
+		var members: PackedStringArray = String(f.members).split(" ")
+		check(members.size() <= 6, id + " <= 6 (Pass 11 §7)")
+		for m in members:
+			check(DataTables.table(EN).has(m), "%s member %s exists" % [id, m])
+	for m in sums:
+		eq(sums[m], 100, m)
+		check(DataTables.table("res://data/stats/encounters.csv").has(m), m + " has an encounter row")
+
+func test_ch1_encounter_rates() -> void:
+	var e := "res://data/stats/encounters.csv"
+	eq(_i(e, "caravan_road", "rate_256"), 8)
+	eq(_i(e, "cistern_b1", "rate_256"), 12)
+	eq(_i(e, "cistern_b2", "rate_256"), 12)
+	eq(_i(e, "tamar", "rate_256"), 0)
+	eq(_i(RU, "GRACE_STEPS"), 8)
+	eq(_i(RU, "ENCOUNTER_RATE_DEN"), 256)
+
+func test_start_state() -> void:
+	var s := "res://data/stats/start.csv"
+	eq(DataTables.row(s, "EDRIC_WEAPON").value, "IRONSWD")
+	eq(DataTables.row(s, "EDRIC_ARMOR").value, "LEATHER")
+	eq(DataTables.row(s, "EDRIC_HELM").value, "HOOD")
+	eq(_i(s, "START_GELD"), 50)
+	for g in ["IRONSWD", "LEATHER", "HOOD"]:
+		check(DataTables.table("res://data/items/gear.csv").has(g), g + " in gear.csv")
+
+## Pass 6: cracked T2 = max charge 10 / 2 = 5 (brief M1 exit: "T2 cracked, max charge 5").
+func test_tamar_token_cracked_max_5() -> void:
+	var t := DataTables.row("res://data/magic/tokens.csv", "TAMAR")
+	var tier := DataTables.row("res://data/magic/token_tiers.csv", "T%s" % t.start_tier)
+	eq(int(tier.max_charge) / DataTables.int_of("res://data/magic/magic_rules.csv", "CRACKED_MAX_CHARGE_DIV"), 5)
+
+func test_warden_worked_example() -> void:
+	# Pass 12 §5 Warden check (L4064-4068): Edric Lv 3 FIGHT ~24/hit; Warden ~11/hit vs 69 HP.
+	var w := DataTables.row(EN, "WARDEN")
+	var ed := DataTables.row(GR, "EDRIC_L3")
+	var sword := DataTables.int_of("res://data/items/gear.csv", "IRONSWD", "atk")
+	var base := (sword + int(ed.str)) * (3 + int(ed.str)) / 16
+	eq(base * 100 / (100 + int(w.def)), 24, "FIGHT per hit")
+	var edef := DataTables.int_of("res://data/items/gear.csv", "LEATHER", "def") + DataTables.int_of("res://data/items/gear.csv", "HOOD", "def") + int(ed.vit) / 2
+	var wb := int(w.atk) * (int(w.lv) + int(w.atk)) / 8
+	eq(wb * 100 / (100 + edef), 11, "Warden per hit")
+	eq(int(ed.hp), 69)
+
+func test_location_order_locked() -> void:
+	var order := []
+	var t := DataTables.table("res://data/maps/location_order.csv")
+	var ids := t.keys()
+	ids.sort_custom(func(a, b): return int(t[a].order) < int(t[b].order))
+	for id in ids:
+		order.append(t[id].location)
+	eq(order, ["naming", "caravan_road", "tamar", "cistern", "tamar_well_dusk", "contract_break", "night_road", "broken_shrine", "chapter_end"])
+	eq(DataTables.row("res://data/audio/location_music.csv", "CISTERN").cue, "M20")
+
+func test_name_caps_8() -> void:
+	for p in ["res://data/stats/enemies.csv", "res://data/items/items.csv", "res://data/items/gear.csv", "res://data/magic/spells.csv"]:
+		for id in DataTables.table(p):
+			var r: Dictionary = DataTables.table(p)[id]
+			var n: String = r.get("name", id)
+			check(n.length() <= 8, "%s name '%s' > 8 (Pass 11 §4)" % [p, n])

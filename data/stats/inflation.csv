@@ -1,0 +1,5 @@
+id,after,regions_lost,price_pct,status,source
+START,start,0,100,BIBLE,Pass9 L3439
+END_CH4,end_ch4,1,110,BIBLE,Pass9 L3440
+END_CH6,end_ch6,2,120,BIBLE,Pass9 L3441
+END_CH9,end_ch9,5,150,BIBLE,Pass9 L3442 L3445

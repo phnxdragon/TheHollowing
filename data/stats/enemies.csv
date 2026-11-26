@@ -1,1 +1,7 @@
-id,status,source
+id,name,lv,hp,atk,def,mag,mdef,agi,weak,resist,move,xp,geld,drop_item,drop_pct,steal_item,steal_pct,boss,status,source
+DUNERAT,DUNERAT,1,12,5,2,0,1,7,WATER,FIRE,"GNAW: 2 hits at x0.6 each",5,5,DRAUGHT,10,GELD:5,50,0,BIBLE,Pass12 L4057
+SANDWASP,SANDWASP,2,15,6,1,0,2,10,WATER,FIRE,"STING: hit + 30% poison",8,9,BITTERS,15,BITTERS,40,0,BIBLE,Pass12 L4058
+RAIDER,RAIDER,2,30,7,3,0,2,6,none,none,"FILCH: steals 10 G, returned if you win",8,18,none,0,GELD:18,50,0,BIBLE,Pass12 L4059 L4033
+HEATWISP,HEATWISP,3,25,4,1,8,6,9,WATER,FIRE,"SEAR: fire, 1 foe, P 15",13,13,FIREPOT,8,none,0,0,BIBLE,Pass12 L4060
+SCORPION,SCORPION,4,40,9,6,0,3,5,WATER,FIRE,"PINCER: hit + 20% stun",20,18,DRAUGHT,15,GLASSSAB,2,0,BIBLE,Pass12 L4061
+WARDEN,WARDEN,3,180,9,4,8,4,5,EARTH,FIRE,"Glows on rounds 3, 6, 9..., then TOLL (sleep, 2 rounds max) the next round. Any damage while it glows cancels TOLL. Otherwise a strike (Atk)",135,90,none,0,none,0,1,BIBLE,Pass12 L4062 Pass8 L3186
