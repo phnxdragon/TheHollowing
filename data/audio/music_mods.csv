@@ -2,3 +2,5 @@ id,cue,mod,op,stem,with,status,source
 M30_MIST_TILE,M30,mist_tile,mute,V2_harmony,none,BIBLE,Pass10 decisions log M30 cleared Q3 (hint L4338)
 M31_MIST_TILE,M31,mist_tile,mute,V2_harmony,none,BIBLE,Pass10 decisions log M31 cleared Q2 (hint L4339)
 M31_BELL_BOSS,M31,bell_boss,swap,V5_bell,V5_bell_B,BIBLE,Pass10 decisions log M31 cleared Q1 (hint L4339)
+M40_MIST_TILE,M40,mist_tile,mute,V2_harmony,none,BIBLE,Pass10 decisions log M40 cleared Q1 MistTile drops V2 (hint L4349)
+M40_MIST_TILE_CUT,M40,mist_tile,mute,V2_harmony_cut,none,BIBLE,Pass10 decisions log M40 cleared Q1 MistTile drops V2 (hint L4349)

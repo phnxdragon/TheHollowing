@@ -34,7 +34,28 @@ static func load_cue(cue_id: String) -> MusicCue:
 	return c
 
 func loop_samples() -> int:
-	return int(cue.loop.length_samples)
+	return int(cue.loop.length_samples) if cue.get("loop") != null else int(cue.length_samples)
+
+## Jingles (M40/M41): cue.json loop null + one_shot true; stems import loop=false.
+func is_one_shot() -> bool:
+	return cue.get("loop") == null and bool(cue.get("one_shot", false))
+
+func length_seconds() -> float:
+	return float(loop_samples()) / float(sample_rate())
+
+## A whole-cue state picked by a game flag (music_state_flags.csv rows "state:<State>"), e.g.
+## M40 PostReveal (*_cut stems; flag name PLACEHOLDER, unused in M1). Else "Default".
+func flag_state(body: Dictionary) -> String:
+	for r in CsvTable.load_file(FLAGS).rows:
+		if r["cue"] == id and String(r["location"]).begins_with("state:"):
+			var parts := String(r["flag"]).split(":")
+			if int((body.get(parts[0], {}) as Dictionary).get(parts[1], 0)) != 0:
+				return String(r["location"]).trim_prefix("state:")
+	return "Default"
+
+## Jingle cue for a game event (data/audio/jingles.csv: BATTLE_WIN -> M40, GAME_OVER -> M41).
+static func jingle_for(event: String) -> String:
+	return String(DataTables.row("res://data/audio/jingles.csv", event).get("cue", ""))
 
 func sample_rate() -> int:
 	return int(cue.format.sample_rate)

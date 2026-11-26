@@ -16,6 +16,7 @@ const TABLES := {
 	"res://data/audio/music_rules.csv": {"key": "id", "required": ["id", "cue", "state", "value", "status", "source"]},
 	"res://data/audio/music_mods.csv": {"key": "id", "required": ["id", "cue", "mod", "op", "stem", "with", "status", "source"]},
 	"res://data/audio/battle_music.csv": {"key": "id", "required": ["id", "formation", "cue", "mods", "status", "source"]},
+	"res://data/audio/jingles.csv": {"key": "event", "required": ["event", "cue", "status", "source"]},
 	"res://data/audio/cues.csv": {"key": "id", "required": ["id", "rev", "hash_locked", "status", "source"]},
 	"res://data/audio/music_transitions.csv": {"key": "id", "required": ["id", "from", "to", "type", "status", "source"]},
 	"res://data/audio/bus_levels.csv": {"key": "id", "required": ["id", "bus", "db", "status", "source"]},

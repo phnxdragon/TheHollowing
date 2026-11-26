@@ -1,4 +1,4 @@
-# md5 hash lock of imported audio (written 2026-11-26 01:06 PST); PLACEHOLDER cues excluded. Check: rg -v '^#' | md5sum -c
+# md5 hash lock of imported audio (written 2026-11-26 02:12 PST); PLACEHOLDER cues excluded. Check: rg -v '^#' | md5sum -c
 6dd2a084e138a91562272b91ed12b8dd  assets/audio/music/M10/M10_V1_lead.ogg
 ea02853bd62c6120ba2f47aff01ebd22  assets/audio/music/M10/M10_V1_lead_fading.ogg
 016273e41cf431044ceaefd7cb68f7a1  assets/audio/music/M10/M10_V2_harmony.ogg
@@ -29,4 +29,24 @@ c26e31487f471ec46ed0f20b5484040c  assets/audio/music/M31/M31_V6_pad1.ogg
 726a109c4c2a761e0fa8446618ac52c7  assets/audio/music/M31/M31_V7_pad2.ogg
 c1fff9b69b693a18bc200dcad887c613  assets/audio/music/M31/M31_V8_heavy.ogg
 8fec5cdb5b2c238200436c8ab4f7e8c4  assets/audio/music/M31/M31.cue.json
+bcdda17ec10f4c044d36d8031cf58672  assets/audio/music/M40/M40_V1_lead.ogg
+f47dc0a593410e35b4f86ecb36fac4c7  assets/audio/music/M40/M40_V1_lead_cut.ogg
+3b57eea703110df621a529f79fd521bf  assets/audio/music/M40/M40_V2_harmony.ogg
+38ad018f30612f5b143d2b275b0b5a0d  assets/audio/music/M40/M40_V2_harmony_cut.ogg
+f8d5d2eb23dd94fec2c4883f1479b876  assets/audio/music/M40/M40_V3_bass.ogg
+a9f57dceb4768dc2fb778f08d0e65eac  assets/audio/music/M40/M40_V3_bass_cut.ogg
+0a7b9a2f3dda3c2a9513e1860a86a068  assets/audio/music/M40/M40_V4_perc.ogg
+f9b0619f301ecf5ab70a0f2cf2f5878a  assets/audio/music/M40/M40_V4_perc_cut.ogg
+c1f11b24bb89d52f7d9a587ff24ad4e0  assets/audio/music/M40/M40_V5_bell.ogg
+d423ac3a777d44e3fae1b69e08628e1b  assets/audio/music/M40/M40_V5_bell_cut.ogg
+841cda8044a7b4798becef97bb351969  assets/audio/music/M40/M40_V6_pad1.ogg
+5519568d4c858f1d4c031708ab699115  assets/audio/music/M40/M40_V6_pad1_cut.ogg
+9e38b67e7e9cf4f7fa971694a059ba60  assets/audio/music/M40/M40_V7_pad2.ogg
+c2aa8dc06db67fd0a9767349837830e1  assets/audio/music/M40/M40_V7_pad2_cut.ogg
+f3469952b53adb6a4c65f057c9b60caa  assets/audio/music/M40/M40_V8_heavy.ogg
+0a22b82d6c878df53a17ceafd6e1bcf4  assets/audio/music/M40/M40_V8_heavy_cut.ogg
+f2a4e088c8dd3578d325e61802a01a0a  assets/audio/music/M40/M40.cue.json
+c21542d4a06fdf17a7a9fcd0a9c7c7e7  assets/audio/music/M41/M41_V1_lead.ogg
+5415a5e1af00c80e8e8ce2911a8bbf28  assets/audio/music/M41/M41_V3_bass.ogg
+b75194c97e84aaa2228febecb939a0ee  assets/audio/music/M41/M41.cue.json
 acc2acf20d930a46d8aa85064ad6448e  assets/audio/sfx/tuning_bell.wav

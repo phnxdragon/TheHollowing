@@ -1,0 +1,77 @@
+{
+ "cue": "M41",
+ "name": "Fallen",
+ "status": "REVIEW (awaits SL clearance and Brad's ear)",
+ "bible_ref": "Pass 10 \u00a73 Events and jingles, M41 row",
+ "bpm": 60,
+ "bpm_exact": 60.0,
+ "meter": "4/4",
+ "bars": 4,
+ "mode": "A minor (PROPOSAL)",
+ "format": {
+  "codec": "ogg_vorbis",
+  "quality": 6,
+  "sample_rate": 48000,
+  "channels": 2
+ },
+ "loop": null,
+ "one_shot": true,
+ "length_samples": 812325,
+ "length_seconds": 16.923,
+ "voices_used": 2,
+ "voice_limit": 8,
+ "echo_sends": 1,
+ "echo": {
+  "edl": 10,
+  "fir": [
+   0.5,
+   0.3,
+   0.15,
+   0.05,
+   0,
+   0,
+   0,
+   0
+  ],
+  "efb": 0.35,
+  "evol": 0.28,
+  "delay_ms": 160,
+  "echo_on": [
+   "V1"
+  ]
+ },
+ "stems": [
+  {
+   "file": "M41_V1_lead.ogg",
+   "voice": "V1",
+   "group": "Lead",
+   "instrument": "reed"
+  },
+  {
+   "file": "M41_V3_bass.ogg",
+   "voice": "V3",
+   "group": "Bass (long tones)",
+   "instrument": "bass"
+  }
+ ],
+ "alternates": [],
+ "review_only": [
+  "M41_mix.ogg"
+ ],
+ "states": {
+  "Default": [
+   "V1_lead",
+   "V3_bass"
+  ]
+ },
+ "states_note": "One state. Game over is not a Mist/region cue; no Hunger variant (\u00a75). Post-reveal change: none in the bible.",
+ "flags": {},
+ "proposals": [
+  "mood: a plain A minor lament (row says \"\u2014\")",
+  "4 bars at 60.000 BPM = 16.0 s plus release",
+  "motif-free",
+  "reed lead, round plucked bass in long tones",
+  "echo EDL 10 (160 ms), EFB 0.35",
+  "ends on the tonic A"
+ ]
+}
