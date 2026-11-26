@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Set Godot OGG loop import params from a cue's .cue.json (M1-22/M1-23).
+
+Usage: tools/audio/apply_cue_import.py assets/audio/music/M10/M10.cue.json [--check]
+Every stem and alternate gets loop=true and loop_offset=<start_sample/sample_rate>.
+Godot loops OGG at end of stream, so the cue's end_sample must equal the stem length
+(checked with --check by tests/unit/test_audio_m10.gd at runtime too). Lead-in must be 0.
+"""
+import json, os, re, sys
+
+def main() -> int:
+    cue_path = sys.argv[1]
+    check = "--check" in sys.argv
+    cue = json.load(open(cue_path))
+    loop = cue["loop"]
+    sr = cue["format"]["sample_rate"]
+    if loop["lead_in_samples"] != 0:
+        print("FAIL lead-in not supported (cue says %d)" % loop["lead_in_samples"]); return 1
+    if loop["end_sample"] != loop["length_samples"]:
+        print("FAIL loop end must be the stream end"); return 1
+    offset = loop["start_sample"] / sr
+    files = [s["file"] for s in cue["stems"]] + [a["file"] for a in cue.get("alternates", [])]
+    bad = 0
+    for f in files:
+        p = os.path.join(os.path.dirname(cue_path), f + ".import")
+        txt = open(p).read()
+        want = re.sub(r"(?m)^loop=.*$", "loop=true", txt)
+        want = re.sub(r"(?m)^loop_offset=.*$", "loop_offset=%s" % (repr(offset) if offset else "0"), want)
+        if want != txt:
+            if check:
+                print("FAIL %s loop params differ from cue" % p); bad += 1
+            else:
+                open(p, "w").write(want); print("set", p)
+    print("CUE %s files=%d loop=%d..%d lead_in=0 %s" % (cue["cue"], len(files), loop["start_sample"], loop["end_sample"], "FAIL" if bad else "OK"))
+    return 1 if bad else 0
+
+if __name__ == "__main__":
+    sys.exit(main())

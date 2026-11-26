@@ -1,0 +1,4 @@
+id,formation,cue,mods,status,source
+REGULAR,any_regular,M30,none,BIBLE,Pass10 §3 M30 regular battles (hint L3573)
+BOSS,any_boss,M31,none,BIBLE,Pass10 §3 M31 bosses (hint L3574)
+WARDEN,WARDEN_FIGHT,M31,bell_boss,BIBLE,Pass10 §3 M31 Warden + log M31 Q1 bell-B (hint L3574 L4339)

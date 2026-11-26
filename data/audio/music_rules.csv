@@ -1,0 +1,7 @@
+id,cue,state,value,status,source
+M16_MUST_NOT_PLAY_GONE,M16,Gone,must_not_play,BIBLE,Pass10 §4 Gone row + Towns (hint L3600 L3603)
+M10_GONE_SILENT,M10,Gone,must_not_play,BIBLE,Pass10 §4 Gone row (hint L3600)
+M16_RESTORED_AS_FRESH,M16,Restored,Fresh,PLACEHOLDER,none
+GONE_AMBIENCE,any,Gone,AMB_WIND_GONE,BIBLE,Pass10 §4 Gone row + decisions log M16 cleared (hint L3600 L4336)
+M20_FADING_LEAD_REST,M20,Fading,lead_rests_every_4th_bar,PLACEHOLDER,none
+M20_MUST_NOT_PLAY_GONE,M20,Gone,must_not_play,BIBLE,Pass10 decisions log M20 cleared Q1 (hint L4340)

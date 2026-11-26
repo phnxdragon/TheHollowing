@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bhf7cprfylba5"
+
+[deps]
+
+files=["res://data/audio/battle_music.formation.translation", "res://data/audio/battle_music.cue.translation", "res://data/audio/battle_music.mods.translation", "res://data/audio/battle_music.status.translation", "res://data/audio/battle_music.source.translation"]
+
+source_file="res://data/audio/battle_music.csv"
+dest_files=["res://data/audio/battle_music.formation.translation", "res://data/audio/battle_music.cue.translation", "res://data/audio/battle_music.mods.translation", "res://data/audio/battle_music.status.translation", "res://data/audio/battle_music.source.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

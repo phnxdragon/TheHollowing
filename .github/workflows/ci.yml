@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Tools
-        run: sudo apt-get update && sudo apt-get install -y ripgrep file unzip python3
+        run: sudo apt-get update && sudo apt-get install -y ripgrep file unzip python3 python3-numpy python3-soundfile ffmpeg xvfb
       - name: UI layout checker (stdlib only, docs/ui)
         run: |
           python3 docs/ui/tools/check_layout.py -q
@@ -46,7 +46,7 @@ jobs:
           unzip -oq "$TEMPLATES" -d /tmp/tpl
           rm -rf ~/.local/share/godot/export_templates/4.7.2.stable
           mv /tmp/tpl/templates ~/.local/share/godot/export_templates/4.7.2.stable
-      - name: CI (layout checker, tests, schema, placeholders, 28x3, art, boot check, Windows export)
+      - name: CI (layout checker, tests, schema, placeholders, 28x3, art, audio cue import + stem sync, boot check, Windows export)
         run: GODOT=~/godot/godot tools/ci.sh
       - uses: actions/upload-artifact@v4
         with:

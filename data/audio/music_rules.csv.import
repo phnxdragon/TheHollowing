@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bc1yi5xfc3vyg"
+
+[deps]
+
+files=["res://data/audio/music_rules.cue.translation", "res://data/audio/music_rules.state.translation", "res://data/audio/music_rules.value.translation", "res://data/audio/music_rules.status.translation", "res://data/audio/music_rules.source.translation"]
+
+source_file="res://data/audio/music_rules.csv"
+dest_files=["res://data/audio/music_rules.cue.translation", "res://data/audio/music_rules.state.translation", "res://data/audio/music_rules.value.translation", "res://data/audio/music_rules.status.translation", "res://data/audio/music_rules.source.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://7rn2jkm552p2"
+
+[deps]
+
+files=["res://data/audio/cues.rev.translation", "res://data/audio/cues.hash.translation", "res://data/audio/cues.status.translation", "res://data/audio/cues.source.translation"]
+
+source_file="res://data/audio/cues.csv"
+dest_files=["res://data/audio/cues.rev.translation", "res://data/audio/cues.hash.translation", "res://data/audio/cues.status.translation", "res://data/audio/cues.source.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

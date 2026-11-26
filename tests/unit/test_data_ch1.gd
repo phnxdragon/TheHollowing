@@ -162,3 +162,20 @@ func test_pass11_s6_touch_rulings() -> void:
 	check(128 + 32 <= 160, "party slot 4 clears the box")
 	eq([DataTables.int_of(S, "EDRIC", "w"), DataTables.int_of(S, "EDRIC", "h"), DataTables.int_of(S, "EDRIC", "facings"), DataTables.int_of(S, "EDRIC", "walk_frames")], [16, 24, 4, 3])
 	eq([DataTables.int_of(S, "BELL_WARDEN", "w"), DataTables.int_of(S, "BELL_WARDEN", "h")], [64, 64])
+
+## Locked sprite frame sizes (SL 2026-11-26, Pass 11 §3) and the art check that enforces them.
+func test_sprite_frame_sizes_locked_and_checked() -> void:
+	var S := "res://data/art/sprite_sizes.csv"
+	for r in [["FIELD_CHARACTER", 16, 24], ["BATTLE_PARTY", 24, 32], ["BELL_WARDEN", 64, 64]]:
+		eq([DataTables.int_of(S, r[0], "w"), DataTables.int_of(S, r[0], "h")], [r[1], r[2]], r[0])
+	check(DataTables.int_of(S, "BATTLE_PARTY", "h") <= 40, "party frame fits the 40 px battle row")
+	var A = load("res://tools/check_art.gd")
+	eq(A.frame_id_for("res://assets/sprites/field/edric.png"), "FIELD_CHARACTER")
+	eq(A.frame_id_for("res://assets/sprites/battle/edric.png"), "BATTLE_PARTY")
+	eq(A.frame_id_for("res://assets/sprites/battle/bell_warden.png"), "BELL_WARDEN")
+	eq(A.frame_errors("res://assets/sprites/field/edric.png", 144, 24).size(), 0, "9 field frames")
+	eq(A.frame_errors("res://assets/sprites/field/edric.png", 144, 32).size(), 1, "wrong height")
+	eq(A.frame_errors("res://assets/sprites/battle/edric.png", 72, 32).size(), 0)
+	eq(A.frame_errors("res://assets/sprites/battle/bell_warden.png", 64, 64).size(), 0)
+	eq(A.frame_errors("res://assets/sprites/battle/bell_warden.png", 96, 64).size(), 1, "Warden is 64x64, not 96x64")
+	eq(A.frame_errors("res://assets/debug/test_pattern_256x224.png", 256, 224).size(), 0, "non-sprite PNGs unaffected")
