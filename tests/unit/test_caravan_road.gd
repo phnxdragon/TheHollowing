@@ -231,3 +231,53 @@ func test_fight1_soft_loss_resumes_m01_and_refills() -> void:
 		s.battle_view = null
 	s.free()
 	world.free()
+
+func test_road_tutorial_fights_both_dunerats() -> void:
+	var rng := Pcg32.new()
+	rng.seed_with(7, 0x4650)
+	var m := BattleModel.new("ROAD_TUTORIAL", rng)
+	eq(m.enemies.size(), 2)
+	eq(String(m.enemies[0].id), "DUNERAT")
+	eq(String(m.enemies[1].id), "DUNERAT")
+	eq(int(m.enemies[0].hp), 12)
+	eq(int(m.enemies[1].hp), 12)
+	eq(m.enemies[0], m.enemy, "enemy stays aliases to slot 0")
+	eq(m.formation_xp(), 10)
+	eq(m.formation_geld(), 10)
+	var boxes := BattleText.victory_boxes_for(m)
+	eq(str(boxes), str([PackedStringArray(["VICTORY"]), PackedStringArray(["10 XP", "10 GELD"])]))
+	# One FIGHT on slot 0 can KO at most one rat (12 HP, ~20+ dmg) and must not win the fight.
+	m.play_round("FIGHT", 0)
+	check(int(m.enemies[0].hp) < 12 or m.log.size() > 0, "an action happened")
+	eq(m.result, BattleModel.Result.NONE, "killing one rat does not win")
+	# Target the second explicitly; finish both.
+	var guard := 0
+	while m.result == BattleModel.Result.NONE and guard < 40:
+		var t := 1 if int(m.enemies[0].hp) <= 0 else 0
+		m.play_round("FIGHT", t)
+		guard += 1
+	eq(m.result, BattleModel.Result.WIN)
+	eq(int(m.enemies[0].hp), 0)
+	eq(int(m.enemies[1].hp), 0)
+	check(m.all_down())
+
+func test_road_tutorial_first_ko_flag_and_warden_has_one_enemy() -> void:
+	var rng := Pcg32.new()
+	rng.seed_with(7, 0x4650)
+	var road := BattleModel.new("ROAD_TUTORIAL", rng)
+	road.play_round("FIGHT", 0)
+	# Force a clean first KO of slot 0 only, leaving slot 1 up.
+	if int(road.enemies[0].hp) > 0:
+		var was := int(road.enemies[0].hp)
+		road.enemies[0].hp = 0
+		road._note_ko(road.enemies[0], was)
+	check(road.tutorial_first_ko or road._ko_count >= 1, "first KO is recorded")
+	check(not road.all_down())
+	var w := Pcg32.new()
+	w.seed_with(7, 0x4650)
+	var boss := BattleModel.new("WARDEN_FIGHT", w)
+	eq(boss.enemies.size(), 1)
+	eq(int(boss.enemy.hp), 180)
+	eq(boss.formation_xp(), 135)
+	eq(boss.formation_geld(), 90)
+	eq(str(BattleText.victory_boxes_for(boss)), str(BattleText.victory_boxes(boss.enemy)))

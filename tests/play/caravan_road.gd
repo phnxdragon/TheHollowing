@@ -119,6 +119,10 @@ func _physics_process(_d: float) -> void:
 				# Text ended without a fight — fail loud.
 				_done(false, "left scene A without a battle, flags=%s" % s.event_flags)
 		"battle":
+			if s.state == &"text":
+				# Mid-fight SYSTEM box (CH1_TUTORIAL_KO_01 after the first KO).
+				_advance_text()
+				return
 			if s.state != &"battle":
 				_log("battle end result=%s jingle=%s cell=%s" % [["NONE", "WIN", "LOSE"][result if result >= 0 else 0], s.jingle_played, s.field_model.cell])
 				step = "after_fight"
