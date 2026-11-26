@@ -26,7 +26,7 @@ static func box_for(e: Dictionary, hero: String = "") -> PackedStringArray:
 		"hit", "miss":
 			return PackedStringArray([a, msg("CMD_FIGHT")])
 		"heal":
-			return PackedStringArray([a, String(DataTables.row("res://data/items/items.csv", String(e.get("item", "DRAUGHT"))).name)])
+			return PackedStringArray([a, msg("CMD_ITEM")])
 		"asleep", "fell_asleep":
 			return PackedStringArray([a, msg("STATUS_ASLEEP")])
 		"awake":

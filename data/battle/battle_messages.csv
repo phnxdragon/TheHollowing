@@ -9,3 +9,7 @@ TOLL_BREAKS,THE TOLL BREAKS.,BIBLE,Decisions log conflicts rulings (2) canceled 
 VICTORY,VICTORY,BIBLE,Decisions log conflicts rulings (2) victory (hint L4362)
 VICTORY_XP,{N} XP,BIBLE,Decisions log conflicts rulings (2) 135 XP (hint L4362)
 VICTORY_GELD,{N} GELD,BIBLE,Decisions log conflicts rulings (2) 90 GELD (hint L4362)
+CMD_ITEM,DRAUGHT,BIBLE,Decisions log QC-M1 spec gaps G-01 ITEM line 2 (hint L4365)
+CMD_LABEL_FIGHT,FIGHT,BIBLE,Pass11 §6 battle commands (hint L3917)
+CMD_LABEL_ITEM,ITEM,BIBLE,Pass11 §6 battle commands (hint L3917)
+CMD_LABEL_RUN,RUN,BIBLE,Pass11 §6 battle commands (hint L3917)
