@@ -30,6 +30,13 @@ func test_confirm_token_counts_3() -> void:
 	eq(TextFit.check_box(_box("{CONFIRM}" + "a".repeat(25))).size(), 0)
 	eq(TextFit.check_box(_box("{CONFIRM}" + "a".repeat(26))).size(), 1)
 
+func test_check_name() -> void:
+	eq(TextFit.check_name("SEACAVES").size(), 0)
+	eq(TextFit.check_name("CITY BELL").size(), 1, "9 chars")
+	eq(TextFit.check_name("A\u2014B").size(), 0, "em dash is a font glyph")
+	eq(TextFit.check_name("CAF\u00c9").size(), 1, "accented letter rejected")
+	eq(TextFit.check_name("").size(), 1)
+
 func test_charset() -> void:
 	eq(TextFit.FONT_CHARSET.length(), 93, "CC-04: 92 ASCII + em dash")
 	eq(TextFit.check_box(_box("Fifty\u2014gone")).size(), 0, "em dash is in the font")

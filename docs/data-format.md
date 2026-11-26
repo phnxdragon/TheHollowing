@@ -41,3 +41,11 @@
 - `whispers_en.csv` = `key,region,phase,mimic,text,status,source`.
 - The Ch 1 text is generated verbatim from the bible by `tools/transcribe/ch1_script.py`. Re-run it
   only for an SL polish edit. Never hand-edit locked text.
+
+## Line refs when the bible moves
+`source` refs are line numbers in `/workspace/jrpg/game-bible.md`. When the Story Lead's edits
+shift lines, run `tools/transcribe/refresh_refs.py OLD_BIBLE NEW_BIBLE --write`. It finds each
+cited line's exact text in the new bible and rewrites the number only. Values are never touched,
+and anything it can't find is reported, not guessed. The code lead keeps the last ref base outside
+the repo in `/workspace/jrpg/code-lead-notes/bible-refbase.md`. Last refresh: bible md5 2199c6e6
+(2026-11-26 00:2x PT), 132 refs moved, 0 problems.

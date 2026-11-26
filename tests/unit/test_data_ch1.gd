@@ -113,24 +113,31 @@ func test_location_order_locked() -> void:
 	eq(order, ["naming", "caravan_road", "tamar", "cistern", "tamar_well_dusk", "contract_break", "night_road", "broken_shrine", "chapter_end"])
 	eq(DataTables.row("res://data/audio/location_music.csv", "CISTERN").cue, "M20")
 
-func test_token_list_name_cap_8() -> void:
-	for id in DataTables.table("res://data/magic/tokens.csv"):
-		check(String(DataTables.table("res://data/magic/tokens.csv")[id].list_name).length() <= 8, id + " CC-05")
-	eq(DataTables.row("res://data/magic/tokens.csv", "TAMAR").list_name, "TAMAR")
+func test_token_list_names_locked_table() -> void:
+	var L := "res://data/magic/token_list_names.csv"
+	var t := DataTables.table(L)
+	for id in t:
+		eq(TextFit.check_name(String(t[id].list_name)).size(), 0, id + " <= 8 and FONT_CHARSET only")
+		check(t[id].kind in ["lesser", "master", "gray"], id)
+		check((t[id].kind == "master") == (t[id].marker_icon == "ICON_MASTER_MARKER"), id + " marker only on masters")
+		eq(t[id].status, "BIBLE", id)
+	var masters := []
+	for id in t:
+		if t[id].kind == "master":
+			masters.append(t[id].list_name)
+	eq(masters, ["FIRE", "WATER", "WIND", "EARTH", "ICE", "BOLT"])
+	eq(t["GRAY"].list_name, "GRAY")
+	eq([t["LESSER_TAMAR"].list_name, t["LESSER_SEACAVES"].list_name, t["LESSER_SOLENNE"].list_name], ["TAMAR", "SEACAVES", "SOLENNE"])
 	eq(DataTables.token_list_label("TAMAR"), {"text": "TAMAR", "icon": ""})
-	eq(DataTables.token_list_label("MASTER_LIGHTNING"), {"text": "BOLT", "icon": "ICON_MASTER_MARKER"}, "BOLT stands in for lightning")
+	eq(DataTables.token_list_label("MASTER_LIGHTNING"), {"text": "BOLT", "icon": "ICON_MASTER_MARKER"}, "BOLT in lists")
 	for id in DataTables.table("res://data/magic/tokens.csv"):
-		var r: Dictionary = DataTables.table("res://data/magic/tokens.csv")[id]
-		check(r.list_kind in ["lesser", "master", "gray"], id)
-		check((r.list_kind == "master") == (r.marker_icon != "none"), id + " marker only on masters")
-		if r.list_kind == "gray":
-			eq(r.list_name, "GRAY")
-		if id != "TAMAR":
-			eq(r.status, "PLACEHOLDER", id + " stays PLACEHOLDER until the bible table lands")
+		check(t.has(DataTables.table("res://data/magic/tokens.csv")[id].list_id), id + " list_id resolves")
+	eq(DataTables.row("res://data/text/target_names.csv", "CITYBELL").name, "CITYBELL")
+	eq(TextFit.check_name("CITYBELL").size(), 0)
 
 func test_name_caps_8() -> void:
 	for p in ["res://data/stats/enemies.csv", "res://data/items/items.csv", "res://data/items/gear.csv", "res://data/magic/spells.csv"]:
 		for id in DataTables.table(p):
 			var r: Dictionary = DataTables.table(p)[id]
 			var n: String = r.get("name", id)
-			check(n.length() <= 8, "%s name '%s' > 8 (Pass 11 §4)" % [p, n])
+			eq(TextFit.check_name(n).size(), 0, "%s name '%s': <= 8, FONT_CHARSET only (Pass 11 §4)" % [p, n])

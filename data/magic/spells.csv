@@ -1,3 +1,3 @@
 id,owner,spell_level,element,target,effect,status,source
 STONE,EDRIC,1,EARTH,one_foe,damage,BIBLE,Pass6 L512 Pass7 L1159
-BRACE,EDRIC,1,none,self,"Def +30% (3 rounds)",BIBLE,Pass6 L512
+BRACE,EDRIC,1,none,self,Def +30% (3 rounds),BIBLE,Pass6 L512

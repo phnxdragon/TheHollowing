@@ -60,12 +60,13 @@ Status: OPEN (filed, waiting on SL/Brad) or RESOLVED (ruled; ruling cited).
 - **Ruling (SL, 2026-11-25; going into Pass 11):** (a). Token names on lists are capped at 8 like items, and lists
   show the place name (TAMAR). **Built:** `tokens.csv` `list_name` (TAMAR), cap enforced in
   `tools/check_text.gd`. Line ref to follow once Pass 11 is updated (source cites CC-05 for now).
-- **Amendment (SL, 2026-11-26):** list labels are data-driven (`tokens.csv`: `list_name` ≤ 8,
-  `list_kind` lesser/master/gray, `marker_icon`). Masters show their element name plus a master
-  marker tile (`ICON_MASTER_MARKER`, PLACEHOLDER art), with BOLT standing in for lightning. Gray tokens
-  show GRAY. Lesser tokens show their bell site, cut to 8. Only TAMAR is `BIBLE`. The master and
-  gray rows are `PLACEHOLDER` until the SL's bible table lands. **They add 6 to the placeholder
-  count, and an M1 exit build fails while they remain.**
+- **Amendment (SL, 2026-11-26, table LOCKED in Pass 11 §4 L3771-3783):** `data/magic/token_list_names.csv`
+  (all `BIBLE`). Masters: FIRE, WATER, WIND, EARTH, ICE, BOLT, each with `ICON_MASTER_MARKER`
+  (tile art is PLACEHOLDER, pixel-art brief, not M1). Gray tokens show GRAY. Lesser tokens: TAMAR,
+  SEACAVES, SOLENNE. Retaken bell sites get rows when the bible names them; none are invented.
+  `tokens.csv` links each token through `list_id`. The Ch 9 Vell bell target is CITYBELL
+  (`data/text/target_names.csv`). CI runs `TextFit.check_name` (≤ 8 characters, FONT_CHARSET
+  only) on every list, target, item, spell and enemy name. Placeholder count is back to 0.
 
 ## Ch 1 script 28×3 check (Brad LOCKED 2026-11-25)
 - All 80 Ch 1 + Scene A boxes, the 8 Kesh whispers and 2 UI labels pass: ≤ 28 × 3, ≤ 4 boxes per

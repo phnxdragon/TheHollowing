@@ -98,6 +98,18 @@ static func check_box(row: Dictionary, portrait_tags: Dictionary = {}) -> Packed
 			errs.append("Oru says 'I' before the Ch 9 reveal (L680)")
 	return errs
 
+## A list/target name (item, spell, token list name, battle target): <= NAME_MAX, font glyphs only.
+static func check_name(name: String) -> PackedStringArray:
+	var out: PackedStringArray = []
+	if name.is_empty():
+		out.append("empty name")
+	if name.length() > NAME_MAX:
+		out.append("name '%s' is %d chars, over %d" % [name, name.length(), NAME_MAX])
+	for c in name:
+		if not FONT_CHARSET.contains(c):
+			out.append("name '%s' has glyph U+%04X outside FONT_CHARSET" % [name, c.unicode_at(0)])
+	return out
+
 static func check_whisper(text: String) -> PackedStringArray:
 	var errs: PackedStringArray = []
 	var lines := lines_of(text)
