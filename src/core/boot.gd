@@ -1,19 +1,31 @@
-## Boot scene. M0: shows the 256x224 test pattern so the exit check (256x224,
-## whole-number scale, 60 fps) can be verified. `-- --boot-check` prints the
-## display config + measured fps and quits (used by CI and manual checks).
-extends Node2D
+## Boot scene. M0: shows the 256x224 test pattern through the custom whole-number
+## display (src/display/game_display.gd, Pass 11 §2).
+## `-- --boot-check` prints display config + measured fps and quits (CI + Windows
+## smoke test). Optional: `--boot-report=<path>` also writes the report to a file,
+## `--screenshot=<path>` saves a PNG of the window (skipped when headless).
+extends Node
 
 var _check := false
 var _frames := 0
 var _t0 := 0
+var _report := ""
+var _shot := ""
+
+@onready var display: GameDisplay = $Display
 
 func _ready() -> void:
-	_check = "--boot-check" in OS.get_cmdline_user_args()
+	var args := OS.get_cmdline_user_args()
+	_check = "--boot-check" in args
+	for a in args:
+		if a.begins_with("--boot-report="):
+			_report = a.trim_prefix("--boot-report=")
+		elif a.begins_with("--screenshot="):
+			_shot = a.trim_prefix("--screenshot=")
 	_t0 = Time.get_ticks_usec()
-	var w := get_window()
-	print("BOOT viewport=%s stretch=%s scale_mode=%s window=%s engine=%s" % [
-		get_viewport().get_visible_rect().size, w.content_scale_mode,
-		w.content_scale_stretch, w.size, Engine.get_version_info().string])
+	_emit("BOOT world=%s window=%s %s stretch=%d engine=%s os=%s renderer=%s" % [
+		display.world.size, get_window().size, display.layout, get_window().content_scale_mode,
+		Engine.get_version_info().string, OS.get_name(),
+		RenderingServer.get_current_rendering_driver_name()])
 
 func _process(_d: float) -> void:
 	if not _check:
@@ -21,9 +33,19 @@ func _process(_d: float) -> void:
 	_frames += 1
 	if _frames == 180:
 		var secs := float(Time.get_ticks_usec() - _t0) / 1_000_000.0
-		var w := get_window()
-		var scale_x := float(w.size.x) / 256.0
-		print("BOOT_CHECK frames=180 secs=%.2f fps=%.1f logic_frames=%d window=%s scale=%.2f max_fps=%d physics_ticks=%d" % [
-			secs, 180.0 / secs, GameClock.frame, w.size, scale_x, Engine.max_fps,
-			Engine.physics_ticks_per_second])
+		_emit("BOOT_CHECK frames=180 secs=%.2f fps=%.1f logic_frames=%d window=%s scale=x%d game_rect=%s max_fps=%d physics_ticks=%d" % [
+			secs, 180.0 / secs, GameClock.frame, get_window().size, display.layout.scale,
+			display.layout.game_rect, Engine.max_fps, Engine.physics_ticks_per_second])
+		if _shot != "" and DisplayServer.get_name() != "headless":
+			var img := get_viewport().get_texture().get_image()
+			var err := img.save_png(_shot)
+			_emit("BOOT_SCREENSHOT %s err=%d size=%s" % [_shot, err, img.get_size()])
 		get_tree().quit(0)
+
+func _emit(line: String) -> void:
+	print(line)
+	if _report != "":
+		var f := FileAccess.open(_report, FileAccess.READ_WRITE if FileAccess.file_exists(_report) else FileAccess.WRITE)
+		if f:
+			f.seek_end()
+			f.store_line(line)
