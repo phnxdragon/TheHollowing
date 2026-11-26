@@ -73,6 +73,13 @@ func start(world_node: Node, touch_layer: Node = null, seed_value: int = 0, map_
 		_enter_field()
 		_maybe_auto_scene()
 
+func _raise_text() -> void:
+	if text == null or world == null or text.get_parent() != world:
+		return
+	world.move_child(text, world.get_child_count() - 1)
+	if text.view != null:
+		text.view.z_index = 1
+
 func _init_party() -> void:
 	var lv := BattleModel.r("WARDEN_PARTY_LEVEL")
 	party_max_hp = PartyStats.stat("EDRIC", lv, "hp")
@@ -96,6 +103,7 @@ func _start_naming() -> void:
 	naming_view.name = "Naming"
 	naming_view.model = naming_model
 	world.add_child(naming_view)
+	_raise_text()
 	_confirm_latch = true
 	_set_state(&"naming")
 	var ga := get_node_or_null("/root/GameAudio")
@@ -115,6 +123,7 @@ func _load_field(map_id: String, arrival: Vector2i = Vector2i(-1, -1), facing: S
 	field_view = FieldView.new()
 	field_view.name = "Field"
 	world.add_child(field_view)
+	_raise_text()
 	field_view.setup(field_model)
 	var gs := get_node_or_null("/root/GameSave")
 	if gs and gs.get("live") is Dictionary and not gs.live.is_empty():
@@ -394,6 +403,7 @@ func _battle(formation: String) -> void:
 		battle_view.hero = gs.hero_name()
 	field_view.visible = false
 	world.add_child(battle_view)
+	_raise_text()
 	_set_state(&"battle")
 	battle_view.setup(battle_model)
 	battle_view.finished.connect(_on_battle_done)

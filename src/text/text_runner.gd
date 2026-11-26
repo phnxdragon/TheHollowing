@@ -12,6 +12,9 @@ var _select := -1
 
 func _ready() -> void:
 	view = TextBoxView.new()
+	# QC-011: later world siblings (naming, field, battle) would draw over the box
+	# at z_index 0. Keep the view in front of the 256x224 image.
+	view.z_index = 1
 	add_child(view)
 	var gi := get_node_or_null("/root/GameInput")
 	if gi:

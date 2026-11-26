@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/play/text_boxes_visible.gd" id="1"]
+
+[node name="TextBoxesVisibleTest" type="Node"]
+script = ExtResource("1")
