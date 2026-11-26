@@ -20,6 +20,7 @@ class_name BattleView
 extends Node2D
 
 signal finished(result: int)
+signal need_tutorial(beat: String)
 
 const WARDEN_TEX := "res://assets/art/sprites/battle/bell_warden.png"
 const WARDEN_ANIM := "res://assets/art/sprites/battle/bell_warden.anim.json"
@@ -63,6 +64,8 @@ const PHASE_TARGET := &"target"
 var phase: StringName = PHASE_COMMAND
 var pending_cmd := ""
 var target_kind := ""          # "enemy" or "party"
+var commands_locked := false  # R4: modal SYSTEM tutorial box is up
+var ignore_input_frames := 0
 var target_index := 0          # 0-based index into the current target list
 var _image_tap := Vector2i(-1, -1)
 const POP_PARTY := Vector2i(0, 12)
@@ -158,6 +161,8 @@ func enemy_target_count() -> int:
 ## the highlight; anything else (wrong phase, miss) is ignored.
 func apply_enemy_tap(index: int) -> StringName:
 	if phase != PHASE_TARGET or target_kind != "enemy" or index < 0:
+		return &"ignore"
+	if model != null and (index >= model.enemies.size() or int(model.enemies[index].hp) <= 0):
 		return &"ignore"
 	if index == target_index:
 		return &"confirm"
@@ -306,8 +311,12 @@ func _physics_process(_d: float) -> void:
 		if _show == 0 and model.result != BattleModel.Result.NONE:
 			_done = true
 			finished.emit(model.result)
+		elif _show == 0:
+			_maybe_tutorial()
 		queue_redraw()
 		return
+	if ignore_input_frames > 0:
+		ignore_input_frames -= 1
 	var gi := get_node_or_null("/root/GameInput")
 	_handle_input(gi)
 	queue_redraw()
@@ -318,13 +327,19 @@ func _draw() -> void:
 	if far_layer == null:
 		var g := BattleModel.r("BACKDROP_GRAY_VALUE") / 255.0   # flat mid-value gray box (PLACEHOLDER)
 		draw_rect(Rect2(0, 0, 256, 224), Color(g, g, g))
-	var er := enemy_rect(model.formation)
-	var ep := Vector2(er.position)
-	if _warden_tex and not _anim.is_empty():
-		var fs := Vector2(_anim.frame_size[0], _anim.frame_size[1])
-		draw_texture_rect_region(_warden_tex, Rect2(ep, fs), Rect2(Vector2(fs.x * enemy_frame(), 0), fs))
-	else:
-		draw_rect(Rect2(er), GREY)
+	var ep := Vector2(enemy_rect(model.formation, 1).position)
+	for i in model.enemies.size():
+		if int(model.enemies[i].hp) <= 0:
+			continue
+		var er := enemy_rect(model.formation, i + 1)
+		var pos := Vector2(er.position)
+		if i == 0:
+			ep = pos
+		if String(model.enemies[i].id) == "WARDEN" and _warden_tex and not _anim.is_empty():
+			var fs := Vector2(_anim.frame_size[0], _anim.frame_size[1])
+			draw_texture_rect_region(_warden_tex, Rect2(pos, fs), Rect2(Vector2(fs.x * enemy_frame(), 0), fs))
+		else:
+			draw_rect(Rect2(er), GREY)
 	var pr := edric_rect()
 	var pp := Vector2(pr.position)
 	if _edric_tex and not _edric.is_empty():
@@ -335,7 +350,10 @@ func _draw() -> void:
 	if pop != "":
 		var e: Dictionary = _queue[_qi]
 		var on_enemy: bool = e.who == "EDRIC" and e.what != "heal"
-		DevFont.draw(self, Vector2i(ep + Vector2(POP_ENEMY)) if on_enemy else Vector2i(pp + Vector2(POP_PARTY)), pop)
+		var pop_ep := ep
+		if e.has("slot"):
+			pop_ep = Vector2(enemy_rect(model.formation, int(e.slot) + 1).position)
+		DevFont.draw(self, Vector2i(pop_ep + Vector2(POP_ENEMY)) if on_enemy else Vector2i(pp + Vector2(POP_PARTY)), pop)
 	var box := current_box()
 	if not box.is_empty():
 		var br := message_box_rect()
@@ -365,7 +383,39 @@ func _draw() -> void:
 	DevFont.draw(self, Vector2i(120, BoxLayout.LINE_TOPS[0]), hp)
 	DevFont.draw(self, Vector2i(120, BoxLayout.LINE_TOPS[1]), MenuFormat.item_row("DRAUGHT", model.draughts))
 
+func _living_target_indices() -> Array:
+	var out: Array = []
+	if model == null:
+		return out
+	for i in model.enemies.size():
+		if int(model.enemies[i].hp) > 0:
+			out.append(i)
+	return out
+
+func _step_target(delta: int) -> void:
+	var live := _living_target_indices()
+	if live.is_empty():
+		return
+	var i := live.find(target_index)
+	if i < 0:
+		target_index = int(live[0])
+		return
+	target_index = int(live[(i + delta) % live.size()])
+
+
+func _maybe_tutorial() -> void:
+	# Pass 7 §7: the KO box is the only mid-fight tutorial with a specified trigger
+	# ("After the first enemy KO"). CH1_TUTORIAL_02–08 have no trigger points in the bible.
+	if model == null or model.result != BattleModel.Result.NONE:
+		return
+	if String(model.formation) != "ROAD_TUTORIAL" or not model.tutorial_first_ko:
+		return
+	model.tutorial_first_ko = false
+	need_tutorial.emit("ch1_tutorial_ko_1")
+
 func _handle_input(gi: Node) -> void:
+	if commands_locked or ignore_input_frames > 0:
+		return
 	if _image_tap.x >= 0:
 		var idx := enemy_index_at(_image_tap)
 		_image_tap = Vector2i(-1, -1)
@@ -381,11 +431,16 @@ func _handle_input(gi: Node) -> void:
 			_sync_touch()
 			return
 		var n := enemy_target_count() if target_kind == "enemy" else 1
-		if gi.pressed(&"down"):
+		if target_kind == "enemy":
+			if gi.pressed(&"down"):
+				_step_target(1)
+			elif gi.pressed(&"up"):
+				_step_target(-1)
+		elif gi.pressed(&"down"):
 			target_index = (target_index + 1) % maxi(n, 1)
 		elif gi.pressed(&"up"):
 			target_index = (target_index + maxi(n, 1) - 1) % maxi(n, 1)
-		elif gi.pressed(&"confirm"):
+		if gi.pressed(&"confirm"):
 			_confirm_target()
 		_select = -1
 		return
@@ -416,7 +471,7 @@ func _confirm_command(i: int) -> void:
 		phase = PHASE_TARGET
 		pending_cmd = id
 		target_kind = "enemy"
-		target_index = 0
+		target_index = model.first_living_index()
 		_sync_touch()
 	elif id == "ITEM":
 		phase = PHASE_TARGET
@@ -439,7 +494,11 @@ func _cancel_target() -> void:
 	target_index = 0
 
 func _play_command(id: String) -> void:
-	model.play_round(id)
+	var t := target_index
+	if id == "FIGHT" and model.enemies.size() > 0:
+		if t < 0 or t >= model.enemies.size() or int(model.enemies[t].hp) <= 0:
+			t = model.first_living_index()
+	model.play_round(id, t)
 	_queue = model.log.duplicate()
 	_qi = 0
 	_show = BattleModel.r("ACTION_SHOW_FRAMES") if not _queue.is_empty() else 1

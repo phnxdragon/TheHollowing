@@ -55,10 +55,14 @@ static func pop_for(e: Dictionary) -> String:
 			return msg("POP_MISS")
 	return ""
 
-## Victory boxes in order: VICTORY, then XP and GELD from the enemy's data row.
+## Victory boxes in order: VICTORY, then the formation's full XP and GELD (Brad C1, Pass 12 §3).
 static func victory_boxes(enemy: Dictionary) -> Array:
 	return [PackedStringArray([msg("VICTORY")]),
 		PackedStringArray([msg("VICTORY_XP", int(enemy.xp)), msg("VICTORY_GELD", int(enemy.geld))])]
+
+static func victory_boxes_for(m: BattleModel) -> Array:
+	return [PackedStringArray([msg("VICTORY")]),
+		PackedStringArray([msg("VICTORY_XP", m.formation_xp()), msg("VICTORY_GELD", m.formation_geld())])]
 
 ## Game-over menu labels (Pass 11 §5, locked; strings_en.csv SYS_WIPE_*).
 static func game_over_options() -> PackedStringArray:

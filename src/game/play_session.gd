@@ -48,6 +48,7 @@ var resumed_sample := -1       # test hook: sample M01 was resumed at
 var _pre_fight_cue := ""
 var _pre_fight_state := "Fresh"
 var _soft_loss_done := false
+var _battle_tutorial := false
 
 func start(world_node: Node, touch_layer: Node = null, seed_value: int = 0, map_id: String = "") -> void:
 	world = world_node
@@ -278,7 +279,24 @@ func _on_trigger(t: Dictionary) -> void:
 	if t.kind == "battle" or formation != "":
 		_battle(formation)
 
+func _on_battle_tutorial(beat: String) -> void:
+	# Pass 7 §7: "After the first enemy KO" (CH1_TUTORIAL_KO_01). Shows once; a soft-loss retry skips it.
+	if beat == "" or int(event_flags.get("ch1_tutorial_ko_done", 0)) != 0:
+		return
+	_battle_tutorial = true
+	if battle_view != null:
+		battle_view.commands_locked = true
+	_play_beats([beat])
+
 func _on_text_done(choices: Dictionary) -> void:
+	if _battle_tutorial:
+		_battle_tutorial = false
+		event_flags["ch1_tutorial_ko_done"] = 1
+		if battle_view != null:
+			battle_view.commands_locked = false
+			battle_view.ignore_input_frames = 1
+		_set_state(&"battle")
+		return
 	if _naming_confirming:
 		_naming_confirming = false
 		var picked := "YES"
@@ -321,6 +339,8 @@ func _battle(formation: String) -> void:
 	_set_state(&"battle")
 	battle_view.setup(battle_model)
 	battle_view.finished.connect(_on_battle_done)
+	if battle_view.has_signal("need_tutorial"):
+		battle_view.need_tutorial.connect(_on_battle_tutorial)
 	_end_fade_started = false
 	_battle_fade_left = 0
 	_jingle_pending = false
@@ -333,6 +353,7 @@ func _battle(formation: String) -> void:
 			pre_fight_sample = int(ga.last_entry_sample)
 		ga.play_battle(formation)
 	_soft_loss_done = false
+	_battle_tutorial = false
 
 var jingle_cue := ""
 var jingle_played := ""        # what GameAudio actually started (test hook)
@@ -415,7 +436,7 @@ func _on_battle_done(result: int) -> void:
 	_result_gate = 0
 	_jingle_pending = true
 	if win:
-		battle_view.result_boxes = BattleText.victory_boxes(battle_model.enemy)
+		battle_view.result_boxes = BattleText.victory_boxes_for(battle_model)
 		battle_view.result_box = 0
 		result_boxes_seen.append(battle_view.result_boxes[0])
 		if touch:
