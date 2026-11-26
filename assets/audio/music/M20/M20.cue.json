@@ -1,7 +1,7 @@
 {
  "cue": "M20",
  "name": "Below",
- "status": "REVIEW rev 2 (Brad's note; rev 1 was SL-cleared, rev 2 changes key, voices and echo so needs re-clearance + Brad's ear)",
+ "status": "REVIEW rev 2b (SL cleared rev 2 composition; this answers the phone-speaker condition; awaits iPhone-speaker check, then hash-lock)",
  "bible_ref": "Pass 10 \u00a73 Track list, M20 row (D-SL3: Ch 1 Tamar well-cistern)",
  "bpm": 80,
  "bpm_exact": 80.0,
@@ -84,7 +84,7 @@
  "review_only": [
   "M20_mix.ogg"
  ],
- "revision": "rev 2 (Brad: more bass, eerier, less upbeat). Rev 1 for A/B: handoff/composer/M20/rev1/",
+ "revision": "rev 2b (SL phone-speaker condition). Rev 2 for A/B: handoff/composer/M20/rev2/; rev 1: handoff/composer/M20/rev1/",
  "states": {
   "Default": [
    "V1_lead",
@@ -99,6 +99,9 @@
   "cue_change_last_room": "PLACEHOLDER (Code Lead): cistern_last_room_bell -> hard-cut M20 on the bell strike, start M43 on it (SL Q2)",
   "mist_state": "PLACEHOLDER (Code Lead): dungeon Mist flag; Fading/Gone/Restored stems not needed for M1 (cistern Fresh only)"
  },
+ "rulings_applied": [
+  "SL Q1/Q2/Q3 2026-11-26 (rev 1 clearance)"
+ ],
  "proposals": [
   "rev 2: D Phrygian over a D pedal; blocks D / Eb (bII) / D / G# (tritone), 4 bars each, 16th grid",
   "V3 sustained legato bass ostinato (4-bar cell, half/dotted-half/whole notes) + V7 sub-octave sine doubling",
@@ -106,7 +109,33 @@
   "V1 low breathy flute, long notes, wide rests; V4 seeded irregular drips",
   "one echo: EDL 15 (240 ms, SNES max), EFB 0.55, EVOL 0.34, on Lead + drips + drone"
  ],
- "rulings_applied": [
-  "SL Q1/Q2/Q3 2026-11-26 (rev 1 clearance)"
+ "phone_speaker_test": {
+  "method": "ffmpeg: highpass f=250 (2-pole, Q 0.707) x2 = 4-pole, then volumedetect mean_volume (RMS, all samples, both channels), on M20_mix.ogg",
+  "target_db": ">= -21.6 (within 3 dB of rev 1, SL condition 2026-11-26)",
+  "rev1_db": -18.6,
+  "rev2_db": -25.6,
+  "rev2b_db": -20.8,
+  "low_below_120Hz": {
+   "rev1": {
+    "abs_dbfs": -31.15,
+    "share_db": -13.64
+   },
+   "rev2": {
+    "abs_dbfs": -20.42,
+    "share_db": -2.92
+   },
+   "rev2b": {
+    "abs_dbfs": -21.15,
+    "share_db": -4.46
+   }
+  },
+  "still_needed": "Brad or QC check on a real iPhone speaker before hash-lock"
+ },
+ "rev2b_changes": [
+  "V3 bass: 8 harmonics (adds k=5-8) instead of 4, so the line reads above 250 Hz",
+  "V3/V7: bass harmonic phases + sub phase searched jointly for the lowest combined peak (they start together on every note)",
+  "V6 drone: upper-partial spectrum (weight on harmonics 2-5, rolled off by ~1.5 kHz), level 0.20 -> 0.32",
+  "V1 lead 0.30 -> 0.34; V3 0.62 -> 0.55; V7 sub 0.45 -> 0.60; mix normalised to -0.7 dBFS (was -1.0)",
+  "composition, key, blocks, tempo, length, echo unchanged"
  ]
 }

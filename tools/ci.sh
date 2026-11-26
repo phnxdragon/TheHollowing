@@ -49,7 +49,7 @@ else step placeholders G --script res://tools/placeholder_count.gd; fi
 step art_import G --script res://tools/check_art.gd
 step art_hash_lock tools/check_art_hashes.sh
 # Music: loop import matches each cue.json; stems stay sample-aligned across 3 loops (M1-22/23).
-step audio_cue_import bash -c 'rg -v "^#" assets/audio/import_manifest.md5 | md5sum -c --quiet || exit 1; for c in assets/audio/music/*/*.cue.json; do python3 tools/audio/apply_cue_import.py "$c" --check || exit 1; done'
+step audio_cue_import bash -c 'rg -v "^#" assets/audio/import_manifest.md5 | md5sum -c --quiet || exit 1; for c in assets/audio/music/*/*.cue.json assets/audio/sfx/*.sfx.json; do python3 tools/audio/apply_cue_import.py "$c" --check || exit 1; done'
 step audio_sync tools/audio/sync_test.sh "$GODOT"
 step boot_check G --quit-after 400 -- --boot-check
 rg -q '^BOOT_CHECK' "$LOG/boot_check.log" || { echo "   FAIL boot check did not report"; fail=1; }

@@ -1,0 +1,110 @@
+{
+ "asset": "amb_wind_gone",
+ "kind": "ambience (SFX bus, not a music cue)",
+ "status": "CLEARED (SL 2026-11-26 02:28 PT, bible md5 023853f8; M1-22). Level and fade stay PLACEHOLDER (set by ear on iPhone with whispers; owner QC/Brad).",
+ "bible_ref": [
+  "Pass 10 \u00a74 Gone row (L3600)",
+  "Pass 10 \u00a74 Gone ambience, SL 2026-11-26 (L3604)",
+  "Pass 10 \u00a71 sound target (L3505), V4 wind (L3512), echo note (L3517)",
+  "Pass 10 \u00a76 SFX bus (L3635)",
+  "Decisions log L4336 (M16 Gone), L4340 (M20 Gone)"
+ ],
+ "file": "amb_wind_gone.ogg",
+ "bus": "SFX",
+ "trigger": "engine plays it on the Gone Mist flag (misted town/region/dungeon); M16 / M20 / region themes stay silent",
+ "format": {
+  "codec": "ogg_vorbis",
+  "quality": 6,
+  "sample_rate": 48000,
+  "channels": 2
+ },
+ "loop": {
+  "loop": true,
+  "start_sample": 0,
+  "end_sample": 1536000,
+  "length_samples": 1536000,
+  "length_seconds": 32.0,
+  "lead_in_samples": 0,
+  "godot": "AudioStreamOggVorbis.loop = true, loop_offset = 0.0"
+ },
+ "one_shot": false,
+ "length_samples": 1536000,
+ "length_seconds": 32.0,
+ "voices_used": 3,
+ "voice_limit": 8,
+ "echo_sends": 0,
+ "echo": null,
+ "pitched": false,
+ "motifs": [],
+ "voices": [
+  {
+   "id": "W1",
+   "job": "wind body L (V4 role: wind)",
+   "sample": "wind_body BRR noise, 330-1300 Hz",
+   "pan": -0.35
+  },
+  {
+   "id": "W2",
+   "job": "wind body R, offset pitch/gust",
+   "sample": "wind_body2 BRR noise (own noise), 330-1300 Hz",
+   "pan": 0.35
+  },
+  {
+   "id": "W3",
+   "job": "air hiss on gust peaks",
+   "sample": "wind_air BRR noise, 1.8-5.2 kHz",
+   "pan": 0.1
+  }
+ ],
+ "brr": {
+  "body_brr_bytes": 10125,
+  "body2_brr_bytes": 9000,
+  "air_brr_bytes": 6750
+ },
+ "mix_peak_dbfs": -12.0,
+ "flags": {
+  "level": "PLACEHOLDER: see level{}",
+  "gone_flag": "PLACEHOLDER (Code Lead): engine flag that starts/stops the loop; fade times in fade{}"
+ },
+ "review_only": [
+  "reference/amb_wind_gone/*_review.ogg (per-voice)",
+  "reference/amb_wind_gone/amb_wind_gone_32k_master.wav"
+ ],
+ "fade": {
+  "fade_in_seconds": 1.0,
+  "fade_out_seconds": 1.0,
+  "applies_to": "Gone flag on (fade in) / off (fade out)",
+  "status": "PLACEHOLDER (SL-owned number; set by ear on iPhone with whispers, owner QC/Brad). Code Lead reads these fields; a ruling is a data change only."
+ },
+ "level": {
+  "authored_peak_dbfs": -12.0,
+  "playback_gain_db": 0.0,
+  "status": "PLACEHOLDER (set by ear on iPhone with whispers, owner QC/Brad)"
+ },
+ "covers": [
+  "Gone towns",
+  "Gone overworld regions",
+  "Gone dungeons (M20 Gone state)"
+ ],
+ "sl_rulings_2026_11_26": [
+  "Gone towns get no breath: wind plus whispers only; the breath belongs to Oru's cues.",
+  "The same asset covers Gone overworld regions as well as towns (Gone row: \"misted region or town\").",
+  "Ambience phone test: an SFX-bus ambience loop passes when the 250 Hz high-pass removes <= 3 dB. Music cues keep the absolute -21.6 dB line.",
+  "Approved: 32 s length, 3 voices, .sfx.json loop points, whispers do not duck the wind. Level and 1.0 s fades stay PLACEHOLDER."
+ ],
+ "proposals_accepted_by_SL": [
+  "32.0 s loop",
+  "3 dry voices",
+  "unpitched",
+  ".sfx.json sidecar with loop points",
+  "no ducking under whispers",
+  "ambience phone-test rule (HP250 loss <= 3 dB)"
+ ],
+ "qa": {
+  "phone_test_db": -29.8,
+  "full_band_mean_db": -29.5,
+  "hp250_loss_db": 0.3,
+  "ambience_rule": "PASS (<= 3 dB)",
+  "below_120hz_share_db": -34.07
+ }
+}

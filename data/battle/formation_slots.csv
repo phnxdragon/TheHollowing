@@ -1,0 +1,2 @@
+id,formation,slot,member,x,y,w,h,status,source
+WARDEN_1,WARDEN_FIGHT,1,WARDEN,48,64,64,64,BIBLE,Decisions log conflicts rulings (7) Warden top-left (48 64) + pacing amendment tap target = full 64x64 frame (hint L4362 L4363)

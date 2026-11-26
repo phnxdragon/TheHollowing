@@ -1,7 +1,8 @@
 ## Placeholder M1-17 battle (first playable): Edric alone vs one formation (the Bell Warden).
-## Formulas are Pass 12 §2 (physical party/enemy, % defense, hit%, crit, variance, turn order);
-## the Warden's glow/TOLL is Pass 8 §1 / Pass 12 §5. Gaps are data PLACEHOLDERs
-## (data/battle/battle_rules.csv) and listed in docs/conflicts.md. Commands: FIGHT and ITEM
+## Formulas are Pass 12 §2 (physical party/enemy, % defense, hit%, crit, variance, turn order)
+## with the SL conflicts rulings (decisions log L4362): crit in permille, x3/2 at special step 3;
+## enemies never crit; plain attacks non-elemental; Warden pattern (5). All values are data
+## (data/battle/battle_rules.csv); gaps are PLACEHOLDERs listed in docs/conflicts.md. Commands: FIGHT and ITEM
 ## (DRAUGHT); RUN is greyed with RUN% 0 against bosses/scripted fights (C4). Integer math, one
 ## seeded RNG (Pass 11 §7). Headless; the view only draws it.
 class_name BattleModel
@@ -21,8 +22,10 @@ var scripted := false
 var round_no := 0
 var draughts := 0
 var result := Result.NONE
-var log: Array = []            # [{who, what, value}] per action (view shows numbers only)
-var glow_cancelled := false
+var log: Array = []            # [{who, what, value, crit}] per action (BattleText words them)
+var glow_cancelled := false    # last TOLL round: Edric's damage broke the toll
+var toll_round := false        # this round is the one after the glow (Warden acts last)
+var _dealt_this_round := false
 
 static func r(id: String) -> int:
 	return DataTables.int_of(RULES, id)
@@ -74,11 +77,29 @@ func _variance(v: int) -> int:
 func _hit_pct(att_agi: int, def_agi: int) -> int:
 	return clampi(r("HIT_BASE") + (att_agi - def_agi) / 2, r("HIT_MIN"), r("HIT_MAX"))
 
-func _finish_dmg(base: int, def: int, can_crit: bool, luck: int) -> int:
+## crit_permille = 50 + Luck + 10 x gear crit% (L4362 (1)); Lv 3 Edric = 57.
+static func crit_permille(member: Dictionary) -> int:
+	return r("CRIT_BASE_PERMILLE") + r("CRIT_PERMILLE_PER_LUCK") * PartyStats.stat(member.id, member.level, "luck") \
+		+ r("CRIT_PERMILLE_PER_GEAR_PCT") * PartyStats.gear_crit_pct(member)
+
+## A crit lands when rand(0..999) < permille. No roll at all for 0 (enemies), so their RNG
+## use is unchanged by the crit rule.
+func roll_crit(permille: int) -> bool:
+	return permille > 0 and rng.next_below(r("CRIT_ROLL")) < permille
+
+var last_crit := false
+
+## floor(dmg x 3 / 2) (L4362 (1)).
+static func crit_damage(d: int) -> int:
+	return d * r("CRIT_MULT_NUM") / r("CRIT_MULT_DEN")
+
+## Pass 12 §2 order: defense -> element (plain attacks non-elemental: x1, L4362 (6)) ->
+## special multipliers, crit is step 3: floor(dmg x 3 / 2) -> variance -> floor 1, cap.
+func _finish_dmg(base: int, def: int, permille: int) -> int:
 	var d := base * 100 / (100 + def)
-	# element step: physical element is a PLACEHOLDER gap (none = x1)
-	if can_crit and rng.next_below(100) < r("CRIT_BASE_PCT") + luck / 10:
-		d = d * r("CRIT_MULT_PCT") / 100
+	last_crit = roll_crit(permille)
+	if last_crit:
+		d = crit_damage(d)
 	d = _variance(d)
 	return clampi(maxi(d, 1), 1, r("DAMAGE_CAP"))
 
@@ -86,13 +107,15 @@ func _finish_dmg(base: int, def: int, can_crit: bool, luck: int) -> int:
 func party_attack_damage() -> int:
 	var s := PartyStats.stat(party.id, party.level, "str")
 	var base := (PartyStats.weapon_atk(party) + s) * (int(party.level) + s) / 16
-	return _finish_dmg(base, int(enemy.def), true, PartyStats.stat(party.id, party.level, "luck"))
+	return _finish_dmg(base, int(enemy.def), crit_permille(party))
 
-## Enemy strike: base = Atk * (Lv + Atk) / 8 (Pass 12 §2).
+## Enemy strike: base = Atk * (Lv + Atk) / 8 (Pass 12 §2). Enemies never crit (ENEMY_CAN_CRIT 0)
+## unless a skill says so (none in M1).
 func enemy_attack_damage() -> int:
 	var atk := int(enemy.atk)
 	var base := atk * (int(enemy.lv) + atk) / 8
-	return _finish_dmg(base, PartyStats.def(party), r("ENEMY_CAN_CRIT") == 1, 0)
+	assert(r("ENEMY_CAN_CRIT") == 0, "no enemy crit rule exists outside skills")
+	return _finish_dmg(base, PartyStats.def(party), 0)
 
 ## One round with the party's command ("FIGHT" | "ITEM"). Turn order: Agi + rand(0..Agi/4),
 ## ties to the party (Pass 12 §2).
@@ -101,11 +124,15 @@ func play_round(cmd: String) -> Result:
 		return result
 	round_no += 1
 	log = []
+	_dealt_this_round = false
+	toll_round = String(enemy.id) == "WARDEN" and bool(enemy.glowing)
 	var pa := PartyStats.stat(party.id, party.level, "agi")
 	var ea := int(enemy.agi)
 	var ps := pa + _rand_incl(0, pa / 4)
 	var es := ea + _rand_incl(0, ea / 4)
 	var order := ["party", "enemy"] if ps >= es else ["enemy", "party"]
+	if toll_round and r("TOLL_ROUND_WARDEN_ACTS_LAST") == 1:
+		order = ["party", "enemy"]           # L4362 (5): the round after the glow it acts last
 	for who in order:
 		if who == "party":
 			_party_act(cmd)
@@ -123,12 +150,14 @@ func _party_act(cmd: String) -> void:
 	if party.asleep > 0:
 		party.asleep -= 1
 		log.append({"who": "EDRIC", "what": "asleep", "value": 0})
+		if party.asleep == 0:
+			log.append({"who": "EDRIC", "what": "awake", "value": 0})
 		return
 	if cmd == "ITEM" and draughts > 0:
 		draughts -= 1
 		var h := mini(r("DRAUGHT_HEAL"), int(party.max_hp) - int(party.hp))
 		party.hp += h
-		log.append({"who": "EDRIC", "what": "heal", "value": h})
+		log.append({"who": "EDRIC", "what": "heal", "value": h, "item": "DRAUGHT"})
 		return
 	var pa := PartyStats.stat(party.id, party.level, "agi")
 	if rng.next_below(100) >= _hit_pct(pa, int(enemy.agi)):
@@ -136,35 +165,51 @@ func _party_act(cmd: String) -> void:
 		return
 	var d := party_attack_damage()
 	enemy.hp = maxi(0, int(enemy.hp) - d)
-	if enemy.glowing:
-		glow_cancelled = true            # any damage while it glows cancels TOLL (Pass 8 §1)
-	log.append({"who": "EDRIC", "what": "hit", "value": d})
+	_dealt_this_round = _dealt_this_round or d > 0
+	log.append({"who": "EDRIC", "what": "hit", "value": d, "crit": last_crit})
 
-## Warden: glows on rounds 3, 6, 9..., then TOLL (sleep) the next round unless damaged while
-## glowing; otherwise a strike. Other enemies only strike (PLACEHOLDER AI).
+## Warden (Pass 8 §1, Pass 12 §5, SL ruling L4362 (5)): on rounds 3, 6, 9... the glow is its
+## whole action. The next round it acts last: if Edric dealt any damage that round the toll
+## breaks and it loses its turn; else TOLL (a spell: no hit roll, 0 damage, sleep at
+## TOLL_SLEEP_CHANCE_PCT for SLEEP_MAX_ROUNDS; a hit wakes). Other rounds: a plain attack.
+## Other enemies only strike (PLACEHOLDER AI).
 func _enemy_act() -> void:
 	var warden := String(enemy.id) == "WARDEN"
-	if warden and enemy.glowing:
+	if warden and toll_round and enemy.glowing:
 		enemy.glowing = false
+		glow_cancelled = _dealt_this_round
 		if glow_cancelled:
-			glow_cancelled = false
 			log.append({"who": "WARDEN", "what": "toll_cancelled", "value": 0})
-		else:
-			if rng.next_below(100) < r("TOLL_SLEEP_CHANCE_PCT"):
-				party.asleep = r("SLEEP_MAX_ROUNDS")
-			log.append({"who": "WARDEN", "what": "toll", "value": party.asleep})
 			return
+		_toll()
+		return
 	if warden and round_no % r("GLOW_EVERY_N_ROUNDS") == 0:
 		enemy.glowing = true
 		glow_cancelled = false
 		log.append({"who": "WARDEN", "what": "glow", "value": 0})
 		if r("GLOW_ROUND_ALSO_STRIKES") == 0:
 			return
+	_enemy_strike()
+
+func _toll() -> void:
+	if r("TOLL_CAN_MISS") != 0 and rng.next_below(100) >= _hit_pct(int(enemy.agi), PartyStats.stat(party.id, party.level, "agi")):
+		log.append({"who": "WARDEN", "what": "toll_miss", "value": 0})
+		return
+	party.hp = maxi(0, int(party.hp) - r("TOLL_DAMAGE"))
+	var chance := r("TOLL_SLEEP_CHANCE_PCT")
+	var slept := chance >= 100 or rng.next_below(100) < chance
+	log.append({"who": "WARDEN", "what": "toll", "value": 0})
+	if slept:
+		party.asleep = r("SLEEP_MAX_ROUNDS")
+		log.append({"who": "EDRIC", "what": "fell_asleep", "value": party.asleep})
+
+func _enemy_strike() -> void:
 	if rng.next_below(100) >= _hit_pct(int(enemy.agi), PartyStats.stat(party.id, party.level, "agi")):
-		log.append({"who": "WARDEN", "what": "miss", "value": 0})
+		log.append({"who": String(enemy.id), "what": "miss", "value": 0})
 		return
 	var d := enemy_attack_damage()
 	party.hp = maxi(0, int(party.hp) - d)
-	if party.asleep > 0:
-		party.asleep = 0                 # a hit wakes the target (Pass 12 §2)
-	log.append({"who": "WARDEN", "what": "hit", "value": d})
+	log.append({"who": String(enemy.id), "what": "hit", "value": d, "crit": last_crit})
+	if party.asleep > 0 and d > 0:
+		party.asleep = 0                 # a hit wakes the target (Pass 12 §2, L4362 (5))
+		log.append({"who": "EDRIC", "what": "awake", "value": 0})

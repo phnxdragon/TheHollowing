@@ -1,0 +1,11 @@
+id,text,status,source
+CMD_FIGHT,ATTACK,BIBLE,Decisions log conflicts rulings (2) line 2 = command (EDRIC / ATTACK) (hint L4362)
+SKILL_TOLL,TOLL,BIBLE,Decisions log conflicts rulings (2) WARDEN / TOLL (hint L4362)
+POP_MISS,MISS,BIBLE,Decisions log conflicts rulings (2) a miss pops MISS (hint L4362)
+STATUS_ASLEEP,ASLEEP,BIBLE,Decisions log conflicts rulings (2) status words (hint L4362)
+STATUS_AWAKE,AWAKE,BIBLE,Decisions log conflicts rulings (2) status words (hint L4362)
+TELL_BELL_GLOWS,THE BELL GLOWS.,BIBLE,Decisions log conflicts rulings (2) Warden tell (hint L4362)
+TOLL_BREAKS,THE TOLL BREAKS.,BIBLE,Decisions log conflicts rulings (2) canceled toll (hint L4362)
+VICTORY,VICTORY,BIBLE,Decisions log conflicts rulings (2) victory (hint L4362)
+VICTORY_XP,{N} XP,BIBLE,Decisions log conflicts rulings (2) 135 XP (hint L4362)
+VICTORY_GELD,{N} GELD,BIBLE,Decisions log conflicts rulings (2) 90 GELD (hint L4362)

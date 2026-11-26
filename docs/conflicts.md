@@ -102,20 +102,53 @@ Status: OPEN (filed, waiting on SL/Brad) or RESOLVED (ruled; ruling cited).
    at the start of each logic tick.
 4. 30 fps battery saver (Pass 11 §2): render 30, logic stays 60 Hz (2 ticks/frame). Assumed; SL to confirm.
 
-## First playable (M1-11 / M1-17 placeholder) — PLACEHOLDERs and missing rules (2026-11-26, listed, not filled)
-Data PLACEHOLDERs (source `none`, all in data/): walk speed `WALK_FRAMES_PER_METATILE` 16; field sprite foot offset 8;
+## First playable (M1-11 / M1-17 placeholder) — PLACEHOLDERs and rulings (updated 2026-11-26, bible c93d4495)
+Items 1–8 below were RULED by the SL (decisions log L4362, pacing amendment L4363) and are now data + tests
+(`data/battle/battle_rules.csv`, `battle_messages.csv`, `formation_slots.csv`; `tests/unit/test_battle_rulings.gd`).
+Still PLACEHOLDER (source `none` unless noted): walk speed `WALK_FRAMES_PER_METATILE` 16; field sprite foot offset 8;
 TAMAR_DEV map (layout, collision, NPC WELL_GIRL position, DEV_WARDEN trigger tile); DEV_START_DRAUGHTS 2;
-TOLL_SLEEP_CHANCE_PCT 100; GLOW_ROUND_ALSO_STRIKES 0; PHYSICAL_ELEMENT none; ENEMY_CAN_CRIT 0; ENEMY_X/Y 40/48;
-ACTION_SHOW_FRAMES 30; BACKDROP_GRAY_VALUE 128 (maps with no backdrop); Warden tell/attack/hit ticks 6/16/12 and battle Edric non-idle ticks (art PROPOSALs approved as
-placeholders); M40 PostReveal flag name `story:reveal_seen`; M40/M31/M30 mist-tile flag `battle:on_mist_tile`;
-M20->M43 cut flag `cistern_last_room_bell` (cue rule BIBLE: bell strike, cistern last room; trigger name is ours).
-Rules the bible does not give (stubbed, need SL):
-1. Crit formula rounding: "5% + Luck ÷ 10%" implemented as integer `5 + luck/10`.
-2. Battle message text (hit/miss/heal/TOLL/sleep lines): numbers only shown, no strings invented.
-3. Lose path: the bible's WAKE AT CHECKPOINT (Pass 11 §5, A-01 top-up) is not wired; the first playable returns to
-   the field after M41.
-4. Result pacing: the screen holds until the M40/M41 jingle ends (M41 = 16.9 s); no skip rule exists.
-5. Does the Warden strike on its glow round? (stubbed: no.) TOLL hit chance (stubbed: always sleeps).
-6. Enemy crits (stubbed: none). Element of plain physical attacks (stubbed: none, x1).
-7. Enemy sprite position on the battle screen (stubbed 40,48; UI/UX R3 covers only party frames).
-8. NPC field sprite art (WELL_GIRL is a gray box).
+ACTION_SHOW_FRAMES 30 (now per message box); BACKDROP_GRAY_VALUE 128; `JINGLE_FADE_OUT_MS` 500 (SL value, marked
+PLACEHOLDER in L4363); Warden tell/attack/hit ticks 6/16/12 and battle Edric non-idle ticks; M40 PostReveal flag
+`story:reveal_seen`; mist-tile flag `battle:on_mist_tile`; M20->M43 cut flag `cistern_last_room_bell`; M43
+`tile_gray_sync` (music_rules.csv `M43_TILE_GRAY_SYNC`, until the tile system ships); amb_wind_gone fades 1.0 s / gain
+0.0 dB (in its .sfx.json, read at runtime).
+1. Crit — RULED (L4362 (1)): permille 50 + Luck + 10 × gear crit%, rand(0..999), ⌊dmg × 3 ÷ 2⌋ at step 3. Lv 3 Edric 57.
+   Gear crit% is read from the gear `effect` text ("Crit +10%"); no M1 gear has one.
+2. Messages — RULED (L4362 (2)). Open (UI/UX): the box sits in the top window (BoxLayout.BOX_TOP) one log entry at a
+   time; ITEM shows the item's data name on line 2 (EDRIC / DRAUGHT) since the ruling names no ITEM word; a heal pops
+   its number only (no "+").
+3. Loss — RULED (L4362 (3)): M41, then WAKE AT CHECKPOINT / LOAD SAVE (strings SYS_WIPE_*).
+   **M1 BUG (open):** neither option is wired; both return to the field (allowed for the first playable only).
+4. Result pacing — RULED (L4362 (4) amended by L4363): victory input after `VICTORY_INPUT_AFTER_MS` 3000; game over
+   options + input (CONFIRM or a tap anywhere) after `GAME_OVER_INPUT_AFTER_MS` 4000 (M41's first bar line); on advance
+   the jingle fades over `JINGLE_FADE_OUT_MS` 500 (PLACEHOLDER), then the field and its cue start.
+   Confirmed by L4364 (a)(b): victory gate 3.0 s from the cue start (M40's music ends at sample 144,000; the rest to
+   194,157 is release/echo), both jingles fade 0.5 s on advance.
+   Victory's 3.0 s is a fixed gate, not the cue end (SL, bible c93d4495): no mismatch with M40's 4.045 s file; an
+   advance after 3.0 s fades the rest of M40 over 0.5 s.
+   Open (UI/UX): victory is two boxes (VICTORY, then 135 XP / 90 GELD); the first CONFIRM after the gate shows the
+   second, the next advances.
+5. Warden pattern — RULED (L4362 (5)): glow is the whole action on rounds 3/6/9; it acts last the next round; Edric
+   damage that round = THE TOLL BREAKS. and no Warden turn; else TOLL (no hit roll, 0 damage, sleep 100%, 2 rounds,
+   a hit wakes).
+6. Enemy crits / physical element — RULED (L4362 (6)): none / non-elemental.
+7. Enemy placement — RULED (L4362 (7), L4363): Warden (48,64), tap target its 64×64 frame (formation_slots.csv).
+   **Gap (SL/UI-UX):** slot positions for the 13 regular formations (ROAD_*, CIST1_*, CIST2_*); no rows yet, a
+   formation without rows errors loudly. Not needed for the first playable.
+8. NPC sprites — RULED (L4362 (8), L4363, L4364): 16×24, own 16-color palette; Townsman first (replaces the WELL_GIRL
+   gray box). L4364 (c) records the Townsman base as PASS, but the Code Lead's instruction (04:12) is to keep it in
+   REVIEW and not import it: **not imported; needs the import go-ahead.** NPC walk 16 ticks/frame is PLACEHOLDER (L4364 (e)).
+   Sprite palette cap: `tools/check_data.gd` fails any map over 8 unique sprite palettes incl. Edric (`data/maps/map_rules.csv`,
+   NPC `palette` key in map JSON; L4364 (d)).
+
+## M1-22 music batch 2 (2026-11-26) — gaps
+- M20 rev 2b: imported from the handoff `M20/` root as PLACEHOLDER (status REVIEW, no hash-lock); L4347 says the
+  hash-lock waits on Brad/QC's iPhone-speaker check.
+- Title, naming, road and shrine scenes are not built: their cue placements are rows in
+  `data/audio/music_placements.csv` and tested as music-state logic (`tests/unit/test_music_batch2.gd`). Event names
+  (`screen:title`, `back:naming`, `scene_header:ch1_shrine_scene_a`, `map_kind:save_point`, `modal:*`, `resume:*`)
+  are ours; save-point maps need `data/maps/map_kinds.csv` rows when they exist (only `broken_shrine` now).
+- "Whispers don't duck the wind": there is no whisper duck anywhere (music or SFX) in the bible; `whisper_shown()` is a
+  no-op hook. If a music duck under whispers is wanted, it needs a rule.
+- M43 `tile_gray_sync` emits every `drop_points_48k` key (voice drops plus `breath_only_from`, `silence_from`,
+  `toll`); which keys gray tiles is for the tile system spec.

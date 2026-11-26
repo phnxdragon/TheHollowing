@@ -23,10 +23,15 @@ def main() -> int:
     got, sr = sf.read(wav, dtype="float64")
     assert sr == 48000, sr
     need = loops * L
-    # global start offset from the first 0.5 s (onset alignment by cross-correlation)
-    a = got[:48000, 0]; b = exp[:24000, 0]
-    best = max(range(0, 8000), key=lambda o: float(np.dot(a[o:o + 24000], b)))
-    off = best
+    # Global start offset (Godot's start latency): least-squares fit of the first 1 s of the
+    # expected mix over offsets 0..8000. (A raw dot product picked a louder window on M07's
+    # sustained 60 BPM texture; the squared error does not.)
+    N, S = 48000, 8000
+    a = got[:N + S, 0]; b = exp[:N, 0]
+    dots = np.correlate(a, b, "valid")
+    c = np.concatenate([[0.0], np.cumsum(a ** 2)])
+    energy = c[N:N + S + 1] - c[:S + 1]
+    off = int(np.argmin(energy - 2 * dots))
     if len(got) < off + need:
         print("FAIL render too short: %d < %d" % (len(got), off + need)); return 1
     tiled = np.concatenate([exp] * loops)

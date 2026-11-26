@@ -16,6 +16,9 @@ CASES=(
   "M20 Fresh -"
   "M30 Default mist_tile"
   "M31 Default bell_boss"
+  "M01 Default -"
+  "M02 Default -"
+  "M07 Default -"
 )
 for c in "${CASES[@]}"; do
   read -r cue st mods <<<"$c"; [ "$mods" = "-" ] && mods=""

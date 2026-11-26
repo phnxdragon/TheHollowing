@@ -55,8 +55,8 @@ func flag_state(body: Dictionary) -> String:
 
 ## Voice drop points from cue.json "drop_points_48k" (M43 The Summoning: tiles gray on these,
 ## SL 2026-11-26 `tile_gray_sync`, PLACEHOLDER). Returns [{key, sample}] sorted by sample, in the
-## cue's own sample rate; entries without "sample_48k" are skipped. NOT WIRED yet (M43 on hold,
-## no tile system); a caller compares these against the player's playback sample position.
+## cue's own sample rate; entries without "sample_48k" are skipped. Wired by GameAudio
+## (signal tile_gray_sync) when music_rules.csv has a "<cue>_TILE_GRAY_SYNC" row (PLACEHOLDER).
 func drop_offsets() -> Array:
 	var out := []
 	var pts: Dictionary = cue.get("drop_points_48k", {})
@@ -67,6 +67,26 @@ func drop_offsets() -> Array:
 			out.append({"key": String(k), "sample": int(int(p.sample_48k) * sr / 48000)})
 	out.sort_custom(func(a, b): return a.sample < b.sample or (a.sample == b.sample and a.key < b.key))
 	return out
+
+## Drop points crossed while playback moved from sample a (exclusive) to b (inclusive); a drop
+## at sample 0 fires on the first tick (a = -1).
+func drops_between(a: int, b: int) -> Array:
+	return drop_offsets().filter(func(d): return d.sample > a and d.sample <= b)
+
+## The cue's music leads a tile-gray sync (music_rules.csv <cue>_TILE_GRAY_SYNC, value
+## drop_points_48k). PLACEHOLDER until the tile system ships (SL 2026-11-26, L4355).
+func syncs_tile_gray() -> bool:
+	for r in CsvTable.load_file(RULES).rows:
+		if r["id"] == id + "_TILE_GRAY_SYNC" and r["value"] == "drop_points_48k":
+			return true
+	return false
+
+## Gone gets no breath stems (music_rules.csv GONE_NO_BREATH, L4356).
+static func no_breath(state: String) -> bool:
+	for r in CsvTable.load_file(RULES).rows:
+		if r["id"] == "GONE_NO_BREATH" and r["state"] == state and r["value"] == "no_breath":
+			return true
+	return false
 
 ## Jingle cue for a game event (data/audio/jingles.csv: BATTLE_WIN -> M40, GAME_OVER -> M41).
 static func jingle_for(event: String) -> String:
@@ -102,6 +122,8 @@ func stems_on(state: String, mods: Array = []) -> Array:
 	if not cue.states.has(src) and cue.states.has("Default"):
 		src = "Default"   # dungeon/battle cues: Fresh (and Fading until its stems exist) play Default
 	var on: Array = (cue.states.get(src, []) as Array).filter(func(k): return k in keys)
+	if no_breath(state):
+		on = on.filter(func(k): return not String(k).contains("breath"))
 	for m in CsvTable.load_file(MODS).rows:
 		if m["cue"] != id or not (m["mod"] in mods):
 			continue

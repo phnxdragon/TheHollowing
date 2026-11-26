@@ -70,9 +70,9 @@ func test_gone_stops_music_and_plays_wind_on_sfx_bus() -> void:
 	eq(ga.ambience_id(), "AMB_WIND_GONE")
 	eq(String(ga.ambience.bus), "SFX")
 	check(ga.ambience.playing, "wind loop playing")
-	eq(DataTables.row("res://data/audio/sfx.csv", "AMB_WIND_GONE").status, "PLACEHOLDER", "silent stand-in")
+	eq(DataTables.row("res://data/audio/sfx.csv", "AMB_WIND_GONE").status, "BIBLE", "cleared L4356")
 	ga.set_state_from_save({"town_text": {"TAMAR": 3}})
-	eq(ga.ambience_id(), "", "wind stops when music returns")
+	eq(ga.ambience_id(), "", "wind fades out when music returns")
 	ga.stop()
 	ga.queue_free()
 
@@ -121,7 +121,7 @@ func test_import_manifest_hashes() -> void:
 		eq(FileAccess.get_md5("res://" + parts[1]), parts[0], parts[1])
 		n += 1
 	check(n >= 25, "manifest lists every music stem, cue and the bell")
-	check(not FileAccess.get_file_as_string("res://assets/audio/import_manifest.md5").contains("/M20/"), "M20 rev 2 is PLACEHOLDER: not hash-locked")
+	check(not FileAccess.get_file_as_string("res://assets/audio/import_manifest.md5").contains("/M20/"), "M20 rev 2b is PLACEHOLDER (REVIEW): not hash-locked")
 
 ## M20 -> M43 is a hard cut on the bell (SL 2026-11-26 Q2). M43 isn't delivered, so the
 ## mechanism is tested on delivered cues and the M20 row is checked as data.
@@ -155,14 +155,16 @@ func test_m20_mist_rules_are_data() -> void:
 
 ## M20 rev 2 is imported as a PLACEHOLDER (composition cleared; >250 Hz fix pending) and rev 1
 ## (handoff/composer/M20/rev1/) is never imported.
-func test_m20_rev2_placeholder_not_rev1() -> void:
+func test_m20_rev2b_placeholder_not_rev1_or_rev2() -> void:
 	var row := DataTables.row("res://data/audio/cues.csv", "M20")
-	eq([row.rev, row.hash_locked, row.status], ["rev2", "0", "PLACEHOLDER"])
+	eq([row.rev, row.hash_locked, row.status], ["rev2b", "0", "PLACEHOLDER"])
+	const REV2 := ["35ea701902da9c843b58251a2bc9952b", "21f9cb316c717b0c859ea880d77e9e40", "2416b6b7b138f5616edd408ae2408c51", "ee02e6c15a21d4abc2cdd8c089bcc7bd", "3403ce38edc0da2dba28130b29ec3ce2", "7b792ed6cba0f6262da28ccf3606f459"]
 	var c := MusicCue.load_cue("M20")
 	eq(c.files, PackedStringArray(["M20_V1_lead.ogg", "M20_V3_bass.ogg", "M20_V4_perc.ogg", "M20_V6_drone.ogg", "M20_V7_sub.ogg"]))
 	const REV1 := ["dd815158e04742a5976edccccb3ce04b", "020e8d9a199437cfd57b41173640787f", "9ac0d2e78e743986293d7fefafdaa930", "2e0dc9bb4045024ddf5454ada6f15f4b"]
 	for f in c.files:
 		check(not (FileAccess.get_md5(c.dir + f) in REV1), f + " is not rev 1")
+		check(not (FileAccess.get_md5(c.dir + f) in REV2), f + " is not the rev 2 A/B copy")
 	check(not FileAccess.file_exists(c.dir + "M20_mix.ogg"), "review mix not imported")
 	for id in ["M10", "M16", "M30", "M31"]:
 		eq(DataTables.row("res://data/audio/cues.csv", id).hash_locked, "1", id)

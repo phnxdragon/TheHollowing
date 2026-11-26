@@ -1,0 +1,142 @@
+{
+ "cue": "M07",
+ "name": "The Shrine",
+ "status": "CLEARED (SL 2026-11-26 02:42 PT, bible md5 8a37fa4d; M1-22). Brad can veto by ear.",
+ "bible_ref": "Pass 10 \u00a73 Track list, M07 row (L3551); \u00a72 H (L3531), M (L3533), L3537; M44 (L3585)",
+ "bpm": 60,
+ "bpm_exact": 60.0,
+ "meter": "4/4",
+ "bars": 16,
+ "mode": "F major (PROPOSAL)",
+ "format": {
+  "codec": "ogg_vorbis",
+  "quality": 6,
+  "sample_rate": 48000,
+  "channels": 2
+ },
+ "loop": {
+  "start_sample": 0,
+  "end_sample": 3072000,
+  "length_samples": 3072000,
+  "length_seconds": 64.0,
+  "lead_in_samples": 0
+ },
+ "one_shot": false,
+ "length_samples": 3072000,
+ "length_seconds": 64.0,
+ "voices_used": 3,
+ "voice_limit": 8,
+ "echo_sends": 1,
+ "echo": {
+  "edl": 24,
+  "fir": [
+   0.45,
+   0.25,
+   0.15,
+   0.08,
+   0.04,
+   0.02,
+   0,
+   0
+  ],
+  "efb": 0.45,
+  "evol": 0.35,
+  "delay_ms": 384,
+  "echo_on": [
+   "V1",
+   "V3"
+  ]
+ },
+ "stems": [
+  {
+   "file": "M07_V1_lead.ogg",
+   "voice": "V1",
+   "group": "Lead (H, warm)",
+   "instrument": "flute"
+  },
+  {
+   "file": "M07_V3_bass.ogg",
+   "voice": "V3",
+   "group": "Bass (carries M; promoted to Lead in M44)",
+   "instrument": "strings"
+  },
+  {
+   "file": "M07_V4_breath.ogg",
+   "voice": "V4",
+   "group": "Perc: Oru's breath (under each M)",
+   "instrument": "breath"
+  }
+ ],
+ "alternates": [],
+ "review_only": [
+  "M07_mix.ogg"
+ ],
+ "states": {
+  "Default": [
+   "V1_lead",
+   "V3_bass",
+   "V4_breath"
+  ]
+ },
+ "states_note": "M07 is not a region or town cue: no Mist states (SL 02:32 ruling); no Hunger variants (\u00a75: M25/M26/M34 only). Default only, no alternates. Pre-reveal use only: from the Ch 9 reveal, M44 replays this with M promoted to the Lead.",
+ "motifs": {
+  "H": "bars 1-2 and 9-10 (F4-C5-Bb4-G5, G held), never resolves",
+  "M": {
+   "voice": "V3_bass only",
+   "statements_bars": [
+    [
+     3,
+     4
+    ],
+    [
+     6,
+     7
+    ],
+    [
+     11,
+     12
+    ],
+    [
+     14,
+     15
+    ]
+   ],
+   "notes": [
+    "C3-B2-Bb2",
+    "A2-Ab2-G2",
+    "D3-Db3-C3",
+    "Bb2-A2-Ab2"
+   ],
+   "offsets_48k": [
+    384000,
+    960000,
+    1920000,
+    2496000
+   ]
+  },
+  "breath": "V4, one swell under each M",
+  "U": "none",
+  "B": "none (no bell)"
+ },
+ "m44_note": "M44 (Ch 9 reveal) = M07 with M promoted to the Lead (L3585): V3 is a clean M stem for that rewrite. M44 is a separate 1x cue, not part of M1.",
+ "placement": {
+  "ch1_start": "Starts on the \"\u2014 Night. A broken roadside shrine. \u2014\" header: Oru speaks from the first box (pre-reveal Oru speech is M07's job).",
+  "gray_flash": "Plays straight through the gray flash on \"...Everything.\" with no cut and no duck (the music stays kind while the mark lands).",
+  "map_entry": "Every shrine or save-point map entry starts M07 at bar 1.",
+  "shrine_ui": "Opening/closing the save menu does not restart it; M07 plays on with no duck and no restart under the save prompt, the save confirm and the cloud-conflict modal (SL 02:44, UI/UX M1-07).",
+  "suspend": "A suspend at a shrine resumes with M07 from bar 1 (SL 02:44 CONFIRMED, matching the naming ruling).",
+  "reveal": "Pre-reveal only; from the Ch 9 reveal M44 replays it with M promoted to the Lead."
+ },
+ "proposals_accepted_by_SL": [
+  "F major, 4/4, 16 bars (64.0 s)",
+  "flute lead, sustained string bass, breath on V4 (3 voices)",
+  "M four times (bars 3-4, 6-7, 11-12, 14-15), each under a breath swell",
+  "echo 384 ms, fb 0.45, on Lead and Bass; breath dry",
+  "mix peak -4.0 dBFS (not -1) so its loudness sits with M02/M01"
+ ],
+ "peak_exception": "Mix peak -4.0 dBFS is an SL-approved exception for M07 only (sustained texture must not run louder than M01/M02). House default stays -1.0 dBFS.",
+ "sl_rulings_2026_11_26": [
+  "02:42: all proposals accepted, -4.0 dBFS peak as a per-cue exception; start on the shrine header; through the gray flash; bar 1 on every shrine/save-point map entry, save menu does not restart.",
+  "02:44: plays on under save prompt/confirm/cloud-conflict modal; suspend at a shrine resumes from bar 1."
+ ]
+}

@@ -30,6 +30,21 @@ static func def(member: Dictionary) -> int:
 static func mdef(member: Dictionary) -> int:
 	return stat(member.id, member.level, "vit") / 2 + stat(member.id, member.level, "mag") / 4
 
+## Gear crit% (Pass 9 gear "effect" text, e.g. "Crit +10%" or "Fire, crit +10%"), summed over
+## weapon, armor and helm. IRONSWD/LEATHER/HOOD list none -> 0.
+static func gear_crit_pct(member: Dictionary) -> int:
+	var total := 0
+	var g: Dictionary = member.get("gear", {})
+	for slot in ["weapon", "armor", "helm"]:
+		var gid := String(g.get(slot, ""))
+		if gid != "" and gid != "none":
+			total += crit_pct_in(String(DataTables.row(GEAR, gid).get("effect", "")))
+	return total
+
+static func crit_pct_in(effect: String) -> int:
+	var m := RegEx.create_from_string("(?i)crit \\+(\\d+)%").search(effect)
+	return int(m.get_string(1)) if m else 0
+
 static func weapon_atk(member: Dictionary) -> int:
 	return _gear(member, "weapon", "atk")
 

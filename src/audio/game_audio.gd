@@ -2,9 +2,24 @@
 ## bus) plays a MusicCue's AudioStreamSynchronized; Mist-state layer switching only changes
 ## stem volumes. A must-not-play state (Gone) stops the music and starts the Gone ambience
 ## (amb_wind_gone, SFX bus, data/audio/music_rules.csv GONE_AMBIENCE + data/audio/sfx.csv).
+## Cue placements (title/naming/road/shrine, music_placements.csv) go through music_event();
+## M43 drop points drive the tile_gray_sync signal (PLACEHOLDER until the tile system ships).
 extends Node
 
 const SFX := "res://data/audio/sfx.csv"
+
+## M43 drop point passed (cue.json drop_points_48k key, e.g. "V8_heavy"): the music leads,
+## tiles go gray on these (SL 2026-11-26, L4355). Only for cues with a <cue>_TILE_GRAY_SYNC rule.
+signal tile_gray_sync(key: String)
+
+var last_entry_sample := 0        # sample the last hard start began at
+var _sync_last := -1               # last playback sample checked for drop points
+var last_placement := ""           # music_placements.csv id of the last applied event
+var ambience_meta: SfxMeta         # .sfx.json of the current ambience (loop, fades, gain)
+var ambience_fade_seconds := 0.0   # last fade started (in or out), for tests
+var ambience_target_db := MusicCue.MUTE_DB
+var _amb_id := ""
+var _amb_tween: Tween
 
 var player: AudioStreamPlayer
 var ambience: AudioStreamPlayer
@@ -41,6 +56,10 @@ func play_location(loc: String, body: Dictionary) -> void:
 			return
 
 func play_cue(cue_id: String, st: String = "Fresh", with_mods: Array = []) -> void:
+	if _music_tween != null and _music_tween.is_valid():
+		_music_tween.kill()
+		_music_tween = null
+		player.volume_db = 0.0
 	if cue == null or cue.id != cue_id:
 		player.stop()
 		cue = MusicCue.load_cue(cue_id)
@@ -68,12 +87,52 @@ func transition(transition_id: String, st: String = "Fresh") -> void:
 
 ## No separate bell SFX ever fires with a hard cut: the M43 opening strike is in M43 V5 at
 ## sample 0 (SL 2026-11-26, bible 275f8bb5).
-func hard_cut(cue_id: String, st: String = "Fresh", with_mods: Array = []) -> void:
+func hard_cut(cue_id: String, st: String = "Fresh", with_mods: Array = [], from_sample: int = 0) -> void:
 	player.stop()
 	player.volume_db = 0.0
 	cue = null
 	play_cue(cue_id, st, with_mods)
-	player.play(0.0)
+	player.play(float(from_sample) / float(cue.sample_rate()))
+	_sync_last = from_sample - 1
+	last_entry_sample = from_sample
+
+## A screen/map/modal event (MusicDirector + music_placements.csv). "start": the cue starts at
+## its entry sample even if it is already playing; "keep": nothing changes (no duck, no
+## restart). Returns the op applied.
+func music_event(event: String) -> String:
+	var r := MusicDirector.resolve(event)
+	if r.op == "start":
+		var c := MusicCue.load_cue(String(r.cue))
+		hard_cut(c.id, c.states()[0], [], int(r.entry_sample))
+	if r.op != "none":
+		last_placement = String(r.id)
+	return String(r.op)
+
+## Entering a map: its map and map-kind events (shrine / save point -> M07 bar 1).
+func enter_map(map_id: String) -> String:
+	var op := "none"
+	for e in MusicDirector.map_events(map_id):
+		var o := music_event(e)
+		if o != "none":
+			op = o
+	return op
+
+## A whisper box is showing. The Gone wind is never ducked by whispers (L4356); there is no
+## whisper duck on music in the bible either, so nothing changes.
+func whisper_shown() -> void:
+	pass
+
+func _process(_delta: float) -> void:
+	if cue == null or not player.playing or not cue.syncs_tile_gray():
+		return
+	var now := int(player.get_playback_position() * cue.sample_rate())
+	sync_to(now)
+
+## Emits tile_gray_sync for every drop point between the last checked sample and now.
+func sync_to(now_sample: int) -> void:
+	for d in cue.drops_between(_sync_last, now_sample):
+		tile_gray_sync.emit(String(d.key))
+	_sync_last = now_sample
 
 ## Battle start: cue + mods from the formation's data, plus flag mods (mist tile).
 func play_battle(formation_id: String, flags: Dictionary = {}) -> void:
@@ -90,6 +149,21 @@ func play_jingle(event: String, flags: Dictionary = {}) -> float:
 	var c := MusicCue.load_cue(id)
 	hard_cut(c.id, c.flag_state(flags), c.mods_for(flags))
 	return c.length_seconds()
+
+## Jingle advance (L4363): the current cue fades out over `secs` and then stops; never a hard
+## cut. The caller starts the next cue after the fade.
+var fading_out_seconds := -1.0
+var _music_tween: Tween
+func fade_out(secs: float) -> void:
+	fading_out_seconds = secs
+	if _music_tween != null and _music_tween.is_valid():
+		_music_tween.kill()
+	if secs <= 0.0 or not player.playing:
+		player.stop()
+		return
+	_music_tween = create_tween()
+	_music_tween.tween_property(player, "volume_db", MusicCue.MUTE_DB, secs)
+	_music_tween.tween_callback(player.stop)
 
 ## Fresh/Fading/Restored switch layers in place; Gone stops the music and plays the wind.
 func set_state(st: String) -> void:
@@ -116,27 +190,63 @@ func _ambience_for(st: String) -> void:
 			if r["id"] == "GONE_AMBIENCE" and r["state"] == st:
 				amb = String(r["value"])
 	if amb == "":
-		ambience.stop()
-		ambience.stream = null
+		_ambience_out()
+		return
+	if amb == _amb_id and ambience.playing:
 		return
 	var row := DataTables.row(SFX, amb)
 	var s: AudioStream = load(String(row.file))
-	if s is AudioStreamWAV and String(row.loop) == "1":
+	var m := SfxMeta.for_audio(String(row.file))
+	if m != null and s is AudioStreamOggVorbis:
+		(s as AudioStreamOggVorbis).loop = m.loop
+		(s as AudioStreamOggVorbis).loop_offset = float(m.loop_start) / float(m.sample_rate)
+	elif s is AudioStreamWAV and String(row.loop) == "1":
 		(s as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
 		(s as AudioStreamWAV).loop_end = int(round(s.get_length() * (s as AudioStreamWAV).mix_rate))
+	ambience_meta = m
 	ambience.bus = StringName(row.bus)
-	if ambience.stream != s:
-		ambience.stream = s
-	if not ambience.playing:
+	ambience.stream = s
+	_amb_id = amb
+	ambience_target_db = m.gain_db if m != null else 0.0
+	ambience_fade_seconds = m.fade_in if m != null else 0.0
+	_kill_amb_tween()
+	if ambience_fade_seconds > 0.0:
+		ambience.volume_db = MusicCue.MUTE_DB
+		ambience.play()
+		_amb_tween = create_tween()
+		_amb_tween.tween_property(ambience, "volume_db", ambience_target_db, ambience_fade_seconds)
+	else:
+		ambience.volume_db = ambience_target_db
 		ambience.play()
 
+## Gone flag off: fade the ambience out over the .sfx.json fade_out_seconds, then stop.
+func _ambience_out() -> void:
+	if _amb_id == "":
+		return
+	_amb_id = ""
+	ambience_target_db = MusicCue.MUTE_DB
+	ambience_fade_seconds = ambience_meta.fade_out if ambience_meta != null else 0.0
+	_kill_amb_tween()
+	if ambience_fade_seconds > 0.0 and ambience.playing and is_inside_tree():
+		_amb_tween = create_tween()
+		_amb_tween.tween_property(ambience, "volume_db", MusicCue.MUTE_DB, ambience_fade_seconds)
+		_amb_tween.tween_callback(_ambience_stopped)
+	else:
+		_ambience_stopped()
+
+func _ambience_stopped() -> void:
+	if _amb_id == "":
+		ambience.stop()
+		ambience.stream = null
+
+func _kill_amb_tween() -> void:
+	if _amb_tween != null and _amb_tween.is_valid():
+		_amb_tween.kill()
+	_amb_tween = null
+
+## Ambience the game wants now ("" once a fade-out has started).
 func ambience_id() -> String:
-	if ambience.stream == null:
-		return ""
-	for r in CsvTable.load_file(SFX).rows:
-		if r["file"] == ambience.stream.resource_path:
-			return String(r["id"])
-	return ""
+	return _amb_id
 
 func stop() -> void:
 	player.stop()
