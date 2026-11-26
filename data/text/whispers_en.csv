@@ -1,1 +1,9 @@
-key,text,status,source
+key,region,phase,mimic,text,status,source
+WHISPER_KESH_1,KESH,pre_reveal,0,...the well's so cold...,BIBLE,Pass7 L1370 L1371
+WHISPER_KESH_2,KESH,pre_reveal,0,...did i bank the fire...,BIBLE,Pass7 L1370 L1372
+WHISPER_KESH_3,KESH,pre_reveal,0,...mama? it's dark...,BIBLE,Pass7 L1370 L1373
+WHISPER_KESH_4,KESH,pre_reveal,0,...who's ringing...,BIBLE,Pass7 L1370 L1374
+WHISPER_KESH_5,KESH,pre_reveal,0,...where's my cup...,BIBLE,Pass7 L1370 L1375
+WHISPER_KESH_6,KESH,pre_reveal,0,...count the camels again...,BIBLE,Pass7 L1370 L1376
+WHISPER_KESH_7,KESH,pre_reveal,0,...sand in my mouth...,BIBLE,Pass7 L1370 L1377
+WHISPER_KESH_8,KESH,pre_reveal,1,...bring the voices home...,BIBLE,Pass7 L1370 L1378

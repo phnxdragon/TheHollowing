@@ -27,5 +27,17 @@
 - `tests/unit/test_data_ch1.gd` recomputes the bible's worked tables from its formulas (growth
   checkpoints, XP totals, enemy XP and geld, inflation, the Warden check). A failure means a
   transcription error or a bible inconsistency, to be filed and never "fixed" in data.
-- Text: `strings_en.csv` = `key,speaker,text,status,source`; `whispers_en.csv` =
-  `key,text,status,source`. Line break = `\n`; box break = `{BOX}`.
+- Text: one row per **box**. `strings_en.csv` =
+  `key,scene,beat,speaker,portrait,border,input,mode,speed,text,status,source`.
+  - `beat`: boxes that play back to back with no player control in between (the 4-box check runs per beat).
+  - `speaker`: the tag in the box's top border (`{HERO}` shows the chosen name). It's blank for Oru
+    and whispers (no name, L678).
+  - `portrait`: 1/0. `border`: white/broken. `input`: any/touch/press (only one of a tap/press pair
+    shows, L1071).
+  - `mode`: normal/hold/auto/choice/label. `hold` = a silent box with blank text that can't be
+    skipped; `auto` = a whisper that auto-dismisses after 90 frames; `choice` ends a speaker turn.
+  - `speed`: default/slow (Oru is always Slow, L679).
+  - Line break is `\n`. Tokens: `{HERO}` = 5 characters, `{CONFIRM}` = 3 (L1070).
+- `whispers_en.csv` = `key,region,phase,mimic,text,status,source`.
+- The Ch 1 text is generated verbatim from the bible by `tools/transcribe/ch1_script.py`. Re-run it
+  only for an SL polish edit. Never hand-edit locked text.

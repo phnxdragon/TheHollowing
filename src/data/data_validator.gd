@@ -31,7 +31,7 @@ static func validate_table(t: CsvTable, schema: Dictionary) -> PackedStringArray
 		elif st == "PLACEHOLDER" and ph_re.search(src) == null:
 			errs.append("%s: PLACEHOLDER source must be 'none' or 'Pass12-PROPOSED Lnnn', got '%s'" % [where, src])
 		for col in t.header:
-			if col != "source" and col != "speaker" and String(r[col]).strip_edges() == "" and col in schema["required"]:
+			if col != "source" and not col in schema.get("may_be_blank", []) and String(r[col]).strip_edges() == "" and col in schema["required"]:
 				errs.append("%s: required '%s' is blank (no silent defaults)" % [where, col])
 	return errs
 
