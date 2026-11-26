@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://cnpe7sp00aq2r"
+
+[deps]
+
+files=["res://data/magic/token_list_names.kind.translation", "res://data/magic/token_list_names.element.translation", "res://data/magic/token_list_names.list.translation", "res://data/magic/token_list_names.marker.translation", "res://data/magic/token_list_names.status.translation", "res://data/magic/token_list_names.source.translation"]
+
+source_file="res://data/magic/token_list_names.csv"
+dest_files=["res://data/magic/token_list_names.kind.translation", "res://data/magic/token_list_names.element.translation", "res://data/magic/token_list_names.list.translation", "res://data/magic/token_list_names.marker.translation", "res://data/magic/token_list_names.status.translation", "res://data/magic/token_list_names.source.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true
