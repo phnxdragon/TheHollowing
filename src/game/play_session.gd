@@ -39,6 +39,7 @@ var _pending_seen_flag := ""
 var _auto_flag := ""
 var _naming_confirming := false
 var _naming_prompt := false  # CH1_NAMING_01 plays before the grid (Pass 7 §7 Ch 1 §1)
+var _naming_readon := false   # CH1_NAMING_03/04 after YES only (SG-13)
 var naming_view: NamingView
 var naming_model: NamingModel
 var party_hp := 0
@@ -332,8 +333,18 @@ func _on_name_entered() -> void:
 	if gs and gs.has_method("set_hero_name"):
 		gs.set_hero_name(naming_model.name)
 	_naming_confirming = true
-	_play_beats(["ch1_naming_2"])
+	# SG-13: only the YES/NO box here. The read-on row plays after YES, never after NO.
+	_play_keys(["CH1_NAMING_02"])
 	_sync_naming_column()
+
+func _enter_road_after_naming() -> void:
+	if naming_view != null:
+		naming_view.queue_free()
+		naming_view = null
+	_unbind_naming_touch()
+	_load_field(NEW_GAME_MAP)
+	_enter_field()
+	_maybe_auto_scene()
 
 func _talk(npc: Dictionary) -> void:
 	_talk_npc = String(npc.id)
@@ -456,25 +467,30 @@ func _on_text_done(choices: Dictionary) -> void:
 			event_flags[flag] = 1
 		_play_next_tutorial()
 		return
+	if _naming_readon:
+		_naming_readon = false
+		_confirm_latch = true
+		_enter_road_after_naming()
+		return
 	if _naming_confirming:
 		_naming_confirming = false
 		var picked := "YES"
 		for k in choices:
 			picked = String(choices[k])
 		if picked != "YES":
+			# SG-13 / QC-021: NO returns to the grid with no read-on box.
 			naming_model.done = false
 			naming_model.jump_to_end()
 			_confirm_latch = true
 			_set_state(&"naming")
 			_sync_naming_column()
 			return
-		if naming_view != null:
-			naming_view.queue_free()
-			naming_view = null
-		_unbind_naming_touch()
-		_load_field(NEW_GAME_MAP)
-		_enter_field()
-		_maybe_auto_scene()
+		# YES: one read-on box (touch or press), then the road. TEXT mode so a
+		# tap anywhere advances it; the YES/NO column is gone.
+		_naming_readon = true
+		if touch:
+			touch.naming_confirm = false
+		_play_keys(["CH1_NAMING_03", "CH1_NAMING_04"])
 		return
 	if _auto_flag != "":
 		event_flags[_auto_flag] = 1
