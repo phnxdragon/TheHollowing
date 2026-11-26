@@ -139,7 +139,7 @@ func test_hard_cut_transition() -> void:
 	check(ga.player.playing, "new cue playing in the same call")
 	eq(ga.player.volume_db, 0.0, "no fade-in")
 	check(ga.player.get_playback_position() < 0.01, "starts on the strike from sample 0 (within one mix chunk)")
-	eq(ga.get_child_count(), 2, "one music player only (no crossfade pair) + ambience")
+	eq(ga.get_child_count(), 3, "one music player, ambience, and one-shot SFX (no crossfade pair)")
 	ga.stop()
 	ga.queue_free()
 
