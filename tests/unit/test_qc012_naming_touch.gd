@@ -63,29 +63,27 @@ func test_image_taps_type_and_end_without_deleting() -> void:
 	# A miss must not delete.
 	gi.image_tap(Vector2i(1, 1))
 	eq(s.naming_model.name, "EDRIC", "tap outside a cell does nothing")
-	# Clear via BACK cell (twice: highlight, then fire).
-	var back := s.naming_model.cells.find(NamingModel.CMD_BACK)
-	var bp := NamingView.cell_rect(back).get_center()
-	gi.image_tap(bp)
-	gi.image_tap(bp)
+	# Footer BACK is one tap (cancel once); not a grid cell.
+	s.naming_model.cancel()
 	eq(s.naming_model.name, "EDRI")
-	# Keep deleting with BACK until empty, then type TOBIN.
 	while s.naming_model.name.length() > 0:
-		gi.image_tap(bp)
+		s.naming_model.cancel()
 	eq(s.naming_model.name, "")
+	s.naming_model.cancel()
+	eq(s.naming_model.name, "", "BACK on an empty name is silent")
 	for ch in ["T", "O", "B", "I", "N"]:
 		var i := s.naming_model.cells.find(ch)
 		var p := NamingView.cell_rect(i).get_center()
-		if s.naming_model.cursor != i:
+		if s.naming_model.on_end or s.naming_model.cursor != i:
 			gi.image_tap(p)
 		gi.image_tap(p)
 	eq(s.naming_model.name, "TOBIN")
-	var end := s.naming_model.cells.find(NamingModel.CMD_END)
-	var ep := NamingView.cell_rect(end).get_center()
-	if s.naming_model.cursor != end:
-		gi.image_tap(ep)
-	gi.image_tap(ep)
-	check(s.naming_model.done, "END cell fires the name")
+	# END is a side-column target, not a grid cell.
+	s.naming_model.tap(NamingModel.CMD_END)
+	s.naming_model.tap(NamingModel.CMD_END)
+	check(s.naming_model.done, "END fires the name")
+	if s.naming_model.done:
+		s._on_name_entered()
 	eq(s.state, &"text", "END opens the confirm box")
 	_free(world, s)
 

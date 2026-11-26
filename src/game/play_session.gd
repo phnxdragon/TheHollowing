@@ -227,7 +227,7 @@ func _unbind_naming_touch() -> void:
 func _on_naming_image_tap(p: Vector2i) -> void:
 	if state != &"naming" or naming_model == null:
 		return
-	naming_model.tap(NamingView.cell_at(p, naming_model.cells.size()))
+	naming_model.tap(NamingView.cell_at(p, naming_model.page_len()))
 	if naming_model.done:
 		_on_name_entered()
 
