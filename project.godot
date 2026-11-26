@@ -22,13 +22,9 @@ GameAudio="*res://src/audio/game_audio.gd"
 
 [display]
 
-window/size/viewport_width=256
-window/size/viewport_height=224
-window/size/window_width_override=1024
-window/size/window_height_override=896
-window/stretch/mode="viewport"
-window/stretch/aspect="keep"
-window/stretch/scale_mode="integer"
+window/size/viewport_width=1024
+window/size/viewport_height=896
+window/stretch/mode="disabled"
 window/vsync/vsync_mode=1
 window/handheld/orientation=4
 
