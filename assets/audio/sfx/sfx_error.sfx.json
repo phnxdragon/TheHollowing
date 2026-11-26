@@ -1,0 +1,13 @@
+{
+ "asset": "sfx_error",
+ "bus": "sfx",
+ "echo": false,
+ "one_shot": true,
+ "samples_48k": 3840,
+ "seconds": 0.08,
+ "peak_dbfs": -6.0,
+ "brr_bytes": 720,
+ "native_sr": 16000,
+ "status": "PROPOSAL pending SL QA",
+ "spec": "bible decisions log 2026-11-26 10:59 PT"
+}

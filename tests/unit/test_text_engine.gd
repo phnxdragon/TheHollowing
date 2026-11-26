@@ -145,24 +145,43 @@ func test_every_ch1_box_renders_inside_28x3() -> void:
 
 func test_naming_cap_default_and_charset() -> void:
 	var n := NamingModel.new()
-	eq(n.name, "EDRIC", "default (Pass 7 §7)")
+	eq(n.name, "EDRIC", "default (Pass 7 §7 / L4421)")
 	eq(NamingModel.max_len(), 5, "Pass 11 §4 {HERO} = 5")
-	eq(n.cells.size(), 93 + 2, "all 93 glyphs + BACK/END")
+	eq(n.page, 1)
+	eq(n.cells.size(), 26, "page 1 is A–Z")
+	eq(NamingModel.glyphs_for(1), "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
+	eq(NamingModel.glyphs_for(2), "abcdefghijklmnopqrstuvwxyz-'.")
+	check(n.on_end, "cursor starts on END")
+	# Empty BACK is silent and does not repeat a delete.
+	n.name = ""
+	n.cancel()
+	eq(n.name, "")
+	n.cancel()
+	eq(n.name, "")
+	# END on empty restores EDRIC and confirms (never greyed).
+	n.tap(NamingModel.CMD_END)
+	eq(n.name, "EDRIC")
+	check(n.done and n.valid())
+	n.done = false
 	for i in 5:
 		n.cancel()
 	eq(n.name, "")
-	n.tap(n.cells.find(NamingModel.CMD_END)); n.tap(n.cells.find(NamingModel.CMD_END))
-	check(not n.done, "empty name can't be confirmed")
 	var a := n.cells.find("A")
+	n.on_end = false
 	n.cursor = a
 	for i in 7:
 		n.confirm()
-	eq(n.name, "AAAAA", "capped at 5")
-	n.cursor = n.cells.find("\u2014")
-	check(n.cursor >= 0, "em dash is on the grid")
-	n.cancel(); n.confirm()
-	eq(n.name, "AAAA\u2014")
-	n.jump_to_end(); n.confirm()
+	eq(n.name, "AAAAA", "capped at 5; 6th letter silent")
+	# No space or digits, and no em dash, on either page.
+	n.set_page(2)
+	eq(n.cells.size(), 29)
+	eq(n.name, "AAAAA", "page switch keeps the name")
+	for ch in [" ", "0", "1", "\u2014"]:
+		check(n.cells.find(ch) < 0, "no %s on page 2" % ch)
+	n.set_page(1)
+	check(n.cells.find("\u2014") < 0 and n.cells.find(" ") < 0)
+	n.jump_to_end()
+	n.confirm()
 	check(n.done and n.valid())
 
 func test_naming_tap_highlights_then_types() -> void:
@@ -171,11 +190,55 @@ func test_naming_tap_highlights_then_types() -> void:
 	var k := n.cells.find("K")
 	n.tap(k)
 	eq(n.name, "", "first tap highlights")
+	check(not n.on_end)
 	n.tap(k)
 	eq(n.name, "K")
-	eq(NamingView.cell_at(NamingView.cell_rect(k).get_center(), n.cells.size()), k, "hit test")
-	var e := n.cells.find(NamingModel.CMD_END)
-	eq(NamingView.cell_at(NamingView.cell_rect(e).get_center(), n.cells.size()), e)
+	eq(NamingView.cell_at(NamingView.cell_rect(k).get_center(), n.page_len()), k, "hit test")
+	# END is not a grid cell: gaps and empty slots are dead.
+	check(NamingView.cell_at(Vector2i(0, 0), n.page_len()) < 0)
+
+func test_naming_page_switch_and_pad_wrap() -> void:
+	var n := NamingModel.new()
+	# F is page 1 row 0 col 5; right goes to END (L4422).
+	n.tap(n.cells.find("F"))
+	n.move(1, 0)
+	check(n.on_end, "right off column 6 goes to END")
+	n.move(-1, 0)
+	eq(n.cells[n.cursor], "F", "left from END returns to column 6")
+	n.move(1, 0)
+	n.move(1, 0)
+	eq(n.cells[n.cursor], "A", "right from END returns to column 1")
+	# Y is row 4 col 0; down wraps to A (same column), skipping nothing.
+	n.tap(n.cells.find("Y"))
+	n.move(0, 1)
+	eq(n.cells[n.cursor], "A", "down wraps in the column")
+	# Page switch keeps row/col; Z (row 4 col 1) stays Z's slot, which is z on page 2.
+	n.tap(n.cells.find("Z"))
+	n.set_page(2)
+	eq(n.page, 2)
+	eq(n.cells[n.cursor], "z")
+	# Empty slot clamp: page 2 row 4 col 5 is empty (29 letters, idx 29 missing).
+	# From page 1, there is no letter at col 5 row 4 either (only 26). Use col 4: page1 X -> page2 x.
+	n.set_page(1)
+	n.tap(n.cells.find("X"))
+	n.set_page(2)
+	eq(n.cells[n.cursor], "x")
+	# From a page-2-only trailing glyph (.), switch back clamps if needed. `.` is idx 28.
+	# Stay on page 2, move to `.` (row 4 col 4), then... both pages have that slot on page 1 as Y/Z only through col 1.
+	# Cursor on idx 28 (`.`); set_page(1) clamps to last letter Z (idx 25).
+	n.tap(n.cells.find("."))
+	n.set_page(1)
+	eq(n.cells[n.cursor], "Z", "empty slot on the new page clamps to the last letter")
+	# Switching to the current page is silent (cursor and name unchanged).
+	var cur := n.cursor
+	n.set_page(1)
+	eq(n.cursor, cur)
+	# Cursor on END stays on END across a page switch.
+	n.jump_to_end()
+	n.set_page(2)
+	check(n.on_end)
+	eq(NamingModel.LABEL_ABC, "ABC")
+	eq(NamingModel.LABEL_ABC_LOWER, "abc")
 
 func test_confirm_glyph() -> void:
 	var b := InputBindings.new()

@@ -60,3 +60,32 @@ static func charges(lv: int, spell_level: int) -> int:
 ## Pass 11 §5 A-01: HP floor = ceil(max * pct / 100) in integer math.
 static func hp_floor(max_hp_v: int, pct: int) -> int:
 	return (max_hp_v * pct + 99) / 100
+
+const XP := "res://data/stats/xp_curve.csv"
+
+## M1 starting total (SG-12 / L4423): the Lv 3 threshold, 75.
+static func starting_xp() -> int:
+	return DataTables.int_of(XP, "M1_STARTING_XP")
+
+## M1 has no level gain (SG-12 / L4423). 0 = the level-up check is off.
+static func m1_level_up() -> bool:
+	return DataTables.int_of(XP, "M1_LEVEL_UP") != 0
+
+static func total_for_level(lv: int) -> int:
+	if lv <= 1:
+		return 0
+	var id := "TOTAL_L%d" % lv
+	if DataTables.table(XP).has(id):
+		return DataTables.int_of(XP, id)
+	var m := DataTables.int_of(XP, "XP_NEXT_MULT")
+	var total := 0
+	for l in range(1, lv):
+		total += m * l * l
+	return total
+
+static func level_for_total(xp: int) -> int:
+	var cap := DataTables.int_of(XP, "LEVEL_CAP")
+	var lv := 1
+	while lv < cap and xp >= total_for_level(lv + 1):
+		lv += 1
+	return lv

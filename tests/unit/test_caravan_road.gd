@@ -84,9 +84,15 @@ func test_caravan_road_npc_placements_and_sheets() -> void:
 	eq(String(hum.palette), "pilgrim")
 	eq(_npc(map, "PILGRIM_A").cell, Vector2i(4, 6))
 	eq(_npc(map, "PILGRIM_C").cell, Vector2i(8, 9))
-	# Pilgrims stand on this map (no walk in data): empty beats, idle facings only.
+	# Pilgrims stand on this map (no walk in data). String ids stay CH1_TAMAR_07/08
+	# and CH1_ROAD_03; map binding only (SG-06, bible fe5027a1).
 	for id in ["PILGRIM_A", "PILGRIM_HUMMER", "PILGRIM_C"]:
 		eq(String(_npc(map, id).beat), "")
+	eq(_npc(map, "PILGRIM_A").keys, ["CH1_TAMAR_07"])
+	eq(_npc(map, "PILGRIM_C").keys, ["CH1_TAMAR_08"])
+	eq(_npc(map, "PILGRIM_HUMMER").keys, ["CH1_ROAD_03"])
+	for id in ["PILGRIM_A", "PILGRIM_HUMMER", "PILGRIM_C"]:
+		eq(String(_npc(map, id).need_flag), "ch1_road_opener_done")
 
 func test_opener_auto_scene_and_fight1_trigger_block_the_exit() -> void:
 	var map := FieldMap.load_map("caravan_road")
@@ -231,6 +237,40 @@ func test_fight1_soft_loss_resumes_m01_and_refills() -> void:
 	eq(s.jingle_cue, "")
 	eq(int(s.event_flags.get("ch1_fight1_done", 0)), 0, "win flag stays off")
 	eq(s.state, &"field")
+	if s.battle_view != null:
+		s.battle_view.free()
+		s.battle_view = null
+	s.free()
+	world.free()
+
+func test_retry_after_soft_loss_is_not_an_auto_loss() -> void:
+	# QC-013: after one soft loss, the next ROAD_TUTORIAL must stay playable.
+	var tree := Engine.get_main_loop() as SceneTree
+	var world := Node2D.new()
+	tree.root.add_child(world)
+	var s := PlaySession.new()
+	world.add_child(s)
+	s.audio_on = false
+	s.start(world, null, 7, "caravan_road")
+	s.event_flags["ch1_road_opener_done"] = 1
+	s._auto_flag = ""
+	s.field_model.cell = Vector2i(36, 8)
+	s.field_model.facing = &"right"
+	s._battle("ROAD_TUTORIAL")
+	s.battle_model.result = BattleModel.Result.LOSE
+	s._end_fade_started = false
+	s._tick_soft_loss_fade()
+	s._battle_fade_left = 0
+	s._tick_soft_loss_fade()
+	eq(s.state, &"field")
+	eq(s.last_result, BattleModel.Result.LOSE)
+	eq(s.party_hp, s.party_max_hp)
+	s._battle("ROAD_TUTORIAL")
+	eq(s.last_result, BattleModel.Result.NONE, "retry clears the stale loss")
+	eq(s.battle_model.result, BattleModel.Result.NONE)
+	check(not s._is_fight1_soft_loss(), "retry is not a soft loss at start")
+	eq(s.state, &"battle")
+	eq(int(s.battle_model.party.hp), s.party_max_hp, "full HP at retry start")
 	if s.battle_view != null:
 		s.battle_view.free()
 		s.battle_view = null
@@ -460,3 +500,37 @@ func test_dismiss_of_command_tutorial_does_not_confirm_fight() -> void:
 	bv._confirm_command(0)
 	eq(bv.phase, BattleView.PHASE_TARGET, "FIGHT still works after the latch")
 	bv.free()
+
+func test_road_pilgrims_talk_after_the_opener() -> void:
+	var map := FieldMap.load_map("caravan_road")
+	var m := FieldModel.new(map)
+	m.flags = {}
+	var a := _npc(map, "PILGRIM_A")
+	m.cell = a.cell + Vector2i(-1, 0)
+	m.facing = &"right"
+	eq(m.tick({"confirm": true}), [], "silent before the opener")
+	m.flags["ch1_road_opener_done"] = 1
+	var ev := m.tick({"confirm": true})
+	eq(ev.size(), 1)
+	eq(String(ev[0].type), "talk")
+	eq(ev[0].npc.keys, ["CH1_TAMAR_07"])
+	var c := _npc(map, "PILGRIM_C")
+	m.cell = c.cell + Vector2i(-1, 0)
+	ev = m.tick({"confirm": true})
+	eq(ev.size(), 1)
+	eq(ev[0].npc.keys, ["CH1_TAMAR_08"])
+	var h := _npc(map, "PILGRIM_HUMMER")
+	m.cell = h.cell + Vector2i(0, 1)
+	m.facing = &"up"
+	ev = m.tick({"confirm": true})
+	eq(ev.size(), 1)
+	eq(ev[0].npc.keys, ["CH1_ROAD_03"], "hummer repeats the hum")
+	# 4 of 8 palettes unchanged
+	eq(FieldMap.sprite_palettes(map.npcs).size(), 4)
+
+func test_tamar_day_has_no_pilgrim_lines() -> void:
+	var map := FieldMap.load_map("TAMAR_DEV")
+	for n in map.npcs:
+		check(String(n.sprite) != "pilgrim", String(n.id))
+		var keys: Array = n.get("keys", [])
+		check(not ("CH1_TAMAR_07" in keys or "CH1_TAMAR_08" in keys), String(n.id))

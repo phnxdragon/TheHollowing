@@ -16,6 +16,13 @@
 | sprites/field/precentor.png (+ precentor.anim.json) — 16×24 shared Precentor base, 9-frame strip, **no swaps**, stand-only for M1 (walk slots are copies of the stand; walk due before Ch 5); pivot (8,23). **Rev b** (not rev a): 4-row belt bell reads at 1×, dark hard-edged cowl, face in cowl shadow with two pale 1 px eye points. Stationed at the Tamar well [11,9]. | Pass 11 §3 (16×24); SL Precentor rev b PASS, bible 5f596d65 / L4374 | 144×24 strip, 9 frames, same layout as field Edric | palettes/sprites/precentor (15 + transparent) | CLEARED |
 | sprites/field/tally.png (+ tally.anim.json) — 16×24 Tally base, 9-frame strip, **two palettes**: tally_hand (default) and tally_guard (swap); 2-frame walk at 16 ticks (PLACEHOLDER, as authored). Gold sash mid locked at (152,120,40); no olive. Tamar day street uses the tally sheet + tally_guard palette at the well approach [10,10] (moved from [13,6], which was not at the well). tally_hand stays authored for the wagon road crew; no wagon map exists yet, so the hand is not placed. | Pass 11 §3 (16×24); SL Tally base PASS, bible 5f596d65 / L4374 | 144×24 strip, 9 frames (2-frame walk @ 16 ticks PLACEHOLDER) | palettes/sprites/tally (= tally_hand, 15 + transparent); palettes/sprites/tally_guard (swap) | CLEARED |
 | sprites/field/pilgrim.png (+ pilgrim.anim.json) — 16×24 Pilgrim base, 9-frame strip, **one gray palette, no swaps**. Look approved 10:10 PT (mid-gray robe, hood down, taupe cord, satchel; no stole, bell, sash or olive). **Rev a stand-in** (handoff art-src/pilgrim_rev_a/); rev b (ankle hem, hides boots) will replace the PNG later with no data change. Walk frames are kept in the sheet (2-frame @ 16 ticks PLACEHOLDER); on the caravan road map the pilgrims stand. Not on the Tamar day street. | Pass 11 §3 (16×24); SL Pilgrim look PASS, bible 16b5643f / L4392 | 144×24 strip, 9 frames (2-frame walk @ 16 ticks PLACEHOLDER) | palettes/sprites/pilgrim (15 + transparent); no swaps | CLEARED (rev a stand-in) |
+
+| portraits/edric.png — Edric Thane portrait, **rev d, M1 final**. SL QA PASS 2026-11-26 11:14 PT (bible md5 0ab19391; sha256 0fbdd277…, md5 0f553a2f). Replaces the gray 40×48 field-box placeholder. Shared palette with the field/battle sheets. | Pass 11 §3 / §4; C3; M1-06; SL QA 11:14 PT (hint L4408) | 40×48, index-0 cutout | palettes/sprites/edric_field (shared, 15 + transparent) | CLEARED (rev d, M1 final) |
+| portraits/tobin.png — Tobin Hask portrait, **rev d, M1 final**. SL QA PASS 2026-11-26 11:14 PT (bible md5 0ab19391; sha256 da8266d9…, md5 7a00963b). Gold Tally sash. Shared palette with the field sheet. | Pass 11 §3 / §4; M1-06; SL QA 11:14 PT (hint L4408) | 40×48, index-0 cutout | palettes/sprites/tobin (shared, 15 + transparent) | CLEARED (rev d, M1 final) |
+| portraits/nell.png — Nell Ashby portrait, **rev a, M1 final**. SL QA PASS 2026-11-26 11:14 PT (bible md5 0ab19391; sha256 813896e4…, md5 d7be18e1). | Pass 11 §3 / §4; M1-06; SL QA 11:14 PT (hint L4408) | 40×48, index-0 cutout | palettes/sprites/nell_portrait (15 + transparent) | CLEARED (rev a, M1 final) |
+| portraits/orrin.png — Precentor Malk Orrin portrait, **rev b, M1 final**. SL QA PASS 2026-11-26 11:14 PT (bible md5 0ab19391; sha256 2f8300c6…, md5 c04f72b1). Pale scar; iron-gray robe. | Pass 11 §3 / §4; M1-06; SL QA 11:14 PT (hint L4408) | 40×48, index-0 cutout | palettes/sprites/orrin_portrait (15 + transparent) | CLEARED (rev b, M1 final) |
+| portraits/sefa.png — Sefa Ruun portrait, **rev b, M1 final**. SL QA PASS 2026-11-26 11:14 PT (bible md5 0ab19391; sha256 afb92b8f…, md5 5c35d609). Tally gold sash is the accent; red wrap is a 1 px collar trim. | Pass 11 §3 / §4; M1-06; SL QA 11:14 PT (hint L4408) | 40×48, index-0 cutout | palettes/sprites/sefa_portrait (15 + transparent) | CLEARED (rev b, M1 final) |
+| portraits/ottilie.png — Ottilie Grane portrait, **rev b, M1 final**. SL QA PASS 2026-11-26 11:14 PT (bible md5 0ab19391; sha256 d992fda5…, md5 05fdbb99). Close Frostmere coif; level gaze. | Pass 11 §3 / §4; M1-06; SL QA 11:14 PT (hint L4408) | 40×48, index-0 cutout | palettes/sprites/ottilie_portrait (15 + transparent) | CLEARED (rev b, M1 final) |
 | sprites/battle/edric.png (+ edric.anim.json) — rev 3c: adult proportions (head 8 px of 31, ~1/4), hood down, lit face, C3 gear; faces left | Pass 11 §3 (battle party 24×32); C3; SL QA 2026-11-26 (head fix) | 240×32 strip, 10 frames: idle_0–1 (unchanged slots), attack_0–1, cast_0–1, hit, ko, victory_0–1; non-idle ticks PROPOSAL; `pivot_frame_local: true`, pivot (12,31) → screen (220, y+31) at R3 | palettes/sprites/edric_field (shared) | CLEARED |
 | sprites/battle/bell_warden.png (+ bell_warden.anim.json) — v3: thicker legs/arms; locked animation minimum | L288; Pass 8 §1 L3085; Pass 12 L4148; SL note (1) L4342 | 512×64 strip, 8 frames: idle_0–3 (8 ticks), tell_0–1 (6), attack (16), hit (12); non-idle ticks PROPOSAL | palettes/sprites/bell_warden (unchanged; slot 15 'G' used only in tell_1) | CLEARED |
 | backdrops/well_cistern/far.png — opaque; rev 3c re-layout: short back wall y 0–37, floor from y 38 so every sprite row (y 14–160) stands on floor; vents moved into the arch passages (y 21–25), no orange on the floor | Pass 11 §3; dungeon L427/L1299; SL notes L4342 + QA 2026-11-26 | 256×224 | palettes/kesh/cistern (unchanged; min luma 67) | CLEARED (rev 4) |
@@ -76,6 +83,8 @@ Both backdrop layers are assumed to draw behind all sprites (SNES BG order); the
 - 2026-11-26 10:34 PST: Caravan road tiles and objects imported after SL art QA PASS (bible 2c3748c7, 10:34 PT): tiles/caravan/caravan_road{,_objects}.{png,metatiles.json}. Reuses palettes/kesh/tamar_town (0 new Kesh colours). md5 caravan_road.png 104cbf5c5821397007d08ad1cc6303ec, caravan_road.metatiles.json 5c0d051533bdc624d22f34be9f249e0f, caravan_road_objects.png 565fb41207916e48686c8d73962c44ac, caravan_road_objects.metatiles.json 92d8c17b57e13e92be439f61ddeb5cb0. Replaces gray-box tiles on caravan_road; wagons are 2×2 (tops y 4, bottoms y 5); rock_a at [37,5] closes the shoulder bypass. Hash-locked.
 
 - 2026-11-26 10:41 PST: Caravan road battle backdrop imported as **rev c, M1 final** after SL QA PASS (bible 30b44957, 10:41 PT): backdrops/caravan_road/{far,near}.png. Rev b was not committed (handoff assets had already moved to rev c; rev b remains in art-src/caravan_road_backdrop_rev_b/). far.md5 702a230b2bb370a07205baa01d7b6035 (sha256 1780b16d…), near.md5 23ec326d65230a0a9417fd68efd2da78 (sha256 4605bc79…). Same layers, size and tamar_town palette as rev b. Hooked via battle_backdrops.csv map id caravan_road (ROAD_TUTORIAL and all road formations). Hash-locked.
+
+- 2026-11-26: Six Ch 1 party portraits imported after SL QA PASS (11:14 PT, bible md5 0ab19391): edric rev d (sha256 0fbdd277…), tobin rev d (da8266d9…), nell rev a (813896e4…), orrin rev b (2f8300c6…), sefa rev b (afb92b8f…), ottilie rev b (d992fda5…). Hash-locked with palettes/sprites/{nell,orrin,sefa,ottilie}_portrait; edric and tobin reuse edric_field and tobin. TextBoxView draws these 40×48 sheets in the portrait window; speakers with no sheet still get the gray 40×48 placeholder. Battle boxes stay portrait-free (L4368).
 
 ## Import hashes (md5, paths from the repo root)
 ```md5
@@ -155,6 +164,20 @@ d8422f09ed7b6f41333c810fb05e8bc1  assets/art/sprites/field/tally.anim.json
 b323d598f1c40f8774c67e0b30a7c7ed  assets/art/sprites/field/pilgrim.anim.json
 152de35a1da3e853ebd52c5bf29a1a2b  assets/art/palettes/sprites/pilgrim.gpl
 a66f4d3a43b37c3be3826deb67960ccd  assets/art/palettes/sprites/pilgrim.hex
+0f553a2f0c42ed8ddd66c93805133866  assets/art/portraits/edric.png
+7a00963b4a66192985816a8b9b042082  assets/art/portraits/tobin.png
+d7be18e16b2e4fe5b32605d0f44f2c2d  assets/art/portraits/nell.png
+c04f72b167dea678bd38f68b25e228d4  assets/art/portraits/orrin.png
+5c35d6094f990833d4fe2f137773410e  assets/art/portraits/sefa.png
+05fdbb99640af3387bf982a78d585477  assets/art/portraits/ottilie.png
+4d696909bcbad5d24f9dd327453acc0f  assets/art/palettes/sprites/nell_portrait.gpl
+ea319346ee38ffe24b9fb61ca4ec52ea  assets/art/palettes/sprites/nell_portrait.hex
+efdae1764ea42ecd8d4f13034cf3c420  assets/art/palettes/sprites/orrin_portrait.gpl
+68f2655f4ccae7dbed4cbe401a81df86  assets/art/palettes/sprites/orrin_portrait.hex
+0262b506acea46099ac03d065058ced8  assets/art/palettes/sprites/sefa_portrait.gpl
+6396d0c96b8fdbba8728bc8937eb2782  assets/art/palettes/sprites/sefa_portrait.hex
+f63ca6cbd0bbcc117ba565c5a3a6d1fa  assets/art/palettes/sprites/ottilie_portrait.gpl
+53d3d4710b386461d8e41a618f00d1ef  assets/art/palettes/sprites/ottilie_portrait.hex
 ```
 
 ## Imported, not hash-locked (PLACEHOLDER)

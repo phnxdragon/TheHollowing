@@ -107,7 +107,7 @@ Items 1–8 below were RULED by the SL (decisions log L4362, pacing amendment L4
 (`data/battle/battle_rules.csv`, `battle_messages.csv`, `formation_slots.csv`; `tests/unit/test_battle_rulings.gd`).
 Still PLACEHOLDER (source `none` unless noted): walk speed `WALK_FRAMES_PER_METATILE` 16; field sprite foot offset 8;
 `NPC_WALK_TICKS_PER_FRAME` 16 (L4364 (e); Edric stays 8); TAMAR_DEV map (layout, collision, NPC positions, DEV_WARDEN
-trigger tile); Tally guard and Precentor sheets (not passed; stay PLACEHOLDER gray boxes); DEV_START_DRAUGHTS 2;
+trigger tile); DEV_START_DRAUGHTS 2;
 ACTION_SHOW_FRAMES 30 (now per message box); BACKDROP_GRAY_VALUE 128; `JINGLE_FADE_OUT_MS` 500 (SL value, marked
 PLACEHOLDER in L4363/L4364 (b)); `BATTLE_MUSIC_FADE_OUT_MS` 250 (G-03); battle message box (8,8,144,32) (G-04, UI/UX confirmed);
 Warden tell/attack/hit ticks 6/16/12 and battle Edric non-idle ticks; M40 PostReveal flag
@@ -132,8 +132,11 @@ Warden tell/attack/hit ticks 6/16/12 and battle Edric non-idle ticks; M40 PostRe
    (`tools/check_text.gd`) that fails any battle box carrying a portrait, any stale "Hit between
    / the tolls!" battle row, and any character-speech row left in a mid-fight 28×3 scene. There
    is no Warden-vs-portrait-window check. The Warden stays at (48,64).
-   Field portrait art is not delivered (M1-06, 6 Ch 1 portraits). Until it lands, field portrait
-   boxes use a gray-box 40×48 PLACEHOLDER frame (Pass 7 / L633) in `TextBoxView`.
+   Field portraits for the six Ch 1 party speakers are imported (M1-06, SL QA 11:14 PT,
+   bible md5 0ab19391): Edric rev d, Tobin rev d, Nell, Orrin rev b, Sefa rev b, Ottilie
+   rev b. `TextBoxView` draws the 40×48 sheet in the portrait window. Speakers with no
+   sheet (Hesper, Sable, Ferrin, Elin, Father) still use the gray-box 40×48 PLACEHOLDER
+   frame (Pass 7 / L633).
 3. Loss — RULED (L4362 (3)): M41, then WAKE AT CHECKPOINT / LOAD SAVE (strings SYS_WIPE_*).
    **M1 BUG (open):** neither option is wired; both return to the field (allowed for the first playable only).
 4. Result pacing — RULED (L4362 (4) amended by L4363, L4364 (a)(b), G-02/G-03 at L4365): victory input after
@@ -164,11 +167,12 @@ Warden tell/attack/hit ticks 6/16/12 and battle Edric non-idle ticks; M40 PostRe
    sheet (Mira, the well girl / WELL_GIRL) and child_child is the swap.
    Tamar by day (TAMAR_DEV, L4372, bible 4a6f091c) is 8 palettes: Edric, stall keeper, old man,
    townswoman, child, girl, Tally guard, Precentor. No pilgrim, no Tally hand, no camel trader.
-   The Tally guard is not delivered and stays a PLACEHOLDER gray box; his two Fresh lines play
-   in order on beat `ch1_tamar_5` (the second is the moved camel-trader box: "Counted the camels
-   twice. / Came up one short. / Nobody's missing one."). The Precentor is stationed at the well
-   all day (beat `ch1_cistern_job_1`) as a PLACEHOLDER gray box: look approved as the shared
-   base, but 3 fixes are required before PASS, so the sheet is not imported.
+   The Tally guard sheet is imported (CLEARED, L4374, bible 5f596d65): tally + tally_guard
+   swap, posted at the well approach [10,10]. His two Fresh lines play in order on beat
+   `ch1_tamar_5` (the second is the moved camel-trader box: "Counted the camels twice. /
+   Came up one short. / Nobody's missing one."). The Precentor sheet is imported
+   (CLEARED, rev b, L4374, bible 5f596d65) and stationed at the well [11,9] all day
+   (beat `ch1_cistern_job_1`).
    NPC walk 16 ticks/frame is PLACEHOLDER in `field_rules.csv` (L4364 (e)); Edric stays 8.
    Sprite palette cap: `tools/check_data.gd` fails any map over 8 unique sprite palettes incl.
    Edric (unchanged).

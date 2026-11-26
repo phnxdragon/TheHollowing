@@ -12,6 +12,9 @@ var _select := -1
 
 func _ready() -> void:
 	view = TextBoxView.new()
+	# QC-011: later world siblings (naming, field, battle) would draw over the box
+	# at z_index 0. Keep the view in front of the 256x224 image.
+	view.z_index = 1
 	add_child(view)
 	var gi := get_node_or_null("/root/GameInput")
 	if gi:
@@ -35,6 +38,7 @@ func _physics_process(_d: float) -> void:
 		return
 	var act := {
 		"confirm": gi.pressed(&"confirm"),
+		"cancel": gi.pressed(&"cancel"),
 		"cancel_held": gi.held(&"cancel"),
 		"left": gi.pressed(&"left"), "right": gi.pressed(&"right"),
 		"up": gi.pressed(&"up"), "down": gi.pressed(&"down"),

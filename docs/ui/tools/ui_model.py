@@ -224,6 +224,8 @@ def build_panel(p: Panel, rows_spec, foot_state=("disabled", "disabled", "enable
         return p
     for (tid, lab, act), st, r in zip([("foot_page_l", "PAGE_L", "PAGE_L"), ("foot_page_r", "PAGE_R", "PAGE_R"),
                                        ("foot_back", "BACK", "CANCEL")], foot_state, col["footer"]):
+        if st == "disabled" and tid in ("foot_page_l", "foot_page_r"):
+            act = "none (greyed): error sfx"
         p.targets.append(Target(tid, lab, act, "primary", r, FOOTER_PT, st))
     # A-03 (LOCKED, Pass 11 §6 / §7): REPEAT (>= 56 pt) and SPEED cycle (>= 44 pt) in the OPPOSITE
     # side bar, top-aligned with row 1; both swap in left-hand mode; CC-01 column unchanged.
@@ -244,14 +246,14 @@ def build_panel(p: Panel, rows_spec, foot_state=("disabled", "disabled", "enable
     else:
         rep_state, rep_lab = "disabled", "REPEAT"
         rep_sub = "round 1: greyed" if p.round == 1 else ("party changed: greyed" if p.party_changed else "command entry only")
-        rep_act = "none (greyed): " + rep_sub + "; error feedback"
+        rep_act = "none (greyed): error sfx (" + rep_sub + ")"
     p.targets.append(Target("a03_repeat", rep_lab, rep_act, "primary", (ox, y1, ow, ROW_PT * s_), ROW_PT, rep_state, sub=rep_sub))
     p.targets.append(Target("a03_speed", f"SPEED {p.speed}", "SPEED: cycle 1x→2x→4x→1x (presentation only)",
                             "primary", (ox, y1 + (ROW_PT + GAP_PT) * s_, ow, FOOTER_PT * s_), FOOTER_PT, "enabled"))
     if p.scripted:   # C4: RUN greyed in place in scripted fights
         for t in p.targets:
             if t.id == "cmd_run":
-                t.state, t.action = "disabled", "none: RUN greyed in place in scripted fights (C4, Pass 11 §6); RUN% 0 backstop"
+                t.state, t.action = "disabled", "none (greyed): error sfx (RUN vs bosses and scripted fights, C4, Pass 11 §6; RUN% 0 backstop)"
     if enemy_targets:
         for i, (nm, g) in enumerate(p.enemies):
             st = rows_spec[i][3] if i < len(rows_spec) and rows_spec[i] else "enabled"
@@ -280,9 +282,9 @@ def cmd_rows(highlight="cmd_fight", run_disabled=False, call_disabled=True, all_
         st = "highlighted" if tid == highlight else "enabled"
         act = "cursor here; tap highlighted = CONFIRM"
         if tid == "cmd_call" and call_disabled:
-            st, act = "disabled", "none: no companion ready (error sfx)"
+            st, act = "disabled", "none (greyed): error sfx (no companion ready)"
         if tid == "cmd_run" and run_disabled:
-            st, act = "disabled", "none: RUN greyed in place vs bosses and scripted fights (C4, Pass 11 §6); RUN% 0 backstop"
+            st, act = "disabled", "none (greyed): error sfx (RUN vs bosses and scripted fights, C4, Pass 11 §6; RUN% 0 backstop)"
         out.append((tid, lab, act, st, ""))
     return out
 
@@ -346,7 +348,7 @@ def screens():
     counts = [99, 9, 3, 12, 1, 2, 5]      # example counts (bag contents PLACEHOLDER); 99 = stack cap (C2)
     items2 = [(f"itm_{i}", n, "cursor; tap highlighted = CONFIRM", "highlighted" if i == 0 else "enabled", item_text(n, counts[i]))
               for i, n in enumerate(many[:5])]
-    items_p2 = [("itm_5", "BEDROLL", "none: field-only, greyed in battle; tap does nothing (C3, Pass 11 §6)", "disabled", item_text("BEDROLL", counts[5])),
+    items_p2 = [("itm_5", "BEDROLL", "none (greyed): error sfx (field-only in battle, C3, Pass 11 §6)", "disabled", item_text("BEDROLL", counts[5])),
                 ("itm_6", "FIREPOT", "80 fire, all foes", "highlighted", item_text("FIREPOT", counts[6])), None, None, None]
     out["battle-item"] = [
         build_panel(Panel("A", "A  ITEM list, Ch 1 bag (Tamar stall: DRAUGHT, BITTERS; Pass 7 §7). C2 rows `DRAUGHT : 2`", d,
@@ -394,8 +396,8 @@ def screens():
     out["battle-run-blocked"] = [
         build_panel(Panel("A", "A  Boss (BELL WARDEN, 64×64): RUN greyed in place (C4, Pass 11 §6; RUN% 0 backstop, Pass 12 §2)", d,
                           mode="command", enemies=[("WARDEN", WARDEN)]), cmd_rows(run_disabled=True)),
-        build_panel(Panel("B", "B  Tap on greyed RUN: no state change, cursor stays; error sfx + 2-frame shake (feedback PROPOSAL)", d,
-                          mode="command", enemies=[("WARDEN", WARDEN)], crumb=["RUN: tap gives error feedback only"]),
+        build_panel(Panel("B", "B  Tap on greyed RUN: cursor can land; CONFIRM = error sfx (`sfx_error`); 2-frame shake remains feedback PROPOSAL", d,
+                          mode="command", enemies=[("WARDEN", WARDEN)], crumb=["RUN: cursor moves; CONFIRM = error sfx"]),
                     cmd_rows(run_disabled=True)),
     ]
     out["battle-run-blocked"].append(

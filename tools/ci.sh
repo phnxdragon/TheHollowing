@@ -61,6 +61,10 @@ rg -q 'PLAYTEST .* PASS' "$LOG/playtest_lose.log" || { echo "   FAIL playtest_lo
 # M1-32 caravan road: naming -> road -> fight 1 -> Tamar west gate.
 step playtest_road G --fixed-fps 60 res://tests/play/caravan_road.tscn --
 rg -q 'PLAYTEST .* PASS' "$LOG/playtest_road.log" || { echo "   FAIL playtest_road did not pass"; fail=1; }
+# QC-011: text box is visible on naming YES/NO, the opener, and one tutorial box.
+# xvfb + opengl3: --headless cannot read a viewport texture.
+step text_boxes_visible tools/check_text_boxes_visible.sh "$GODOT"
+rg -q 'PLAYTEST TEXT_BOX_VISIBLE PASS' "$LOG/text_boxes_visible.log" || { echo "   FAIL text boxes were not visible"; fail=1; }
 mkdir -p exports && touch exports/.gdignore   # keep Godot from importing export output
 rm -rf exports/windows && mkdir -p exports/windows
 step export_windows G --export-release "Windows Desktop" exports/windows/Hollowing.exe

@@ -32,6 +32,7 @@ const TABLES := {
 	"res://data/magic/combos.csv": {"key": "id", "required": ["id", "element_a", "element_b", "battle_line", "status", "source"]},
 	"res://data/text/text_rules.csv": {"key": "id", "required": ["id", "value", "status", "source"]},
 	"res://data/text/text_defaults.csv": {"key": "id", "required": ["id", "value", "status", "source"]},
+	"res://data/text/naming_pages.csv": {"key": "id", "required": ["id", "page", "glyphs", "status", "source"]},
 	"res://data/ui/touch_rules.csv": {"key": "id", "required": ["id", "value", "status", "source"]},
 	"res://data/ui/battle_party_positions.csv": {"key": "slot", "required": ["slot", "x", "y", "companion_x", "status", "source"]},
 	"res://data/art/sprite_sizes.csv": {"key": "id", "required": ["id", "w", "h", "facings", "mirror_right_from_left", "walk_frames", "status", "source"]},

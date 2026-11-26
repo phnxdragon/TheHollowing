@@ -301,3 +301,46 @@ func test_tobin_grain_sacks_is_a_field_box_not_in_battle() -> void:
 		eq(String(r["scene"]), "ch1_grain_wagon")
 		check(not BattleText.is_in_battle_strings(r), "grain wagon is field")
 	check(found, "Tobin grain-sacks line still exists")
+
+func test_g03_fade_plays_then_jingle_with_no_overlap() -> void:
+	# G-03: battle cue fades over BATTLE_MUSIC_FADE_OUT_MS, then M40 starts. No overlap.
+	var tree := Engine.get_main_loop() as SceneTree
+	var world := Node2D.new()
+	tree.root.add_child(world)
+	var s := PlaySession.new()
+	world.add_child(s)
+	s.audio_on = true
+	s.start(world, null, 7, "TAMAR_DEV")
+	s._battle("WARDEN_FIGHT")
+	var ga := tree.root.get_node("GameAudio")
+	eq(ga.cue.id if ga.cue else "", "M31")
+	s.battle_model.result = BattleModel.Result.WIN
+	s.last_result = BattleModel.Result.WIN
+	s._end_fade_started = false
+	s._jingle_pending = false
+	s.jingle_played = ""
+	s._tick_battle_end_fade()
+	eq(ga.fading_out_seconds, BattleModel.r("BATTLE_MUSIC_FADE_OUT_MS") / 1000.0)
+	check(s._battle_fade_left > 0)
+	eq(s.jingle_played, "", "jingle must not start during the fade")
+	# Mid-fade, the result screen may arm the jingle; it still waits.
+	s._jingle_pending = true
+	s.jingle_cue = MusicCue.jingle_for("BATTLE_WIN")
+	s._maybe_start_jingle()
+	eq(s.jingle_played, "")
+	eq(ga.cue.id if ga.cue else "", "M31")
+	var guard := 0
+	while s._battle_fade_left > 0 and guard < 120:
+		s._tick_battle_end_fade()
+		guard += 1
+		if s.jingle_played != "" and s._battle_fade_left > 0:
+			check(false, "jingle overlapped the fade")
+			break
+	eq(s.jingle_played, "M40")
+	eq(ga.cue.id if ga.cue else "", "M40")
+	if s.battle_view != null:
+		s.battle_view.free()
+		s.battle_view = null
+	s.free()
+	world.free()
+

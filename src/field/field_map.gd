@@ -38,9 +38,13 @@ static func load_map(map_id: String) -> FieldMap:
 	m.start_cell = Vector2i(int(d.start.cell[0]), int(d.start.cell[1]))
 	m.start_facing = StringName(d.start.facing)
 	for n in d.npcs:
+		var keys: Array = []
+		for k in n.get("keys", []):
+			keys.append(String(k))
 		m.npcs.append({"id": String(n.id), "cell": Vector2i(int(n.cell[0]), int(n.cell[1])),
 			"facing": StringName(n.facing), "beat": String(n.beat), "sprite": String(n.sprite),
-			"palette": String(n.get("palette", n.sprite))})
+			"palette": String(n.get("palette", n.sprite)), "keys": keys,
+			"need_flag": String(n.get("need_flag", ""))})
 	if d.has("auto_scene"):
 		m.auto_scene = {"beat": String(d.auto_scene.get("beat", "")), "flag": String(d.auto_scene.get("flag", ""))}
 	for t in d.triggers:

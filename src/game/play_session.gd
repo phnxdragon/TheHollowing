@@ -38,10 +38,16 @@ var _pending_lose_cell := Vector2i.ZERO
 var _pending_seen_flag := ""
 var _auto_flag := ""
 var _naming_confirming := false
+var _naming_prompt := false  # CH1_NAMING_01 plays before the grid (Pass 7 §7 Ch 1 §1)
+var _naming_readon := false   # CH1_NAMING_03/04 after YES only (SG-13)
 var naming_view: NamingView
 var naming_model: NamingModel
 var party_hp := 0
 var party_max_hp := 0
+var party_xp := 0
+var party_level := 0
+var level_up_message := ""
+var _xp_awarded := false
 var mp_charges: Array = []     # per spell level, refilled on a fight-1 soft loss
 var pre_fight_sample := -1     # test hook: M01 sample saved before fight 1
 var resumed_sample := -1       # test hook: sample M01 was resumed at
@@ -73,8 +79,18 @@ func start(world_node: Node, touch_layer: Node = null, seed_value: int = 0, map_
 		_enter_field()
 		_maybe_auto_scene()
 
+func _raise_text() -> void:
+	if text == null or world == null or text.get_parent() != world:
+		return
+	world.move_child(text, world.get_child_count() - 1)
+	if text.view != null:
+		text.view.z_index = 1
+
 func _init_party() -> void:
 	var lv := BattleModel.r("WARDEN_PARTY_LEVEL")
+	party_level = lv
+	party_xp = PartyStats.starting_xp()
+	level_up_message = ""
 	party_max_hp = PartyStats.stat("EDRIC", lv, "hp")
 	party_hp = party_max_hp
 	mp_charges = []
@@ -83,6 +99,7 @@ func _init_party() -> void:
 	while table.has("SL%d" % sl):
 		mp_charges.append(PartyStats.charges(lv, sl))
 		sl += 1
+	_sync_party_save()
 
 func _refill_party() -> void:
 	party_hp = party_max_hp
@@ -96,8 +113,12 @@ func _start_naming() -> void:
 	naming_view.name = "Naming"
 	naming_view.model = naming_model
 	world.add_child(naming_view)
+	_raise_text()
+	_bind_naming_touch()
 	_confirm_latch = true
-	_set_state(&"naming")
+	# Pass 7 §7 Ch 1 §1 / bible 455fb3cc: CH1_NAMING_01 shows before the grid.
+	_naming_prompt = true
+	_play_beats(["ch1_naming_1"])
 	var ga := get_node_or_null("/root/GameAudio")
 	if ga and audio_on:
 		ga.music_event("screen:naming")
@@ -115,6 +136,7 @@ func _load_field(map_id: String, arrival: Vector2i = Vector2i(-1, -1), facing: S
 	field_view = FieldView.new()
 	field_view.name = "Field"
 	world.add_child(field_view)
+	_raise_text()
 	field_view.setup(field_model)
 	var gs := get_node_or_null("/root/GameSave")
 	if gs and gs.get("live") is Dictionary and not gs.live.is_empty():
@@ -130,7 +152,7 @@ func _set_state(s: StringName) -> void:
 	if gi:
 		gi.context = "field_idle" if s == &"field" else ""
 	if touch:
-		var modes := {&"field": TouchLayer.Mode.FIELD, &"text": TouchLayer.Mode.TEXT, &"battle": TouchLayer.Mode.MENU, &"naming": TouchLayer.Mode.TEXT}
+		var modes := {&"field": TouchLayer.Mode.FIELD, &"text": TouchLayer.Mode.TEXT, &"battle": TouchLayer.Mode.MENU, &"naming": TouchLayer.Mode.NAMING}
 		if modes.has(s):
 			touch.set_mode(modes[s])
 	state_changed.emit(s)
@@ -204,6 +226,86 @@ var _talk_npc := ""
 ## re-open the talk). Field CONFIRM waits until the button is released once.
 var _confirm_latch := false
 
+func _bind_naming_touch() -> void:
+	var gi := _gi()
+	if gi and gi.has_signal("pointer_image") and not gi.pointer_image.is_connected(_on_naming_image_tap):
+		gi.pointer_image.connect(_on_naming_image_tap)
+	if touch and touch.has_signal("naming_cmd") and not touch.naming_cmd.is_connected(_on_naming_cmd):
+		touch.naming_cmd.connect(_on_naming_cmd)
+
+func _unbind_naming_touch() -> void:
+	var gi := _gi()
+	if gi and gi.has_signal("pointer_image") and gi.pointer_image.is_connected(_on_naming_image_tap):
+		gi.pointer_image.disconnect(_on_naming_image_tap)
+	if touch and touch.has_signal("naming_cmd") and touch.naming_cmd.is_connected(_on_naming_cmd):
+		touch.naming_cmd.disconnect(_on_naming_cmd)
+
+func _sync_naming_column() -> void:
+	if touch == null:
+		return
+	touch.naming_confirm = _naming_confirming
+	if _naming_confirming:
+		touch.set_mode(TouchLayer.Mode.NAMING)
+		var hl := 0
+		if text != null and text.model != null:
+			hl = text.model.choice_cursor
+		touch.set_items(PackedStringArray(["YES", "NO"]), hl)
+	else:
+		var hl := 4 if (naming_model != null and naming_model.on_end) else 0
+		touch.set_items(PackedStringArray(["", "", "", "", NamingModel.CMD_END]), hl)
+
+func _on_naming_cmd(cmd: StringName) -> void:
+	if _naming_confirming:
+		if text == null or text.model == null or not text.is_modal():
+			return
+		var act := {}
+		match cmd:
+			&"yes_focus":
+				act = {"select": 0}
+			&"no_focus":
+				act = {"select": 1}
+			&"yes":
+				act = {"confirm": true} if text.model.choice_cursor == 0 else {"select": 0}
+			&"no":
+				act = {"cancel": true}
+			_:
+				return
+		if not text.model.tick(act):
+			_on_text_done(text.model.choices)
+		else:
+			_sync_naming_column()
+		return
+	if state != &"naming" or naming_model == null:
+		return
+	match cmd:
+		&"end":
+			naming_model.tap(NamingModel.CMD_END)
+		&"back":
+			naming_model.cancel()
+		&"page1":
+			naming_model.set_page(1)
+		&"page2":
+			naming_model.set_page(2)
+	_sync_naming_column()
+	if naming_model.done:
+		_on_name_entered()
+
+func _on_naming_image_tap(p: Vector2i) -> void:
+	if state != &"naming" or naming_model == null or _naming_confirming:
+		return
+	var strip := NamingView.strip_at(p, OS.has_feature("mobile"))
+	if strip == NamingModel.LABEL_ABC:
+		naming_model.set_page(1)
+	elif strip == NamingModel.LABEL_ABC_LOWER:
+		naming_model.set_page(2)
+	elif strip == NamingModel.CMD_END:
+		naming_model.tap(NamingModel.CMD_END)
+	else:
+		naming_model.tap(NamingView.cell_at(p, naming_model.page_len()))
+	_sync_naming_column()
+	if naming_model.done:
+		_on_name_entered()
+
 func _tick_naming() -> void:
 	var gi := _gi()
 	if gi == null or naming_model == null:
@@ -224,8 +326,13 @@ func _tick_naming() -> void:
 		naming_model.cancel()
 	elif gi.pressed(&"menu"):
 		naming_model.jump_to_end()
+	elif gi.pressed(&"page_l"):
+		naming_model.set_page(1)
+	elif gi.pressed(&"page_r"):
+		naming_model.set_page(2)
 	elif gi.pressed(&"confirm"):
 		naming_model.confirm()
+	_sync_naming_column()
 	if naming_model.done:
 		_on_name_entered()
 
@@ -234,11 +341,26 @@ func _on_name_entered() -> void:
 	if gs and gs.has_method("set_hero_name"):
 		gs.set_hero_name(naming_model.name)
 	_naming_confirming = true
-	_play_beats(["ch1_naming_2"])
+	# SG-13: only the YES/NO box here. The read-on row plays after YES, never after NO.
+	_play_keys(["CH1_NAMING_02"])
+	_sync_naming_column()
+
+func _enter_road_after_naming() -> void:
+	if naming_view != null:
+		naming_view.queue_free()
+		naming_view = null
+	_unbind_naming_touch()
+	_load_field(NEW_GAME_MAP)
+	_enter_field()
+	_maybe_auto_scene()
 
 func _talk(npc: Dictionary) -> void:
 	_talk_npc = String(npc.id)
-	_play_beats([String(npc.beat)])
+	var keys = npc.get("keys", [])
+	if keys is Array and not keys.is_empty():
+		_play_keys(keys)
+	else:
+		_play_beats([String(npc.beat)])
 
 func _play_beats(beats: Array) -> void:
 	var rows := []
@@ -341,11 +463,22 @@ func _finish_battle_tutorial() -> void:
 	_set_state(&"battle")
 
 func _on_text_done(choices: Dictionary) -> void:
+	if _naming_prompt:
+		_naming_prompt = false
+		_confirm_latch = true
+		_set_state(&"naming")
+		_sync_naming_column()
+		return
 	if _battle_tutorial:
 		var flag := BattleTutorials.flag_for(_tutorial_kind)
 		if flag != "":
 			event_flags[flag] = 1
 		_play_next_tutorial()
+		return
+	if _naming_readon:
+		_naming_readon = false
+		_confirm_latch = true
+		_enter_road_after_naming()
 		return
 	if _naming_confirming:
 		_naming_confirming = false
@@ -353,16 +486,19 @@ func _on_text_done(choices: Dictionary) -> void:
 		for k in choices:
 			picked = String(choices[k])
 		if picked != "YES":
+			# SG-13 / QC-021: NO returns to the grid with no read-on box.
 			naming_model.done = false
+			naming_model.jump_to_end()
 			_confirm_latch = true
 			_set_state(&"naming")
+			_sync_naming_column()
 			return
-		if naming_view != null:
-			naming_view.queue_free()
-			naming_view = null
-		_load_field(NEW_GAME_MAP)
-		_enter_field()
-		_maybe_auto_scene()
+		# YES: one read-on box (touch or press), then the road. TEXT mode so a
+		# tap anywhere advances it; the YES/NO column is gone.
+		_naming_readon = true
+		if touch:
+			touch.naming_confirm = false
+		_play_keys(["CH1_NAMING_03", "CH1_NAMING_04"])
 		return
 	if _auto_flag != "":
 		event_flags[_auto_flag] = 1
@@ -377,6 +513,8 @@ func _on_text_done(choices: Dictionary) -> void:
 		_battle(f)
 
 func _battle(formation: String) -> void:
+	last_result = BattleModel.Result.NONE
+	_xp_awarded = false
 	battle_model = BattleModel.new(formation, rng)
 	battle_model.mp_charges = mp_charges
 	if party_hp > 0:
@@ -390,6 +528,7 @@ func _battle(formation: String) -> void:
 		battle_view.hero = gs.hero_name()
 	field_view.visible = false
 	world.add_child(battle_view)
+	_raise_text()
 	_set_state(&"battle")
 	battle_view.setup(battle_model)
 	battle_view.finished.connect(_on_battle_done)
@@ -429,12 +568,11 @@ static func ms_to_frames(ms: int) -> int:
 	return int(ceil(float(ms) * Engine.physics_ticks_per_second / 1000.0))
 
 func _is_fight1_soft_loss() -> bool:
+	# QC-013: use only this fight's result. Falling back to last_result made a
+	# retry auto-lose while BattleModel.result was still NONE.
 	if battle_model == null or String(battle_model.formation) != "ROAD_TUTORIAL":
 		return false
-	var r: int = battle_model.result
-	if r == BattleModel.Result.NONE:
-		r = last_result
-	return r == BattleModel.Result.LOSE
+	return battle_model.result == BattleModel.Result.LOSE
 
 func _tick_soft_loss_fade() -> void:
 	if not _end_fade_started:
@@ -479,8 +617,40 @@ func _drop_road_tutorials() -> void:
 	if party_hp >= 0 and battle_model != null:
 		party_hp = int(battle_model.party.hp)
 
+func award_xp(n: int) -> void:
+	# Earned, shown (victory box) and stored. M1 does not level (SG-12 / L4423).
+	party_xp += n
+	level_up_message = ""
+	if PartyStats.m1_level_up():
+		var want := PartyStats.level_for_total(party_xp)
+		if want > party_level:
+			level_up_message = "Lv %d" % want
+			party_level = want
+			party_max_hp = PartyStats.stat("EDRIC", party_level, "hp")
+	_sync_party_save()
+
+func _sync_party_save() -> void:
+	var loop := Engine.get_main_loop()
+	if loop == null:
+		return
+	var gs: Node = loop.root.get_node_or_null("/root/GameSave")
+	if gs == null:
+		return
+	if gs.live.is_empty():
+		gs.live = SaveState.empty()
+	gs.live["party"] = [{
+		"id": "EDRIC",
+		"level": party_level,
+		"xp": party_xp,
+		"hp": party_hp,
+		"mp_charges": mp_charges.duplicate(),
+	}]
+
 func _on_battle_done(result: int) -> void:
 	last_result = result
+	if result == BattleModel.Result.WIN and battle_model != null and not _xp_awarded:
+		_xp_awarded = true
+		award_xp(battle_model.formation_xp())
 	_drop_road_tutorials()
 	if result == BattleModel.Result.LOSE and battle_model != null and String(battle_model.formation) == "ROAD_TUTORIAL":
 		# Soft loss: no game-over screen, no M41. Fade + resume is in _tick_soft_loss_fade.

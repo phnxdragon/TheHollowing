@@ -1,0 +1,20 @@
+GIMP Palette
+Name: Orrin portrait rev b (palette approved SL 11:10; s/r/R/L changed per SL rev b note)
+Columns: 16
+#
+  0   0   0	transparent
+ 32  16  16	outline
+120  72  48	skin shadow (weathered)
+176 120  80	skin
+216 160 112	skin light
+184 160 144	old burn scar, pale desaturated line (rev b; was 152,72,64)
+ 24  24  24	hair dark / mouth
+ 64  56  56	cropped hair / stubble
+ 40  40  48	iron robe dark (rev b +1 step; was 24,24,32)
+ 64  64  72	iron robe (rev b +1 step; was 40,40,48)
+ 96  96 104	iron robe light (rev b +1 step; was 72,72,80)
+ 96  80  64	stole shadow
+128 112  88	stole (Precentor bone)
+144 136 104	stole light (Precentor)
+112  88  24	bronze (Precentor)
+200 160  48	bronze highlight (Precentor)

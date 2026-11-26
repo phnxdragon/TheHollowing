@@ -23,6 +23,8 @@ var _amb_tween: Tween
 
 var player: AudioStreamPlayer
 var ambience: AudioStreamPlayer
+var sfx_player: AudioStreamPlayer
+var last_sfx := ""          # last play_sfx id (test hook)
 var cue: MusicCue
 var stream: AudioStreamSynchronized
 var state := ""
@@ -45,6 +47,9 @@ func _ready() -> void:
 	ambience = AudioStreamPlayer.new()
 	ambience.bus = &"SFX"
 	add_child(ambience)
+	sfx_player = AudioStreamPlayer.new()
+	sfx_player.bus = &"SFX"
+	add_child(sfx_player)
 
 ## Location music (data/audio/location_music.csv) in the state the save gives that map.
 func play_location(loc: String, body: Dictionary) -> void:
@@ -166,6 +171,18 @@ func play_jingle(event: String, flags: Dictionary = {}) -> float:
 	var c := MusicCue.load_cue(id)
 	hard_cut(c.id, c.flag_state(flags), c.mods_for(flags))
 	return c.length_seconds()
+
+## One-shot SFX (data/audio/sfx.csv). Does not interrupt music or the Gone ambience.
+func play_sfx(id: String) -> void:
+	var row := DataTables.row(SFX, id)
+	if row.is_empty() or String(row.get("file", "")) == "":
+		return
+	var s = load(String(row.file))
+	if s == null:
+		return
+	sfx_player.stream = s
+	sfx_player.play()
+	last_sfx = id
 
 ## Jingle advance (L4363): the current cue fades out over `secs` and then stops; never a hard
 ## cut. The caller starts the next cue after the fade.

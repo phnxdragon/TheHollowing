@@ -162,7 +162,7 @@
     5
    ],
    "facing": "down",
-   "beat": "",
+   "beat": "ch1_tamar_3",
    "sprite": "townsman",
    "palette": "townsman_old_man"
   },
@@ -173,7 +173,7 @@
     7
    ],
    "facing": "left",
-   "beat": "",
+   "beat": "ch1_tamar_4",
    "sprite": "townswoman",
    "palette": "townswoman"
   },
@@ -184,7 +184,7 @@
     7
    ],
    "facing": "down",
-   "beat": "",
+   "beat": "ch1_tamar_6",
    "sprite": "child",
    "palette": "child_child"
   },

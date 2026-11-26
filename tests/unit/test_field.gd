@@ -155,17 +155,59 @@ func test_townswoman_child_precentor_and_tally_sheets_are_imported() -> void:
 	check(not str(tg.get("status", "")).begins_with("PLACEHOLDER"))
 
 func test_npc_without_a_beat_does_not_talk() -> void:
+	# Stall keeper has no beat and no keys (SG-07 shop is not built). Other day-street
+	# NPCs with scripted lines must talk (QC-009).
 	var map := FieldMap.load_map("TAMAR_DEV")
-	var silent: Dictionary = {}
+	var stall: Dictionary = {}
 	for n in map.npcs:
-		if String(n.get("beat", "")) == "":
-			silent = n
+		if String(n.id) == "STALL_KEEPER":
+			stall = n
 			break
-	check(not silent.is_empty(), "day street has beat-less NPCs")
+	check(not stall.is_empty())
+	eq(String(stall.get("beat", "")), "")
+	eq((stall.get("keys", []) as Array).size(), 0)
 	var m := FieldModel.new(map)
-	m.cell = silent.cell + Vector2i(-1, 0)
+	m.cell = stall.cell + Vector2i(-1, 0)
 	m.facing = &"right"
-	eq(m.tick({"confirm": true}), [], "no beat: no talk")
+	eq(m.tick({"confirm": true}), [], "stall keeper stays silent until the shop is wired")
+
+func test_old_man_townswoman_and_child_talk_on_tamar_day() -> void:
+	var map := FieldMap.load_map("TAMAR_DEV")
+	var want := {
+		"OLD_MAN": "ch1_tamar_3",
+		"TOWNSWOMAN": "ch1_tamar_4",
+		"CHILD": "ch1_tamar_6",
+	}
+	var keys := {
+		"ch1_tamar_3": "CH1_TAMAR_03",
+		"ch1_tamar_4": "CH1_TAMAR_04",
+		"ch1_tamar_6": "CH1_TAMAR_06",
+	}
+	for n in map.npcs:
+		if not want.has(String(n.id)):
+			continue
+		eq(String(n.beat), String(want[String(n.id)]), String(n.id))
+		check(FieldModel.npc_talkable(n), String(n.id))
+		var m := FieldModel.new(map)
+		# stand west of the NPC and face them, or east if needed
+		m.cell = n.cell + Vector2i(-1, 0)
+		m.facing = &"right"
+		if map.npc_at(m.facing_cell()).is_empty():
+			m.cell = n.cell + Vector2i(1, 0)
+			m.facing = &"left"
+		var ev := m.tick({"confirm": true})
+		eq(ev.size(), 1, String(n.id))
+		eq(String(ev[0].type), "talk")
+		eq(String(ev[0].npc.id), String(n.id))
+		var found := false
+		for r in CsvTable.load_file("res://data/text/strings_en.csv").rows:
+			if String(r["beat"]) == String(n.beat) and String(r["key"]) == String(keys[String(n.beat)]):
+				found = true
+		check(found, String(n.id) + " binds " + String(keys[String(n.beat)]))
+	# Tamar by day has no pilgrim lines (SG-06).
+	for n in map.npcs:
+		check(String(n.sprite) != "pilgrim", String(n.id))
+		check(String(n.beat) != "ch1_tamar_7", String(n.id))
 
 func test_tobin_sheet_is_imported_and_is_not_on_tamar_day() -> void:
 	check(FileAccess.file_exists("res://assets/art/sprites/field/tobin.png"))
