@@ -44,6 +44,16 @@ func _initialize() -> void:
 			for e in TextFit.check_name(String(r[LIST_NAME_TABLES[p]])):
 				printerr("TEXT ERROR %s:%d %s (CC-04/CC-05)" % [p, r["_line"], e])
 				errs += 1
+	for r in CsvTable.load_file("res://data/magic/combos.csv").rows:
+		n += 1
+		for e in TextFit.check_combo_line(String(r["battle_line"])):
+			printerr("TEXT ERROR combos.csv:%d %s (Pass 11 §4)" % [r["_line"], e])
+			errs += 1
+	for r in CsvTable.load_file("res://data/text/portraits.csv").rows:
+		for t in String(r["speaker_tags"]).split("|"):
+			for e in TextFit.check_speaker(t):
+				printerr("TEXT ERROR portraits.csv:%d %s (Pass 11 §4)" % [r["_line"], e])
+				errs += 1
 	print("TEXT boxes=%d errors=%d (28x3, <=4/turn, charset, holds, Oru/whisper rules, name caps)" % [n, errs])
 	quit(1 if errs > 0 else 0)
 

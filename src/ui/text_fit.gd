@@ -110,6 +110,24 @@ static func check_name(name: String) -> PackedStringArray:
 			out.append("name '%s' has glyph U+%04X outside FONT_CHARSET" % [name, c.unicode_at(0)])
 	return out
 
+## Combo name on the battle line: <= COMBO_LINE_MAX (16, Pass 11 §4), font glyphs only.
+static func check_combo_line(line: String) -> PackedStringArray:
+	var out: PackedStringArray = []
+	if line.is_empty() or line.length() > COMBO_LINE_MAX:
+		out.append("combo line '%s' is %d chars (1..%d)" % [line, line.length(), COMBO_LINE_MAX])
+	for c in line:
+		if not FONT_CHARSET.contains(c):
+			out.append("combo line '%s' has glyph U+%04X outside FONT_CHARSET" % [line, c.unicode_at(0)])
+	return out
+
+## Speaker tag: <= SPEAKER_MAX (12, Pass 11 §4) after {HERO} budgeting.
+static func check_speaker(tag: String) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var n := display_len(tag)
+	if n > SPEAKER_MAX:
+		out.append("speaker '%s' is %d chars (max %d)" % [tag, n, SPEAKER_MAX])
+	return out
+
 static func check_whisper(text: String) -> PackedStringArray:
 	var errs: PackedStringArray = []
 	var lines := lines_of(text)
