@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""Self-test for check_layout.py (stdlib only): the clean sheets must pass (exit 0) and each
+deliberate corruption must fail (exit 1). Run in CI next to check_layout.py."""
+import glob, os, re, subprocess, sys, tempfile
+here = os.path.dirname(os.path.abspath(__file__))
+chk = os.path.join(here, "check_layout.py")
+L = os.path.join(here, "..", "layouts", "iphone15-landscape-battle.svg")
+M = os.path.join(here, "..", "screens", "battle-modal-box.svg")
+TG = os.path.join(here, "..", "screens", "battle-targeting.svg")
+RB = os.path.join(here, "..", "screens", "battle-run-blocked.svg")
+run = lambda f: subprocess.run([sys.executable, chk, "-q", f], capture_output=True, text=True)
+cases = [
+    ("footer button shrunk + pushed over image", L, r'(data-target="foot_back"[^>]*?data-px=")2206,972,172,132', r'\g<1>1780,972,120,120'),
+    ("R1 fallback footer put back in the rows bar", L, r'(data-target="foot_page_l"[^>]*?data-px=")177,924,172,132', r'\g<1>1814,924,172,132'),
+    ("R1 fallback insets claim top 0", L, r'(data-panel="E"[^>]*?data-insets=")59,59,20,21', r'\g<1>59,59,0,21'),
+    ("party sprite moved off the R3 position", TG, r'(data-region="sprite-party-1" data-game=")208,48,24,32', r'\g<1>208,44,24,32'),
+    ("R4: command left enabled while a box is up", M, r'(data-target="cmd_fight" data-kind="primary" data-state=")inert', r'\g<1>enabled'),
+    ("RUN enabled against the boss", RB, r'(data-target="cmd_run" data-kind="primary" data-state=")disabled', r'\g<1>enabled'),
+    ("A-03 SPEED shrunk to 40 pt", L, r'(data-target="a03_speed"[^>]*?data-px="\d+,\d+,\d+,)132', r'\g<1>120'),
+    ("A-03 REPEAT moved into the rows bar", L, r'(data-target="a03_repeat"[^>]*?data-px=")177,', r'\g<1>1814,'),
+    ("A-03 REPEAT live on round 1", os.path.join(here, "..", "screens", "battle-repeat-speed.svg"),
+     r'(data-panel="D".*?data-target="a03_repeat" data-kind="primary" data-state=")disabled', r'\g<1>enabled'),
+    ("A-03 REPEAT live after a party change", os.path.join(here, "..", "screens", "battle-repeat-speed.svg"),
+     r'(data-panel="E".*?data-target="a03_repeat" data-kind="primary" data-state=")disabled', r'\g<1>enabled'),
+    ("A-03 review without a confirm", os.path.join(here, "..", "screens", "battle-repeat-speed.svg"),
+     r'(data-panel="B".*?data-target="a03_repeat" data-kind="primary" data-state=")highlighted', r'\g<1>enabled'),
+    ("row height 54 pt", L, r'(data-target="cmd_spell"[^>]*?data-px="\d+,\d+,\d+,)168', r'\g<1>162'),
+]
+bad = 0
+for f in sorted(glob.glob(os.path.join(here, "..", "layouts", "*.svg")) + glob.glob(os.path.join(here, "..", "screens", "*.svg"))):
+    r = run(f)
+    if r.returncode != 0: bad += 1; print("FAIL clean sheet fails:", os.path.basename(f)); print(r.stdout[-800:])
+print("clean sheets:", "all exit 0" if not bad else f"{bad} failed")
+for name, f, pat, rep in cases:
+    src = open(f).read(); mut, n = re.subn(pat, rep, src, count=1, flags=re.S)
+    if n != 1: bad += 1; print(f"FAIL mutation '{name}' did not apply"); continue
+    with tempfile.NamedTemporaryFile("w", suffix=".svg", delete=False) as t: t.write(mut)
+    r = run(t.name); os.unlink(t.name)
+    nf = len([l for l in r.stdout.splitlines() if l.startswith("FAIL")])
+    good = r.returncode == 1 and nf > 0
+    bad += not good
+    print(("PASS" if good else "FAIL"), f"mutation '{name}': exit {r.returncode}, {nf} FAIL lines")
+print("SELFTEST:", "OK" if not bad else f"{bad} problems")
+sys.exit(1 if bad else 0)

@@ -11,7 +11,7 @@ step() { # name, cmd...
   local name="$1"; shift
   printf '== %s\n' "$name"
   if "$@" >"$LOG/$name.log" 2>&1; then
-    rg -N '^(TESTS|DATA|TEXT|ART|PLACEHOLDER|BOOT|EXPORT)' "$LOG/$name.log" || true
+    rg -N '^(TESTS|DATA|TEXT|ART|PLACEHOLDER|BOOT|EXPORT|LAYOUT)' "$LOG/$name.log" || true
     echo "   PASS"
   else
     rg -N 'ERROR|FAIL|error|Error' "$LOG/$name.log" | head -40
@@ -25,6 +25,9 @@ echo "== engine $v"
 [ "$v" = "$PIN" ] || { echo "   FAIL engine is not pinned $PIN"; exit 1; }
 [ -d "${HOME}/.local/share/godot/export_templates/4.7.2.stable" ] || { echo "   FAIL export templates 4.7.2.stable missing"; exit 1; }
 
+# UI/UX Lead layout checker (stdlib only, owned under docs/ui/; fails on nonzero exit).
+step ui_layout_check python3 docs/ui/tools/check_layout.py -q
+step ui_layout_selftest python3 docs/ui/tools/test_check_layout.py
 step import G --import
 # Script/parse errors surface on import; treat them as failures.
 if rg -q 'SCRIPT ERROR|Parse Error|Failed to load script' "$LOG/import.log"; then rg 'SCRIPT ERROR|Parse Error' -A2 "$LOG/import.log"; echo "   FAIL import has script errors"; fail=1; fi

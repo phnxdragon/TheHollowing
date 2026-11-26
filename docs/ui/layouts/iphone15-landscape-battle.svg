@@ -1,509 +1,632 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="2380" viewBox="0 0 1320 2380" data-units="pt" data-generator="docs/ui/tools/gen_battle_layout.py">
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="2988.0" viewBox="0 0 1360 2988.0" data-units="pt" data-sheet="iphone15" data-generator="docs/ui/tools/gen_sheets.py">
 <defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#e0484f" opacity="0.35"/><line x1="0" y1="0" x2="0" y2="6" stroke="#e0484f" stroke-width="2.5"/></pattern></defs>
-<rect x="0" y="0" width="1320" height="2380" rx="0" fill="#f3f1ea" stroke="none" stroke-width="1" />
-<text x="30" y="34" font-family="DejaVu Sans, Arial, sans-serif" font-size="20" fill="#222" text-anchor="start" font-weight="bold" >The Hollowing · M1-07 proof sample · Battle · iPhone 15/16 class (non-Pro) landscape</text>
-<text x="30" y="58" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.2" fill="#222" text-anchor="start" font-weight="normal" >Device 2556×1179 px @3x = 852×393 pt. Safe-area insets (UIKit, landscape, iOS 17/18): L 59 / R 59 / T 0 / B 21 pt (source: useyourloaf.com 'iPhone 15 Screen Sizes', simulator-measured). Safe area 734×372 pt = 2202×1116 px.</text>
-<text x="30" y="73" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.2" fill="#222" text-anchor="start" font-weight="normal" >Scale = largest integer of 256×224 in the LIVE safe area (device px): min(2202/256, 1116/224) = min(8, 4) = ×4 → 1024×896 px (341.33×298.67 pt). ×5 = 1280×1120 px needs 1120 &gt; 1116 → does not fit.</text>
-<text x="30" y="88" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.2" fill="#222" text-anchor="start" font-weight="normal" >Image centred in safe area: x 766–1790 px (255.33–596.67 pt), y 110–1006 px (36.67–335.33 pt). Side bars 589 px = 196.33 pt each. Column = bar − 8 pt image-side margin = 188.33 pt (565 px), flush to the safe edge.</text>
-<text x="30" y="103" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.2" fill="#222" text-anchor="start" font-weight="normal" >Legend: red hatch = safe-area inset (nothing allowed) · green dashed = safe area · navy = letterbox/pillarbox (region-tinted) · blue = PRIMARY side-bar target · white/yellow dashed = SECONDARY in-image padded target · lilac dashed = locked dialogue regions (no touch).</text>
-<text x="30" y="118" font-family="DejaVu Sans, Arial, sans-serif" font-size="9.2" fill="#222" text-anchor="start" font-weight="normal" >Highlight (yellow) = current cursor. Confirm = second tap on the highlighted item (no Confirm button). Dynamic Island / home indicator drawn approximately; insets are the binding numbers. Display Zoom unsupported for M1.</text>
-<g id="panel-A" data-panel="A" data-island="left" data-hand="right" data-mode="command" data-dev-px="2556,1179" data-scale-pt="3" data-k="4" transform="translate(48,180)">
-<text x="0" y="-14" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#222" text-anchor="start" font-weight="bold" >A  Command select (FIGHT highlighted) - island LEFT, right-hand column</text>
+<rect x="0" y="0" width="1360" height="2988" rx="0" fill="#f3f1ea" stroke="none" stroke-width="1" />
+<text x="30" y="32" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" fill="#222" text-anchor="start" font-weight="bold" >The Hollowing · UI device sheet · Battle · iPhone 15/16 (non-Pro), LEAD</text>
+<text x="30" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#222" text-anchor="start" font-weight="normal" >Device 2556×1179 px @3x = 852×393 pt. Insets L/R/T/B 59/59/0/21 pt (Apple UIKit landscape, iOS 17/18; source useyourloaf.com / safearea tables). Safe 2202×1116 px = 734×372 pt.</text>
+<text x="30" y="68" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#222" text-anchor="start" font-weight="normal" >Scale ×4 from the live safe area (Pass 11 §2, CC-01): min(2202/256, 1116/224) = 4. ×5 = 1280×1120 px does not fit. Image at 766,110 px; side bars 589 px = 196.33 pt.</text>
+<text x="30" y="82" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#222" text-anchor="start" font-weight="normal" >Legend: red hatch = safe-area inset (nothing allowed) · green dashed = live safe area · navy = letterbox/pillarbox (region-tinted, Pass 11 §2) · blue = PRIMARY side-bar target · dashed white/yellow = SECONDARY in-image padded target</text>
+<text x="30" y="96" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#222" text-anchor="start" font-weight="normal" >lilac dashed = locked dialogue regions (Pass 11 §4), no touch · yellow = highlighted (cursor). Confirm = 2nd tap on the highlighted item (Pass 11 §6). Every rect is also in the panel's data-* attributes, which check_layout.py reads.</text>
+<text x="30" y="110" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#222" text-anchor="start" font-weight="normal" >Landscape-left/right: cutout side flips; insets are symmetric, so no rect changes on rotation. Display Zoom unsupported for M1. Status bar hidden in-game (R1). Cutout/home-indicator shapes approximate; insets are the binding numbers.</text>
+<text x="48" y="152" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >A  Command select, cutout LEFT (UIInterfaceOrientation.landscapeRight), right-hand column</text>
+<g id="iphone15-A" data-panel="A" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,0,21" data-fallback="0" data-k="4" data-hand="right" data-mode="command" data-touch-ui="1" data-island="left" data-round="2" data-party-changed="0" transform="translate(48,166) scale(1)">
 <rect x="-12" y="-12" width="876" height="417" rx="66" fill="#1b1b1f" stroke="none" stroke-width="1" />
 <rect x="0" y="0" width="852" height="393" rx="55" fill="#0d0f14" stroke="none" stroke-width="1" data-region="screen"/>
-<rect data-region="inset-left" x="0" y="0" width="59" height="393" fill="url(#hatch)" opacity="0.9"/>
-<rect data-region="inset-right" x="793" y="0" width="59" height="393" fill="url(#hatch)" opacity="0.9"/>
-<rect data-region="inset-bottom" x="59" y="372" width="734" height="21" fill="url(#hatch)" opacity="0.9"/>
-<rect data-region="safe" data-px="177,0,2202,1116" x="59" y="0" width="734" height="372" fill="#151826" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="5 3"/>
+<rect data-region="inset-left" x="0" y="0" width="59" height="393" fill="url(#hatch)"/>
+<rect data-region="inset-right" x="793" y="0" width="59" height="393" fill="url(#hatch)"/>
+<rect data-region="inset-bottom" x="59" y="372" width="734" height="21" fill="url(#hatch)"/>
+<rect x="59" y="0" width="734" height="372" rx="0" fill="#151826" stroke="#2e8b57" stroke-width="1.5" data-region="safe" data-px="177,0,2202,1116" stroke-dasharray="5 3"/>
 <rect x="11" y="133.5" width="37.33" height="126" rx="18" fill="#000" stroke="#555" stroke-width="1" />
-<text x="29.7" y="199.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#bbb" text-anchor="middle" font-weight="normal" transform="rotate(-90 29.7 196.5)">DYNAMIC ISLAND</text>
+<text x="29.66" y="198.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#bbb" text-anchor="middle" font-weight="normal" transform="rotate(-90 29.66 196.5)">DYNAMIC ISLAND</text>
 <rect x="316" y="384" width="220" height="5" rx="2.5" fill="#ddd" stroke="none" stroke-width="1" />
-<text x="426" y="380" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#ddd" text-anchor="middle" font-weight="normal" >home indicator (approx. drawing)</text>
+<text x="426" y="381" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ddd" text-anchor="middle" font-weight="normal" >home indicator (approx.)</text>
 <text x="29.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
 <text x="29.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
 <text x="29.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
 <text x="822.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
 <text x="822.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
 <text x="822.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
-<text x="566" y="390" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#fff" text-anchor="start" font-weight="normal" >bottom inset 21 pt (63 px) · top inset 0</text>
-<rect data-region="image" data-px="766,110,1024,896" x="255.33" y="36.67" width="341.33" height="298.67" fill="#3a3f55" stroke="#fff" stroke-width="0.75"/>
-<text x="259.33" y="45.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#fff" text-anchor="start" font-weight="normal" >GAME IMAGE 256×224 ×4 = 1024×896 px = 341.33×298.67 pt (PLACEHOLDER scene; no art)</text>
-<rect x="522" y="47.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" />
-<text x="538" y="71.17" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >P1</text>
-<rect x="522" y="99.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" />
-<text x="538" y="123.17" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >P2</text>
-<rect x="522" y="151.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" />
-<text x="538" y="175.17" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >P3</text>
-<rect x="522" y="203.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" />
-<text x="538" y="227.17" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >P4</text>
-<rect x="559.33" y="58" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" />
-<rect x="559.33" y="110" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" />
-<rect x="559.33" y="162" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" />
-<rect x="559.33" y="214" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" />
-<text x="516.67" y="223.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#cde" text-anchor="end" font-weight="normal" >party 24×32 + companions 16×16</text>
-<text x="516.67" y="230.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#cde" text-anchor="end" font-weight="normal" >(PLACEHOLDER pos; not FIGHT targets)</text>
-<rect x="276.67" y="58" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" />
-<text x="298" y="81.83" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY A</text>
-<rect x="340.67" y="100.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" />
-<text x="362" y="124.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY B</text>
-<rect x="362" y="164.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" />
-<text x="383.33" y="188.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY C</text>
-<rect data-region="no-touch-box" data-game="8,160,240,56" data-px="798,750,960,224" x="266" y="250" width="320" height="74.67" fill="#2b2b44" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.92"/>
-<text x="270" y="319.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ddd" text-anchor="start" font-weight="normal" >TEXT BOX window 8,160 240×56 (28×3; text area 16,168 224×40) - NO TOUCH TARGETS</text>
-<rect data-region="no-touch-portrait_window" data-game="8,96,56,64" data-px="798,494,224,256" x="266" y="164.67" width="74.67" height="85.33" fill="#3d2b44" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.92"/>
-<text x="268" y="171.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#ddd" text-anchor="start" font-weight="normal" >PORTRAIT WIN 8,96 56×64</text>
-<rect data-region="no-touch-portrait_art" data-game="16,104,40,48" data-px="830,526,160,192" x="276.67" y="175.33" width="53.33" height="64" fill="#5a3f66" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.92"/>
-<text x="303.33" y="209.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="4.6" fill="#eee" text-anchor="middle" font-weight="normal" >ART 16,104 40×48</text>
-<rect data-region="no-touch-tag" data-game="72,160,96,8" data-px="1054,750,384,32" x="351.33" y="250" width="128" height="10.67" fill="#665c2b" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.92"/>
-<text x="353.33" y="258.17" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="start" font-weight="normal" >TAG x72,y160 ≤96×8 (top border)</text>
-<rect data-region="no-touch-prompt" data-game="232,208,8,8" data-px="1694,942,32,32" x="564.67" y="314" width="10.67" height="10.67" fill="#888" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.92"/>
-<text x="352.67" y="274.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#bbb" text-anchor="start" font-weight="normal" >(battle message / tutorial boxes use this window; content = SL)</text>
-<text x="157.17" y="120" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#9a9" text-anchor="middle" font-weight="bold" >EMPTY SIDE BAR</text>
-<text x="157.17" y="131" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#9a9" text-anchor="middle" font-weight="normal" >196.33 pt (589 px) wide</text>
-<text x="157.17" y="141" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#9a9" text-anchor="middle" font-weight="normal" >battle: nothing tappable</text>
-<text x="157.17" y="151" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#9a9" text-anchor="middle" font-weight="normal" >(field: virtual D-pad lives here)</text>
+<text x="63" y="390" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#fff" text-anchor="start" font-weight="normal" >bottom inset 21 pt (63 px) · top inset 0 pt</text>
+<rect x="255.33" y="36.67" width="341.33" height="298.67" rx="0" fill="#3a3f55" stroke="#fff" stroke-width="0.75" data-region="image" data-px="766,110,1024,896"/>
+<text x="258.33" y="44.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#fff" text-anchor="start" font-weight="normal" >256×224 ×4 = 1024×896 px = 341.33×298.67 pt · PLACEHOLDER scene</text>
+<rect x="532.67" y="47.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-0" data-game="208,8,24,32"/>
+<text x="548.67" y="70.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >{HE</text>
+<rect x="532.67" y="100.67" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-1" data-game="208,48,24,32"/>
+<text x="548.67" y="124" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >NELL</text>
+<rect x="532.67" y="154" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-2" data-game="208,88,24,32"/>
+<text x="548.67" y="177.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >SEFA</text>
+<rect x="532.67" y="207.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-3" data-game="208,128,24,32"/>
+<text x="548.67" y="230.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >OTT</text>
+<rect x="559.33" y="58" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="559.33" y="111.33" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="559.33" y="164.67" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="559.33" y="218" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="276.67" y="58" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-0" data-game="16,16,32,32"/>
+<text x="298" y="81.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY A</text>
+<rect x="340.67" y="100.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-1" data-game="64,48,32,32"/>
+<text x="362" y="124" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY B</text>
+<rect x="362" y="164.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-2" data-game="80,96,32,32"/>
+<text x="383.33" y="188" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY C</text>
+<rect data-region="no-touch-box" data-game="8,160,240,56" data-px="798,750,960,224" x="266" y="250" width="320" height="74.67" fill="#2b2b44" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-portrait_window" data-game="8,96,56,64" data-px="798,494,224,256" x="266" y="164.67" width="74.67" height="85.33" fill="#3d2b44" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-portrait_art" data-game="16,104,40,48" data-px="830,526,160,192" x="276.67" y="175.33" width="53.33" height="64" fill="#5a3f66" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-tag" data-game="72,160,96,8" data-px="1054,750,384,32" x="351.33" y="250" width="128" height="10.67" fill="#665c2b" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-prompt" data-game="232,208,8,8" data-px="1694,942,32,32" x="564.67" y="314" width="10.67" height="10.67" fill="#888" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<text x="269" y="320.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#ccc" text-anchor="start" font-weight="normal" >TEXT BOX 8,160 240×56 · portrait win 8,96 56×64 · art 16,104 40×48 · tag x72 - NO TOUCH</text>
+<text x="157.17" y="160" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#9a9" text-anchor="middle" font-weight="bold" >OPPOSITE BAR</text>
+<text x="157.17" y="171" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#9a9" text-anchor="middle" font-weight="normal" >196.33 pt (589 px) · field: D-pad here</text>
+<text x="157.17" y="181" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#ffb347" text-anchor="middle" font-weight="normal" >REPEAT / SPEED here (A-03, Pass 11 §6)</text>
 <rect data-target="cmd_fight" data-kind="primary" data-state="highlighted" data-min="56" data-px="1814,12,565,168" x="604.67" y="4" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#ffd23f" stroke-width="3" opacity="1"/>
-<text x="698.83" y="30" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold" >FIGHT ▶</text>
-<text x="698.83" y="44" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<text x="698.83" y="29" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >FIGHT ▶</text>
+<text x="698.83" y="41" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
 <rect data-target="cmd_spell" data-kind="primary" data-state="enabled" data-min="56" data-px="1814,204,565,168" x="604.67" y="68" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
-<text x="698.83" y="94" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold" >SPELL</text>
-<text x="698.83" y="108" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
-<rect data-target="cmd_call" data-kind="primary" data-state="disabled" data-min="56" data-px="1814,396,565,168" x="604.67" y="132" width="188.33" height="56" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.55"/>
-<text x="698.83" y="158" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold" >CALL</text>
-<text x="698.83" y="172" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
-<text x="698.83" y="184" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#eee" text-anchor="middle" font-weight="normal" >greyed</text>
+<text x="698.83" y="93" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >SPELL</text>
+<text x="698.83" y="105" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<rect data-target="cmd_call" data-kind="primary" data-state="disabled" data-min="56" data-px="1814,396,565,168" x="604.67" y="132" width="188.33" height="56" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="698.83" y="157" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >CALL</text>
+<text x="698.83" y="169" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<text x="698.83" y="178" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal" >greyed</text>
 <rect data-target="cmd_item" data-kind="primary" data-state="enabled" data-min="56" data-px="1814,588,565,168" x="604.67" y="196" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
-<text x="698.83" y="222" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold" >ITEM</text>
-<text x="698.83" y="236" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<text x="698.83" y="221" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >ITEM</text>
+<text x="698.83" y="233" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
 <rect data-target="cmd_run" data-kind="primary" data-state="enabled" data-min="56" data-px="1814,780,565,168" x="604.67" y="260" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
-<text x="698.83" y="286" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold" >RUN</text>
-<text x="698.83" y="300" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
-<rect data-target="foot_page_l" data-kind="primary" data-state="disabled" data-min="44" data-px="1814,972,172,132" x="604.67" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.55"/>
-<text x="633.33" y="341" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_L</text>
-<text x="633.33" y="352" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.3" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
-<text x="633.33" y="361" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.3" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px</text>
-<text x="633.33" y="366.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#eee" text-anchor="middle" font-weight="normal" >greyed</text>
-<rect data-target="foot_page_r" data-kind="primary" data-state="disabled" data-min="44" data-px="2010,972,172,132" x="670" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.55"/>
-<text x="698.67" y="341" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_R</text>
-<text x="698.67" y="352" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.3" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
-<text x="698.67" y="361" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.3" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px</text>
-<text x="698.67" y="366.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#eee" text-anchor="middle" font-weight="normal" >greyed</text>
+<text x="698.83" y="285" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >RUN</text>
+<text x="698.83" y="297" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<rect data-target="foot_page_l" data-kind="primary" data-state="disabled" data-min="44" data-px="1814,972,172,132" x="604.67" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="633.33" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_L</text>
+<text x="633.33" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="633.33" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · greyed</text>
+<rect data-target="foot_page_r" data-kind="primary" data-state="disabled" data-min="44" data-px="2010,972,172,132" x="670" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="698.67" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_R</text>
+<text x="698.67" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="698.67" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · greyed</text>
 <rect data-target="foot_back" data-kind="primary" data-state="enabled" data-min="44" data-px="2206,972,172,132" x="735.33" y="324" width="57.33" height="44" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
-<text x="764" y="341" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="bold" >BACK</text>
-<text x="764" y="352" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.3" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
-<text x="764" y="361" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.3" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px</text>
-<text x="600.67" y="186" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#ffb347" text-anchor="middle" font-weight="normal" transform="rotate(-90 600.67 186)" dominant-baseline="middle">8 pt (24 px) image-to-column gap</text>
+<text x="764" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >BACK</text>
+<text x="764" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="764" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px</text>
+<rect data-target="a03_repeat" data-kind="primary" data-state="enabled" data-min="56" data-px="177,12,565,168" x="59" y="4" width="188.33" height="56" rx="6" fill="#7a5a1f" stroke="#ffb347" stroke-width="1" opacity="1" stroke-dasharray="4 2"/>
+<text x="153.17" y="29" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >REPEAT</text>
+<text x="153.17" y="41" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<text x="153.17" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal" >re-queue last round</text>
+<rect data-target="a03_speed" data-kind="primary" data-state="enabled" data-min="44" data-px="177,204,565,132" x="59" y="68" width="188.33" height="44" rx="6" fill="#7a5a1f" stroke="#ffb347" stroke-width="1" opacity="1" stroke-dasharray="4 2"/>
+<text x="153.17" y="82" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >SPEED 1x</text>
+<text x="153.17" y="92" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×44 pt</text>
+<text x="153.17" y="100" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >565×132 px</text>
+<text x="600.67" y="186" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#ffb347" text-anchor="middle" font-weight="normal" transform="rotate(-90 600.67 186)" dominant-baseline="middle">8 pt gap to image</text>
 </g>
-<text x="930" y="186" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" fill="#222" text-anchor="start" font-weight="bold" >HIT AREAS (pt / device px @3x)</text>
-<text x="930" y="197" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >cmd_fight: 604.67,4 188.33×56 pt (565×168 px) [highlighted]</text>
-<text x="930" y="208" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >cmd_spell: 604.67,68 188.33×56 pt (565×168 px)</text>
-<text x="930" y="219" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >cmd_call: 604.67,132 188.33×56 pt (565×168 px) [disabled]</text>
-<text x="930" y="230" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >cmd_item: 604.67,196 188.33×56 pt (565×168 px)</text>
-<text x="930" y="241" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >cmd_run: 604.67,260 188.33×56 pt (565×168 px)</text>
-<text x="930" y="252" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >foot_page_l: 604.67,324 57.33×44 pt (172×132 px) [disabled]</text>
-<text x="930" y="263" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >foot_page_r: 670,324 57.33×44 pt (172×132 px) [disabled]</text>
-<text x="930" y="274" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >foot_back: 735.33,324 57.33×44 pt (172×132 px)</text>
-<text x="930" y="285" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" ></text>
-<text x="930" y="296" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" fill="#222" text-anchor="start" font-weight="bold" >COLUMN</text>
-<text x="930" y="307" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >x 604.67–793 pt, y 4–368 pt = 364 pt tall</text>
-<text x="930" y="318" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >5 × 56 + 4 × 8 + 8 + 44 = 364 pt; 8 pt slack in 372</text>
-<text x="930" y="329" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >anchor: safe.right edge, centred on safe centre Y</text>
-<g id="panel-B" data-panel="B" data-island="left" data-hand="right" data-mode="target" data-dev-px="2556,1179" data-scale-pt="3" data-k="4" transform="translate(48,680)">
-<text x="0" y="-14" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#222" text-anchor="start" font-weight="bold" >B  Target select after FIGHT - island LEFT, right-hand column</text>
+<text x="930" y="170" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >HIT AREAS: rect pt (x, y, w×h) · px</text>
+<text x="930" y="180.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_fight: 604.67,4 188.33×56 pt · 565×168 px [highlighted]</text>
+<text x="930" y="191" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_spell: 604.67,68 188.33×56 pt · 565×168 px</text>
+<text x="930" y="201.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_call: 604.67,132 188.33×56 pt · 565×168 px [disabled]</text>
+<text x="930" y="212" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_item: 604.67,196 188.33×56 pt · 565×168 px</text>
+<text x="930" y="222.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_run: 604.67,260 188.33×56 pt · 565×168 px</text>
+<text x="930" y="233" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_l: 604.67,324 57.33×44 pt · 172×132 px [disabled]</text>
+<text x="930" y="243.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_r: 670,324 57.33×44 pt · 172×132 px [disabled]</text>
+<text x="930" y="254" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_back: 735.33,324 57.33×44 pt · 172×132 px</text>
+<text x="930" y="264.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >a03_repeat: 59,4 188.33×56 pt · 565×168 px</text>
+<text x="930" y="275" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >a03_speed: 59,68 188.33×44 pt · 565×132 px</text>
+<text x="930" y="285.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" ></text>
+<text x="930" y="296" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >COLUMN</text>
+<text x="930" y="306.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >rows x 604.67–793 pt, y 4–368 pt</text>
+<text x="930" y="317" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >5×56+4×8+8+44 = 364 pt; slack 8 pt</text>
+<text x="930" y="327.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >anchor: safe.right, centred on safe centre Y</text>
+<text x="930" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >safe 734×372 pt · image ×4</text>
+<text x="48" y="620" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >B  Command select, cutout RIGHT (UIInterfaceOrientation.landscapeLeft), right-hand column</text>
+<g id="iphone15-B" data-panel="B" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,0,21" data-fallback="0" data-k="4" data-hand="right" data-mode="command" data-touch-ui="1" data-island="right" data-round="2" data-party-changed="0" transform="translate(48,634.0) scale(1)">
 <rect x="-12" y="-12" width="876" height="417" rx="66" fill="#1b1b1f" stroke="none" stroke-width="1" />
 <rect x="0" y="0" width="852" height="393" rx="55" fill="#0d0f14" stroke="none" stroke-width="1" data-region="screen"/>
-<rect data-region="inset-left" x="0" y="0" width="59" height="393" fill="url(#hatch)" opacity="0.9"/>
-<rect data-region="inset-right" x="793" y="0" width="59" height="393" fill="url(#hatch)" opacity="0.9"/>
-<rect data-region="inset-bottom" x="59" y="372" width="734" height="21" fill="url(#hatch)" opacity="0.9"/>
-<rect data-region="safe" data-px="177,0,2202,1116" x="59" y="0" width="734" height="372" fill="#151826" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="5 3"/>
-<rect x="11" y="133.5" width="37.33" height="126" rx="18" fill="#000" stroke="#555" stroke-width="1" />
-<text x="29.7" y="199.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#bbb" text-anchor="middle" font-weight="normal" transform="rotate(-90 29.7 196.5)">DYNAMIC ISLAND</text>
-<rect x="316" y="384" width="220" height="5" rx="2.5" fill="#ddd" stroke="none" stroke-width="1" />
-<text x="426" y="380" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#ddd" text-anchor="middle" font-weight="normal" >home indicator (approx. drawing)</text>
-<text x="29.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
-<text x="29.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
-<text x="29.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
-<text x="822.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
-<text x="822.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
-<text x="822.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
-<text x="566" y="390" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#fff" text-anchor="start" font-weight="normal" >bottom inset 21 pt (63 px) · top inset 0</text>
-<rect data-region="image" data-px="766,110,1024,896" x="255.33" y="36.67" width="341.33" height="298.67" fill="#3a3f55" stroke="#fff" stroke-width="0.75"/>
-<text x="259.33" y="45.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#fff" text-anchor="start" font-weight="normal" >GAME IMAGE 256×224 ×4 = 1024×896 px = 341.33×298.67 pt (PLACEHOLDER scene; no art)</text>
-<rect x="522" y="47.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" />
-<text x="538" y="71.17" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >P1</text>
-<rect x="522" y="99.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" />
-<text x="538" y="123.17" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >P2</text>
-<rect x="522" y="151.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" />
-<text x="538" y="175.17" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >P3</text>
-<rect x="522" y="203.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" />
-<text x="538" y="227.17" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >P4</text>
-<rect x="559.33" y="58" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" />
-<rect x="559.33" y="110" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" />
-<rect x="559.33" y="162" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" />
-<rect x="559.33" y="214" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" />
-<text x="516.67" y="223.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#cde" text-anchor="end" font-weight="normal" >party 24×32 + companions 16×16</text>
-<text x="516.67" y="230.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#cde" text-anchor="end" font-weight="normal" >(PLACEHOLDER pos; not FIGHT targets)</text>
-<rect x="276.67" y="58" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" />
-<text x="298" y="81.83" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY A</text>
-<rect x="340.67" y="100.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" />
-<text x="362" y="124.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY B</text>
-<rect x="362" y="164.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" />
-<text x="383.33" y="188.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY C</text>
-<rect data-region="no-touch-box" data-game="8,160,240,56" data-px="798,750,960,224" x="266" y="250" width="320" height="74.67" fill="#2b2b44" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.92"/>
-<text x="270" y="319.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ddd" text-anchor="start" font-weight="normal" >TEXT BOX window 8,160 240×56 (28×3; text area 16,168 224×40) - NO TOUCH TARGETS</text>
-<rect data-region="no-touch-portrait_window" data-game="8,96,56,64" data-px="798,494,224,256" x="266" y="164.67" width="74.67" height="85.33" fill="#3d2b44" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.92"/>
-<text x="268" y="171.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#ddd" text-anchor="start" font-weight="normal" >PORTRAIT WIN 8,96 56×64</text>
-<rect data-region="no-touch-portrait_art" data-game="16,104,40,48" data-px="830,526,160,192" x="276.67" y="175.33" width="53.33" height="64" fill="#5a3f66" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.92"/>
-<text x="303.33" y="209.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="4.6" fill="#eee" text-anchor="middle" font-weight="normal" >ART 16,104 40×48</text>
-<rect data-region="no-touch-tag" data-game="72,160,96,8" data-px="1054,750,384,32" x="351.33" y="250" width="128" height="10.67" fill="#665c2b" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.92"/>
-<text x="353.33" y="258.17" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="start" font-weight="normal" >TAG x72,y160 ≤96×8 (top border)</text>
-<rect data-region="no-touch-prompt" data-game="232,208,8,8" data-px="1694,942,32,32" x="564.67" y="314" width="10.67" height="10.67" fill="#888" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.92"/>
-<text x="352.67" y="274.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#bbb" text-anchor="start" font-weight="normal" >(battle message / tutorial boxes use this window; content = SL)</text>
-<text x="157.17" y="120" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#9a9" text-anchor="middle" font-weight="bold" >EMPTY SIDE BAR</text>
-<text x="157.17" y="131" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#9a9" text-anchor="middle" font-weight="normal" >196.33 pt (589 px) wide</text>
-<text x="157.17" y="141" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#9a9" text-anchor="middle" font-weight="normal" >battle: nothing tappable</text>
-<text x="157.17" y="151" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#9a9" text-anchor="middle" font-weight="normal" >(field: virtual D-pad lives here)</text>
-<text x="157.17" y="180" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#ffd23f" text-anchor="middle" font-weight="bold" >FIGHT ▸ choose target</text>
-<text x="157.17" y="191" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#ccc" text-anchor="middle" font-weight="normal" >non-interactive breadcrumb (PROPOSAL)</text>
-<text x="157.17" y="201" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#ccc" text-anchor="middle" font-weight="normal" >tap a target = move cursor</text>
-<text x="157.17" y="210" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#ccc" text-anchor="middle" font-weight="normal" >tap highlighted target = CONFIRM</text>
-<rect data-target="tgt_row_0" data-kind="primary" data-state="highlighted" data-min="56" data-px="1814,12,565,168" x="604.67" y="4" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#ffd23f" stroke-width="3" opacity="1"/>
-<text x="698.83" y="30" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold" >ENEMY A ▶</text>
-<text x="698.83" y="44" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
-<rect data-target="tgt_row_1" data-kind="primary" data-state="enabled" data-min="56" data-px="1814,204,565,168" x="604.67" y="68" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
-<text x="698.83" y="94" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold" >ENEMY B</text>
-<text x="698.83" y="108" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
-<rect data-target="tgt_row_2" data-kind="primary" data-state="enabled" data-min="56" data-px="1814,396,565,168" x="604.67" y="132" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
-<text x="698.83" y="158" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold" >ENEMY C</text>
-<text x="698.83" y="172" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
-<rect data-target="img_enemy_a" data-kind="secondary" data-state="highlighted" data-min="44" data-px="822,166,144,144" data-game="14,14,36,36" x="274" y="55.33" width="48" height="48" fill="none" stroke="#ffd23f" stroke-width="2" stroke-dasharray="3 2"/>
-<text x="298" y="109.83" font-family="DejaVu Sans, Arial, sans-serif" font-size="4.8" fill="#ffd23f" text-anchor="middle" font-weight="normal" >48×48 pt / 144px / 36gpx</text>
-<text x="298" y="53.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ffd23f" text-anchor="middle" font-weight="bold" >▼ TARGET</text>
-<rect data-target="img_enemy_b" data-kind="secondary" data-state="enabled" data-min="44" data-px="1014,294,144,144" data-game="62,46,36,36" x="338" y="98" width="48" height="48" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-dasharray="3 2"/>
-<text x="362" y="152.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="4.8" fill="#fff" text-anchor="middle" font-weight="normal" >48×48 pt / 144px / 36gpx</text>
-<rect data-target="img_enemy_c" data-kind="secondary" data-state="enabled" data-min="44" data-px="1078,486,144,144" data-game="78,94,36,36" x="359.33" y="162" width="48" height="48" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-dasharray="3 2"/>
-<text x="383.33" y="216.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="4.8" fill="#fff" text-anchor="middle" font-weight="normal" >48×48 pt / 144px / 36gpx</text>
-<rect data-target="foot_page_l" data-kind="primary" data-state="disabled" data-min="44" data-px="1814,972,172,132" x="604.67" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.55"/>
-<text x="633.33" y="341" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_L</text>
-<text x="633.33" y="352" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.3" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
-<text x="633.33" y="361" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.3" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px</text>
-<text x="633.33" y="366.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#eee" text-anchor="middle" font-weight="normal" >greyed</text>
-<rect data-target="foot_page_r" data-kind="primary" data-state="disabled" data-min="44" data-px="2010,972,172,132" x="670" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.55"/>
-<text x="698.67" y="341" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_R</text>
-<text x="698.67" y="352" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.3" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
-<text x="698.67" y="361" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.3" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px</text>
-<text x="698.67" y="366.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#eee" text-anchor="middle" font-weight="normal" >greyed</text>
-<rect data-target="foot_back" data-kind="primary" data-state="enabled" data-min="44" data-px="2206,972,172,132" x="735.33" y="324" width="57.33" height="44" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
-<text x="764" y="341" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="bold" >BACK</text>
-<text x="764" y="352" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.3" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
-<text x="764" y="361" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.3" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px</text>
-<text x="600.67" y="186" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#ffb347" text-anchor="middle" font-weight="normal" transform="rotate(-90 600.67 186)" dominant-baseline="middle">8 pt (24 px) image-to-column gap</text>
-<rect x="604.67" y="196" width="188.33" height="56" rx="6" fill="none" stroke="#667" stroke-width="0.8" stroke-dasharray="4 3"/>
-<text x="698.83" y="227" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#99a" text-anchor="middle" font-weight="normal" >empty row: no hit area (3 targets only)</text>
-<rect x="604.67" y="260" width="188.33" height="56" rx="6" fill="none" stroke="#667" stroke-width="0.8" stroke-dasharray="4 3"/>
-<text x="698.83" y="291" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#99a" text-anchor="middle" font-weight="normal" >empty row: no hit area (3 targets only)</text>
-</g>
-<text x="930" y="686" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" fill="#222" text-anchor="start" font-weight="bold" >HIT AREAS (pt / device px @3x)</text>
-<text x="930" y="697" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >tgt_row_0: 604.67,4 188.33×56 pt (565×168 px) [highlighted]</text>
-<text x="930" y="708" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >tgt_row_1: 604.67,68 188.33×56 pt (565×168 px)</text>
-<text x="930" y="719" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >tgt_row_2: 604.67,132 188.33×56 pt (565×168 px)</text>
-<text x="930" y="730" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >img_enemy_a: 274,55.33 48×48 pt (144×144 px) [highlighted]</text>
-<text x="930" y="741" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >   game px 14,14 36×36 (sprite 32×32 + 2 px pad)</text>
-<text x="930" y="752" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >img_enemy_b: 338,98 48×48 pt (144×144 px)</text>
-<text x="930" y="763" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >   game px 62,46 36×36 (sprite 32×32 + 2 px pad)</text>
-<text x="930" y="774" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >img_enemy_c: 359.33,162 48×48 pt (144×144 px)</text>
-<text x="930" y="785" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >   game px 78,94 36×36 (sprite 32×32 + 2 px pad)</text>
-<text x="930" y="796" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >foot_page_l: 604.67,324 57.33×44 pt (172×132 px) [disabled]</text>
-<text x="930" y="807" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >foot_page_r: 670,324 57.33×44 pt (172×132 px) [disabled]</text>
-<text x="930" y="818" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >foot_back: 735.33,324 57.33×44 pt (172×132 px)</text>
-<text x="930" y="829" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" ></text>
-<text x="930" y="840" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" fill="#222" text-anchor="start" font-weight="bold" >COLUMN</text>
-<text x="930" y="851" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >x 604.67–793 pt, y 4–368 pt = 364 pt tall</text>
-<text x="930" y="862" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >5 × 56 + 4 × 8 + 8 + 44 = 364 pt; 8 pt slack in 372</text>
-<text x="930" y="873" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >anchor: safe.right edge, centred on safe centre Y</text>
-<g id="panel-C" data-panel="C" data-island="right" data-hand="right" data-mode="target" data-dev-px="2556,1179" data-scale-pt="3" data-k="4" transform="translate(48,1180)">
-<text x="0" y="-14" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#222" text-anchor="start" font-weight="bold" >C  Target select - island RIGHT (mirrored orientation), right-hand column</text>
-<rect x="-12" y="-12" width="876" height="417" rx="66" fill="#1b1b1f" stroke="none" stroke-width="1" />
-<rect x="0" y="0" width="852" height="393" rx="55" fill="#0d0f14" stroke="none" stroke-width="1" data-region="screen"/>
-<rect data-region="inset-left" x="0" y="0" width="59" height="393" fill="url(#hatch)" opacity="0.9"/>
-<rect data-region="inset-right" x="793" y="0" width="59" height="393" fill="url(#hatch)" opacity="0.9"/>
-<rect data-region="inset-bottom" x="59" y="372" width="734" height="21" fill="url(#hatch)" opacity="0.9"/>
-<rect data-region="safe" data-px="177,0,2202,1116" x="59" y="0" width="734" height="372" fill="#151826" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="5 3"/>
+<rect data-region="inset-left" x="0" y="0" width="59" height="393" fill="url(#hatch)"/>
+<rect data-region="inset-right" x="793" y="0" width="59" height="393" fill="url(#hatch)"/>
+<rect data-region="inset-bottom" x="59" y="372" width="734" height="21" fill="url(#hatch)"/>
+<rect x="59" y="0" width="734" height="372" rx="0" fill="#151826" stroke="#2e8b57" stroke-width="1.5" data-region="safe" data-px="177,0,2202,1116" stroke-dasharray="5 3"/>
 <rect x="803.67" y="133.5" width="37.33" height="126" rx="18" fill="#000" stroke="#555" stroke-width="1" />
-<text x="822.37" y="199.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#bbb" text-anchor="middle" font-weight="normal" transform="rotate(-90 822.37 196.5)">DYNAMIC ISLAND</text>
+<text x="822.33" y="198.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#bbb" text-anchor="middle" font-weight="normal" transform="rotate(-90 822.33 196.5)">DYNAMIC ISLAND</text>
 <rect x="316" y="384" width="220" height="5" rx="2.5" fill="#ddd" stroke="none" stroke-width="1" />
-<text x="426" y="380" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#ddd" text-anchor="middle" font-weight="normal" >home indicator (approx. drawing)</text>
+<text x="426" y="381" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ddd" text-anchor="middle" font-weight="normal" >home indicator (approx.)</text>
 <text x="29.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
 <text x="29.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
 <text x="29.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
 <text x="822.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
 <text x="822.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
 <text x="822.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
-<text x="566" y="390" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#fff" text-anchor="start" font-weight="normal" >bottom inset 21 pt (63 px) · top inset 0</text>
-<rect data-region="image" data-px="766,110,1024,896" x="255.33" y="36.67" width="341.33" height="298.67" fill="#3a3f55" stroke="#fff" stroke-width="0.75"/>
-<text x="259.33" y="45.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#fff" text-anchor="start" font-weight="normal" >GAME IMAGE 256×224 ×4 = 1024×896 px = 341.33×298.67 pt (PLACEHOLDER scene; no art)</text>
-<rect x="522" y="47.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" />
-<text x="538" y="71.17" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >P1</text>
-<rect x="522" y="99.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" />
-<text x="538" y="123.17" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >P2</text>
-<rect x="522" y="151.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" />
-<text x="538" y="175.17" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >P3</text>
-<rect x="522" y="203.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" />
-<text x="538" y="227.17" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >P4</text>
-<rect x="559.33" y="58" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" />
-<rect x="559.33" y="110" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" />
-<rect x="559.33" y="162" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" />
-<rect x="559.33" y="214" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" />
-<text x="516.67" y="223.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#cde" text-anchor="end" font-weight="normal" >party 24×32 + companions 16×16</text>
-<text x="516.67" y="230.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#cde" text-anchor="end" font-weight="normal" >(PLACEHOLDER pos; not FIGHT targets)</text>
-<rect x="276.67" y="58" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" />
-<text x="298" y="81.83" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY A</text>
-<rect x="340.67" y="100.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" />
-<text x="362" y="124.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY B</text>
-<rect x="362" y="164.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" />
-<text x="383.33" y="188.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY C</text>
-<rect data-region="no-touch-box" data-game="8,160,240,56" data-px="798,750,960,224" x="266" y="250" width="320" height="74.67" fill="#2b2b44" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.92"/>
-<text x="270" y="319.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ddd" text-anchor="start" font-weight="normal" >TEXT BOX window 8,160 240×56 (28×3; text area 16,168 224×40) - NO TOUCH TARGETS</text>
-<rect data-region="no-touch-portrait_window" data-game="8,96,56,64" data-px="798,494,224,256" x="266" y="164.67" width="74.67" height="85.33" fill="#3d2b44" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.92"/>
-<text x="268" y="171.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#ddd" text-anchor="start" font-weight="normal" >PORTRAIT WIN 8,96 56×64</text>
-<rect data-region="no-touch-portrait_art" data-game="16,104,40,48" data-px="830,526,160,192" x="276.67" y="175.33" width="53.33" height="64" fill="#5a3f66" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.92"/>
-<text x="303.33" y="209.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="4.6" fill="#eee" text-anchor="middle" font-weight="normal" >ART 16,104 40×48</text>
-<rect data-region="no-touch-tag" data-game="72,160,96,8" data-px="1054,750,384,32" x="351.33" y="250" width="128" height="10.67" fill="#665c2b" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.92"/>
-<text x="353.33" y="258.17" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="start" font-weight="normal" >TAG x72,y160 ≤96×8 (top border)</text>
-<rect data-region="no-touch-prompt" data-game="232,208,8,8" data-px="1694,942,32,32" x="564.67" y="314" width="10.67" height="10.67" fill="#888" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.92"/>
-<text x="352.67" y="274.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#bbb" text-anchor="start" font-weight="normal" >(battle message / tutorial boxes use this window; content = SL)</text>
-<text x="157.17" y="120" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#9a9" text-anchor="middle" font-weight="bold" >EMPTY SIDE BAR</text>
-<text x="157.17" y="131" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#9a9" text-anchor="middle" font-weight="normal" >196.33 pt (589 px) wide</text>
-<text x="157.17" y="141" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#9a9" text-anchor="middle" font-weight="normal" >battle: nothing tappable</text>
-<text x="157.17" y="151" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#9a9" text-anchor="middle" font-weight="normal" >(field: virtual D-pad lives here)</text>
-<text x="157.17" y="180" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#ffd23f" text-anchor="middle" font-weight="bold" >FIGHT ▸ choose target</text>
-<text x="157.17" y="191" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#ccc" text-anchor="middle" font-weight="normal" >non-interactive breadcrumb (PROPOSAL)</text>
-<text x="157.17" y="201" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#ccc" text-anchor="middle" font-weight="normal" >tap a target = move cursor</text>
-<text x="157.17" y="210" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#ccc" text-anchor="middle" font-weight="normal" >tap highlighted target = CONFIRM</text>
-<rect data-target="tgt_row_0" data-kind="primary" data-state="highlighted" data-min="56" data-px="1814,12,565,168" x="604.67" y="4" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#ffd23f" stroke-width="3" opacity="1"/>
-<text x="698.83" y="30" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold" >ENEMY A ▶</text>
-<text x="698.83" y="44" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
-<rect data-target="tgt_row_1" data-kind="primary" data-state="enabled" data-min="56" data-px="1814,204,565,168" x="604.67" y="68" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
-<text x="698.83" y="94" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold" >ENEMY B</text>
-<text x="698.83" y="108" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
-<rect data-target="tgt_row_2" data-kind="primary" data-state="enabled" data-min="56" data-px="1814,396,565,168" x="604.67" y="132" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
-<text x="698.83" y="158" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold" >ENEMY C</text>
-<text x="698.83" y="172" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
-<rect data-target="img_enemy_a" data-kind="secondary" data-state="highlighted" data-min="44" data-px="822,166,144,144" data-game="14,14,36,36" x="274" y="55.33" width="48" height="48" fill="none" stroke="#ffd23f" stroke-width="2" stroke-dasharray="3 2"/>
-<text x="298" y="109.83" font-family="DejaVu Sans, Arial, sans-serif" font-size="4.8" fill="#ffd23f" text-anchor="middle" font-weight="normal" >48×48 pt / 144px / 36gpx</text>
-<text x="298" y="53.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ffd23f" text-anchor="middle" font-weight="bold" >▼ TARGET</text>
-<rect data-target="img_enemy_b" data-kind="secondary" data-state="enabled" data-min="44" data-px="1014,294,144,144" data-game="62,46,36,36" x="338" y="98" width="48" height="48" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-dasharray="3 2"/>
-<text x="362" y="152.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="4.8" fill="#fff" text-anchor="middle" font-weight="normal" >48×48 pt / 144px / 36gpx</text>
-<rect data-target="img_enemy_c" data-kind="secondary" data-state="enabled" data-min="44" data-px="1078,486,144,144" data-game="78,94,36,36" x="359.33" y="162" width="48" height="48" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-dasharray="3 2"/>
-<text x="383.33" y="216.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="4.8" fill="#fff" text-anchor="middle" font-weight="normal" >48×48 pt / 144px / 36gpx</text>
-<rect data-target="foot_page_l" data-kind="primary" data-state="disabled" data-min="44" data-px="1814,972,172,132" x="604.67" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.55"/>
-<text x="633.33" y="341" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_L</text>
-<text x="633.33" y="352" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.3" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
-<text x="633.33" y="361" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.3" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px</text>
-<text x="633.33" y="366.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#eee" text-anchor="middle" font-weight="normal" >greyed</text>
-<rect data-target="foot_page_r" data-kind="primary" data-state="disabled" data-min="44" data-px="2010,972,172,132" x="670" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.55"/>
-<text x="698.67" y="341" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_R</text>
-<text x="698.67" y="352" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.3" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
-<text x="698.67" y="361" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.3" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px</text>
-<text x="698.67" y="366.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#eee" text-anchor="middle" font-weight="normal" >greyed</text>
+<text x="63" y="390" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#fff" text-anchor="start" font-weight="normal" >bottom inset 21 pt (63 px) · top inset 0 pt</text>
+<rect x="255.33" y="36.67" width="341.33" height="298.67" rx="0" fill="#3a3f55" stroke="#fff" stroke-width="0.75" data-region="image" data-px="766,110,1024,896"/>
+<text x="258.33" y="44.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#fff" text-anchor="start" font-weight="normal" >256×224 ×4 = 1024×896 px = 341.33×298.67 pt · PLACEHOLDER scene</text>
+<rect x="532.67" y="47.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-0" data-game="208,8,24,32"/>
+<text x="548.67" y="70.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >{HE</text>
+<rect x="532.67" y="100.67" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-1" data-game="208,48,24,32"/>
+<text x="548.67" y="124" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >NELL</text>
+<rect x="532.67" y="154" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-2" data-game="208,88,24,32"/>
+<text x="548.67" y="177.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >SEFA</text>
+<rect x="532.67" y="207.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-3" data-game="208,128,24,32"/>
+<text x="548.67" y="230.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >OTT</text>
+<rect x="559.33" y="58" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="559.33" y="111.33" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="559.33" y="164.67" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="559.33" y="218" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="276.67" y="58" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-0" data-game="16,16,32,32"/>
+<text x="298" y="81.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY A</text>
+<rect x="340.67" y="100.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-1" data-game="64,48,32,32"/>
+<text x="362" y="124" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY B</text>
+<rect x="362" y="164.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-2" data-game="80,96,32,32"/>
+<text x="383.33" y="188" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY C</text>
+<rect data-region="no-touch-box" data-game="8,160,240,56" data-px="798,750,960,224" x="266" y="250" width="320" height="74.67" fill="#2b2b44" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-portrait_window" data-game="8,96,56,64" data-px="798,494,224,256" x="266" y="164.67" width="74.67" height="85.33" fill="#3d2b44" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-portrait_art" data-game="16,104,40,48" data-px="830,526,160,192" x="276.67" y="175.33" width="53.33" height="64" fill="#5a3f66" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-tag" data-game="72,160,96,8" data-px="1054,750,384,32" x="351.33" y="250" width="128" height="10.67" fill="#665c2b" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-prompt" data-game="232,208,8,8" data-px="1694,942,32,32" x="564.67" y="314" width="10.67" height="10.67" fill="#888" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<text x="269" y="320.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#ccc" text-anchor="start" font-weight="normal" >TEXT BOX 8,160 240×56 · portrait win 8,96 56×64 · art 16,104 40×48 · tag x72 - NO TOUCH</text>
+<text x="157.17" y="160" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#9a9" text-anchor="middle" font-weight="bold" >OPPOSITE BAR</text>
+<text x="157.17" y="171" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#9a9" text-anchor="middle" font-weight="normal" >196.33 pt (589 px) · field: D-pad here</text>
+<text x="157.17" y="181" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#ffb347" text-anchor="middle" font-weight="normal" >REPEAT / SPEED here (A-03, Pass 11 §6)</text>
+<rect data-target="cmd_fight" data-kind="primary" data-state="highlighted" data-min="56" data-px="1814,12,565,168" x="604.67" y="4" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#ffd23f" stroke-width="3" opacity="1"/>
+<text x="698.83" y="29" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >FIGHT ▶</text>
+<text x="698.83" y="41" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<rect data-target="cmd_spell" data-kind="primary" data-state="enabled" data-min="56" data-px="1814,204,565,168" x="604.67" y="68" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
+<text x="698.83" y="93" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >SPELL</text>
+<text x="698.83" y="105" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<rect data-target="cmd_call" data-kind="primary" data-state="disabled" data-min="56" data-px="1814,396,565,168" x="604.67" y="132" width="188.33" height="56" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="698.83" y="157" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >CALL</text>
+<text x="698.83" y="169" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<text x="698.83" y="178" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal" >greyed</text>
+<rect data-target="cmd_item" data-kind="primary" data-state="enabled" data-min="56" data-px="1814,588,565,168" x="604.67" y="196" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
+<text x="698.83" y="221" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >ITEM</text>
+<text x="698.83" y="233" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<rect data-target="cmd_run" data-kind="primary" data-state="enabled" data-min="56" data-px="1814,780,565,168" x="604.67" y="260" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
+<text x="698.83" y="285" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >RUN</text>
+<text x="698.83" y="297" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<rect data-target="foot_page_l" data-kind="primary" data-state="disabled" data-min="44" data-px="1814,972,172,132" x="604.67" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="633.33" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_L</text>
+<text x="633.33" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="633.33" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · greyed</text>
+<rect data-target="foot_page_r" data-kind="primary" data-state="disabled" data-min="44" data-px="2010,972,172,132" x="670" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="698.67" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_R</text>
+<text x="698.67" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="698.67" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · greyed</text>
 <rect data-target="foot_back" data-kind="primary" data-state="enabled" data-min="44" data-px="2206,972,172,132" x="735.33" y="324" width="57.33" height="44" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
-<text x="764" y="341" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="bold" >BACK</text>
-<text x="764" y="352" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.3" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
-<text x="764" y="361" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.3" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px</text>
-<text x="600.67" y="186" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#ffb347" text-anchor="middle" font-weight="normal" transform="rotate(-90 600.67 186)" dominant-baseline="middle">8 pt (24 px) image-to-column gap</text>
-<rect x="604.67" y="196" width="188.33" height="56" rx="6" fill="none" stroke="#667" stroke-width="0.8" stroke-dasharray="4 3"/>
-<text x="698.83" y="227" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#99a" text-anchor="middle" font-weight="normal" >empty row: no hit area (3 targets only)</text>
-<rect x="604.67" y="260" width="188.33" height="56" rx="6" fill="none" stroke="#667" stroke-width="0.8" stroke-dasharray="4 3"/>
-<text x="698.83" y="291" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#99a" text-anchor="middle" font-weight="normal" >empty row: no hit area (3 targets only)</text>
+<text x="764" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >BACK</text>
+<text x="764" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="764" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px</text>
+<rect data-target="a03_repeat" data-kind="primary" data-state="enabled" data-min="56" data-px="177,12,565,168" x="59" y="4" width="188.33" height="56" rx="6" fill="#7a5a1f" stroke="#ffb347" stroke-width="1" opacity="1" stroke-dasharray="4 2"/>
+<text x="153.17" y="29" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >REPEAT</text>
+<text x="153.17" y="41" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<text x="153.17" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal" >re-queue last round</text>
+<rect data-target="a03_speed" data-kind="primary" data-state="enabled" data-min="44" data-px="177,204,565,132" x="59" y="68" width="188.33" height="44" rx="6" fill="#7a5a1f" stroke="#ffb347" stroke-width="1" opacity="1" stroke-dasharray="4 2"/>
+<text x="153.17" y="82" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >SPEED 1x</text>
+<text x="153.17" y="92" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×44 pt</text>
+<text x="153.17" y="100" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >565×132 px</text>
+<text x="600.67" y="186" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#ffb347" text-anchor="middle" font-weight="normal" transform="rotate(-90 600.67 186)" dominant-baseline="middle">8 pt gap to image</text>
 </g>
-<text x="930" y="1186" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" fill="#222" text-anchor="start" font-weight="bold" >HIT AREAS (pt / device px @3x)</text>
-<text x="930" y="1197" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >tgt_row_0: 604.67,4 188.33×56 pt (565×168 px) [highlighted]</text>
-<text x="930" y="1208" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >tgt_row_1: 604.67,68 188.33×56 pt (565×168 px)</text>
-<text x="930" y="1219" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >tgt_row_2: 604.67,132 188.33×56 pt (565×168 px)</text>
-<text x="930" y="1230" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >img_enemy_a: 274,55.33 48×48 pt (144×144 px) [highlighted]</text>
-<text x="930" y="1241" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >   game px 14,14 36×36 (sprite 32×32 + 2 px pad)</text>
-<text x="930" y="1252" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >img_enemy_b: 338,98 48×48 pt (144×144 px)</text>
-<text x="930" y="1263" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >   game px 62,46 36×36 (sprite 32×32 + 2 px pad)</text>
-<text x="930" y="1274" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >img_enemy_c: 359.33,162 48×48 pt (144×144 px)</text>
-<text x="930" y="1285" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >   game px 78,94 36×36 (sprite 32×32 + 2 px pad)</text>
-<text x="930" y="1296" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >foot_page_l: 604.67,324 57.33×44 pt (172×132 px) [disabled]</text>
-<text x="930" y="1307" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >foot_page_r: 670,324 57.33×44 pt (172×132 px) [disabled]</text>
-<text x="930" y="1318" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >foot_back: 735.33,324 57.33×44 pt (172×132 px)</text>
-<text x="930" y="1329" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" ></text>
-<text x="930" y="1340" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" fill="#222" text-anchor="start" font-weight="bold" >COLUMN</text>
-<text x="930" y="1351" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >x 604.67–793 pt, y 4–368 pt = 364 pt tall</text>
-<text x="930" y="1362" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >5 × 56 + 4 × 8 + 8 + 44 = 364 pt; 8 pt slack in 372</text>
-<text x="930" y="1373" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >anchor: safe.right edge, centred on safe centre Y</text>
-<g id="panel-D" data-panel="D" data-island="left" data-hand="left" data-mode="target" data-dev-px="2556,1179" data-scale-pt="3" data-k="4" transform="translate(48,1680)">
-<text x="0" y="-14" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#222" text-anchor="start" font-weight="bold" >D  Target select - LEFT-HAND column option (PROPOSAL geometry), island LEFT</text>
+<text x="930" y="638" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >HIT AREAS: rect pt (x, y, w×h) · px</text>
+<text x="930" y="648.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_fight: 604.67,4 188.33×56 pt · 565×168 px [highlighted]</text>
+<text x="930" y="659" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_spell: 604.67,68 188.33×56 pt · 565×168 px</text>
+<text x="930" y="669.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_call: 604.67,132 188.33×56 pt · 565×168 px [disabled]</text>
+<text x="930" y="680" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_item: 604.67,196 188.33×56 pt · 565×168 px</text>
+<text x="930" y="690.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_run: 604.67,260 188.33×56 pt · 565×168 px</text>
+<text x="930" y="701" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_l: 604.67,324 57.33×44 pt · 172×132 px [disabled]</text>
+<text x="930" y="711.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_r: 670,324 57.33×44 pt · 172×132 px [disabled]</text>
+<text x="930" y="722" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_back: 735.33,324 57.33×44 pt · 172×132 px</text>
+<text x="930" y="732.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >a03_repeat: 59,4 188.33×56 pt · 565×168 px</text>
+<text x="930" y="743" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >a03_speed: 59,68 188.33×44 pt · 565×132 px</text>
+<text x="930" y="753.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" ></text>
+<text x="930" y="764" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >COLUMN</text>
+<text x="930" y="774.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >rows x 604.67–793 pt, y 4–368 pt</text>
+<text x="930" y="785" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >5×56+4×8+8+44 = 364 pt; slack 8 pt</text>
+<text x="930" y="795.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >anchor: safe.right, centred on safe centre Y</text>
+<text x="930" y="806" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >safe 734×372 pt · image ×4</text>
+<text x="48" y="1088" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >C  Left-hand column option (Pass 11 §6), cutout LEFT</text>
+<g id="iphone15-C" data-panel="C" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,0,21" data-fallback="0" data-k="4" data-hand="left" data-mode="command" data-touch-ui="1" data-island="left" data-round="2" data-party-changed="0" transform="translate(48,1102.0) scale(1)">
 <rect x="-12" y="-12" width="876" height="417" rx="66" fill="#1b1b1f" stroke="none" stroke-width="1" />
 <rect x="0" y="0" width="852" height="393" rx="55" fill="#0d0f14" stroke="none" stroke-width="1" data-region="screen"/>
-<rect data-region="inset-left" x="0" y="0" width="59" height="393" fill="url(#hatch)" opacity="0.9"/>
-<rect data-region="inset-right" x="793" y="0" width="59" height="393" fill="url(#hatch)" opacity="0.9"/>
-<rect data-region="inset-bottom" x="59" y="372" width="734" height="21" fill="url(#hatch)" opacity="0.9"/>
-<rect data-region="safe" data-px="177,0,2202,1116" x="59" y="0" width="734" height="372" fill="#151826" stroke="#2e8b57" stroke-width="1.5" stroke-dasharray="5 3"/>
+<rect data-region="inset-left" x="0" y="0" width="59" height="393" fill="url(#hatch)"/>
+<rect data-region="inset-right" x="793" y="0" width="59" height="393" fill="url(#hatch)"/>
+<rect data-region="inset-bottom" x="59" y="372" width="734" height="21" fill="url(#hatch)"/>
+<rect x="59" y="0" width="734" height="372" rx="0" fill="#151826" stroke="#2e8b57" stroke-width="1.5" data-region="safe" data-px="177,0,2202,1116" stroke-dasharray="5 3"/>
 <rect x="11" y="133.5" width="37.33" height="126" rx="18" fill="#000" stroke="#555" stroke-width="1" />
-<text x="29.7" y="199.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#bbb" text-anchor="middle" font-weight="normal" transform="rotate(-90 29.7 196.5)">DYNAMIC ISLAND</text>
+<text x="29.66" y="198.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#bbb" text-anchor="middle" font-weight="normal" transform="rotate(-90 29.66 196.5)">DYNAMIC ISLAND</text>
 <rect x="316" y="384" width="220" height="5" rx="2.5" fill="#ddd" stroke="none" stroke-width="1" />
-<text x="426" y="380" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#ddd" text-anchor="middle" font-weight="normal" >home indicator (approx. drawing)</text>
+<text x="426" y="381" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ddd" text-anchor="middle" font-weight="normal" >home indicator (approx.)</text>
 <text x="29.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
 <text x="29.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
 <text x="29.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
 <text x="822.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
 <text x="822.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
 <text x="822.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
-<text x="566" y="390" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#fff" text-anchor="start" font-weight="normal" >bottom inset 21 pt (63 px) · top inset 0</text>
-<rect data-region="image" data-px="766,110,1024,896" x="255.33" y="36.67" width="341.33" height="298.67" fill="#3a3f55" stroke="#fff" stroke-width="0.75"/>
-<text x="259.33" y="45.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#fff" text-anchor="start" font-weight="normal" >GAME IMAGE 256×224 ×4 = 1024×896 px = 341.33×298.67 pt (PLACEHOLDER scene; no art)</text>
-<rect x="522" y="47.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" />
-<text x="538" y="71.17" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >P1</text>
-<rect x="522" y="99.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" />
-<text x="538" y="123.17" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >P2</text>
-<rect x="522" y="151.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" />
-<text x="538" y="175.17" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >P3</text>
-<rect x="522" y="203.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" />
-<text x="538" y="227.17" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >P4</text>
-<rect x="559.33" y="58" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" />
-<rect x="559.33" y="110" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" />
-<rect x="559.33" y="162" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" />
-<rect x="559.33" y="214" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" />
-<text x="516.67" y="223.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#cde" text-anchor="end" font-weight="normal" >party 24×32 + companions 16×16</text>
-<text x="516.67" y="230.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#cde" text-anchor="end" font-weight="normal" >(PLACEHOLDER pos; not FIGHT targets)</text>
-<rect x="276.67" y="58" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" />
-<text x="298" y="81.83" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY A</text>
-<rect x="340.67" y="100.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" />
-<text x="362" y="124.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY B</text>
-<rect x="362" y="164.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" />
-<text x="383.33" y="188.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY C</text>
-<rect data-region="no-touch-box" data-game="8,160,240,56" data-px="798,750,960,224" x="266" y="250" width="320" height="74.67" fill="#2b2b44" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.92"/>
-<text x="270" y="319.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ddd" text-anchor="start" font-weight="normal" >TEXT BOX window 8,160 240×56 (28×3; text area 16,168 224×40) - NO TOUCH TARGETS</text>
-<rect data-region="no-touch-portrait_window" data-game="8,96,56,64" data-px="798,494,224,256" x="266" y="164.67" width="74.67" height="85.33" fill="#3d2b44" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.92"/>
-<text x="268" y="171.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#ddd" text-anchor="start" font-weight="normal" >PORTRAIT WIN 8,96 56×64</text>
-<rect data-region="no-touch-portrait_art" data-game="16,104,40,48" data-px="830,526,160,192" x="276.67" y="175.33" width="53.33" height="64" fill="#5a3f66" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.92"/>
-<text x="303.33" y="209.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="4.6" fill="#eee" text-anchor="middle" font-weight="normal" >ART 16,104 40×48</text>
-<rect data-region="no-touch-tag" data-game="72,160,96,8" data-px="1054,750,384,32" x="351.33" y="250" width="128" height="10.67" fill="#665c2b" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.92"/>
-<text x="353.33" y="258.17" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="start" font-weight="normal" >TAG x72,y160 ≤96×8 (top border)</text>
-<rect data-region="no-touch-prompt" data-game="232,208,8,8" data-px="1694,942,32,32" x="564.67" y="314" width="10.67" height="10.67" fill="#888" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.92"/>
-<text x="352.67" y="274.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#bbb" text-anchor="start" font-weight="normal" >(battle message / tutorial boxes use this window; content = SL)</text>
-<text x="694.83" y="120" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#9a9" text-anchor="middle" font-weight="bold" >EMPTY SIDE BAR</text>
-<text x="694.83" y="131" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#9a9" text-anchor="middle" font-weight="normal" >196.33 pt (589 px) wide</text>
-<text x="694.83" y="141" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#9a9" text-anchor="middle" font-weight="normal" >battle: nothing tappable</text>
-<text x="694.83" y="151" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#9a9" text-anchor="middle" font-weight="normal" >(field: virtual D-pad lives here)</text>
-<text x="694.83" y="180" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#ffd23f" text-anchor="middle" font-weight="bold" >FIGHT ▸ choose target</text>
-<text x="694.83" y="191" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#ccc" text-anchor="middle" font-weight="normal" >non-interactive breadcrumb (PROPOSAL)</text>
-<text x="694.83" y="201" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#ccc" text-anchor="middle" font-weight="normal" >tap a target = move cursor</text>
-<text x="694.83" y="210" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#ccc" text-anchor="middle" font-weight="normal" >tap highlighted target = CONFIRM</text>
-<rect data-target="tgt_row_0" data-kind="primary" data-state="highlighted" data-min="56" data-px="177,12,565,168" x="59" y="4" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#ffd23f" stroke-width="3" opacity="1"/>
-<text x="153.17" y="30" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold" >ENEMY A ▶</text>
-<text x="153.17" y="44" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
-<rect data-target="tgt_row_1" data-kind="primary" data-state="enabled" data-min="56" data-px="177,204,565,168" x="59" y="68" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
-<text x="153.17" y="94" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold" >ENEMY B</text>
-<text x="153.17" y="108" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
-<rect data-target="tgt_row_2" data-kind="primary" data-state="enabled" data-min="56" data-px="177,396,565,168" x="59" y="132" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
-<text x="153.17" y="158" font-family="DejaVu Sans, Arial, sans-serif" font-size="14" fill="#fff" text-anchor="middle" font-weight="bold" >ENEMY C</text>
-<text x="153.17" y="172" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
-<rect data-target="img_enemy_a" data-kind="secondary" data-state="highlighted" data-min="44" data-px="822,166,144,144" data-game="14,14,36,36" x="274" y="55.33" width="48" height="48" fill="none" stroke="#ffd23f" stroke-width="2" stroke-dasharray="3 2"/>
-<text x="298" y="109.83" font-family="DejaVu Sans, Arial, sans-serif" font-size="4.8" fill="#ffd23f" text-anchor="middle" font-weight="normal" >48×48 pt / 144px / 36gpx</text>
-<text x="298" y="53.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ffd23f" text-anchor="middle" font-weight="bold" >▼ TARGET</text>
-<rect data-target="img_enemy_b" data-kind="secondary" data-state="enabled" data-min="44" data-px="1014,294,144,144" data-game="62,46,36,36" x="338" y="98" width="48" height="48" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-dasharray="3 2"/>
-<text x="362" y="152.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="4.8" fill="#fff" text-anchor="middle" font-weight="normal" >48×48 pt / 144px / 36gpx</text>
-<rect data-target="img_enemy_c" data-kind="secondary" data-state="enabled" data-min="44" data-px="1078,486,144,144" data-game="78,94,36,36" x="359.33" y="162" width="48" height="48" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-dasharray="3 2"/>
-<text x="383.33" y="216.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="4.8" fill="#fff" text-anchor="middle" font-weight="normal" >48×48 pt / 144px / 36gpx</text>
-<rect data-target="foot_page_l" data-kind="primary" data-state="disabled" data-min="44" data-px="177,972,172,132" x="59" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.55"/>
-<text x="87.67" y="341" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_L</text>
-<text x="87.67" y="352" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.3" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
-<text x="87.67" y="361" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.3" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px</text>
-<text x="87.67" y="366.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#eee" text-anchor="middle" font-weight="normal" >greyed</text>
-<rect data-target="foot_page_r" data-kind="primary" data-state="disabled" data-min="44" data-px="373,972,172,132" x="124.33" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.55"/>
-<text x="153" y="341" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_R</text>
-<text x="153" y="352" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.3" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
-<text x="153" y="361" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.3" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px</text>
-<text x="153" y="366.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#eee" text-anchor="middle" font-weight="normal" >greyed</text>
+<text x="63" y="390" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#fff" text-anchor="start" font-weight="normal" >bottom inset 21 pt (63 px) · top inset 0 pt</text>
+<rect x="255.33" y="36.67" width="341.33" height="298.67" rx="0" fill="#3a3f55" stroke="#fff" stroke-width="0.75" data-region="image" data-px="766,110,1024,896"/>
+<text x="258.33" y="44.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#fff" text-anchor="start" font-weight="normal" >256×224 ×4 = 1024×896 px = 341.33×298.67 pt · PLACEHOLDER scene</text>
+<rect x="532.67" y="47.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-0" data-game="208,8,24,32"/>
+<text x="548.67" y="70.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >{HE</text>
+<rect x="532.67" y="100.67" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-1" data-game="208,48,24,32"/>
+<text x="548.67" y="124" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >NELL</text>
+<rect x="532.67" y="154" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-2" data-game="208,88,24,32"/>
+<text x="548.67" y="177.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >SEFA</text>
+<rect x="532.67" y="207.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-3" data-game="208,128,24,32"/>
+<text x="548.67" y="230.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >OTT</text>
+<rect x="559.33" y="58" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="559.33" y="111.33" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="559.33" y="164.67" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="559.33" y="218" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="276.67" y="58" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-0" data-game="16,16,32,32"/>
+<text x="298" y="81.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY A</text>
+<rect x="340.67" y="100.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-1" data-game="64,48,32,32"/>
+<text x="362" y="124" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY B</text>
+<rect x="362" y="164.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-2" data-game="80,96,32,32"/>
+<text x="383.33" y="188" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY C</text>
+<rect data-region="no-touch-box" data-game="8,160,240,56" data-px="798,750,960,224" x="266" y="250" width="320" height="74.67" fill="#2b2b44" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-portrait_window" data-game="8,96,56,64" data-px="798,494,224,256" x="266" y="164.67" width="74.67" height="85.33" fill="#3d2b44" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-portrait_art" data-game="16,104,40,48" data-px="830,526,160,192" x="276.67" y="175.33" width="53.33" height="64" fill="#5a3f66" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-tag" data-game="72,160,96,8" data-px="1054,750,384,32" x="351.33" y="250" width="128" height="10.67" fill="#665c2b" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-prompt" data-game="232,208,8,8" data-px="1694,942,32,32" x="564.67" y="314" width="10.67" height="10.67" fill="#888" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<text x="269" y="320.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#ccc" text-anchor="start" font-weight="normal" >TEXT BOX 8,160 240×56 · portrait win 8,96 56×64 · art 16,104 40×48 · tag x72 - NO TOUCH</text>
+<text x="694.83" y="160" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#9a9" text-anchor="middle" font-weight="bold" >OPPOSITE BAR</text>
+<text x="694.83" y="171" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#9a9" text-anchor="middle" font-weight="normal" >196.33 pt (589 px) · field: D-pad here</text>
+<text x="694.83" y="181" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#ffb347" text-anchor="middle" font-weight="normal" >REPEAT / SPEED here (A-03, Pass 11 §6)</text>
+<rect data-target="cmd_fight" data-kind="primary" data-state="highlighted" data-min="56" data-px="177,12,565,168" x="59" y="4" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#ffd23f" stroke-width="3" opacity="1"/>
+<text x="153.17" y="29" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >FIGHT ▶</text>
+<text x="153.17" y="41" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<rect data-target="cmd_spell" data-kind="primary" data-state="enabled" data-min="56" data-px="177,204,565,168" x="59" y="68" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
+<text x="153.17" y="93" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >SPELL</text>
+<text x="153.17" y="105" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<rect data-target="cmd_call" data-kind="primary" data-state="disabled" data-min="56" data-px="177,396,565,168" x="59" y="132" width="188.33" height="56" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="153.17" y="157" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >CALL</text>
+<text x="153.17" y="169" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<text x="153.17" y="178" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal" >greyed</text>
+<rect data-target="cmd_item" data-kind="primary" data-state="enabled" data-min="56" data-px="177,588,565,168" x="59" y="196" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
+<text x="153.17" y="221" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >ITEM</text>
+<text x="153.17" y="233" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<rect data-target="cmd_run" data-kind="primary" data-state="enabled" data-min="56" data-px="177,780,565,168" x="59" y="260" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
+<text x="153.17" y="285" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >RUN</text>
+<text x="153.17" y="297" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<rect data-target="foot_page_l" data-kind="primary" data-state="disabled" data-min="44" data-px="177,972,172,132" x="59" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="87.67" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_L</text>
+<text x="87.67" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="87.67" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · greyed</text>
+<rect data-target="foot_page_r" data-kind="primary" data-state="disabled" data-min="44" data-px="373,972,172,132" x="124.33" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="153" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_R</text>
+<text x="153" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="153" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · greyed</text>
 <rect data-target="foot_back" data-kind="primary" data-state="enabled" data-min="44" data-px="569,972,172,132" x="189.67" y="324" width="57.33" height="44" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
-<text x="218.33" y="341" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="bold" >BACK</text>
-<text x="218.33" y="352" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.3" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
-<text x="218.33" y="361" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.3" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px</text>
-<text x="251.33" y="186" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#ffb347" text-anchor="middle" font-weight="normal" transform="rotate(-90 251.33 186)" dominant-baseline="middle">8 pt (24 px) image-to-column gap</text>
-<rect x="59" y="196" width="188.33" height="56" rx="6" fill="none" stroke="#667" stroke-width="0.8" stroke-dasharray="4 3"/>
-<text x="153.17" y="227" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#99a" text-anchor="middle" font-weight="normal" >empty row: no hit area (3 targets only)</text>
-<rect x="59" y="260" width="188.33" height="56" rx="6" fill="none" stroke="#667" stroke-width="0.8" stroke-dasharray="4 3"/>
-<text x="153.17" y="291" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#99a" text-anchor="middle" font-weight="normal" >empty row: no hit area (3 targets only)</text>
+<text x="218.33" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >BACK</text>
+<text x="218.33" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="218.33" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px</text>
+<rect data-target="a03_repeat" data-kind="primary" data-state="enabled" data-min="56" data-px="1814,12,565,168" x="604.67" y="4" width="188.33" height="56" rx="6" fill="#7a5a1f" stroke="#ffb347" stroke-width="1" opacity="1" stroke-dasharray="4 2"/>
+<text x="698.83" y="29" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >REPEAT</text>
+<text x="698.83" y="41" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<text x="698.83" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal" >re-queue last round</text>
+<rect data-target="a03_speed" data-kind="primary" data-state="enabled" data-min="44" data-px="1814,204,565,132" x="604.67" y="68" width="188.33" height="44" rx="6" fill="#7a5a1f" stroke="#ffb347" stroke-width="1" opacity="1" stroke-dasharray="4 2"/>
+<text x="698.83" y="82" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >SPEED 1x</text>
+<text x="698.83" y="92" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×44 pt</text>
+<text x="698.83" y="100" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >565×132 px</text>
+<text x="251.33" y="186" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#ffb347" text-anchor="middle" font-weight="normal" transform="rotate(-90 251.33 186)" dominant-baseline="middle">8 pt gap to image</text>
 </g>
-<text x="930" y="1686" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" fill="#222" text-anchor="start" font-weight="bold" >HIT AREAS (pt / device px @3x)</text>
-<text x="930" y="1697" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >tgt_row_0: 59,4 188.33×56 pt (565×168 px) [highlighted]</text>
-<text x="930" y="1708" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >tgt_row_1: 59,68 188.33×56 pt (565×168 px)</text>
-<text x="930" y="1719" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >tgt_row_2: 59,132 188.33×56 pt (565×168 px)</text>
-<text x="930" y="1730" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >img_enemy_a: 274,55.33 48×48 pt (144×144 px) [highlighted]</text>
-<text x="930" y="1741" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >   game px 14,14 36×36 (sprite 32×32 + 2 px pad)</text>
-<text x="930" y="1752" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >img_enemy_b: 338,98 48×48 pt (144×144 px)</text>
-<text x="930" y="1763" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >   game px 62,46 36×36 (sprite 32×32 + 2 px pad)</text>
-<text x="930" y="1774" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >img_enemy_c: 359.33,162 48×48 pt (144×144 px)</text>
-<text x="930" y="1785" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >   game px 78,94 36×36 (sprite 32×32 + 2 px pad)</text>
-<text x="930" y="1796" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >foot_page_l: 59,324 57.33×44 pt (172×132 px) [disabled]</text>
-<text x="930" y="1807" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >foot_page_r: 124.33,324 57.33×44 pt (172×132 px) [disabled]</text>
-<text x="930" y="1818" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >foot_back: 189.67,324 57.33×44 pt (172×132 px)</text>
-<text x="930" y="1829" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" ></text>
-<text x="930" y="1840" font-family="DejaVu Sans, Arial, sans-serif" font-size="9" fill="#222" text-anchor="start" font-weight="bold" >COLUMN</text>
-<text x="930" y="1851" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >x 59–247.33 pt, y 4–368 pt = 364 pt tall</text>
-<text x="930" y="1862" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >5 × 56 + 4 × 8 + 8 + 44 = 364 pt; 8 pt slack in 372</text>
-<text x="930" y="1873" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#222" text-anchor="start" font-weight="normal" >anchor: safe.left edge, centred on safe centre Y</text>
-<text x="30" y="2170" font-family="DejaVu Sans, Arial, sans-serif" font-size="11" fill="#222" text-anchor="start" font-weight="bold" >Device sheet worked examples (runtime always uses the live safe area; CC-01). Insets Apple iOS 17/18.</text>
-<text x="30" y="2188" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="bold" >Device</text>
-<text x="300" y="2188" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="bold" >px @</text>
-<text x="400" y="2188" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="bold" >pt</text>
-<text x="480" y="2188" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="bold" >insets L/R/T/B pt</text>
-<text x="590" y="2188" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="bold" >safe pt</text>
-<text x="670" y="2188" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="bold" >scale</text>
-<text x="715" y="2188" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="bold" >image px</text>
-<text x="800" y="2188" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="bold" >side bar pt</text>
-<text x="880" y="2188" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="bold" >column w pt</text>
-<text x="965" y="2188" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="bold" >footer btn w pt</text>
-<text x="1060" y="2188" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="bold" >col 364 pt slack</text>
-<text x="30" y="2203" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >iPhone 15/16 (non-Pro) - LEAD</text>
-<text x="300" y="2203" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >2556×1179 @3x</text>
-<text x="400" y="2203" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >852×393</text>
-<text x="480" y="2203" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >59/59/0/21</text>
-<text x="590" y="2203" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >734×372</text>
-<text x="670" y="2203" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >×4</text>
-<text x="715" y="2203" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >1024×896</text>
-<text x="800" y="2203" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >196.33</text>
-<text x="880" y="2203" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >188.33</text>
-<text x="965" y="2203" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >57.33</text>
-<text x="1060" y="2203" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >8 pt</text>
-<text x="30" y="2217" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >iPhone 16 Pro</text>
-<text x="300" y="2217" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >2622×1206 @3x</text>
-<text x="400" y="2217" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >874×402</text>
-<text x="480" y="2217" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >62/62/0/21</text>
-<text x="590" y="2217" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >750×381</text>
-<text x="670" y="2217" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >×5</text>
-<text x="715" y="2217" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >1280×1120</text>
-<text x="800" y="2217" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >161.67</text>
-<text x="880" y="2217" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >153.67</text>
-<text x="965" y="2217" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >45.67</text>
-<text x="1060" y="2217" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >17 pt</text>
-<text x="30" y="2231" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >iPhone 14 / 13 (notch)</text>
-<text x="300" y="2231" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >2532×1170 @3x</text>
-<text x="400" y="2231" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >844×390</text>
-<text x="480" y="2231" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >47/47/0/21</text>
-<text x="590" y="2231" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >750×369</text>
-<text x="670" y="2231" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >×4</text>
-<text x="715" y="2231" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >1024×896</text>
-<text x="800" y="2231" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >204.33</text>
-<text x="880" y="2231" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >196.33</text>
-<text x="965" y="2231" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >60</text>
-<text x="1060" y="2231" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >5 pt</text>
-<text x="30" y="2245" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >iPhone 11 (notch, @2x) - 60 fps FLOOR</text>
-<text x="300" y="2245" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >1792×828 @2x</text>
-<text x="400" y="2245" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >896×414</text>
-<text x="480" y="2245" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >48/48/0/21</text>
-<text x="590" y="2245" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >800×393</text>
-<text x="670" y="2245" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >×3</text>
-<text x="715" y="2245" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >768×672</text>
-<text x="800" y="2245" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >208</text>
-<text x="880" y="2245" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >200</text>
-<text x="965" y="2245" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >61</text>
-<text x="1060" y="2245" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.5" fill="#222" text-anchor="start" font-weight="normal" >29 pt</text>
-<text x="30" y="2270" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#222" text-anchor="start" font-weight="normal" >16 Pro: ×5 confirmed (1120 ≤ 1143 px). Bars 161.67 pt; column 153.67 pt; footer buttons 45.67 pt ≥ 44 (1.67 pt spare); 17 pt vertical slack.</text>
-<text x="30" y="2284" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#222" text-anchor="start" font-weight="normal" >Bible L3676/L3677 + CL unit test use bottom inset 20 pt (1119 / 1146 px safe height). Apple reports 21 pt → 1116 / 1143 px. Same scale result; ×5 misses by 4 px, not 1 px, on the 15/16.</text>
-<text x="30" y="2298" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#8a1f1f" text-anchor="start" font-weight="normal" >RISK: iOS 26 reportedly reports a 20 pt TOP inset in landscape (17-series confirmed 20/20). If the 15/16 reports 20/20 under iOS 26, safe height = 353 pt &lt; 364 pt column. Verify on device.</text>
+<text x="930" y="1106" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >HIT AREAS: rect pt (x, y, w×h) · px</text>
+<text x="930" y="1116.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_fight: 59,4 188.33×56 pt · 565×168 px [highlighted]</text>
+<text x="930" y="1127" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_spell: 59,68 188.33×56 pt · 565×168 px</text>
+<text x="930" y="1137.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_call: 59,132 188.33×56 pt · 565×168 px [disabled]</text>
+<text x="930" y="1148" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_item: 59,196 188.33×56 pt · 565×168 px</text>
+<text x="930" y="1158.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_run: 59,260 188.33×56 pt · 565×168 px</text>
+<text x="930" y="1169" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_l: 59,324 57.33×44 pt · 172×132 px [disabled]</text>
+<text x="930" y="1179.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_r: 124.33,324 57.33×44 pt · 172×132 px [disabled]</text>
+<text x="930" y="1190" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_back: 189.67,324 57.33×44 pt · 172×132 px</text>
+<text x="930" y="1200.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >a03_repeat: 604.67,4 188.33×56 pt · 565×168 px</text>
+<text x="930" y="1211" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >a03_speed: 604.67,68 188.33×44 pt · 565×132 px</text>
+<text x="930" y="1221.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" ></text>
+<text x="930" y="1232" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >COLUMN</text>
+<text x="930" y="1242.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >rows x 59–247.33 pt, y 4–368 pt</text>
+<text x="930" y="1253" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >5×56+4×8+8+44 = 364 pt; slack 8 pt</text>
+<text x="930" y="1263.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >anchor: safe.left, centred on safe centre Y</text>
+<text x="930" y="1274" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >safe 734×372 pt · image ×4</text>
+<text x="48" y="1556" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >D  Left-hand column option, cutout RIGHT</text>
+<g id="iphone15-D" data-panel="D" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,0,21" data-fallback="0" data-k="4" data-hand="left" data-mode="command" data-touch-ui="1" data-island="right" data-round="2" data-party-changed="0" transform="translate(48,1570.0) scale(1)">
+<rect x="-12" y="-12" width="876" height="417" rx="66" fill="#1b1b1f" stroke="none" stroke-width="1" />
+<rect x="0" y="0" width="852" height="393" rx="55" fill="#0d0f14" stroke="none" stroke-width="1" data-region="screen"/>
+<rect data-region="inset-left" x="0" y="0" width="59" height="393" fill="url(#hatch)"/>
+<rect data-region="inset-right" x="793" y="0" width="59" height="393" fill="url(#hatch)"/>
+<rect data-region="inset-bottom" x="59" y="372" width="734" height="21" fill="url(#hatch)"/>
+<rect x="59" y="0" width="734" height="372" rx="0" fill="#151826" stroke="#2e8b57" stroke-width="1.5" data-region="safe" data-px="177,0,2202,1116" stroke-dasharray="5 3"/>
+<rect x="803.67" y="133.5" width="37.33" height="126" rx="18" fill="#000" stroke="#555" stroke-width="1" />
+<text x="822.33" y="198.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#bbb" text-anchor="middle" font-weight="normal" transform="rotate(-90 822.33 196.5)">DYNAMIC ISLAND</text>
+<rect x="316" y="384" width="220" height="5" rx="2.5" fill="#ddd" stroke="none" stroke-width="1" />
+<text x="426" y="381" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ddd" text-anchor="middle" font-weight="normal" >home indicator (approx.)</text>
+<text x="29.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
+<text x="29.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
+<text x="29.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
+<text x="822.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
+<text x="822.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
+<text x="822.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
+<text x="63" y="390" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#fff" text-anchor="start" font-weight="normal" >bottom inset 21 pt (63 px) · top inset 0 pt</text>
+<rect x="255.33" y="36.67" width="341.33" height="298.67" rx="0" fill="#3a3f55" stroke="#fff" stroke-width="0.75" data-region="image" data-px="766,110,1024,896"/>
+<text x="258.33" y="44.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#fff" text-anchor="start" font-weight="normal" >256×224 ×4 = 1024×896 px = 341.33×298.67 pt · PLACEHOLDER scene</text>
+<rect x="532.67" y="47.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-0" data-game="208,8,24,32"/>
+<text x="548.67" y="70.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >{HE</text>
+<rect x="532.67" y="100.67" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-1" data-game="208,48,24,32"/>
+<text x="548.67" y="124" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >NELL</text>
+<rect x="532.67" y="154" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-2" data-game="208,88,24,32"/>
+<text x="548.67" y="177.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >SEFA</text>
+<rect x="532.67" y="207.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-3" data-game="208,128,24,32"/>
+<text x="548.67" y="230.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >OTT</text>
+<rect x="559.33" y="58" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="559.33" y="111.33" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="559.33" y="164.67" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="559.33" y="218" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="276.67" y="58" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-0" data-game="16,16,32,32"/>
+<text x="298" y="81.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY A</text>
+<rect x="340.67" y="100.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-1" data-game="64,48,32,32"/>
+<text x="362" y="124" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY B</text>
+<rect x="362" y="164.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-2" data-game="80,96,32,32"/>
+<text x="383.33" y="188" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY C</text>
+<rect data-region="no-touch-box" data-game="8,160,240,56" data-px="798,750,960,224" x="266" y="250" width="320" height="74.67" fill="#2b2b44" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-portrait_window" data-game="8,96,56,64" data-px="798,494,224,256" x="266" y="164.67" width="74.67" height="85.33" fill="#3d2b44" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-portrait_art" data-game="16,104,40,48" data-px="830,526,160,192" x="276.67" y="175.33" width="53.33" height="64" fill="#5a3f66" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-tag" data-game="72,160,96,8" data-px="1054,750,384,32" x="351.33" y="250" width="128" height="10.67" fill="#665c2b" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-prompt" data-game="232,208,8,8" data-px="1694,942,32,32" x="564.67" y="314" width="10.67" height="10.67" fill="#888" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<text x="269" y="320.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#ccc" text-anchor="start" font-weight="normal" >TEXT BOX 8,160 240×56 · portrait win 8,96 56×64 · art 16,104 40×48 · tag x72 - NO TOUCH</text>
+<text x="694.83" y="160" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#9a9" text-anchor="middle" font-weight="bold" >OPPOSITE BAR</text>
+<text x="694.83" y="171" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#9a9" text-anchor="middle" font-weight="normal" >196.33 pt (589 px) · field: D-pad here</text>
+<text x="694.83" y="181" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#ffb347" text-anchor="middle" font-weight="normal" >REPEAT / SPEED here (A-03, Pass 11 §6)</text>
+<rect data-target="cmd_fight" data-kind="primary" data-state="highlighted" data-min="56" data-px="177,12,565,168" x="59" y="4" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#ffd23f" stroke-width="3" opacity="1"/>
+<text x="153.17" y="29" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >FIGHT ▶</text>
+<text x="153.17" y="41" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<rect data-target="cmd_spell" data-kind="primary" data-state="enabled" data-min="56" data-px="177,204,565,168" x="59" y="68" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
+<text x="153.17" y="93" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >SPELL</text>
+<text x="153.17" y="105" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<rect data-target="cmd_call" data-kind="primary" data-state="disabled" data-min="56" data-px="177,396,565,168" x="59" y="132" width="188.33" height="56" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="153.17" y="157" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >CALL</text>
+<text x="153.17" y="169" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<text x="153.17" y="178" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal" >greyed</text>
+<rect data-target="cmd_item" data-kind="primary" data-state="enabled" data-min="56" data-px="177,588,565,168" x="59" y="196" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
+<text x="153.17" y="221" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >ITEM</text>
+<text x="153.17" y="233" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<rect data-target="cmd_run" data-kind="primary" data-state="enabled" data-min="56" data-px="177,780,565,168" x="59" y="260" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
+<text x="153.17" y="285" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >RUN</text>
+<text x="153.17" y="297" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<rect data-target="foot_page_l" data-kind="primary" data-state="disabled" data-min="44" data-px="177,972,172,132" x="59" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="87.67" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_L</text>
+<text x="87.67" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="87.67" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · greyed</text>
+<rect data-target="foot_page_r" data-kind="primary" data-state="disabled" data-min="44" data-px="373,972,172,132" x="124.33" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="153" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_R</text>
+<text x="153" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="153" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · greyed</text>
+<rect data-target="foot_back" data-kind="primary" data-state="enabled" data-min="44" data-px="569,972,172,132" x="189.67" y="324" width="57.33" height="44" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
+<text x="218.33" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >BACK</text>
+<text x="218.33" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="218.33" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px</text>
+<rect data-target="a03_repeat" data-kind="primary" data-state="enabled" data-min="56" data-px="1814,12,565,168" x="604.67" y="4" width="188.33" height="56" rx="6" fill="#7a5a1f" stroke="#ffb347" stroke-width="1" opacity="1" stroke-dasharray="4 2"/>
+<text x="698.83" y="29" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >REPEAT</text>
+<text x="698.83" y="41" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<text x="698.83" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal" >re-queue last round</text>
+<rect data-target="a03_speed" data-kind="primary" data-state="enabled" data-min="44" data-px="1814,204,565,132" x="604.67" y="68" width="188.33" height="44" rx="6" fill="#7a5a1f" stroke="#ffb347" stroke-width="1" opacity="1" stroke-dasharray="4 2"/>
+<text x="698.83" y="82" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >SPEED 1x</text>
+<text x="698.83" y="92" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×44 pt</text>
+<text x="698.83" y="100" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >565×132 px</text>
+<text x="251.33" y="186" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#ffb347" text-anchor="middle" font-weight="normal" transform="rotate(-90 251.33 186)" dominant-baseline="middle">8 pt gap to image</text>
+</g>
+<text x="930" y="1574" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >HIT AREAS: rect pt (x, y, w×h) · px</text>
+<text x="930" y="1584.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_fight: 59,4 188.33×56 pt · 565×168 px [highlighted]</text>
+<text x="930" y="1595" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_spell: 59,68 188.33×56 pt · 565×168 px</text>
+<text x="930" y="1605.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_call: 59,132 188.33×56 pt · 565×168 px [disabled]</text>
+<text x="930" y="1616" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_item: 59,196 188.33×56 pt · 565×168 px</text>
+<text x="930" y="1626.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_run: 59,260 188.33×56 pt · 565×168 px</text>
+<text x="930" y="1637" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_l: 59,324 57.33×44 pt · 172×132 px [disabled]</text>
+<text x="930" y="1647.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_r: 124.33,324 57.33×44 pt · 172×132 px [disabled]</text>
+<text x="930" y="1658" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_back: 189.67,324 57.33×44 pt · 172×132 px</text>
+<text x="930" y="1668.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >a03_repeat: 604.67,4 188.33×56 pt · 565×168 px</text>
+<text x="930" y="1679" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >a03_speed: 604.67,68 188.33×44 pt · 565×132 px</text>
+<text x="930" y="1689.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" ></text>
+<text x="930" y="1700" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >COLUMN</text>
+<text x="930" y="1710.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >rows x 59–247.33 pt, y 4–368 pt</text>
+<text x="930" y="1721" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >5×56+4×8+8+44 = 364 pt; slack 8 pt</text>
+<text x="930" y="1731.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >anchor: safe.left, centred on safe centre Y</text>
+<text x="930" y="1742" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >safe 734×372 pt · image ×4</text>
+<text x="48" y="2024" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >E  R1 FALLBACK (top inset 20 pt reported): footer row moves to the opposite side bar</text>
+<g id="iphone15-E" data-panel="E" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,20,21" data-fallback="1" data-k="4" data-hand="right" data-mode="command" data-touch-ui="1" data-island="left" data-round="2" data-party-changed="0" transform="translate(48,2038.0) scale(1)">
+<rect x="-12" y="-12" width="876" height="417" rx="66" fill="#1b1b1f" stroke="none" stroke-width="1" />
+<rect x="0" y="0" width="852" height="393" rx="55" fill="#0d0f14" stroke="none" stroke-width="1" data-region="screen"/>
+<rect data-region="inset-left" x="0" y="0" width="59" height="393" fill="url(#hatch)"/>
+<rect data-region="inset-right" x="793" y="0" width="59" height="393" fill="url(#hatch)"/>
+<rect data-region="inset-top" x="59" y="0" width="734" height="20" fill="url(#hatch)"/>
+<rect data-region="inset-bottom" x="59" y="372" width="734" height="21" fill="url(#hatch)"/>
+<rect x="59" y="20" width="734" height="352" rx="0" fill="#151826" stroke="#2e8b57" stroke-width="1.5" data-region="safe" data-px="177,60,2202,1056" stroke-dasharray="5 3"/>
+<rect x="11" y="133.5" width="37.33" height="126" rx="18" fill="#000" stroke="#555" stroke-width="1" />
+<text x="29.66" y="198.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#bbb" text-anchor="middle" font-weight="normal" transform="rotate(-90 29.66 196.5)">DYNAMIC ISLAND</text>
+<rect x="316" y="384" width="220" height="5" rx="2.5" fill="#ddd" stroke="none" stroke-width="1" />
+<text x="426" y="381" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ddd" text-anchor="middle" font-weight="normal" >home indicator (approx.)</text>
+<text x="29.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
+<text x="29.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
+<text x="29.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
+<text x="822.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
+<text x="822.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
+<text x="822.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
+<text x="63" y="390" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#fff" text-anchor="start" font-weight="normal" >bottom inset 21 pt (63 px) · top inset 20 pt (R1 fallback case)</text>
+<rect x="255.33" y="46.67" width="341.33" height="298.67" rx="0" fill="#3a3f55" stroke="#fff" stroke-width="0.75" data-region="image" data-px="766,140,1024,896"/>
+<text x="258.33" y="54.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#fff" text-anchor="start" font-weight="normal" >256×224 ×4 = 1024×896 px = 341.33×298.67 pt · PLACEHOLDER scene</text>
+<rect x="532.67" y="57.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-0" data-game="208,8,24,32"/>
+<text x="548.67" y="80.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >{HE</text>
+<rect x="532.67" y="110.67" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-1" data-game="208,48,24,32"/>
+<text x="548.67" y="134" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >NELL</text>
+<rect x="532.67" y="164" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-2" data-game="208,88,24,32"/>
+<text x="548.67" y="187.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >SEFA</text>
+<rect x="532.67" y="217.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-3" data-game="208,128,24,32"/>
+<text x="548.67" y="240.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >OTT</text>
+<rect x="559.33" y="68" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="559.33" y="121.33" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="559.33" y="174.67" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="559.33" y="228" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="276.67" y="68" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-0" data-game="16,16,32,32"/>
+<text x="298" y="91.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY A</text>
+<rect x="340.67" y="110.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-1" data-game="64,48,32,32"/>
+<text x="362" y="134" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY B</text>
+<rect x="362" y="174.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-2" data-game="80,96,32,32"/>
+<text x="383.33" y="198" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY C</text>
+<rect data-region="no-touch-box" data-game="8,160,240,56" data-px="798,780,960,224" x="266" y="260" width="320" height="74.67" fill="#2b2b44" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-portrait_window" data-game="8,96,56,64" data-px="798,524,224,256" x="266" y="174.67" width="74.67" height="85.33" fill="#3d2b44" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-portrait_art" data-game="16,104,40,48" data-px="830,556,160,192" x="276.67" y="185.33" width="53.33" height="64" fill="#5a3f66" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-tag" data-game="72,160,96,8" data-px="1054,780,384,32" x="351.33" y="260" width="128" height="10.67" fill="#665c2b" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-prompt" data-game="232,208,8,8" data-px="1694,972,32,32" x="564.67" y="324" width="10.67" height="10.67" fill="#888" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<text x="269" y="330.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#ccc" text-anchor="start" font-weight="normal" >TEXT BOX 8,160 240×56 · portrait win 8,96 56×64 · art 16,104 40×48 · tag x72 - NO TOUCH</text>
+<text x="157.17" y="180" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#9a9" text-anchor="middle" font-weight="bold" >OPPOSITE BAR</text>
+<text x="157.17" y="191" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#9a9" text-anchor="middle" font-weight="normal" >196.33 pt (589 px) · field: D-pad here</text>
+<text x="157.17" y="201" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#ffb347" text-anchor="middle" font-weight="normal" >REPEAT / SPEED here (A-03, Pass 11 §6)</text>
+<text x="157.17" y="211" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#ffb347" text-anchor="middle" font-weight="normal" >R1 fallback footer at the bottom of this bar</text>
+<rect data-target="cmd_fight" data-kind="primary" data-state="highlighted" data-min="56" data-px="1814,120,565,168" x="604.67" y="40" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#ffd23f" stroke-width="3" opacity="1"/>
+<text x="698.83" y="65" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >FIGHT ▶</text>
+<text x="698.83" y="77" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<rect data-target="cmd_spell" data-kind="primary" data-state="enabled" data-min="56" data-px="1814,312,565,168" x="604.67" y="104" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
+<text x="698.83" y="129" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >SPELL</text>
+<text x="698.83" y="141" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<rect data-target="cmd_call" data-kind="primary" data-state="disabled" data-min="56" data-px="1814,504,565,168" x="604.67" y="168" width="188.33" height="56" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="698.83" y="193" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >CALL</text>
+<text x="698.83" y="205" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<text x="698.83" y="214" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal" >greyed</text>
+<rect data-target="cmd_item" data-kind="primary" data-state="enabled" data-min="56" data-px="1814,696,565,168" x="604.67" y="232" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
+<text x="698.83" y="257" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >ITEM</text>
+<text x="698.83" y="269" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<rect data-target="cmd_run" data-kind="primary" data-state="enabled" data-min="56" data-px="1814,888,565,168" x="604.67" y="296" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
+<text x="698.83" y="321" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >RUN</text>
+<text x="698.83" y="333" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<rect data-target="foot_page_l" data-kind="primary" data-state="disabled" data-min="44" data-px="177,924,172,132" x="59" y="308" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="87.67" y="322" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_L</text>
+<text x="87.67" y="332" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="87.67" y="340" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · greyed</text>
+<rect data-target="foot_page_r" data-kind="primary" data-state="disabled" data-min="44" data-px="373,924,172,132" x="124.33" y="308" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="153" y="322" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_R</text>
+<text x="153" y="332" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="153" y="340" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · greyed</text>
+<rect data-target="foot_back" data-kind="primary" data-state="enabled" data-min="44" data-px="569,924,172,132" x="189.67" y="308" width="57.33" height="44" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
+<text x="218.33" y="322" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >BACK</text>
+<text x="218.33" y="332" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="218.33" y="340" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px</text>
+<rect data-target="a03_repeat" data-kind="primary" data-state="enabled" data-min="56" data-px="177,120,565,168" x="59" y="40" width="188.33" height="56" rx="6" fill="#7a5a1f" stroke="#ffb347" stroke-width="1" opacity="1" stroke-dasharray="4 2"/>
+<text x="153.17" y="65" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >REPEAT</text>
+<text x="153.17" y="77" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<text x="153.17" y="86" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal" >re-queue last round</text>
+<rect data-target="a03_speed" data-kind="primary" data-state="enabled" data-min="44" data-px="177,312,565,132" x="59" y="104" width="188.33" height="44" rx="6" fill="#7a5a1f" stroke="#ffb347" stroke-width="1" opacity="1" stroke-dasharray="4 2"/>
+<text x="153.17" y="118" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >SPEED 1x</text>
+<text x="153.17" y="128" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×44 pt</text>
+<text x="153.17" y="136" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >565×132 px</text>
+<text x="600.67" y="196" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#ffb347" text-anchor="middle" font-weight="normal" transform="rotate(-90 600.67 196)" dominant-baseline="middle">8 pt gap to image</text>
+</g>
+<text x="930" y="2042" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >HIT AREAS: rect pt (x, y, w×h) · px</text>
+<text x="930" y="2052.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_fight: 604.67,40 188.33×56 pt · 565×168 px [highlighted]</text>
+<text x="930" y="2063" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_spell: 604.67,104 188.33×56 pt · 565×168 px</text>
+<text x="930" y="2073.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_call: 604.67,168 188.33×56 pt · 565×168 px [disabled]</text>
+<text x="930" y="2084" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_item: 604.67,232 188.33×56 pt · 565×168 px</text>
+<text x="930" y="2094.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_run: 604.67,296 188.33×56 pt · 565×168 px</text>
+<text x="930" y="2105" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_l: 59,308 57.33×44 pt · 172×132 px [disabled]</text>
+<text x="930" y="2115.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_r: 124.33,308 57.33×44 pt · 172×132 px [disabled]</text>
+<text x="930" y="2126" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_back: 189.67,308 57.33×44 pt · 172×132 px</text>
+<text x="930" y="2136.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >a03_repeat: 59,40 188.33×56 pt · 565×168 px</text>
+<text x="930" y="2147" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >a03_speed: 59,104 188.33×44 pt · 565×132 px</text>
+<text x="930" y="2157.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" ></text>
+<text x="930" y="2168" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >COLUMN</text>
+<text x="930" y="2178.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >rows x 604.67–793 pt, y 40–352 pt</text>
+<text x="930" y="2189" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >R1: rows 5×56+4×8 = 312 pt; footer in left bar, bottom-aligned</text>
+<text x="930" y="2199.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >anchor: safe.right, centred on safe centre Y</text>
+<text x="930" y="2210" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >safe 734×352 pt · image ×4</text>
+<text x="48" y="2492" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >F  R1 FALLBACK, left-hand column: footer in the right bar</text>
+<g id="iphone15-F" data-panel="F" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,20,21" data-fallback="1" data-k="4" data-hand="left" data-mode="command" data-touch-ui="1" data-island="right" data-round="2" data-party-changed="0" transform="translate(48,2506.0) scale(1)">
+<rect x="-12" y="-12" width="876" height="417" rx="66" fill="#1b1b1f" stroke="none" stroke-width="1" />
+<rect x="0" y="0" width="852" height="393" rx="55" fill="#0d0f14" stroke="none" stroke-width="1" data-region="screen"/>
+<rect data-region="inset-left" x="0" y="0" width="59" height="393" fill="url(#hatch)"/>
+<rect data-region="inset-right" x="793" y="0" width="59" height="393" fill="url(#hatch)"/>
+<rect data-region="inset-top" x="59" y="0" width="734" height="20" fill="url(#hatch)"/>
+<rect data-region="inset-bottom" x="59" y="372" width="734" height="21" fill="url(#hatch)"/>
+<rect x="59" y="20" width="734" height="352" rx="0" fill="#151826" stroke="#2e8b57" stroke-width="1.5" data-region="safe" data-px="177,60,2202,1056" stroke-dasharray="5 3"/>
+<rect x="803.67" y="133.5" width="37.33" height="126" rx="18" fill="#000" stroke="#555" stroke-width="1" />
+<text x="822.33" y="198.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#bbb" text-anchor="middle" font-weight="normal" transform="rotate(-90 822.33 196.5)">DYNAMIC ISLAND</text>
+<rect x="316" y="384" width="220" height="5" rx="2.5" fill="#ddd" stroke="none" stroke-width="1" />
+<text x="426" y="381" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ddd" text-anchor="middle" font-weight="normal" >home indicator (approx.)</text>
+<text x="29.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
+<text x="29.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
+<text x="29.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
+<text x="822.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
+<text x="822.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
+<text x="822.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
+<text x="63" y="390" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#fff" text-anchor="start" font-weight="normal" >bottom inset 21 pt (63 px) · top inset 20 pt (R1 fallback case)</text>
+<rect x="255.33" y="46.67" width="341.33" height="298.67" rx="0" fill="#3a3f55" stroke="#fff" stroke-width="0.75" data-region="image" data-px="766,140,1024,896"/>
+<text x="258.33" y="54.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#fff" text-anchor="start" font-weight="normal" >256×224 ×4 = 1024×896 px = 341.33×298.67 pt · PLACEHOLDER scene</text>
+<rect x="532.67" y="57.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-0" data-game="208,8,24,32"/>
+<text x="548.67" y="80.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >{HE</text>
+<rect x="532.67" y="110.67" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-1" data-game="208,48,24,32"/>
+<text x="548.67" y="134" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >NELL</text>
+<rect x="532.67" y="164" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-2" data-game="208,88,24,32"/>
+<text x="548.67" y="187.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >SEFA</text>
+<rect x="532.67" y="217.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-3" data-game="208,128,24,32"/>
+<text x="548.67" y="240.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >OTT</text>
+<rect x="559.33" y="68" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="559.33" y="121.33" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="559.33" y="174.67" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="559.33" y="228" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="276.67" y="68" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-0" data-game="16,16,32,32"/>
+<text x="298" y="91.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY A</text>
+<rect x="340.67" y="110.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-1" data-game="64,48,32,32"/>
+<text x="362" y="134" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY B</text>
+<rect x="362" y="174.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-2" data-game="80,96,32,32"/>
+<text x="383.33" y="198" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY C</text>
+<rect data-region="no-touch-box" data-game="8,160,240,56" data-px="798,780,960,224" x="266" y="260" width="320" height="74.67" fill="#2b2b44" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-portrait_window" data-game="8,96,56,64" data-px="798,524,224,256" x="266" y="174.67" width="74.67" height="85.33" fill="#3d2b44" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-portrait_art" data-game="16,104,40,48" data-px="830,556,160,192" x="276.67" y="185.33" width="53.33" height="64" fill="#5a3f66" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-tag" data-game="72,160,96,8" data-px="1054,780,384,32" x="351.33" y="260" width="128" height="10.67" fill="#665c2b" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-prompt" data-game="232,208,8,8" data-px="1694,972,32,32" x="564.67" y="324" width="10.67" height="10.67" fill="#888" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<text x="269" y="330.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#ccc" text-anchor="start" font-weight="normal" >TEXT BOX 8,160 240×56 · portrait win 8,96 56×64 · art 16,104 40×48 · tag x72 - NO TOUCH</text>
+<text x="694.83" y="180" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#9a9" text-anchor="middle" font-weight="bold" >OPPOSITE BAR</text>
+<text x="694.83" y="191" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#9a9" text-anchor="middle" font-weight="normal" >196.33 pt (589 px) · field: D-pad here</text>
+<text x="694.83" y="201" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#ffb347" text-anchor="middle" font-weight="normal" >REPEAT / SPEED here (A-03, Pass 11 §6)</text>
+<text x="694.83" y="211" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#ffb347" text-anchor="middle" font-weight="normal" >R1 fallback footer at the bottom of this bar</text>
+<rect data-target="cmd_fight" data-kind="primary" data-state="highlighted" data-min="56" data-px="177,120,565,168" x="59" y="40" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#ffd23f" stroke-width="3" opacity="1"/>
+<text x="153.17" y="65" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >FIGHT ▶</text>
+<text x="153.17" y="77" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<rect data-target="cmd_spell" data-kind="primary" data-state="enabled" data-min="56" data-px="177,312,565,168" x="59" y="104" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
+<text x="153.17" y="129" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >SPELL</text>
+<text x="153.17" y="141" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<rect data-target="cmd_call" data-kind="primary" data-state="disabled" data-min="56" data-px="177,504,565,168" x="59" y="168" width="188.33" height="56" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="153.17" y="193" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >CALL</text>
+<text x="153.17" y="205" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<text x="153.17" y="214" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal" >greyed</text>
+<rect data-target="cmd_item" data-kind="primary" data-state="enabled" data-min="56" data-px="177,696,565,168" x="59" y="232" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
+<text x="153.17" y="257" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >ITEM</text>
+<text x="153.17" y="269" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<rect data-target="cmd_run" data-kind="primary" data-state="enabled" data-min="56" data-px="177,888,565,168" x="59" y="296" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
+<text x="153.17" y="321" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >RUN</text>
+<text x="153.17" y="333" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<rect data-target="foot_page_l" data-kind="primary" data-state="disabled" data-min="44" data-px="1814,924,172,132" x="604.67" y="308" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="633.33" y="322" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_L</text>
+<text x="633.33" y="332" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="633.33" y="340" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · greyed</text>
+<rect data-target="foot_page_r" data-kind="primary" data-state="disabled" data-min="44" data-px="2010,924,172,132" x="670" y="308" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="698.67" y="322" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_R</text>
+<text x="698.67" y="332" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="698.67" y="340" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · greyed</text>
+<rect data-target="foot_back" data-kind="primary" data-state="enabled" data-min="44" data-px="2206,924,172,132" x="735.33" y="308" width="57.33" height="44" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
+<text x="764" y="322" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >BACK</text>
+<text x="764" y="332" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="764" y="340" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px</text>
+<rect data-target="a03_repeat" data-kind="primary" data-state="enabled" data-min="56" data-px="1814,120,565,168" x="604.67" y="40" width="188.33" height="56" rx="6" fill="#7a5a1f" stroke="#ffb347" stroke-width="1" opacity="1" stroke-dasharray="4 2"/>
+<text x="698.83" y="65" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >REPEAT</text>
+<text x="698.83" y="77" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
+<text x="698.83" y="86" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="middle" font-weight="normal" >re-queue last round</text>
+<rect data-target="a03_speed" data-kind="primary" data-state="enabled" data-min="44" data-px="1814,312,565,132" x="604.67" y="104" width="188.33" height="44" rx="6" fill="#7a5a1f" stroke="#ffb347" stroke-width="1" opacity="1" stroke-dasharray="4 2"/>
+<text x="698.83" y="118" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >SPEED 1x</text>
+<text x="698.83" y="128" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×44 pt</text>
+<text x="698.83" y="136" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >565×132 px</text>
+<text x="251.33" y="196" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#ffb347" text-anchor="middle" font-weight="normal" transform="rotate(-90 251.33 196)" dominant-baseline="middle">8 pt gap to image</text>
+</g>
+<text x="930" y="2510" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >HIT AREAS: rect pt (x, y, w×h) · px</text>
+<text x="930" y="2520.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_fight: 59,40 188.33×56 pt · 565×168 px [highlighted]</text>
+<text x="930" y="2531" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_spell: 59,104 188.33×56 pt · 565×168 px</text>
+<text x="930" y="2541.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_call: 59,168 188.33×56 pt · 565×168 px [disabled]</text>
+<text x="930" y="2552" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_item: 59,232 188.33×56 pt · 565×168 px</text>
+<text x="930" y="2562.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >cmd_run: 59,296 188.33×56 pt · 565×168 px</text>
+<text x="930" y="2573" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_l: 604.67,308 57.33×44 pt · 172×132 px [disabled]</text>
+<text x="930" y="2583.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_r: 670,308 57.33×44 pt · 172×132 px [disabled]</text>
+<text x="930" y="2594" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_back: 735.33,308 57.33×44 pt · 172×132 px</text>
+<text x="930" y="2604.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >a03_repeat: 604.67,40 188.33×56 pt · 565×168 px</text>
+<text x="930" y="2615" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >a03_speed: 604.67,104 188.33×44 pt · 565×132 px</text>
+<text x="930" y="2625.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" ></text>
+<text x="930" y="2636" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >COLUMN</text>
+<text x="930" y="2646.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >rows x 59–247.33 pt, y 40–352 pt</text>
+<text x="930" y="2657" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >R1: rows 5×56+4×8 = 312 pt; footer in right bar, bottom-aligned</text>
+<text x="930" y="2667.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >anchor: safe.left, centred on safe centre Y</text>
+<text x="930" y="2678" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >safe 734×352 pt · image ×4</text>
 </svg>

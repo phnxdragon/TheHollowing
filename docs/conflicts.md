@@ -68,6 +68,26 @@ Status: OPEN (filed, waiting on SL/Brad) or RESOLVED (ruled; ruling cited).
   (`data/text/target_names.csv`). CI runs `TextFit.check_name` (≤ 8 characters, FONT_CHARSET
   only) on every list, target, item, spell and enemy name. Placeholder count is back to 0.
 
+## CC-06 · OPEN · Pass 7 §7 Ch 1 scene order vs §6 Bell Warden script (dusk order)
+- Scene-order item 5: "the Ch 1 HP top-up and checkpoint, then the rest of Scene A, then the Warden".
+- §6 Warden script: the top-up/checkpoint boxes come **after** Scene A's "Not to watch." and the walk to the bell.
+- Built: the §6 script order (top-up + checkpoint immediately before the Warden), since the checkpoint has
+  to be "just before Edric steps in" (Pass 11 §5). Ask: SL confirm which order is locked.
+
+## CC-07 · OPEN · Item stack cap: Pass 9 / Pass 11 §5 "16 × 9" vs C2 ruling "stacks cap at 99"
+- Pass 9 (LOCKED inventory limits 16 × 9 / 24 / 12) and Pass 11 §5 ("Items (16 kinds × 9)", "the inventory
+  caps stay") say 9 per kind. The 2026-11-26 C2 ruling (decisions log) says item stacks cap at 99.
+- Built: 99 (newest ruling, `data/ui/menu_rules.csv` ITEM_STACK_CAP), with the 2-digit count format.
+  Ask: SL update Pass 9 / Pass 11 §5 or reverse the cap. Data-only change either way.
+
+## Gaps from the 2026-11-26 rulings (listed, not filled)
+- MENU keyboard key is not in the ruling; C stays a dev default (rebindable).
+- WASD removed from defaults (A/S are the paging keys now); arrows only. Ask if WASD should stay on W/D.
+- C3 "field-only items (BEDROLL and similar)": built from Pass 9 text starting "Field only" (BEDROLL,
+  CAMPKIT). WARDSALT (no battle effect) is not marked field-only in Pass 9; listed for SL.
+- Pad layout detection: Nintendo layout is picked by controller name (Nintendo/Switch/Pro Controller/Joy-Con).
+- Swap toggle applies to pad CONFIRM/CANCEL buttons only; keyboard keys are rebound individually.
+
 ## Ch 1 script 28×3 check (Brad LOCKED 2026-11-25)
 - All 80 Ch 1 + Scene A boxes, the 8 Kesh whispers and 2 UI labels pass: ≤ 28 × 3, ≤ 4 boxes per
   speaker turn (tap/press pairs count once), charset, holds, Oru and whisper rules, tag and portrait

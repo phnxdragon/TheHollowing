@@ -20,16 +20,38 @@ var input_kind: StringName = &"press"
 var press_device: StringName = &"keyboard"
 ## Thumb column side: &"right" (default) or &"left" (Pass 11 §6).
 var handedness: StringName = &"right"
+## Input context set by the field/menu owner. "field_idle" makes Esc also PAUSE
+## (SL ruling, Pass 11 §6: only in the field when nothing is open to cancel).
+var context: String = ""
 
 func _ready() -> void:
 	var s := SettingsStore.shared()
+	bindings.swap_confirm_cancel = bool(s.get_value("swap_confirm_cancel", false))
 	var saved = s.get_value(SETTINGS_KEY)
 	if saved is Dictionary:
 		bindings.from_dict(saved)
 	handedness = StringName(s.get_value("handedness", "right"))
 	if OS.has_feature("mobile"):
 		input_kind = &"touch"
+	Input.joy_connection_changed.connect(_on_joy)
+	for d in Input.get_connected_joypads():
+		_on_joy(d, true)
 	apply()
+
+## Platform pad convention (ruling): Nintendo-layout pads put CONFIRM on their A (right).
+func _on_joy(device: int, connected: bool) -> void:
+	if connected:
+		var l := InputBindings.layout_for_pad_name(Input.get_joy_name(device))
+		if l != bindings.pad_layout:
+			bindings.set_pad_layout(l)
+			apply()
+
+## Options toggle: swap CONFIRM and CANCEL on pads. UI calls this; it never reads devices.
+func set_swap_confirm_cancel(on: bool) -> void:
+	bindings.set_swap_confirm_cancel(on)
+	apply()
+	SettingsStore.shared().set_value("swap_confirm_cancel", on)
+	_persist()
 
 ## Push bindings into Godot's InputMap (the only place devices meet actions).
 func apply() -> void:
@@ -39,6 +61,8 @@ func apply() -> void:
 		else:
 			InputMap.add_action(a, InputBindings.AXIS_DEADZONE)
 		for b in bindings.map[a]:
+			if b.has("ctx"):
+				continue   # context bindings are resolved in _input
 			InputMap.action_add_event(a, InputBindings.to_event(b))
 
 func rebind(action: StringName, kind: String, new_bindings: Array) -> void:
@@ -75,6 +99,12 @@ func _input(ev: InputEvent) -> void:
 	if k != input_kind:
 		input_kind = k
 		input_kind_changed.emit(k)
+	if context != "" and ev.is_pressed() and not ev.is_echo():
+		for a in bindings.actions_for(ev, context):
+			for b in bindings.map[a]:
+				if b.has("ctx") and InputBindings._matches(b, ev):
+					inject_tap(a)
+					break
 
 ## Touch layer entry point: fire an abstract action as if a button was pressed.
 func inject(action: StringName, is_pressed: bool) -> void:

@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://dpmqtxbvj4hub"
+
+[deps]
+
+files=["res://data/ui/menu_rules.value.translation", "res://data/ui/menu_rules.status.translation", "res://data/ui/menu_rules.source.translation"]
+
+source_file="res://data/ui/menu_rules.csv"
+dest_files=["res://data/ui/menu_rules.value.translation", "res://data/ui/menu_rules.status.translation", "res://data/ui/menu_rules.source.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

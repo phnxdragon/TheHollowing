@@ -10,19 +10,76 @@ func test_every_action_has_keyboard_and_pad_defaults() -> void:
 		check(kinds.has("key"), "%s keyboard" % a)
 		check(kinds.has("pad"), "%s gamepad" % a)
 
-func test_snes_layout_physical_positions() -> void:
+## SL ruling (Pass 11 §6, log 2026-11-26): pads follow the platform convention.
+## Godot JOY_BUTTON_A/B/X/Y are positions: bottom/right/left/top.
+func test_pad_conventional_layout() -> void:
 	var b := InputBindings.new()
 	var ev := InputEventJoypadButton.new()
-	ev.button_index = JOY_BUTTON_B  # right face = SNES A
+	ev.button_index = JOY_BUTTON_A  # bottom = Xbox A / PS Cross / Deck A
 	eq(b.actions_for(ev), [&"confirm"])
-	ev.button_index = JOY_BUTTON_A  # bottom face = SNES B
+	ev.button_index = JOY_BUTTON_B  # right
 	eq(b.actions_for(ev), [&"cancel"])
-	ev.button_index = JOY_BUTTON_Y  # top face = SNES X
+	ev.button_index = JOY_BUTTON_X  # left = Xbox X = MENU
 	eq(b.actions_for(ev), [&"menu"])
-	ev.button_index = JOY_BUTTON_X  # left face = SNES Y, unused in v1
-	eq(b.actions_for(ev), [])
+	ev.button_index = JOY_BUTTON_Y  # top = Xbox Y = REPEAT (A-03)
+	eq(b.actions_for(ev), [&"repeat"])
+	ev.button_index = JOY_BUTTON_BACK  # Select = SPEED (A-03)
+	eq(b.actions_for(ev), [&"speed"])
 	ev.button_index = JOY_BUTTON_START
 	eq(b.actions_for(ev), [&"pause"])
+
+func test_pad_nintendo_layout() -> void:
+	eq(InputBindings.layout_for_pad_name("Nintendo Switch Pro Controller"), InputBindings.PAD_NINTENDO)
+	eq(InputBindings.layout_for_pad_name("Xbox Series Controller"), InputBindings.PAD_CONVENTIONAL)
+	eq(InputBindings.layout_for_pad_name("PS5 Controller"), InputBindings.PAD_CONVENTIONAL)
+	eq(InputBindings.layout_for_pad_name("Steam Deck"), InputBindings.PAD_CONVENTIONAL)
+	var b := InputBindings.new()
+	b.set_pad_layout(InputBindings.PAD_NINTENDO)
+	var ev := InputEventJoypadButton.new()
+	ev.button_index = JOY_BUTTON_B  # right = Nintendo A
+	eq(b.actions_for(ev), [&"confirm"])
+	ev.button_index = JOY_BUTTON_A  # bottom = Nintendo B
+	eq(b.actions_for(ev), [&"cancel"])
+	var k := InputEventKey.new(); k.physical_keycode = KEY_Z
+	eq(b.actions_for(k), [&"confirm"], "keyboard untouched by pad layout")
+
+func test_swap_confirm_cancel_toggle() -> void:
+	var b := InputBindings.new()
+	b.set_swap_confirm_cancel(true)
+	var ev := InputEventJoypadButton.new()
+	ev.button_index = JOY_BUTTON_A
+	eq(b.actions_for(ev), [&"cancel"])
+	ev.button_index = JOY_BUTTON_B
+	eq(b.actions_for(ev), [&"confirm"])
+	var k := InputEventKey.new(); k.physical_keycode = KEY_ENTER
+	eq(b.actions_for(k), [&"confirm"], "keyboard not swapped")
+	eq(b.confirm_glyph(&"gamepad"), "B")
+	b.set_swap_confirm_cancel(false)
+	ev.button_index = JOY_BUTTON_A
+	eq(b.actions_for(ev), [&"confirm"])
+	# survives the settings roundtrip
+	b.set_swap_confirm_cancel(true)
+	var d = JSON.parse_string(JSON.stringify(b.to_dict()))
+	var b2 := InputBindings.new(); b2.swap_confirm_cancel = true; b2.from_dict(d)
+	ev.button_index = JOY_BUTTON_A
+	eq(b2.actions_for(ev), [&"cancel"])
+
+func test_keyboard_defaults_per_ruling() -> void:
+	var b := InputBindings.new()
+	var want := {KEY_ENTER: [&"confirm"], KEY_Z: [&"confirm"], KEY_ESCAPE: [&"cancel"], KEY_X: [&"cancel"],
+		KEY_P: [&"pause"], KEY_A: [&"page_l"], KEY_S: [&"page_r"], KEY_R: [&"repeat"], KEY_TAB: [&"speed"]}
+	for code in want:
+		var k := InputEventKey.new(); k.physical_keycode = code
+		eq(b.actions_for(k), want[code], OS.get_keycode_string(code))
+
+func test_esc_pauses_only_in_idle_field() -> void:
+	var b := InputBindings.new()
+	var k := InputEventKey.new(); k.physical_keycode = KEY_ESCAPE
+	eq(b.actions_for(k), [&"cancel"], "menus/battle: Esc is CANCEL only")
+	eq(b.actions_for(k, InputBindings.CTX_FIELD_IDLE), [&"cancel", &"pause"], "field, nothing open: also PAUSE")
+	var d = JSON.parse_string(JSON.stringify(b.to_dict()))
+	var b2 := InputBindings.new(); b2.from_dict(d)
+	eq(b2.actions_for(k, InputBindings.CTX_FIELD_IDLE), [&"cancel", &"pause"], "ctx survives settings")
 
 func test_axis_maps_to_directions() -> void:
 	var b := InputBindings.new()
@@ -37,13 +94,15 @@ func test_rebind_moves_key_and_roundtrips_settings() -> void:
 	eq(b.actions_for(e), [&"confirm"], "no double bind")
 	e.physical_keycode = KEY_Z
 	eq(b.actions_for(e), [], "old confirm key dropped")
+	e.physical_keycode = KEY_ENTER
+	eq(b.actions_for(e), [], "old confirm key dropped")
 	# JSON roundtrip (settings file stores numbers as floats)
 	var d = JSON.parse_string(JSON.stringify(b.to_dict()))
 	var b2 := InputBindings.new()
 	b2.from_dict(d)
 	e.physical_keycode = KEY_X
 	eq(b2.actions_for(e), [&"confirm"])
-	var pad := InputEventJoypadButton.new(); pad.button_index = JOY_BUTTON_B
+	var pad := InputEventJoypadButton.new(); pad.button_index = JOY_BUTTON_A
 	eq(b2.actions_for(pad), [&"confirm"], "pad binding untouched")
 
 func test_rebinding_lives_in_non_synced_settings_file() -> void:
@@ -111,3 +170,13 @@ func _gd(dir: String) -> PackedStringArray:
 	for d in DirAccess.get_directories_at(dir):
 		out.append_array(_gd(dir.path_join(d)))
 	return out
+
+## A-03: REPEAT and SPEED are abstract actions with rebindable keyboard keys.
+func test_repeat_speed_keyboard_rebindable() -> void:
+	var b := InputBindings.new()
+	b.rebind(&"repeat", "key", [{"k": KEY_F}])
+	var e := InputEventKey.new(); e.physical_keycode = KEY_F
+	eq(b.actions_for(e), [&"repeat"])
+	b.rebind(&"speed", "key", [{"k": KEY_G}])
+	e.physical_keycode = KEY_G
+	eq(b.actions_for(e), [&"speed"])

@@ -110,8 +110,33 @@ func write_checkpoint(boss_id: String, data: Dictionary) -> Error:
 	if not checkpoint_rule(boss_id).allowed:
 		return ERR_UNAUTHORIZED
 	var d := data.duplicate(true)
+	apply_checkpoint_topup(boss_id, d)
 	d["_checkpoint_boss"] = boss_id
 	return _write("checkpoint", "checkpoint", d)
+
+## Pass 11 §5 A-01: before the Ch 1 Warden checkpoint is written, every party member's HP is
+## raised to (max*pct+99)/100 if below it. HP only, never lowered. From Ch 2 on (D-24) nothing
+## changes: gated by heal_rules.csv CHECKPOINT_TOPUP_LAST_CHAPTER and checkpoints.csv topup_pct.
+## Returns true when any HP was raised (the GIRL box shows only then, Pass 7 §7 §6).
+static func apply_checkpoint_topup(boss_id: String, body: Dictionary) -> bool:
+	var pct := 0
+	for r in CsvTable.load_file(CHECKPOINT_TABLE).rows:
+		if r["id"] == boss_id:
+			pct = int(r["topup_pct"])
+	var last := DataTables.int_of("res://data/maps/heal_rules.csv", "CHECKPOINT_TOPUP_LAST_CHAPTER", "value")
+	if pct <= 0 or int(body.get("chapter", 0)) > last:
+		return false
+	var raised := false
+	for m in body.get("party", []):
+		var f := PartyStats.hp_floor(PartyStats.max_hp(m), pct)
+		if int(m.hp) < f:
+			m.hp = f
+			raised = true
+	return raised
+
+## Would the top-up raise anyone? (decides whether the GIRL box plays before the write)
+static func checkpoint_topup_needed(boss_id: String, body: Dictionary) -> bool:
+	return apply_checkpoint_topup(boss_id, body.duplicate(true))
 
 func has_checkpoint() -> bool:
 	return backend.exists("checkpoint")
