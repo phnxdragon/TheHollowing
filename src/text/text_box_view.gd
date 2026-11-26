@@ -11,7 +11,7 @@ const FOG := Color(0.55, 0.55, 0.6)
 var model: TextBoxModel
 var _blink := 0
 
-func _process(_d: float) -> void:
+func _physics_process(_d: float) -> void:
 	_blink += 1
 	queue_redraw()
 
