@@ -73,12 +73,20 @@ def column(safe, img, hand):
 
 # PLACEHOLDER battle scene (game px). Enemies left on the 16 px grid, party column right
 # (Pass 11 §3). Positions are illustrative only; the SL/Pixel Art own the real layout.
-ENEMIES = [("enemy_a", "ENEMY A", (32, 48, 32, 32)),
-           ("enemy_b", "ENEMY B", (32, 96, 32, 32)),
-           ("enemy_c", "ENEMY C", (80, 72, 32, 32))]
+# Enemies are kept (padded) out of the portrait window x 8-63, y 96-159 and the box (y >= 160).
+ENEMIES = [("enemy_a", "ENEMY A", (16, 16, 32, 32)),
+           ("enemy_b", "ENEMY B", (64, 48, 32, 32)),
+           ("enemy_c", "ENEMY C", (80, 96, 32, 32))]
 PARTY = [(f"P{i+1}", (200, 8 + 39 * i, 24, 32)) for i in range(4)]       # 24x32 battle party
 COMPANIONS = [(f"c{i+1}", (228, 16 + 39 * i, 16, 16)) for i in range(4)]  # 16x16 beside owner
-BOX = (8, 160, 240, 56)    # 28x3 box window region (Pass 11 §4 L3742)
+# Locked dialogue layout, Pass 11 §4 L3738-3747 (game px). No touch target may overlap these.
+BOX = (8, 160, 240, 56)          # text box window (28x3)
+TEXT_AREA = (16, 168, 224, 40)   # 28 chars x 3 lines
+PROMPT = (232, 208, 8, 8)        # down-arrow prompt on bottom border
+PORTRAIT_WIN = (8, 96, 56, 64)   # portrait window, on top of the box's top-left corner
+PORTRAIT_ART = (16, 104, 40, 48) # 40x48 portrait art
+TAG = (72, 160, 96, 8)           # speaker tag in box top border (x 72 with portrait; x 16 without), <=12 chars
+NO_TOUCH_GAME = {"box": BOX, "portrait_window": PORTRAIT_WIN, "tag": TAG}
 PAD_GPX = 2                # invisible padding per side on in-image targets -> 36x36 gpx = 48 pt
 
 
@@ -135,3 +143,29 @@ ALT_INSETS = {
     "iOS 26 reported (top 20, bottom 20)": dict(left=59, right=59, top=20, bottom=20),
     "iOS 26 worst (top 20, bottom 21)": dict(left=59, right=59, top=20, bottom=21),
 }
+
+
+# Device sheet table (worked examples; runtime uses the live safe area).
+# Insets: Apple UIKit landscape values, iOS 17/18 (useyourloaf.com / safearea tables).
+DEVICES = [
+    # name, px, scale(@), pt, insets L R T B
+    ("iPhone 15/16 (non-Pro) - LEAD", (2556, 1179), 3, (852, 393), (59, 59, 0, 21)),
+    ("iPhone 16 Pro", (2622, 1206), 3, (874, 402), (62, 62, 0, 21)),
+    ("iPhone 14 / 13 (notch)", (2532, 1170), 3, (844, 390), (47, 47, 0, 21)),
+    ("iPhone 11 (notch, @2x) - 60 fps FLOOR", (1792, 828), 2, (896, 414), (48, 48, 0, 21)),
+]
+
+
+def device_row(name, px, s, pt, ins):
+    insd = dict(left=ins[0], right=ins[1], top=ins[2], bottom=ins[3])
+    safe = safe_px(insd, px, s)
+    k = scale_for(safe)
+    img = image_px(safe, k)
+    bar_px = img[0] - safe[0]
+    col_w_pt = bar_px / s - MARGIN_PT
+    foot_w_pt = ((bar_px - MARGIN_PT * s) - 2 * GAP_PT * s) // 3 / s
+    col_h = ROWS * ROW_PT + (ROWS - 1) * GAP_PT + GAP_PT + FOOTER_PT
+    fits_next = (BASE[0] * (k + 1) <= safe[2]) and (BASE[1] * (k + 1) <= safe[3])
+    return dict(name=name, px=px, s=s, pt=pt, ins=ins, safe=safe, safe_pt=(safe[2] / s, safe[3] / s),
+                k=k, img=img, img_pt=(img[2] / s, img[3] / s), bar_pt=bar_px / s, col_w_pt=col_w_pt,
+                foot_w_pt=foot_w_pt, col_h=col_h, v_slack=safe[3] / s - col_h, next_fits=fits_next)

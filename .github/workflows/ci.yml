@@ -54,6 +54,45 @@ jobs:
           name: ci-logs-${{ github.sha }}
           path: tools/ci-logs/
 
+  # M0 Windows exit proof (JP, 2026-11-25): launch the exported exe on a real Windows
+  # runner, capture the boot-check log and a screenshot as artifacts. Runs once the repo
+  # is pushed (M0-11). Not gated on fps: hosted runners have no GPU (ANGLE/WARP fallback),
+  # so fps here is informational; the 60 fps check is on real hardware.
+  windows-smoke:
+    needs: checks-and-windows-export
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-${{ github.sha }}
+          path: win
+      - name: Launch Hollowing.exe -- --boot-check (log + screenshot)
+        shell: pwsh
+        run: |
+          $d = ((Get-Location).Path + '/smoke') -replace '\\','/'
+          New-Item -ItemType Directory -Force smoke | Out-Null
+          function Run($extra) {
+            $a = @('--log-file', "$d/godot.log", '--resolution', '1024x896') + $extra + @('--', '--boot-check', "--boot-report=$d/boot.log", "--screenshot=$d/boot.png")
+            $p = Start-Process -FilePath win/Hollowing.exe -ArgumentList $a -PassThru -RedirectStandardOutput smoke/stdout.txt -RedirectStandardError smoke/stderr.txt
+            if (-not $p.WaitForExit(120000)) { $p.Kill(); Write-Host "timeout" }
+            Write-Host "exit code $($p.ExitCode)"
+          }
+          Run @()
+          if (-not (Select-String -Quiet -Path smoke/boot.log -Pattern '^BOOT_CHECK' -ErrorAction SilentlyContinue)) {
+            Write-Host "no BOOT_CHECK with the default driver; retrying with ANGLE (D3D11/WARP)"
+            Run @('--rendering-driver', 'opengl3_angle')
+          }
+          Get-Content smoke/boot.log -ErrorAction SilentlyContinue
+          if (-not (Select-String -Quiet -Path smoke/boot.log -Pattern '^BOOT_CHECK')) { throw "BOOT_CHECK missing" }
+          if (-not (Test-Path smoke/boot.png) -or (Get-Item smoke/boot.png).Length -eq 0) { throw "screenshot missing" }
+          systeminfo | Select-String 'OS Name','OS Version' | Out-File smoke/system.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-smoke-${{ github.sha }}
+          path: smoke/
+
   # BLOCKED: M0-07 (Apple Developer account) and M0-07b (Mac build path), owner Brad.
   # Enable on tags m*-* once secrets exist in the CI secret store (never in the repo).
   ios-testflight:
