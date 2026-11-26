@@ -31,7 +31,8 @@ func _draw() -> void:
 		var w := BoxLayout.PORTRAIT_WIN
 		draw_rect(w, BG)
 		draw_rect(Rect2(w.position + Vector2i(2, 2), w.size - Vector2i(4, 4)), WHITE, false, 2.0)
-		draw_rect(BoxLayout.PORTRAIT_ART, Color(0.35, 0.25, 0.2))   # PLACEHOLDER portrait art
+		# PLACEHOLDER 40x48 gray box (Pass 7 / L633) until M1-06 portraits land.
+		draw_rect(BoxLayout.PORTRAIT_ART, Color(0.45, 0.45, 0.48))
 		DevFont.draw(self, BoxLayout.PORTRAIT_ART.position + Vector2i(4, 20), String(ch.portrait_id).substr(0, 4))
 	if ch.tag != "":
 		var tr := BoxLayout.tag_rect(ch.tag.length(), ch.portrait)
