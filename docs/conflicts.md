@@ -43,6 +43,12 @@ Status: OPEN (filed, waiting on SL/Brad) or RESOLVED (ruled; ruling cited).
   in (`TextFit.FONT_CHARSET`). Non-blocking.
 - **Ruling (SL, 2026-11-25; going into Pass 11):** the 92-glyph ASCII set is the **locked** font set.
   `FONT_CHARSET` is marked locked. The SL is checking the bible text against it.
+- **Amendment (SL, 2026-11-26, LOCKED in Pass 11):** the set is **93 glyphs**: the 92 plus the em dash
+  (— U+2014), because 7 locked lines in Ch 2+ use it for interruptions. **Built:** `FONT_CHARSET`
+  (93), with tests that it accepts — and still rejects other non-ASCII characters (en dash, … ,
+  accented letters). The dev font's em-dash glyph is PLACEHOLDER art and needs final art.
+  **Note:** at 00:14 PT the bible's Pass 11 §4 (L3760) still read "there is no em dash"; it's
+  presumably mid-edit. I'm building to the SL's ruling.
 
 ## CC-05 · RESOLVED · Pass 11 §4 (token display-name length)
 - **Problem:** the name-length table caps items, spells, companions and enemies at 8 (L3761), but
@@ -54,6 +60,12 @@ Status: OPEN (filed, waiting on SL/Brad) or RESOLVED (ruled; ruling cited).
 - **Ruling (SL, 2026-11-25; going into Pass 11):** (a). Token names on lists are capped at 8 like items, and lists
   show the place name (TAMAR). **Built:** `tokens.csv` `list_name` (TAMAR), cap enforced in
   `tools/check_text.gd`. Line ref to follow once Pass 11 is updated (source cites CC-05 for now).
+- **Amendment (SL, 2026-11-26):** list labels are data-driven (`tokens.csv`: `list_name` ≤ 8,
+  `list_kind` lesser/master/gray, `marker_icon`). Masters show their element name plus a master
+  marker tile (`ICON_MASTER_MARKER`, PLACEHOLDER art), with BOLT standing in for lightning. Gray tokens
+  show GRAY. Lesser tokens show their bell site, cut to 8. Only TAMAR is `BIBLE`. The master and
+  gray rows are `PLACEHOLDER` until the SL's bible table lands. **They add 6 to the placeholder
+  count, and an M1 exit build fails while they remain.**
 
 ## Ch 1 script 28×3 check (Brad LOCKED 2026-11-25)
 - All 80 Ch 1 + Scene A boxes, the 8 Kesh whispers and 2 UI labels pass: ≤ 28 × 3, ≤ 4 boxes per

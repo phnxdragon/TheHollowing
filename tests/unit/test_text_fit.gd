@@ -31,7 +31,10 @@ func test_confirm_token_counts_3() -> void:
 	eq(TextFit.check_box(_box("{CONFIRM}" + "a".repeat(26))).size(), 1)
 
 func test_charset() -> void:
-	eq(TextFit.check_box(_box("Fifty — gone")).size(), 1, "em dash not in font")
+	eq(TextFit.FONT_CHARSET.length(), 93, "CC-04: 92 ASCII + em dash")
+	eq(TextFit.check_box(_box("Fifty\u2014gone")).size(), 0, "em dash is in the font")
+	eq(TextFit.check_box(_box("Fifty \u2013 gone")).size(), 1, "en dash is not")
+	eq(TextFit.check_box(_box("\u2026")).size(), 1, "ellipsis char is not (use ...)")
 	eq(TextFit.check_box(_box("Caf\u00e9")).size(), 1)
 	eq(TextFit.check_box(_box("Sir? Why is the well")).size(), 0)
 

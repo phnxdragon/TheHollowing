@@ -117,6 +117,16 @@ func test_token_list_name_cap_8() -> void:
 	for id in DataTables.table("res://data/magic/tokens.csv"):
 		check(String(DataTables.table("res://data/magic/tokens.csv")[id].list_name).length() <= 8, id + " CC-05")
 	eq(DataTables.row("res://data/magic/tokens.csv", "TAMAR").list_name, "TAMAR")
+	eq(DataTables.token_list_label("TAMAR"), {"text": "TAMAR", "icon": ""})
+	eq(DataTables.token_list_label("MASTER_LIGHTNING"), {"text": "BOLT", "icon": "ICON_MASTER_MARKER"}, "BOLT stands in for lightning")
+	for id in DataTables.table("res://data/magic/tokens.csv"):
+		var r: Dictionary = DataTables.table("res://data/magic/tokens.csv")[id]
+		check(r.list_kind in ["lesser", "master", "gray"], id)
+		check((r.list_kind == "master") == (r.marker_icon != "none"), id + " marker only on masters")
+		if r.list_kind == "gray":
+			eq(r.list_name, "GRAY")
+		if id != "TAMAR":
+			eq(r.status, "PLACEHOLDER", id + " stays PLACEHOLDER until the bible table lands")
 
 func test_name_caps_8() -> void:
 	for p in ["res://data/stats/enemies.csv", "res://data/items/items.csv", "res://data/items/gear.csv", "res://data/magic/spells.csv"]:

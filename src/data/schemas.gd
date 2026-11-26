@@ -21,7 +21,7 @@ const TABLES := {
 	"res://data/magic/spell_power.csv": {"key": "id", "required": ["id", "spell_level", "power", "unlock_lv", "status", "source"]},
 	"res://data/magic/spells.csv": {"key": "id", "required": ["id", "owner", "spell_level", "element", "target", "effect", "status", "source"]},
 	"res://data/magic/token_tiers.csv": {"key": "id", "required": ["id", "tier", "max_charge", "charge_cost", "power", "all_target", "tunebell_restore", "status", "source"]},
-	"res://data/magic/tokens.csv": {"key": "id", "required": ["id", "name", "list_name", "element", "start_tier", "cracked", "t1_spell", "t2_spell", "status", "source"]},
+	"res://data/magic/tokens.csv": {"key": "id", "required": ["id", "name", "list_name", "list_kind", "marker_icon", "element", "start_tier", "cracked", "t1_spell", "t2_spell", "status", "source"]},
 	"res://data/maps/checkpoints.csv": {"key": "id", "required": ["id", "checkpoint", "location", "status", "source"]},
 	"res://data/maps/location_order.csv": {"key": "id", "required": ["id", "chapter", "order", "location", "status", "source"]},
 	"res://data/stats/characters.csv": {"key": "id", "required": ["id", "name", "element", "role", "hp_base", "hp_gain", "hp_k", "str_base", "str_rate10", "mag_base", "mag_rate10", "vit_base", "vit_rate10", "agi_base", "agi_rate10", "luck_base", "luck_rate10", "status", "source"]},
