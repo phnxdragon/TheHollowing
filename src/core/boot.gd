@@ -13,6 +13,7 @@ var _shot := ""
 var _world_shot := ""
 var _demo: Node
 var session: PlaySession
+var force_map := ""    # playtests set this before add_child to skip naming
 
 @onready var display: GameDisplay = $Display
 
@@ -54,7 +55,12 @@ func _ready() -> void:
 		session = PlaySession.new()
 		session.name = "Session"
 		add_child(session)
-		session.start(display.world, display.get_node_or_null("TouchLayer"))
+		var map_id := force_map
+		if map_id == "":
+			for a in args:
+				if a.begins_with("--map="):
+					map_id = a.trim_prefix("--map=")
+		session.start(display.world, display.get_node_or_null("TouchLayer"), 0, map_id)
 	_emit("BOOT world=%s window=%s %s stretch=%d engine=%s os=%s renderer=%s" % [
 		display.world.size, get_window().size, display.layout, get_window().content_scale_mode,
 		Engine.get_version_info().string, OS.get_name(),

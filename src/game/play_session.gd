@@ -16,7 +16,8 @@ signal state_changed(state: StringName)
 signal talk_finished(npc_id: String)
 signal battle_finished(result: int)
 
-const MAP_ID := "TAMAR_DEV"
+const MAP_ID := "TAMAR_DEV"          # dev/playtest: skip naming, start on Tamar
+const NEW_GAME_MAP := "caravan_road"  # new game: naming screen, then the road
 
 var world: Node                 # the 256x224 SubViewport (GameDisplay.world)
 var touch: Node                 # TouchLayer or null
@@ -34,32 +35,88 @@ var event_flags := {}
 var _pending_formation := ""
 var _pending_set_flag := ""
 var _pending_lose_cell := Vector2i.ZERO
+var _pending_seen_flag := ""
 var _auto_flag := ""
+var _naming_confirming := false
+var naming_view: NamingView
+var naming_model: NamingModel
+var party_hp := 0
+var party_max_hp := 0
+var mp_charges: Array = []     # per spell level, refilled on a fight-1 soft loss
+var pre_fight_sample := -1     # test hook: M01 sample saved before fight 1
+var resumed_sample := -1       # test hook: sample M01 was resumed at
+var _pre_fight_cue := ""
+var _pre_fight_state := "Fresh"
+var _soft_loss_done := false
 
-func start(world_node: Node, touch_layer: Node = null, seed_value: int = 0, map_id: String = MAP_ID) -> void:
+func start(world_node: Node, touch_layer: Node = null, seed_value: int = 0, map_id: String = "") -> void:
 	world = world_node
 	touch = touch_layer
 	event_flags = {}
+	var gs := get_node_or_null("/root/GameSave")
+	if gs and gs.has_method("bind_event_flags"):
+		gs.bind_event_flags(event_flags)
 	var gr := get_node_or_null("/root/GameRng")
 	rng.seed_with(seed_value if seed_value != 0 else (gr.seed_value if gr else 1), 0x46_50)  # stream "FP"
+	_init_party()
 	text = TextRunner.new()
 	text.name = "Text"
 	world.add_child(text)
 	text.finished.connect(_on_text_done)
-	_load_field(map_id)
-	_enter_field()
-	_maybe_auto_scene()
+	if map_id == "":
+		_start_naming()
+	else:
+		_load_field(map_id)
+		_enter_field()
+		_maybe_auto_scene()
 
-func _load_field(map_id: String) -> void:
+func _init_party() -> void:
+	var lv := BattleModel.r("WARDEN_PARTY_LEVEL")
+	party_max_hp = PartyStats.stat("EDRIC", lv, "hp")
+	party_hp = party_max_hp
+	mp_charges = []
+	var table := DataTables.table("res://data/magic/spell_power.csv")
+	var sl := 1
+	while table.has("SL%d" % sl):
+		mp_charges.append(PartyStats.charges(lv, sl))
+		sl += 1
+
+func _refill_party() -> void:
+	party_hp = party_max_hp
+	var lv := BattleModel.r("WARDEN_PARTY_LEVEL")
+	for i in mp_charges.size():
+		mp_charges[i] = PartyStats.charges(lv, i + 1)
+
+func _start_naming() -> void:
+	naming_model = NamingModel.new()
+	naming_view = NamingView.new()
+	naming_view.name = "Naming"
+	naming_view.model = naming_model
+	world.add_child(naming_view)
+	_confirm_latch = true
+	_set_state(&"naming")
+	var ga := get_node_or_null("/root/GameAudio")
+	if ga and audio_on:
+		ga.music_event("screen:naming")
+
+func _load_field(map_id: String, arrival: Vector2i = Vector2i(-1, -1), facing: String = "") -> void:
 	if field_view != null:
 		field_view.queue_free()
 		field_view = null
 	field_model = FieldModel.new(FieldMap.load_map(map_id))
 	field_model.flags = event_flags
+	if arrival.x >= 0:
+		field_model.cell = arrival
+		if facing != "":
+			field_model.facing = StringName(facing)
 	field_view = FieldView.new()
 	field_view.name = "Field"
 	world.add_child(field_view)
 	field_view.setup(field_model)
+	var gs := get_node_or_null("/root/GameSave")
+	if gs and gs.get("live") is Dictionary and not gs.live.is_empty():
+		gs.live["map"] = map_id
+		gs.live["position"] = [field_model.cell.x, field_model.cell.y]
 
 func _gi() -> Node:
 	return get_node_or_null("/root/GameInput")
@@ -70,13 +127,15 @@ func _set_state(s: StringName) -> void:
 	if gi:
 		gi.context = "field_idle" if s == &"field" else ""
 	if touch:
-		touch.set_mode({&"field": TouchLayer.Mode.FIELD, &"text": TouchLayer.Mode.TEXT, &"battle": TouchLayer.Mode.MENU}[s])
+		var modes := {&"field": TouchLayer.Mode.FIELD, &"text": TouchLayer.Mode.TEXT, &"battle": TouchLayer.Mode.MENU, &"naming": TouchLayer.Mode.TEXT}
+		if modes.has(s):
+			touch.set_mode(modes[s])
 	state_changed.emit(s)
 
 func _music_location() -> void:
 	var ga := get_node_or_null("/root/GameAudio")
 	if ga and audio_on:
-		var op: String = ga.enter_map(field_model.map.id)
+		var op: String = ga.enter_map(field_model.map.id, event_flags)
 		if op == "none":
 			ga.play_location(field_model.map.location, {})
 		if last_result == BattleModel.Result.WIN and battle_model != null and ga.cue != null:
@@ -85,14 +144,31 @@ func _music_location() -> void:
 				var c := MusicCue.load_cue(want)
 				ga.play_cue(want, c.state_for({}, field_model.map.location))
 
-func _enter_field() -> void:
+func _enter_field(resume_field_music := false) -> void:
 	_confirm_latch = true
-	field_view.visible = true
+	if field_view != null:
+		field_view.visible = true
 	_set_state(&"field")
-	_music_location()
+	if resume_field_music:
+		_resume_pre_fight_music()
+	else:
+		_music_location()
+
+func _resume_pre_fight_music() -> void:
+	var ga := get_node_or_null("/root/GameAudio")
+	if ga == null or not audio_on or _pre_fight_cue == "":
+		return
+	ga.resume_at(_pre_fight_cue, pre_fight_sample if pre_fight_sample >= 0 else 0, _pre_fight_state)
+	resumed_sample = ga.last_entry_sample
 
 func _physics_process(_d: float) -> void:
+	if state == &"naming":
+		_tick_naming()
+		return
 	if state == &"battle":
+		if _is_fight1_soft_loss():
+			_tick_soft_loss_fade()
+			return
 		_tick_battle_end_fade()
 		_process_result()
 		return
@@ -114,7 +190,8 @@ func _physics_process(_d: float) -> void:
 				_on_trigger(e.trigger)
 				return
 			"exit":
-				_load_field(String(e.exit.to))
+				var ex: Dictionary = e.exit
+				_load_field(String(ex.to), ex.get("arrival", Vector2i(-1, -1)), String(ex.get("facing", "")))
 				_enter_field()
 				_maybe_auto_scene()
 				return
@@ -123,6 +200,38 @@ var _talk_npc := ""
 ## The CONFIRM that closes a box or ends a battle must not also act on the field (it would
 ## re-open the talk). Field CONFIRM waits until the button is released once.
 var _confirm_latch := false
+
+func _tick_naming() -> void:
+	var gi := _gi()
+	if gi == null or naming_model == null:
+		return
+	if _confirm_latch:
+		if not gi.held(&"confirm"):
+			_confirm_latch = false
+		return
+	if gi.pressed(&"up"):
+		naming_model.move(0, -1)
+	elif gi.pressed(&"down"):
+		naming_model.move(0, 1)
+	elif gi.pressed(&"left"):
+		naming_model.move(-1, 0)
+	elif gi.pressed(&"right"):
+		naming_model.move(1, 0)
+	elif gi.pressed(&"cancel"):
+		naming_model.cancel()
+	elif gi.pressed(&"menu"):
+		naming_model.jump_to_end()
+	elif gi.pressed(&"confirm"):
+		naming_model.confirm()
+	if naming_model.done:
+		_on_name_entered()
+
+func _on_name_entered() -> void:
+	var gs := get_node_or_null("/root/GameSave")
+	if gs and gs.has_method("set_hero_name"):
+		gs.set_hero_name(naming_model.name)
+	_naming_confirming = true
+	_play_beats(["ch1_naming_2"])
 
 func _talk(npc: Dictionary) -> void:
 	_talk_npc = String(npc.id)
@@ -155,10 +264,12 @@ func _maybe_auto_scene() -> void:
 
 func _on_trigger(t: Dictionary) -> void:
 	_talk_npc = String(t.id)
-	_pending_lose_cell = field_model.cell + Vector2i(-1, 0)
+	_pending_lose_cell = Vector2i(36, 8)
 	_pending_set_flag = String(t.get("set_flag", ""))
-	var beats: Array = t.get("beats", [])
+	_pending_seen_flag = String(t.get("seen_flag", ""))
 	var formation := String(t.get("formation", ""))
+	var seen := _pending_seen_flag != "" and int(event_flags.get(_pending_seen_flag, 0)) != 0
+	var beats: Array = t.get("repeat_beats", []) if seen else t.get("beats", [])
 	if not beats.is_empty():
 		if formation != "":
 			_pending_formation = formation
@@ -167,10 +278,29 @@ func _on_trigger(t: Dictionary) -> void:
 	if t.kind == "battle" or formation != "":
 		_battle(formation)
 
-func _on_text_done(_choices: Dictionary) -> void:
+func _on_text_done(choices: Dictionary) -> void:
+	if _naming_confirming:
+		_naming_confirming = false
+		var picked := "YES"
+		for k in choices:
+			picked = String(choices[k])
+		if picked != "YES":
+			naming_model.done = false
+			_confirm_latch = true
+			_set_state(&"naming")
+			return
+		if naming_view != null:
+			naming_view.queue_free()
+			naming_view = null
+		_load_field(NEW_GAME_MAP)
+		_enter_field()
+		_maybe_auto_scene()
+		return
 	if _auto_flag != "":
 		event_flags[_auto_flag] = 1
 		_auto_flag = ""
+	if _pending_seen_flag != "":
+		event_flags[_pending_seen_flag] = 1
 	_enter_field()
 	talk_finished.emit(_talk_npc)
 	if _pending_formation != "":
@@ -196,7 +326,13 @@ func _battle(formation: String) -> void:
 	_jingle_pending = false
 	var ga := get_node_or_null("/root/GameAudio")
 	if ga and audio_on:
+		_pre_fight_cue = ga.cue.id if ga.cue else ""
+		_pre_fight_state = String(ga.state) if ga.cue else "Fresh"
+		pre_fight_sample = ga.playback_sample()
+		if pre_fight_sample < 0:
+			pre_fight_sample = int(ga.last_entry_sample)
 		ga.play_battle(formation)
+	_soft_loss_done = false
 
 var jingle_cue := ""
 var jingle_played := ""        # what GameAudio actually started (test hook)
@@ -215,8 +351,58 @@ var _jingle_pending := false
 static func ms_to_frames(ms: int) -> int:
 	return int(ceil(float(ms) * Engine.physics_ticks_per_second / 1000.0))
 
+func _is_fight1_soft_loss() -> bool:
+	if battle_model == null or String(battle_model.formation) != "ROAD_TUTORIAL":
+		return false
+	var r: int = battle_model.result
+	if r == BattleModel.Result.NONE:
+		r = last_result
+	return r == BattleModel.Result.LOSE
+
+func _tick_soft_loss_fade() -> void:
+	if not _end_fade_started:
+		_end_fade_started = true
+		var ms := BattleModel.r("BATTLE_MUSIC_FADE_OUT_MS")
+		var ga := get_node_or_null("/root/GameAudio")
+		if ga and audio_on:
+			ga.fade_out(ms / 1000.0)
+		_battle_fade_left = ms_to_frames(ms) if audio_on else 0
+		last_result = BattleModel.Result.LOSE
+		jingle_cue = ""
+		jingle_played = ""
+		_jingle_pending = false
+	if _battle_fade_left > 0:
+		_battle_fade_left -= 1
+	if _battle_fade_left <= 0:
+		_finish_soft_loss()
+
+func _finish_soft_loss() -> void:
+	if _soft_loss_done:
+		return
+	_soft_loss_done = true
+	if battle_view != null:
+		if battle_view.finished.is_connected(_on_battle_done):
+			battle_view.finished.disconnect(_on_battle_done)
+		battle_view.queue_free()
+		battle_view = null
+	last_result = BattleModel.Result.LOSE
+	field_model.cell = Vector2i(36, 8)
+	field_model.facing = &"right"
+	field_model.moving = false
+	_refill_party()
+	_pending_set_flag = ""
+	_pending_lose_cell = Vector2i.ZERO
+	_enter_field(true)
+	battle_finished.emit(BattleModel.Result.LOSE)
+
 func _on_battle_done(result: int) -> void:
 	last_result = result
+	if result == BattleModel.Result.LOSE and battle_model != null and String(battle_model.formation) == "ROAD_TUTORIAL":
+		# Soft loss: no game-over screen, no M41. Fade + resume is in _tick_soft_loss_fade.
+		jingle_cue = ""
+		jingle_played = ""
+		_jingle_pending = false
+		return
 	var win := result == BattleModel.Result.WIN
 	var ev := "BATTLE_WIN" if win else "GAME_OVER"
 	jingle_cue = MusicCue.jingle_for(ev)
@@ -318,10 +504,6 @@ func _return_from_battle() -> void:
 	battle_view = null
 	if result == BattleModel.Result.WIN and _pending_set_flag != "":
 		event_flags[_pending_set_flag] = 1
-	elif result != BattleModel.Result.WIN and _pending_set_flag != "":
-		# Fight 1 only: on a loss, step back west of the column so the trigger can fire again.
-		field_model.cell = _pending_lose_cell
-		field_model.moving = false
 	_pending_set_flag = ""
 	_pending_lose_cell = Vector2i.ZERO
 	_enter_field()

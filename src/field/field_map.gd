@@ -48,13 +48,21 @@ static func load_map(map_id: String) -> FieldMap:
 		var beats: Array = []
 		for b in t.get("beats", []):
 			beats.append(String(b))
+		var repeat_beats: Array = []
+		for b in t.get("repeat_beats", []):
+			repeat_beats.append(String(b))
 		m.triggers.append({"id": String(t.id), "cell": cells[0] if cells else Vector2i.ZERO, "cells": cells,
 			"kind": String(t.kind), "formation": String(t.get("formation", "")),
-			"beats": beats, "set_flag": String(t.get("set_flag", ""))})
+			"beats": beats, "repeat_beats": repeat_beats, "seen_flag": String(t.get("seen_flag", "")),
+			"set_flag": String(t.get("set_flag", ""))})
 	for e in d.get("exits", []):
 		var cells: Array = _cells_of(e)
+		var arrival := Vector2i(-1, -1)
+		if e.has("arrival"):
+			arrival = Vector2i(int(e.arrival[0]), int(e.arrival[1]))
 		m.exits.append({"id": String(e.get("id", "")), "cell": cells[0] if cells else Vector2i.ZERO,
-			"cells": cells, "to": String(e.get("to", "")), "need_flag": String(e.get("need_flag", ""))})
+			"cells": cells, "to": String(e.get("to", "")), "need_flag": String(e.get("need_flag", "")),
+			"arrival": arrival, "facing": String(e.get("facing", ""))})
 	return m
 
 static func _cells_of(d: Dictionary) -> Array:

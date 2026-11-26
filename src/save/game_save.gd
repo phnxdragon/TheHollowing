@@ -18,6 +18,23 @@ var settings: SettingsStore
 ## Callable() -> Dictionary returning the current SaveState body, or null if no game is
 ## running. Set by the game loop; null in M0 (nothing to suspend yet).
 var state_provider: Callable
+## Live run body for the current PlaySession (hero name, event_flags, map). Empty until a
+## session binds it. event_flags is a shared Dictionary with the session.
+var live: Dictionary = {}
+
+func hero_name() -> String:
+	var n := String(live.get("hero_name", ""))
+	return n if n != "" else "EDRIC"
+
+func set_hero_name(n: String) -> void:
+	if live.is_empty():
+		live = SaveState.empty()
+	live["hero_name"] = n
+
+func bind_event_flags(flags: Dictionary) -> void:
+	if live.is_empty():
+		live = SaveState.empty()
+	live["event_flags"] = flags
 
 func _ready() -> void:
 	settings = SettingsStore.shared()
