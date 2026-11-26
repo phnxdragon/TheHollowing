@@ -85,7 +85,7 @@ func test_party_sprite_rect_equals_frame_rect() -> void:
 
 func test_backdrops_warden_gray_cistern_b1_b2_only() -> void:
 	var w := BattleView.backdrop_for("WARDEN_FIGHT")
-	eq(w.size(), 2, "Warden: Tamar well at dusk (PLACEHOLDER until 4b)")
+	eq(w.size(), 2, "Warden: Tamar well at dusk (rev 4c)")
 	check(String(w[0]).contains("tamar_well_dusk") and not String(w[0]).contains("cistern"), "never the cistern for the Warden")
 	eq(BattleView.backdrop_for("CIST1_A").size(), 2, "B1 uses the cistern")
 	eq(BattleView.backdrop_for("CIST2_A").size(), 2, "B2 uses the cistern")

@@ -1,6 +1,6 @@
 ## Placeholder M1-17 battle screen for the first playable. Draws BattleModel state: backdrop by
-## formation map (data/battle/battle_backdrops.csv; Warden = Tamar well at dusk rev 4, PLACEHOLDER
-## until 4b; flat mid-value gray box where a map has none), the Bell Warden v3 strip by anim.json
+## formation map (data/battle/battle_backdrops.csv; Warden = Tamar well at dusk rev 4c, cleared
+## final; flat mid-value gray box where a map has none), the Bell Warden v3 strip by anim.json
 ## state (idle loop, tell while glowing), battle Edric rev 4 by state (idle / hit / victory / ko),
 ## HP numbers and the command list (FIGHT / ITEM / RUN, greyed per C3/C4).
 ## Both backdrop layers are child Sprite2Ds at z -2 (far) / -1 (near): behind every sprite and the UI.

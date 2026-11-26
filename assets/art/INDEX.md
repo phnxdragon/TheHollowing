@@ -11,8 +11,8 @@
 | sprites/battle/bell_warden.png (+ bell_warden.anim.json) — v3: thicker legs/arms; locked animation minimum | L288; Pass 8 §1 L3085; Pass 12 L4148; SL note (1) L4342 | 512×64 strip, 8 frames: idle_0–3 (8 ticks), tell_0–1 (6), attack (16), hit (12); non-idle ticks PROPOSAL | palettes/sprites/bell_warden (unchanged; slot 15 'G' used only in tell_1) | CLEARED |
 | backdrops/well_cistern/far.png — opaque; rev 3c re-layout: short back wall y 0–37, floor from y 38 so every sprite row (y 14–160) stands on floor; vents moved into the arch passages (y 21–25), no orange on the floor | Pass 11 §3; dungeon L427/L1299; SL notes L4342 + QA 2026-11-26 | 256×224 | palettes/kesh/cistern (unchanged; min luma 67) | CLEARED (rev 4) |
 | backdrops/well_cistern/near.png — index-0 keyed cutout (pillars, thin lintel, short chain) | Pass 11 §3 | 256×224 | palettes/kesh/cistern | CLEARED (rev 4) |
-| backdrops/tamar_well_dusk/far.png — NEW, opaque: dusk sky bands, adobe row with lamplit windows, palms, the well with the Tuning Bell on its frame, mauve sand plaza | L711 Scene A; L4169 (Warden fought at the well); SL QA 2026-11-26 | 256×224 | palettes/kesh/tamar_well_dusk (11 reused from tamar_town + 4 new; min luma 65 vs Warden bronze 1 = 31) | PLACEHOLDER (4b coming: larger well, broken-up floor) |
-| backdrops/tamar_well_dusk/near.png — NEW, index-0 cutout (palm left, adobe corner right) | Pass 11 §3 | 256×224 | palettes/kesh/tamar_well_dusk | PLACEHOLDER (4b coming: larger well, broken-up floor) |
+| backdrops/tamar_well_dusk/far.png — NEW, opaque: dusk sky bands, adobe row with lamplit windows, palms, the well with the Tuning Bell on its frame, mauve sand plaza | L711 Scene A; L4169 (Warden fought at the well); SL QA 2026-11-26 | 256×224 | palettes/kesh/tamar_well_dusk (11 reused from tamar_town + 4 new; min luma 65 vs Warden bronze 1 = 31) | CLEARED (rev 4c far.png; near + palette rev 4) |
+| backdrops/tamar_well_dusk/near.png — NEW, index-0 cutout (palm left, adobe corner right) | Pass 11 §3 | 256×224 | palettes/kesh/tamar_well_dusk | CLEARED (rev 4c far.png; near + palette rev 4) |
 
 Kesh tile-palette count (unique colours): tamar_town 15 + cistern 15 + tamar_well_dusk 4 new = 34 / 48 (sprite palettes and the Mist ramp excluded per SL ruling).
 
@@ -45,14 +45,21 @@ Both backdrop layers are assumed to draw behind all sprites (SNES BG order); the
   checks every art file against THIS block, so a cleared rev change updates the block in the same commit and does
   not fail CI. Files in the md5-placeholder block are imported but not locked.
 
+- 2026-11-26 02:25 PST: tamar_well_dusk rev 4c CLEARED and FINAL (SL, bible f236f088): far.png re-imported (near.png
+  and palettes/kesh/tamar_well_dusk unchanged). PLACEHOLDER lifted; all four files now hash-locked.
+
 ## Import hashes (md5, paths from the repo root)
 ```md5
+5d37f19d1408a6c51bda04ccee42e677  assets/art/backdrops/tamar_well_dusk/far.png
+b6a718d8aef05a5385def4fdce80e495  assets/art/backdrops/tamar_well_dusk/near.png
 021acb22d9a4369d95c669e854f0e543  assets/art/backdrops/well_cistern/far.png
 d525aa021da566f1aefb9dbd15eb31bc  assets/art/backdrops/well_cistern/near.png
 4beb9789afe6b821adc577d83da1e8a8  assets/art/palettes/kesh/cistern.gpl
 083f1f0a9cb4dc5ae7110c0f93f86d1a  assets/art/palettes/kesh/cistern.hex
 5c7b5f860a6fc13a01baed83ebd2bc4e  assets/art/palettes/kesh/tamar_town.gpl
 acb61b794010f54b3555fb5d10da932b  assets/art/palettes/kesh/tamar_town.hex
+49e704358a5c705dffc90a194b11f19f  assets/art/palettes/kesh/tamar_well_dusk.gpl
+15279164cdeb6234c0cf6aa8868202c0  assets/art/palettes/kesh/tamar_well_dusk.hex
 3c918d49f3b77db677c185f62797901c  assets/art/palettes/shared/mist_gray_ramp.gpl
 1345b522367ce5dd6bbfe16b31dc925b  assets/art/palettes/shared/mist_gray_ramp.hex
 1b1b63b48e73329d9e68290549542d97  assets/art/palettes/sprites/bell_warden.gpl
@@ -75,8 +82,4 @@ edc6beb48318cae1a1df08d52a47b934  assets/art/tiles/tamar/tamar_town_objects_mist
 
 ## Imported, not hash-locked (PLACEHOLDER)
 ```md5-placeholder
-assets/art/backdrops/tamar_well_dusk/far.png
-assets/art/backdrops/tamar_well_dusk/near.png
-assets/art/palettes/kesh/tamar_well_dusk.gpl
-assets/art/palettes/kesh/tamar_well_dusk.hex
 ```

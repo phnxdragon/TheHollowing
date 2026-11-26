@@ -106,8 +106,7 @@ Status: OPEN (filed, waiting on SL/Brad) or RESOLVED (ruled; ruling cited).
 Data PLACEHOLDERs (source `none`, all in data/): walk speed `WALK_FRAMES_PER_METATILE` 16; field sprite foot offset 8;
 TAMAR_DEV map (layout, collision, NPC WELL_GIRL position, DEV_WARDEN trigger tile); DEV_START_DRAUGHTS 2;
 TOLL_SLEEP_CHANCE_PCT 100; GLOW_ROUND_ALSO_STRIKES 0; PHYSICAL_ELEMENT none; ENEMY_CAN_CRIT 0; ENEMY_X/Y 40/48;
-ACTION_SHOW_FRAMES 30; BACKDROP_GRAY_VALUE 128 (maps with no backdrop); Warden backdrop tamar_well_dusk rev 4
-(4b coming); Warden tell/attack/hit ticks 6/16/12 and battle Edric non-idle ticks (art PROPOSALs approved as
+ACTION_SHOW_FRAMES 30; BACKDROP_GRAY_VALUE 128 (maps with no backdrop); Warden tell/attack/hit ticks 6/16/12 and battle Edric non-idle ticks (art PROPOSALs approved as
 placeholders); M40 PostReveal flag name `story:reveal_seen`; M40/M31/M30 mist-tile flag `battle:on_mist_tile`;
 M20->M43 cut flag `cistern_last_room_bell` (cue rule BIBLE: bell strike, cistern last room; trigger name is ours).
 Rules the bible does not give (stubbed, need SL):
