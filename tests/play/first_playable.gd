@@ -31,6 +31,7 @@ func _ready() -> void:
 		elif a.begins_with("max_frames="):
 			max_frames = int(a.trim_prefix("max_frames="))
 	boot = load("res://src/core/boot.tscn").instantiate()
+	boot.force_map = "TAMAR_DEV"    # existing Tamar playtests skip naming and the road
 	add_child(boot)
 
 func _on_talk(id: String) -> void:

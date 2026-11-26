@@ -144,3 +144,90 @@ func test_fight1_is_two_dunerats_run_disabled() -> void:
 	var b := BattleModel.new("ROAD_TUTORIAL", Pcg32.new())
 	check(b != null)
 	eq(String(b.formation), "ROAD_TUTORIAL")
+
+func test_non_humming_pilgrims_face_east() -> void:
+	var map := FieldMap.load_map("caravan_road")
+	eq(String(_npc(map, "PILGRIM_A").facing), "right")
+	eq(String(_npc(map, "PILGRIM_C").facing), "right")
+	eq(String(_npc(map, "PILGRIM_HUMMER").facing), "up")
+
+func test_tamar_arrival_is_west_gate_facing_east() -> void:
+	var map := FieldMap.load_map("caravan_road")
+	var ex: Dictionary = map.exit_at(Vector2i(47, 8), {"ch1_fight1_done": 1})
+	eq(String(ex.to), "TAMAR_DEV")
+	eq(ex.arrival, Vector2i(2, 6), "west gate on the main E-W street, not [7,12]")
+	eq(String(ex.facing), "right")
+	var tamar := FieldMap.load_map("TAMAR_DEV")
+	eq(tamar.start_cell, Vector2i(7, 12), "TAMAR_DEV default start stays the south street for playtests")
+	check(not tamar.blocked(Vector2i(2, 6)), "west-gate cell is walkable")
+	eq(String(tamar.ground[6][2]), "path_a")
+
+func test_road_tutorial_slots_are_on_the_grid() -> void:
+	eq(BattleView.enemy_rect("ROAD_TUTORIAL", 1), Rect2i(32, 80, 32, 32))
+	eq(BattleView.enemy_rect("ROAD_TUTORIAL", 2), Rect2i(96, 80, 32, 32))
+	for slot in [1, 2]:
+		var r := BattleView.enemy_rect("ROAD_TUTORIAL", slot)
+		check(r.position.y >= 48, "y >= 48")
+		check(r.end.x <= 160, "left of x 160")
+		check(r.position.x % 16 == 0 and r.position.y % 16 == 0, "16 px grid")
+		check(r.end.y <= 160, "bottom <= y 160")
+		check(not r.intersects(BattleView.message_box_rect()), "clear of message box")
+	eq(BattleView.layout_errors(), PackedStringArray())
+
+func test_re_crossing_after_a_loss_skips_scene_a() -> void:
+	var map := FieldMap.load_map("caravan_road")
+	var t: Dictionary = map.trigger_at(Vector2i(37, 8), {})
+	eq(t.beats, ["ch1_road_scene_a_1", "ch1_grain_wagon_1"])
+	eq(t.repeat_beats, ["ch1_grain_wagon_1"])
+	eq(String(t.seen_flag), "ch1_scene_a_done")
+	# After Scene A has played, the trigger is still live (fight not won) and only the rats box remains.
+	check(not map.trigger_at(Vector2i(37, 8), {"ch1_scene_a_done": 1}).is_empty())
+	check(map.trigger_at(Vector2i(37, 8), {"ch1_fight1_done": 1}).is_empty())
+
+func test_fight1_soft_loss_resumes_m01_and_refills() -> void:
+	var tree := Engine.get_main_loop() as SceneTree
+	var world := Node2D.new()
+	tree.root.add_child(world)
+	var s := PlaySession.new()
+	world.add_child(s)
+	s.start(world, null, 7, "caravan_road")
+	s.event_flags["ch1_road_opener_done"] = 1
+	s._auto_flag = ""
+	s.field_model.cell = Vector2i(36, 8)
+	s.field_model.facing = &"right"
+	var ga := tree.root.get_node("GameAudio")
+	var saved := 400000
+	ga.hard_cut("M01", ga.cue.states()[0] if ga.cue else "Fresh", [], saved)
+	s.party_hp = 1
+	for i in s.mp_charges.size():
+		s.mp_charges[i] = 0
+	s._battle("ROAD_TUTORIAL")
+	saved = s.pre_fight_sample
+	check(saved >= 400000, "pre-fight sample is the playing position, not a bar-3 restart")
+	check(saved != 260875)
+	eq(s.battle_model.formation, "ROAD_TUTORIAL")
+	s.battle_model.result = BattleModel.Result.LOSE
+	s.last_result = BattleModel.Result.LOSE
+	s._end_fade_started = false
+	s._jingle_pending = false
+	s._tick_soft_loss_fade()
+	s._battle_fade_left = 0
+	s._tick_soft_loss_fade()
+	eq(s.field_model.cell, Vector2i(36, 8))
+	eq(String(s.field_model.facing), "right")
+	eq(s.party_hp, s.party_max_hp, "full HP after soft loss")
+	eq(s.party_max_hp > 0, true)
+	for i in s.mp_charges.size():
+		eq(s.mp_charges[i], PartyStats.charges(BattleModel.r("WARDEN_PARTY_LEVEL"), i + 1), "charges refilled SL%d" % (i + 1))
+	eq(s.resumed_sample, saved, "resume position == pre-fight position")
+	eq(ga.cue.id if ga.cue else "", "M01")
+	eq(ga.last_entry_sample, saved)
+	eq(s.jingle_played, "")
+	eq(s.jingle_cue, "")
+	eq(int(s.event_flags.get("ch1_fight1_done", 0)), 0, "win flag stays off")
+	eq(s.state, &"field")
+	if s.battle_view != null:
+		s.battle_view.free()
+		s.battle_view = null
+	s.free()
+	world.free()
