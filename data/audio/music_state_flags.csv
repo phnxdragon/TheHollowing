@@ -5,3 +5,5 @@ M30_MIST_TILE_FLAG,M30,mod:mist_tile,battle:on_mist_tile,PLACEHOLDER,none
 M31_MIST_TILE_FLAG,M31,mod:mist_tile,battle:on_mist_tile,PLACEHOLDER,none
 M20_M43_CUT_FLAG,M20,transition:M20_TO_M43,cistern_last_room_bell,PLACEHOLDER,none
 CISTERN_CH1_FRESH_ONLY,M20,cistern,const:0,BIBLE,Pass10 decisions log M20 cleared Q1 Ch1 cistern Fresh only (hint L4340)
+M40_MIST_TILE_FLAG,M40,mod:mist_tile,battle:on_mist_tile,PLACEHOLDER,none
+M40_POST_REVEAL_FLAG,M40,state:PostReveal,story:reveal_seen,PLACEHOLDER,none

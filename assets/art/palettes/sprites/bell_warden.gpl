@@ -1,0 +1,20 @@
+GIMP Palette
+Name: Bell Warden v3 (PROPOSAL)
+Columns: 16
+#
+  0   0   0	transparent
+ 16   8  16	outline / mouth depth
+ 48  24  24	bronze 1 / mouth
+ 80  48  32	bronze 2
+120  72  40	bronze 3
+160 104  56	bronze 4
+200 144  80	bronze 5
+240 208 144	hard highlight
+ 32  72  64	verdigris dark
+ 72 128 104	verdigris
+128 176 144	verdigris light
+ 48  48  64	iron dark
+112 112 128	iron light
+128  32  24	eye ember (idle)
+232 112  40	glow (eye idle core / tell)
+248 232 152	glow core (RESERVED for TOLL tell)

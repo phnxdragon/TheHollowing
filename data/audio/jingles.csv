@@ -1,0 +1,3 @@
+event,cue,status,source
+BATTLE_WIN,M40,BIBLE,Pass10 §3 M40 Victory battle won (hint L3581)
+GAME_OVER,M41,BIBLE,Pass10 §3 M41 Fallen game over (hint L3582)

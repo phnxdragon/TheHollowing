@@ -1,19 +1,3 @@
 [remap]
 
-importer="csv_translation"
-type="Translation"
-uid="uid://0gm60lk3tgk"
-
-[deps]
-
-files=["res://data/text/text_defaults.value.translation", "res://data/text/text_defaults.status.translation", "res://data/text/text_defaults.source.translation"]
-
-source_file="res://data/text/text_defaults.csv"
-dest_files=["res://data/text/text_defaults.value.translation", "res://data/text/text_defaults.status.translation", "res://data/text/text_defaults.source.translation"]
-
-[params]
-
-compress=1
-delimiter=0
-unescape_keys=false
-unescape_translations=true
+importer="keep"

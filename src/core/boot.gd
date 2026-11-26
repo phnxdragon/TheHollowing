@@ -12,6 +12,7 @@ var _report := ""
 var _shot := ""
 var _world_shot := ""
 var _demo: Node
+var session: PlaySession
 
 @onready var display: GameDisplay = $Display
 
@@ -28,20 +29,32 @@ func _ready() -> void:
 		elif a.begins_with("--demo="):
 			_start_demo(a.trim_prefix("--demo="))
 	_t0 = Time.get_ticks_usec()
-	# Touch layer: always on mobile; on PC with `--touch-ui[=field|menu|text]` (mouse = touch).
+	# Touch layer: always on mobile and phone browsers (web_android / web_ios); on PC with
+	# `--touch-ui[=field|menu|text]` (mouse = touch).
+	var touch_arg := ""
 	for a in args:
-		if a.begins_with("--touch-ui") or OS.has_feature("mobile"):
-			var t := TouchLayer.new()
-			t.name = "TouchLayer"
-			display.add_child(t)
-			t.attach(display)
-			var m := a.trim_prefix("--touch-ui").trim_prefix("=")
-			if m == "menu":
-				t.set_mode(TouchLayer.Mode.MENU)
-				t.set_items(PackedStringArray(["FIGHT", "SPELL", "CALL", "ITEM", "RUN"]))
-			elif m == "text":
-				t.set_mode(TouchLayer.Mode.TEXT)
-			break
+		if a.begins_with("--touch-ui"):
+			touch_arg = a
+	if touch_arg != "" or OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios"):
+		var t := TouchLayer.new()
+		t.name = "TouchLayer"
+		display.add_child(t)
+		t.attach(display)
+		var m := touch_arg.trim_prefix("--touch-ui").trim_prefix("=")
+		if m == "menu":
+			t.set_mode(TouchLayer.Mode.MENU)
+			t.set_items(PackedStringArray(["FIGHT", "SPELL", "CALL", "ITEM", "RUN"]))
+		elif m == "text":
+			t.set_mode(TouchLayer.Mode.TEXT)
+	# First playable (default unless a dev demo or `--test-pattern` is asked for).
+	if _demo == null and not ("--test-pattern" in args):
+		var tp := display.world.get_node_or_null("TestPattern")
+		if tp:
+			tp.queue_free()
+		session = PlaySession.new()
+		session.name = "Session"
+		add_child(session)
+		session.start(display.world, display.get_node_or_null("TouchLayer"))
 	_emit("BOOT world=%s window=%s %s stretch=%d engine=%s os=%s renderer=%s" % [
 		display.world.size, get_window().size, display.layout, get_window().content_scale_mode,
 		Engine.get_version_info().string, OS.get_name(),

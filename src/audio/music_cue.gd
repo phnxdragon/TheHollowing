@@ -34,7 +34,43 @@ static func load_cue(cue_id: String) -> MusicCue:
 	return c
 
 func loop_samples() -> int:
-	return int(cue.loop.length_samples)
+	return int(cue.loop.length_samples) if cue.get("loop") != null else int(cue.length_samples)
+
+## Jingles (M40/M41): cue.json loop null + one_shot true; stems import loop=false.
+func is_one_shot() -> bool:
+	return cue.get("loop") == null and bool(cue.get("one_shot", false))
+
+func length_seconds() -> float:
+	return float(loop_samples()) / float(sample_rate())
+
+## A whole-cue state picked by a game flag (music_state_flags.csv rows "state:<State>"), e.g.
+## M40 PostReveal (*_cut stems; flag name PLACEHOLDER, unused in M1). Else "Default".
+func flag_state(body: Dictionary) -> String:
+	for r in CsvTable.load_file(FLAGS).rows:
+		if r["cue"] == id and String(r["location"]).begins_with("state:"):
+			var parts := String(r["flag"]).split(":")
+			if int((body.get(parts[0], {}) as Dictionary).get(parts[1], 0)) != 0:
+				return String(r["location"]).trim_prefix("state:")
+	return "Default"
+
+## Voice drop points from cue.json "drop_points_48k" (M43 The Summoning: tiles gray on these,
+## SL 2026-11-26 `tile_gray_sync`, PLACEHOLDER). Returns [{key, sample}] sorted by sample, in the
+## cue's own sample rate; entries without "sample_48k" are skipped. NOT WIRED yet (M43 on hold,
+## no tile system); a caller compares these against the player's playback sample position.
+func drop_offsets() -> Array:
+	var out := []
+	var pts: Dictionary = cue.get("drop_points_48k", {})
+	var sr := sample_rate()
+	for k in pts:
+		var p = pts[k]
+		if p is Dictionary and p.has("sample_48k"):
+			out.append({"key": String(k), "sample": int(int(p.sample_48k) * sr / 48000)})
+	out.sort_custom(func(a, b): return a.sample < b.sample or (a.sample == b.sample and a.key < b.key))
+	return out
+
+## Jingle cue for a game event (data/audio/jingles.csv: BATTLE_WIN -> M40, GAME_OVER -> M41).
+static func jingle_for(event: String) -> String:
+	return String(DataTables.row("res://data/audio/jingles.csv", event).get("cue", ""))
 
 func sample_rate() -> int:
 	return int(cue.format.sample_rate)

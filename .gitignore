@@ -2,7 +2,7 @@
 .godot/
 *.translation
 # Export output (rebuildable; never keep code here)
-exports/
+exports/*
 # Local CI logs
 tools/ci-logs/
 # Secrets must never be committed (iOS signing, ASC API key)
@@ -15,3 +15,4 @@ secrets/
 # Python caches
 __pycache__/
 *.pyc
+!exports/.gdignore

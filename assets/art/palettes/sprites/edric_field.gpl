@@ -1,0 +1,20 @@
+GIMP Palette
+Name: Edric field v3b (PROPOSAL)
+Columns: 16
+#
+  0   0   0	transparent
+ 24  16  24	outline
+160  96  72	skin shadow
+216 152 112	skin
+ 48  32  32	hair dark
+ 96  64  48	hair
+ 40  48  72	cloth dark (cowl/cape/trousers)
+ 72  88 120	cloth
+112 128 160	cloth light
+ 72  40  32	leather dark
+120  72  48	leather
+168 112  72	leather light
+ 72  72  88	iron dark
+136 144 160	iron
+240 192 152	skin light (lit face)
+184 144  64	brass (buckle, hilt)

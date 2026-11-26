@@ -1,0 +1,142 @@
+## Headless first-playable test (CI step `playtest`): boots the real game scene with autoloads and
+## drives it only through abstract input actions (as a player would): walk to the well girl, talk
+## to the end, walk onto the dev Warden trigger, FIGHT (DRAUGHT when low) until the battle ends,
+## and check the game is back on the field. Prints PLAYTEST lines; exit 0 = pass.
+## Args after "--": seed=<int> (battle RNG stream), max_frames=<int>, expect=win|lose.
+## expect=lose is a test-only rig: at battle start Edric is set to 1 HP with no DRAUGHTs, so the
+## LOSE path (M41, then back to the field) runs through the same game code.
+extends Node
+
+var boot: Node
+var s: PlaySession
+var step := "boot"
+var frame := 0
+var max_frames := 20000
+var seed_value := 7
+var _tap := ""            # action pressed last frame, released this frame
+var talked := false
+var result := -1
+var talk_frames := 0
+var expect := "win"
+
+func _ready() -> void:
+	process_physics_priority = -100      # press before the game reads input this tick
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("seed="):
+			seed_value = int(a.trim_prefix("seed="))
+		elif a.begins_with("expect="):
+			expect = a.trim_prefix("expect=")
+		elif a.begins_with("max_frames="):
+			max_frames = int(a.trim_prefix("max_frames="))
+	boot = load("res://src/core/boot.tscn").instantiate()
+	add_child(boot)
+
+func _on_talk(id: String) -> void:
+	talked = true
+	_log("talk finished npc=" + id)
+
+func _on_battle(r: int) -> void:
+	result = r
+	_log("result jingle cue=%s (held until it ended)" % s_jingle())
+
+func _log(msg: String) -> void:
+	print("PLAYTEST f=%d %s" % [frame, msg])
+
+func _hold(a: StringName, on: bool) -> void:
+	if on:
+		Input.action_press(a)
+	else:
+		Input.action_release(a)
+
+func _tap_action(a: StringName) -> void:
+	Input.action_press(a)
+	_tap = a
+
+func _release_all() -> void:
+	for a in [&"up", &"down", &"left", &"right", &"confirm"]:
+		Input.action_release(a)
+
+func _done(ok: bool, why: String) -> void:
+	_release_all()
+	_log(("PASS " if ok else "FAIL ") + why)
+	get_tree().quit(0 if ok else 1)
+	set_physics_process(false)
+
+func _physics_process(_d: float) -> void:
+	frame += 1
+	if frame > max_frames:
+		_done(false, "timeout at step " + step)
+		return
+	if _tap != "":
+		Input.action_release(_tap)
+		_tap = ""
+		return
+	match step:
+		"boot":
+			s = boot.get("session")
+			if s != null and s.field_model != null:
+				s.rng.seed_with(seed_value, 0x46_50)
+				s.talk_finished.connect(_on_talk)
+				s.battle_finished.connect(_on_battle)
+				_log("field start cell=%s map=%s" % [s.field_model.cell, s.field_model.map.id])
+				step = "walk_to_npc"
+		"walk_to_npc":
+			var m := s.field_model
+			if m.cell.y > 9:
+				_hold(&"up", true)
+			else:
+				_hold(&"up", false)
+				if m.cell == Vector2i(7, 9) and not m.moving:
+					_tap_action(&"right")
+					step = "face_npc"
+		"face_npc":
+			if s.field_model.facing == &"right":
+				_log("at npc cell=%s facing=right" % s.field_model.cell)
+				_tap_action(&"confirm")
+				step = "talk"
+		"talk":
+			if s.state == &"text":
+				talk_frames += 1
+				if talk_frames % 6 == 0:
+					_tap_action(&"confirm")
+			elif talked:
+				_log("talk shown keys=%s" % [s.text.model.shown_keys])
+				step = "walk_to_trigger"
+		"walk_to_trigger":
+			var m := s.field_model
+			if s.state == &"battle":
+				_release_all()
+				if expect == "lose":
+					s.battle_model.party.hp = 1
+					s.battle_model.draughts = 0
+				_log("battle start formation=%s enemy=%s hp=%d party_hp=%d" % [s.battle_model.formation, s.battle_model.enemy.id, s.battle_model.enemy.hp, s.battle_model.party.hp])
+				step = "battle"
+			elif m.cell.y < 10:
+				_hold(&"right", false); _hold(&"down", true)
+			else:
+				_hold(&"down", false); _hold(&"right", m.cell.x < 9)
+		"battle":
+			if s.state != &"battle":
+				_log("battle end result=%s rounds=%d party_hp=%d enemy_hp=%d" % [["NONE", "WIN", "LOSE"][result], s.battle_model.round_no, s.battle_model.party.hp, s.battle_model.enemy.hp])
+				step = "after"
+				return
+			var bv := s.battle_view
+			if bv == null or bv._show > 0:
+				return
+			var bm := s.battle_model
+			if bm.party.hp <= 30 and bm.draughts > 0 and bv.cursor == 0:
+				_tap_action(&"down")             # cursor to ITEM
+			else:
+				_tap_action(&"confirm")
+		"after":
+			if s.state == &"field" and s.field_view.visible:
+				var want := BattleModel.Result.LOSE if expect == "lose" else BattleModel.Result.WIN
+				var cue := "M41" if expect == "lose" else "M40"
+				if result == want and s.jingle_played == cue:
+					_done(true, "%s, %s played, back on the field cell=%s" % [expect, cue, s.field_model.cell])
+				else:
+					_done(false, "battle result %d jingle %s (expected %s, %s)" % [result, s.jingle_played, expect, cue])
+
+func s_jingle() -> String:
+	var b := get_tree().root.find_child("Session", true, false)
+	return "%s started=%s" % [String(b.jingle_cue), String(b.jingle_played)] if b else "?"

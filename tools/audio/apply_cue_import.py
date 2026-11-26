@@ -14,6 +14,8 @@ def main() -> int:
     cue = json.load(open(cue_path))
     loop = cue["loop"]
     sr = cue["format"]["sample_rate"]
+    if loop is None:
+        return one_shot(cue_path, cue, check)
     if loop["lead_in_samples"] != 0:
         print("FAIL lead-in not supported (cue says %d)" % loop["lead_in_samples"]); return 1
     if loop["end_sample"] != loop["length_samples"]:
@@ -32,6 +34,25 @@ def main() -> int:
             else:
                 open(p, "w").write(want); print("set", p)
     print("CUE %s files=%d loop=%d..%d lead_in=0 %s" % (cue["cue"], len(files), loop["start_sample"], loop["end_sample"], "FAIL" if bad else "OK"))
+    return 1 if bad else 0
+
+def one_shot(cue_path, cue, check) -> int:
+    """Jingles (M40/M41): loop null + one_shot true -> every stem/alternate imports loop=false."""
+    if not cue.get("one_shot"):
+        print("FAIL %s: loop is null but one_shot is not true" % cue["cue"]); return 1
+    files = [s["file"] for s in cue["stems"]] + [a["file"] for a in cue.get("alternates", [])]
+    bad = 0
+    for f in files:
+        p = os.path.join(os.path.dirname(cue_path), f + ".import")
+        txt = open(p).read()
+        want = re.sub(r"(?m)^loop=.*$", "loop=false", txt)
+        want = re.sub(r"(?m)^loop_offset=.*$", "loop_offset=0", want)
+        if want != txt:
+            if check:
+                print("FAIL %s one-shot must import loop=false" % p); bad += 1
+            else:
+                open(p, "w").write(want); print("set", p)
+    print("CUE %s files=%d one_shot length=%d lead_in=0 %s" % (cue["cue"], len(files), cue["length_samples"], "FAIL" if bad else "OK"))
     return 1 if bad else 0
 
 if __name__ == "__main__":

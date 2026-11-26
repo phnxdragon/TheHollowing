@@ -1,0 +1,20 @@
+GIMP Palette
+Name: Kesh Tamar well dusk (PROPOSAL)
+Columns: 16
+#
+  0   0   0	transparent
+ 96  56  48	deep shadow (tamar_town)
+144  96  64	wood (tamar_town)
+184 104  72	terracotta (tamar_town)
+232 152  88	lamp / sun glow (tamar_town)
+184 136  96	sand shadow (tamar_town)
+216 176 128	sand (tamar_town)
+240 216 160	sky low glow (tamar_town)
+ 48  72 112	deep water (tamar_town)
+ 72 128 176	water (tamar_town)
+ 40  80  56	palm dark (tamar_town)
+ 88 136  72	palm (tamar_town)
+ 88  72 120	dusk sky deep violet (NEW)
+136  96 136	dusk sky mauve (NEW)
+120  88  96	dusk adobe shadow (NEW)
+200 128 120	dusk sky rose / lit adobe (NEW)

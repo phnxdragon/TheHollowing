@@ -1,0 +1,318 @@
+{
+ "schema": "hollowing.metatiles/0.2 (PROPOSAL, to agree with Code Lead)",
+ "layer": "ground",
+ "opaque": true,
+ "transparency": null,
+ "tile_size": 8,
+ "metatile_size": 16,
+ "sheet": "tamar_town.png",
+ "mist_sheet": "tamar_town_mist.png",
+ "sheet_columns": 16,
+ "tile_count": 147,
+ "order": "tl,tr,bl,br tile indices (row-major, 16 per row)",
+ "palette": "palettes/kesh/tamar_town.gpl",
+ "mist_palette": "palettes/shared/mist_gray_ramp.gpl",
+ "multi_metatile_objects": {},
+ "animations": {
+  "sand_shimmer": {
+   "frames": [
+    "sand_shimmer_0",
+    "sand_shimmer_1",
+    "sand_shimmer_2",
+    "sand_shimmer_3"
+   ],
+   "ticks": [
+    10,
+    10,
+    10,
+    10
+   ],
+   "loop": true,
+   "note": "PROPOSAL tick count (6 fps). Swap the 4 metatiles in place on the ground layer; Kesh daytime only."
+  }
+ },
+ "metatiles": {
+  "sand_a": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "sand_b": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "sand_c": [
+   8,
+   9,
+   10,
+   11
+  ],
+  "sand_d": [
+   12,
+   13,
+   14,
+   15
+  ],
+  "sand_e": [
+   16,
+   17,
+   18,
+   19
+  ],
+  "sand_f": [
+   20,
+   21,
+   22,
+   23
+  ],
+  "sand_shadow": [
+   24,
+   25,
+   26,
+   27
+  ],
+  "path_a": [
+   28,
+   29,
+   30,
+   31
+  ],
+  "path_edge_n_a": [
+   32,
+   33,
+   30,
+   31
+  ],
+  "path_edge_s_a": [
+   28,
+   29,
+   34,
+   35
+  ],
+  "path_b": [
+   36,
+   37,
+   38,
+   39
+  ],
+  "path_edge_n_b": [
+   40,
+   41,
+   38,
+   39
+  ],
+  "path_edge_s_b": [
+   36,
+   37,
+   42,
+   43
+  ],
+  "roof_top_L": [
+   44,
+   45,
+   46,
+   47
+  ],
+  "roof_eave_L": [
+   48,
+   49,
+   50,
+   51
+  ],
+  "wall_L": [
+   52,
+   53,
+   54,
+   55
+  ],
+  "wall_base_L": [
+   52,
+   53,
+   56,
+   57
+  ],
+  "roof_top_M": [
+   45,
+   45,
+   47,
+   47
+  ],
+  "roof_eave_M": [
+   49,
+   49,
+   58,
+   51
+  ],
+  "wall_M": [
+   59,
+   53,
+   60,
+   55
+  ],
+  "wall_base_M": [
+   59,
+   53,
+   61,
+   57
+  ],
+  "roof_top_R": [
+   45,
+   62,
+   47,
+   63
+  ],
+  "roof_eave_R": [
+   49,
+   64,
+   58,
+   65
+  ],
+  "wall_R": [
+   59,
+   66,
+   60,
+   67
+  ],
+  "wall_base_R": [
+   59,
+   66,
+   61,
+   68
+  ],
+  "roof_top_M2": [
+   45,
+   45,
+   69,
+   70
+  ],
+  "roof_eave_M2": [
+   71,
+   72,
+   58,
+   51
+  ],
+  "wall_M2": [
+   73,
+   74,
+   75,
+   76
+  ],
+  "wall_crack": [
+   77,
+   78,
+   79,
+   80
+  ],
+  "wall_patch": [
+   81,
+   82,
+   83,
+   84
+  ],
+  "wall_base_M2": [
+   73,
+   74,
+   85,
+   86
+  ],
+  "wall_window": [
+   87,
+   88,
+   89,
+   90
+  ],
+  "wall_window_shut": [
+   91,
+   92,
+   93,
+   94
+  ],
+  "door_top": [
+   95,
+   96,
+   97,
+   98
+  ],
+  "door": [
+   99,
+   100,
+   101,
+   102
+  ],
+  "water_a": [
+   103,
+   104,
+   105,
+   106
+  ],
+  "water_b": [
+   107,
+   108,
+   109,
+   110
+  ],
+  "water_n1": [
+   111,
+   112,
+   105,
+   113
+  ],
+  "water_n2": [
+   114,
+   115,
+   116,
+   106
+  ],
+  "water_w": [
+   117,
+   108,
+   118,
+   119
+  ],
+  "water_e": [
+   120,
+   121,
+   109,
+   122
+  ],
+  "water_nw": [
+   123,
+   124,
+   125,
+   126
+  ],
+  "water_ne": [
+   127,
+   128,
+   129,
+   130
+  ],
+  "sand_shimmer_0": [
+   131,
+   132,
+   133,
+   134
+  ],
+  "sand_shimmer_1": [
+   135,
+   136,
+   137,
+   138
+  ],
+  "sand_shimmer_2": [
+   139,
+   140,
+   141,
+   142
+  ],
+  "sand_shimmer_3": [
+   143,
+   144,
+   145,
+   146
+  ]
+ }
+}

@@ -1,0 +1,5 @@
+id,value,status,source
+METATILE_PX,16,BIBLE,Pass11 §3 16x16 map metatiles (hint L3725)
+TILE_PX,8,BIBLE,Pass11 §3 8x8 base tiles (hint L3725)
+WALK_FRAMES_PER_METATILE,16,PLACEHOLDER,none
+FIELD_SPRITE_FOOT_OFFSET_Y,8,PLACEHOLDER,none

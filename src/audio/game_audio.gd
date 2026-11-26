@@ -66,6 +66,8 @@ func transition(transition_id: String, st: String = "Fresh") -> void:
 			push_error("unknown music transition type " + String(r.type))
 	last_transition = transition_id
 
+## No separate bell SFX ever fires with a hard cut: the M43 opening strike is in M43 V5 at
+## sample 0 (SL 2026-11-26, bible 275f8bb5).
 func hard_cut(cue_id: String, st: String = "Fresh", with_mods: Array = []) -> void:
 	player.stop()
 	player.volume_db = 0.0
@@ -78,6 +80,16 @@ func play_battle(formation_id: String, flags: Dictionary = {}) -> void:
 	var bm := MusicCue.battle_music(formation_id)
 	var c := MusicCue.load_cue(String(bm.cue))
 	play_cue(c.id, "Default", (bm.mods as Array) + c.mods_for(flags))
+
+## One-shot jingle for an event (jingles.csv), state and mods from flags (M40 PostReveal /
+## MistTile). Returns its length in seconds (0 if none), so callers can wait it out.
+func play_jingle(event: String, flags: Dictionary = {}) -> float:
+	var id := MusicCue.jingle_for(event)
+	if id == "":
+		return 0.0
+	var c := MusicCue.load_cue(id)
+	hard_cut(c.id, c.flag_state(flags), c.mods_for(flags))
+	return c.length_seconds()
 
 ## Fresh/Fading/Restored switch layers in place; Gone stops the music and plays the wind.
 func set_state(st: String) -> void:
