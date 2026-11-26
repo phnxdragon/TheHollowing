@@ -115,6 +115,8 @@
    ],
    "facing": "right",
    "beat": "",
+   "keys": ["CH1_TAMAR_07"],
+   "need_flag": "ch1_road_opener_done",
    "sprite": "pilgrim",
    "palette": "pilgrim"
   },
@@ -126,6 +128,8 @@
    ],
    "facing": "up",
    "beat": "",
+   "keys": ["CH1_ROAD_03"],
+   "need_flag": "ch1_road_opener_done",
    "sprite": "pilgrim",
    "palette": "pilgrim"
   },
@@ -137,6 +141,8 @@
    ],
    "facing": "right",
    "beat": "",
+   "keys": ["CH1_TAMAR_08"],
+   "need_flag": "ch1_road_opener_done",
    "sprite": "pilgrim",
    "palette": "pilgrim"
   },
