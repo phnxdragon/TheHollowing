@@ -30,3 +30,8 @@
 - Data: `CsvTable` → `DataValidator` against `Schemas`. Text fit: `TextFit` (full 28×3 validator, see
   src/ui/text_fit.gd header) + `BoxLayout` (Pass 11 §4 portrait layout).
 - Tests: `tests/run_tests.gd`, plain GDScript (no addons), `tests/unit/test_*.gd`.
+- CI (`.github/workflows/ci.yml`): `checks-and-windows-export` (Linux: everything in
+  `tools/ci.sh`) → `windows-smoke` (windows-latest: launches the exported `Hollowing.exe
+  -- --boot-check --boot-report=… --screenshot=…`, retries on ANGLE if GL is missing, and uploads
+  `boot.log`, `godot.log` and `boot.png`). This is the M0 Windows exit proof. It runs once the repo
+  is pushed (M0-11). fps isn't gated on hosted runners, which have no GPU.
