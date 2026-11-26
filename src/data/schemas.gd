@@ -18,6 +18,7 @@ const TABLES := {
 	"res://data/audio/battle_music.csv": {"key": "id", "required": ["id", "formation", "cue", "mods", "status", "source"]},
 	"res://data/audio/music_placements.csv": {"key": "id", "required": ["id", "event", "cue", "entry", "op", "status", "source"]},
 	"res://data/audio/battle_return_music.csv": {"key": "formation", "required": ["formation", "cue", "status", "source"]},
+	"res://data/maps/map_rules.csv": {"key": "id", "required": ["id", "value", "status", "source"]},
 	"res://data/maps/map_kinds.csv": {"key": "map", "required": ["map", "kind", "status", "source"]},
 	"res://data/audio/jingles.csv": {"key": "event", "required": ["event", "cue", "status", "source"]},
 	"res://data/audio/cues.csv": {"key": "id", "required": ["id", "rev", "hash_locked", "status", "source"]},

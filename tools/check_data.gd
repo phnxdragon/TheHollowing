@@ -9,6 +9,11 @@ func _initialize() -> void:
 	for f in _csvs("res://data"):
 		if not Schemas.TABLES.has(f):
 			errs.append("%s: no schema registered in src/data/schemas.gd" % f)
+	# Sprite palettes per map (Pass 11 cap of 8 per scene incl. Edric; SL L4364).
+	for r in CsvTable.load_file("res://data/maps/field_maps.csv").rows:
+		var e := FieldMap.palette_cap_error(String(r["id"]), FieldMap.load_map(String(r["id"])).npcs)
+		if e != "":
+			errs.append(e)
 	for e in errs:
 		printerr("DATA ERROR ", e)
 	print("DATA tables=%d errors=%d" % [Schemas.TABLES.size(), errs.size()])

@@ -12,7 +12,7 @@ var solid_ground := {}
 var solid_objects := {}
 var start_cell := Vector2i.ZERO
 var start_facing := &"down"
-var npcs: Array = []          # {id, cell: Vector2i, facing, beat, sprite}
+var npcs: Array = []          # {id, cell: Vector2i, facing, beat, sprite, palette}
 var triggers: Array = []      # {id, cell: Vector2i, kind, formation}
 var ground_sheet := ""
 var objects_sheet := ""
@@ -37,11 +37,30 @@ static func load_map(map_id: String) -> FieldMap:
 	m.start_facing = StringName(d.start.facing)
 	for n in d.npcs:
 		m.npcs.append({"id": String(n.id), "cell": Vector2i(int(n.cell[0]), int(n.cell[1])),
-			"facing": StringName(n.facing), "beat": String(n.beat), "sprite": String(n.sprite)})
+			"facing": StringName(n.facing), "beat": String(n.beat), "sprite": String(n.sprite),
+			"palette": String(n.get("palette", n.sprite))})
 	for t in d.triggers:
 		m.triggers.append({"id": String(t.id), "cell": Vector2i(int(t.cell[0]), int(t.cell[1])),
 			"kind": String(t.kind), "formation": String(t.get("formation", ""))})
 	return m
+
+const MAP_RULES := "res://data/maps/map_rules.csv"
+
+## Unique sprite palettes on a map (Pass 11 cap, SL L4364: counts Edric). An NPC's palette is
+## its "palette" key (a swap such as townsman_old_man), else its sprite id.
+static func sprite_palettes(npc_list: Array) -> PackedStringArray:
+	var out := PackedStringArray([String(DataTables.row(MAP_RULES, "PLAYER_FIELD_PALETTE").value)])
+	for n in npc_list:
+		var p := String(n.get("palette", n.get("sprite", "")))
+		if p != "" and not (p in out):
+			out.append(p)
+	return out
+
+## "" if the map is within the cap, else an error line.
+static func palette_cap_error(map_id: String, npc_list: Array) -> String:
+	var pals := sprite_palettes(npc_list)
+	var cap := DataTables.int_of(MAP_RULES, "SPRITE_PALETTES_PER_SCENE")
+	return "" if pals.size() <= cap else "%s: %d sprite palettes > %d (%s)" % [map_id, pals.size(), cap, ", ".join(pals)]
 
 static func _grid(rows: Array, legend: Dictionary, sz: Vector2i) -> Array:
 	assert(rows.size() == sz.y)

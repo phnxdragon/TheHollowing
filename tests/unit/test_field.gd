@@ -73,3 +73,18 @@ func test_solid_object_blocks() -> void:
 func test_stall_empty_not_referenced() -> void:
 	var txt := FileAccess.get_file_as_string("res://data/maps/tamar_dev.json")
 	check(not txt.contains("stall_empty"), "stall_empty is cut (SL R2)")
+
+## SL L4364 (d): fail any map over 8 unique sprite palettes, Edric included.
+func test_sprite_palette_cap_per_map() -> void:
+	var m := FieldMap.load_map("TAMAR_DEV")
+	eq(FieldMap.palette_cap_error("TAMAR_DEV", m.npcs), "")
+	eq(FieldMap.sprite_palettes(m.npcs)[0], "edric", "Edric counts")
+	# Tamar by day as ruled: Edric + 3 townsman swaps + townswoman, child, girl, Tally guard = 8
+	var day := []
+	for p in ["townsman_stall_keeper", "townsman_camel_trader", "townsman_old_man", "townswoman", "child_child", "child_girl", "tally_guard"]:
+		day.append({"sprite": p.get_slice("_", 0), "palette": p})
+	day.append({"sprite": "townsman", "palette": "townsman_old_man"})   # a second old man shares a palette
+	eq(FieldMap.sprite_palettes(day).size(), 8)
+	eq(FieldMap.palette_cap_error("TAMAR_DAY", day), "")
+	day.append({"sprite": "pilgrim", "palette": "pilgrim"})
+	check(FieldMap.palette_cap_error("TAMAR_DAY", day).begins_with("TAMAR_DAY: 9 sprite palettes > 8"), "9 fails")
