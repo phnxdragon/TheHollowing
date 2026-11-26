@@ -130,8 +130,8 @@
    ],
    "facing": "left",
    "beat": "ch1_tamar_2",
-   "sprite": "girl",
-   "palette": "girl"
+   "sprite": "child",
+   "palette": "child_girl"
   },
   {
    "id": "STALL_KEEPER",
@@ -175,8 +175,7 @@
    "facing": "left",
    "beat": "",
    "sprite": "townswoman",
-   "palette": "townswoman",
-   "status": "PLACEHOLDER: not imported, in SL review"
+   "palette": "townswoman"
   },
   {
    "id": "CHILD",
@@ -187,8 +186,7 @@
    "facing": "down",
    "beat": "",
    "sprite": "child",
-   "palette": "child",
-   "status": "PLACEHOLDER: art not delivered"
+   "palette": "child_child"
   },
   {
    "id": "TALLY_GUARD",

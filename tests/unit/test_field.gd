@@ -79,7 +79,7 @@ func test_sprite_palette_cap_per_map() -> void:
 	var m := FieldMap.load_map("TAMAR_DEV")
 	eq(FieldMap.palette_cap_error("TAMAR_DEV", m.npcs), "")
 	eq(FieldMap.sprite_palettes(m.npcs)[0], "edric", "Edric counts")
-	# Tamar by day as ruled: Edric + 3 townsman swaps + townswoman, child, girl, Tally guard = 8
+	# Tamar by day as ruled: Edric + 3 townsman swaps + townswoman + child_girl + child_child + Tally guard = 8
 	var day := []
 	for p in ["townsman_stall_keeper", "townsman_camel_trader", "townsman_old_man", "townswoman", "child_child", "child_girl", "tally_guard"]:
 		day.append({"sprite": p.get_slice("_", 0), "palette": p})
@@ -92,7 +92,7 @@ func test_sprite_palette_cap_per_map() -> void:
 	var pals := FieldMap.sprite_palettes(m.npcs)
 	eq(pals.size(), 8, ",".join(pals))
 	eq(FieldMap.palette_cap_error("TAMAR_DEV", m.npcs), "")
-	for want in ["edric", "townsman_stall_keeper", "townsman_camel_trader", "townsman_old_man", "townswoman", "child", "girl", "tally_guard"]:
+	for want in ["edric", "townsman_stall_keeper", "townsman_camel_trader", "townsman_old_man", "townswoman", "child_girl", "child_child", "tally_guard"]:
 		check(want in pals, want)
 	for banned in ["pilgrim", "tally_hand", "graybox"]:
 		check(not (banned in pals), "no " + banned)
@@ -100,7 +100,15 @@ func test_sprite_palette_cap_per_map() -> void:
 	check(not txt.contains("pilgrim") and not txt.contains("tally_hand"))
 	var girl: Dictionary = m.npcs[0]
 	eq(String(girl.id), "WELL_GIRL")
-	eq(String(girl.palette), "girl")
+	eq(String(girl.sprite), "child")
+	eq(String(girl.palette), "child_girl")
+	var kid: Dictionary = {}
+	for n in m.npcs:
+		if String(n.id) == "CHILD":
+			kid = n
+			break
+	eq(String(kid.sprite), "child")
+	eq(String(kid.palette), "child_child")
 
 func test_npc_walk_is_16_ticks_edric_stays_8() -> void:
 	eq(DataTables.int_of(FieldModel.RULES, "NPC_WALK_TICKS_PER_FRAME"), 16)
@@ -111,10 +119,15 @@ func test_npc_walk_is_16_ticks_edric_stays_8() -> void:
 			for tick in anim.states[k].ticks:
 				eq(int(tick), 8, String(k))
 
-func test_townsman_sheet_is_imported_townswoman_is_not() -> void:
+func test_townswoman_and_child_sheets_are_imported_tally_guard_is_not() -> void:
 	check(FileAccess.file_exists("res://assets/art/sprites/field/townsman.png"))
 	check(FileAccess.file_exists("res://assets/art/palettes/sprites/townsman_old_man.hex"))
-	check(not FileAccess.file_exists("res://assets/art/sprites/field/townswoman.png"), "townswoman still in SL review")
+	check(FileAccess.file_exists("res://assets/art/sprites/field/townswoman.png"))
+	check(FileAccess.file_exists("res://assets/art/palettes/sprites/townswoman.hex"))
+	check(FileAccess.file_exists("res://assets/art/sprites/field/child.png"))
+	check(FileAccess.file_exists("res://assets/art/palettes/sprites/child_girl.hex"))
+	check(FileAccess.file_exists("res://assets/art/palettes/sprites/child_child.hex"))
+	check(not FileAccess.file_exists("res://assets/art/sprites/field/tally_guard.png"), "tally guard not delivered")
 
 func test_npc_without_a_beat_does_not_talk() -> void:
 	var map := FieldMap.load_map("TAMAR_DEV")
