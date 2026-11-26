@@ -84,9 +84,15 @@ func test_caravan_road_npc_placements_and_sheets() -> void:
 	eq(String(hum.palette), "pilgrim")
 	eq(_npc(map, "PILGRIM_A").cell, Vector2i(4, 6))
 	eq(_npc(map, "PILGRIM_C").cell, Vector2i(8, 9))
-	# Pilgrims stand on this map (no walk in data): empty beats, idle facings only.
+	# Pilgrims stand on this map (no walk in data). String ids stay CH1_TAMAR_07/08
+	# and CH1_ROAD_03; map binding only (SG-06, bible fe5027a1).
 	for id in ["PILGRIM_A", "PILGRIM_HUMMER", "PILGRIM_C"]:
 		eq(String(_npc(map, id).beat), "")
+	eq(_npc(map, "PILGRIM_A").keys, ["CH1_TAMAR_07"])
+	eq(_npc(map, "PILGRIM_C").keys, ["CH1_TAMAR_08"])
+	eq(_npc(map, "PILGRIM_HUMMER").keys, ["CH1_ROAD_03"])
+	for id in ["PILGRIM_A", "PILGRIM_HUMMER", "PILGRIM_C"]:
+		eq(String(_npc(map, id).need_flag), "ch1_road_opener_done")
 
 func test_opener_auto_scene_and_fight1_trigger_block_the_exit() -> void:
 	var map := FieldMap.load_map("caravan_road")
@@ -460,3 +466,37 @@ func test_dismiss_of_command_tutorial_does_not_confirm_fight() -> void:
 	bv._confirm_command(0)
 	eq(bv.phase, BattleView.PHASE_TARGET, "FIGHT still works after the latch")
 	bv.free()
+
+func test_road_pilgrims_talk_after_the_opener() -> void:
+	var map := FieldMap.load_map("caravan_road")
+	var m := FieldModel.new(map)
+	m.flags = {}
+	var a := _npc(map, "PILGRIM_A")
+	m.cell = a.cell + Vector2i(-1, 0)
+	m.facing = &"right"
+	eq(m.tick({"confirm": true}), [], "silent before the opener")
+	m.flags["ch1_road_opener_done"] = 1
+	var ev := m.tick({"confirm": true})
+	eq(ev.size(), 1)
+	eq(String(ev[0].type), "talk")
+	eq(ev[0].npc.keys, ["CH1_TAMAR_07"])
+	var c := _npc(map, "PILGRIM_C")
+	m.cell = c.cell + Vector2i(-1, 0)
+	ev = m.tick({"confirm": true})
+	eq(ev.size(), 1)
+	eq(ev[0].npc.keys, ["CH1_TAMAR_08"])
+	var h := _npc(map, "PILGRIM_HUMMER")
+	m.cell = h.cell + Vector2i(0, 1)
+	m.facing = &"up"
+	ev = m.tick({"confirm": true})
+	eq(ev.size(), 1)
+	eq(ev[0].npc.keys, ["CH1_ROAD_03"], "hummer repeats the hum")
+	# 4 of 8 palettes unchanged
+	eq(FieldMap.sprite_palettes(map.npcs).size(), 4)
+
+func test_tamar_day_has_no_pilgrim_lines() -> void:
+	var map := FieldMap.load_map("TAMAR_DEV")
+	for n in map.npcs:
+		check(String(n.sprite) != "pilgrim", String(n.id))
+		var keys: Array = n.get("keys", [])
+		check(not ("CH1_TAMAR_07" in keys or "CH1_TAMAR_08" in keys), String(n.id))
