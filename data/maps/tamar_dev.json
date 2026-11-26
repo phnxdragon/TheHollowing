@@ -1,16 +1,32 @@
 {
  "id": "TAMAR_DEV",
  "status": "PLACEHOLDER: dev layout of Tamar for the first playable (layout, collision, NPC and trigger positions are not bible values; Ch 1 Tamar map spec pending from the SL)",
- "size": [16, 14],
+ "size": [
+  16,
+  14
+ ],
  "ground_sheet": "res://assets/art/tiles/tamar/tamar_town.metatiles.json",
  "objects_sheet": "res://assets/art/tiles/tamar/tamar_town_objects.metatiles.json",
  "ground_legend": {
-  ".": "sand_a", ",": "sand_c", ";": "sand_e", "=": "path_a",
-  "A": "roof_top_L", "B": "roof_top_M", "C": "roof_top_R",
-  "E": "roof_eave_L", "F": "roof_eave_M", "G": "roof_eave_R",
-  "H": "wall_L", "W": "wall_window", "J": "wall_R",
-  "K": "wall_base_L", "M": "wall_base_M", "O": "door", "L": "wall_base_R",
-  "w": "water_a", "n": "water_n1"
+  ".": "sand_a",
+  ",": "sand_c",
+  ";": "sand_e",
+  "=": "path_a",
+  "A": "roof_top_L",
+  "B": "roof_top_M",
+  "C": "roof_top_R",
+  "E": "roof_eave_L",
+  "F": "roof_eave_M",
+  "G": "roof_eave_R",
+  "H": "wall_L",
+  "W": "wall_window",
+  "J": "wall_R",
+  "K": "wall_base_L",
+  "M": "wall_base_M",
+  "O": "door",
+  "L": "wall_base_R",
+  "w": "water_a",
+  "n": "water_n1"
  },
  "ground": [
   "................",
@@ -29,10 +45,23 @@
   ".......=....ww.."
  ],
  "objects_legend": {
-  "a": "palm_tl", "b": "palm_tr", "c": "palm_bl", "d": "palm_br",
-  "e": "stall_tl", "f": "stall_tr", "g": "stall_bl", "h": "stall_br",
-  "i": "well_tl", "j": "well_tr", "k": "well_bl", "l": "well_br",
-  "r": "rock", "t": "tuft", "J": "jars", "x": "crate", "R": "reeds"
+  "a": "palm_tl",
+  "b": "palm_tr",
+  "c": "palm_bl",
+  "d": "palm_br",
+  "e": "stall_tl",
+  "f": "stall_tr",
+  "g": "stall_bl",
+  "h": "stall_br",
+  "i": "well_tl",
+  "j": "well_tr",
+  "k": "well_bl",
+  "l": "well_br",
+  "r": "rock",
+  "t": "tuft",
+  "J": "jars",
+  "x": "crate",
+  "R": "reeds"
  },
  "objects": [
   "................",
@@ -50,13 +79,139 @@
   "..........r..R..",
   "................"
  ],
- "solid_ground": ["roof_top_L", "roof_top_M", "roof_top_R", "roof_eave_L", "roof_eave_M", "roof_eave_R", "wall_L", "wall_window", "wall_R", "wall_base_L", "wall_base_M", "wall_base_R", "door", "water_a", "water_n1"],
- "solid_objects": ["palm_tl", "palm_tr", "palm_bl", "palm_br", "stall_tl", "stall_tr", "stall_bl", "stall_br", "well_tl", "well_tr", "well_bl", "well_br", "rock", "jars", "crate", "reeds"],
- "start": {"cell": [7, 12], "facing": "up"},
+ "solid_ground": [
+  "roof_top_L",
+  "roof_top_M",
+  "roof_top_R",
+  "roof_eave_L",
+  "roof_eave_M",
+  "roof_eave_R",
+  "wall_L",
+  "wall_window",
+  "wall_R",
+  "wall_base_L",
+  "wall_base_M",
+  "wall_base_R",
+  "door",
+  "water_a",
+  "water_n1"
+ ],
+ "solid_objects": [
+  "palm_tl",
+  "palm_tr",
+  "palm_bl",
+  "palm_br",
+  "stall_tl",
+  "stall_tr",
+  "stall_bl",
+  "stall_br",
+  "well_tl",
+  "well_tr",
+  "well_bl",
+  "well_br",
+  "rock",
+  "jars",
+  "crate",
+  "reeds"
+ ],
+ "start": {
+  "cell": [
+   7,
+   12
+  ],
+  "facing": "up"
+ },
  "npcs": [
-  {"id": "WELL_GIRL", "cell": [8, 9], "facing": "left", "beat": "ch1_tamar_2", "sprite": "graybox"}
+  {
+   "id": "WELL_GIRL",
+   "cell": [
+    8,
+    9
+   ],
+   "facing": "left",
+   "beat": "ch1_tamar_2",
+   "sprite": "girl",
+   "palette": "girl"
+  },
+  {
+   "id": "STALL_KEEPER",
+   "cell": [
+    4,
+    10
+   ],
+   "facing": "down",
+   "beat": "",
+   "sprite": "townsman",
+   "palette": "townsman_stall_keeper"
+  },
+  {
+   "id": "CAMEL_TRADER",
+   "cell": [
+    12,
+    6
+   ],
+   "facing": "left",
+   "beat": "",
+   "sprite": "townsman",
+   "palette": "townsman_camel_trader"
+  },
+  {
+   "id": "OLD_MAN",
+   "cell": [
+    3,
+    5
+   ],
+   "facing": "down",
+   "beat": "",
+   "sprite": "townsman",
+   "palette": "townsman_old_man"
+  },
+  {
+   "id": "TOWNSWOMAN",
+   "cell": [
+    11,
+    7
+   ],
+   "facing": "left",
+   "beat": "",
+   "sprite": "townswoman",
+   "palette": "townswoman",
+   "status": "PLACEHOLDER: not imported, in SL review"
+  },
+  {
+   "id": "CHILD",
+   "cell": [
+    4,
+    7
+   ],
+   "facing": "down",
+   "beat": "",
+   "sprite": "child",
+   "palette": "child",
+   "status": "PLACEHOLDER: art not delivered"
+  },
+  {
+   "id": "TALLY_GUARD",
+   "cell": [
+    13,
+    6
+   ],
+   "facing": "left",
+   "beat": "",
+   "sprite": "tally_guard",
+   "palette": "tally_guard",
+   "status": "PLACEHOLDER: art not delivered"
+  }
  ],
  "triggers": [
-  {"id": "DEV_WARDEN", "cell": [9, 10], "kind": "battle", "formation": "WARDEN_FIGHT"}
+  {
+   "id": "DEV_WARDEN",
+   "cell": [
+    9,
+    10
+   ],
+   "kind": "battle",
+   "formation": "WARDEN_FIGHT"
+  }
  ]
 }

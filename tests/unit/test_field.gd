@@ -88,3 +88,43 @@ func test_sprite_palette_cap_per_map() -> void:
 	eq(FieldMap.palette_cap_error("TAMAR_DAY", day), "")
 	day.append({"sprite": "pilgrim", "palette": "pilgrim"})
 	check(FieldMap.palette_cap_error("TAMAR_DAY", day).begins_with("TAMAR_DAY: 9 sprite palettes > 8"), "9 fails")
+	# The first-playable day street is TAMAR_DEV: the ruled 8, no pilgrim, no Tally hand.
+	var pals := FieldMap.sprite_palettes(m.npcs)
+	eq(pals.size(), 8, ",".join(pals))
+	eq(FieldMap.palette_cap_error("TAMAR_DEV", m.npcs), "")
+	for want in ["edric", "townsman_stall_keeper", "townsman_camel_trader", "townsman_old_man", "townswoman", "child", "girl", "tally_guard"]:
+		check(want in pals, want)
+	for banned in ["pilgrim", "tally_hand", "graybox"]:
+		check(not (banned in pals), "no " + banned)
+	var txt := FileAccess.get_file_as_string("res://data/maps/tamar_dev.json")
+	check(not txt.contains("pilgrim") and not txt.contains("tally_hand"))
+	var girl: Dictionary = m.npcs[0]
+	eq(String(girl.id), "WELL_GIRL")
+	eq(String(girl.palette), "girl")
+
+func test_npc_walk_is_16_ticks_edric_stays_8() -> void:
+	eq(DataTables.int_of(FieldModel.RULES, "NPC_WALK_TICKS_PER_FRAME"), 16)
+	eq(DataTables.row(FieldModel.RULES, "NPC_WALK_TICKS_PER_FRAME").status, "PLACEHOLDER")
+	var anim: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/sprites/field/edric.anim.json"))
+	for k in anim.states:
+		if String(k).begins_with("walk_"):
+			for tick in anim.states[k].ticks:
+				eq(int(tick), 8, String(k))
+
+func test_townsman_sheet_is_imported_townswoman_is_not() -> void:
+	check(FileAccess.file_exists("res://assets/art/sprites/field/townsman.png"))
+	check(FileAccess.file_exists("res://assets/art/palettes/sprites/townsman_old_man.hex"))
+	check(not FileAccess.file_exists("res://assets/art/sprites/field/townswoman.png"), "townswoman still in SL review")
+
+func test_npc_without_a_beat_does_not_talk() -> void:
+	var map := FieldMap.load_map("TAMAR_DEV")
+	var silent: Dictionary = {}
+	for n in map.npcs:
+		if String(n.get("beat", "")) == "":
+			silent = n
+			break
+	check(not silent.is_empty(), "day street has beat-less NPCs")
+	var m := FieldModel.new(map)
+	m.cell = silent.cell + Vector2i(-1, 0)
+	m.facing = &"right"
+	eq(m.tick({"confirm": true}), [], "no beat: no talk")

@@ -1,18 +1,23 @@
 ## M1-11 field view: two TileMapLayers (ground opaque; objects with index 0 transparent, Pass 11 §3),
-## Edric (art rev 3 PLACEHOLDER, 16x24) and NPCs. Mist = texture swap on the same tile IDs.
-## Gray-box only where an asset is missing. Reads a FieldModel; never reads input.
+## Edric (art rev 3b, 16x24) and NPCs. Mist = texture swap on the same tile IDs.
+## Townsman (CLEARED, 3 palette swaps) uses its sheet; gray-box only where an asset is missing
+## (townswoman, child, girl, Tally guard until cleared). Reads a FieldModel; never reads input.
+## Animation ticks on the fixed 60 Hz step (_physics_process), not the render clock (QC-005).
 class_name FieldView
 extends Node2D
 
 const GRAY := Color(0.45, 0.45, 0.48)
 const EDRIC_SHEET := "res://assets/art/sprites/field/edric.png"
 const EDRIC_ANIM := "res://assets/art/sprites/field/edric.anim.json"
+const NPC_DIR := "res://assets/art/sprites/field/"
+const PAL_DIR := "res://assets/art/palettes/sprites/"
 
 var model: FieldModel
 var ground: TileMapLayer
 var objects: TileMapLayer
 var edric: Sprite2D
 var npc_nodes := {}
+var _npc_anim := {}       # id -> {anim: Dictionary, ticks: int}
 var _sources := {}       # layer name -> {source, day, mist}
 var _anim := {}
 var _anim_tick := 0
@@ -23,7 +28,7 @@ func setup(m: FieldModel) -> void:
 	ground = _layer("Ground", m.map.ground_sheet, m.map.ground)
 	objects = _layer("Objects", m.map.objects_sheet, m.map.objects)
 	for n in m.map.npcs:
-		var s := _graybox_sprite(Vector2i(16, 24))      # no NPC art yet: gray-box
+		var s := _make_npc_sprite(n)
 		s.name = String(n.id)
 		s.position = _sprite_pos(Vector2(n.cell * _mt()))
 		add_child(s)
@@ -45,6 +50,100 @@ func _mt() -> int:
 
 func _sprite_pos(cell_px: Vector2) -> Vector2:
 	return cell_px - Vector2(0, DataTables.int_of(FieldModel.RULES, "FIELD_SPRITE_FOOT_OFFSET_Y"))
+
+func _npc_walk_ticks() -> int:
+	return DataTables.int_of(FieldModel.RULES, "NPC_WALK_TICKS_PER_FRAME")
+
+func _make_npc_sprite(n: Dictionary) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.centered = false
+	var sprite_id := String(n.get("sprite", ""))
+	var sheet := NPC_DIR.path_join(sprite_id + ".png")
+	var anim_path := NPC_DIR.path_join(sprite_id + ".anim.json")
+	if ResourceLoader.exists(sheet) and FileAccess.file_exists(anim_path):
+		var tex: Texture2D = load(sheet)
+		var pal := String(n.get("palette", sprite_id))
+		tex = remap_palette(tex, sprite_id, pal)
+		s.texture = tex
+		s.region_enabled = true
+		var anim: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(anim_path))
+		_npc_anim[String(n.id)] = {"anim": anim, "ticks": 0, "facing": String(n.get("facing", "down"))}
+		_apply_npc_frame(s, anim, String(n.get("facing", "down")), false, 0)
+	else:
+		s.texture = _graybox_tex(Vector2i(16, 24))
+	return s
+
+## Remap a sprite sheet from its default hex palette to a named swap. Identity if the
+## swap file is missing or is the default sheet palette.
+static func remap_palette(tex: Texture2D, sprite_id: String, palette: String) -> Texture2D:
+	if tex == null or palette == "" or palette == sprite_id or palette == sprite_id + "_stall_keeper":
+		if palette == sprite_id or palette == "" or palette.ends_with("_stall_keeper"):
+			var ident := PAL_DIR.path_join(palette + ".hex")
+			if not FileAccess.file_exists(ident) or palette == sprite_id or palette.ends_with("_stall_keeper"):
+				# still remap if dest exists and differs from default
+				pass
+	var src_path := PAL_DIR.path_join(sprite_id + ".hex")
+	var dst_path := PAL_DIR.path_join(palette + ".hex")
+	if not FileAccess.file_exists(src_path) or not FileAccess.file_exists(dst_path):
+		return tex
+	var src := _hex_colors(src_path)
+	var dst := _hex_colors(dst_path)
+	if src.size() == 0 or src.size() != dst.size() or src == dst:
+		return tex
+	var img := tex.get_image()
+	if img == null:
+		return tex
+	img = img.duplicate()
+	var lut := {}
+	for i in src.size():
+		lut[src[i]] = dst[i]
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a < 0.5:
+				continue
+			var key := (int(round(c.r * 255.0)) << 16) | (int(round(c.g * 255.0)) << 8) | int(round(c.b * 255.0))
+			if lut.has(key):
+				var v: int = lut[key]
+				img.set_pixel(x, y, Color8((v >> 16) & 0xFF, (v >> 8) & 0xFF, v & 0xFF, 255))
+	return ImageTexture.create_from_image(img)
+
+static func _hex_colors(path: String) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for line in FileAccess.get_file_as_string(path).split("\n"):
+		var s := line.strip_edges()
+		if s.length() == 6 and s.is_valid_hex_number():
+			out.append(s.hex_to_int())
+	return out
+
+func _apply_npc_frame(s: Sprite2D, anim: Dictionary, facing: String, walking: bool, tick: int) -> void:
+	var key := ("walk_" if walking else "idle_") + facing
+	var st: Dictionary = anim.states.get(key, {})
+	if st.is_empty():
+		return
+	var frames: Array = st.frames
+	var ticks: Array = st.ticks
+	# NPC walk duration is data (PLACEHOLDER 16); idle keeps the sheet's 1-tick stands.
+	if walking:
+		var n := _npc_walk_ticks()
+		var walk_ticks: Array = []
+		for _i in frames.size():
+			walk_ticks.append(n)
+		ticks = walk_ticks
+	var total := 0
+	for t in ticks:
+		total += int(t)
+	var at := tick % maxi(total, 1)
+	var fi := int(frames[0])
+	for i in frames.size():
+		at -= int(ticks[i])
+		if at < 0:
+			fi = int(frames[i])
+			break
+	var fw := int(anim.frame_size[0])
+	var fh := int(anim.frame_size[1])
+	s.region_rect = Rect2(fi * fw, 0, fw, fh)
+	s.flip_h = bool(st.get("flip_h", false))
 
 func _layer(lname: String, meta_path: String, grid: Array) -> TileMapLayer:
 	var l := TileMapLayer.new()
@@ -96,16 +195,26 @@ func set_mist(on: bool) -> void:
 	for k in _sources:
 		_sources[k].source.texture = _sources[k].mist if on else _sources[k].day
 
-func _process(_d: float) -> void:
+func _physics_process(_d: float) -> void:
 	_update()
 
 func _update() -> void:
 	if model == null:
 		return
 	edric.position = _sprite_pos(model.pixel_pos())
+	_anim_tick += 1
+	_update_edric()
+	for n in model.map.npcs:
+		var id := String(n.id)
+		if not npc_nodes.has(id) or not _npc_anim.has(id):
+			continue
+		var rec: Dictionary = _npc_anim[id]
+		rec.ticks = int(rec.ticks) + 1
+		_apply_npc_frame(npc_nodes[id], rec.anim, String(n.get("facing", rec.facing)), false, int(rec.ticks))
+
+func _update_edric() -> void:
 	if _anim.is_empty():
 		return
-	_anim_tick += 1
 	var st: Dictionary = _anim.states.get(("walk_" if model.moving else "idle_") + String(model.facing), {})
 	if st.is_empty():
 		return
