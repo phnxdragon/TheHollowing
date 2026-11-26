@@ -3,7 +3,8 @@
 ## Formulas are Pass 12 §2 (physical party/enemy, % defense, hit%, crit, variance, turn order)
 ## with the SL conflicts rulings (decisions log L4362): crit in permille, x3/2 at special step 3;
 ## enemies never crit; plain attacks non-elemental; Warden pattern (5). All values are data
-## (data/battle/battle_rules.csv); gaps are PLACEHOLDERs listed in docs/conflicts.md. Commands: FIGHT and ITEM
+## (data/battle/battle_rules.csv); gaps are PLACEHOLDERs listed in docs/conflicts.md. Commands:
+## FIGHT, SPELL (STONE / BRACE, shared Lv 1 pool), CALL (greyed in M1: no companion), ITEM
 ## (DRAUGHT); RUN is greyed with RUN% 0 against bosses/scripted fights (C4). Integer math, one
 ## seeded RNG (Pass 11 §7). Headless; the view only draws it.
 class_name BattleModel
@@ -25,6 +26,8 @@ var _ko_count := 0
 var scripted := false
 var round_no := 0
 var draughts := 0
+var mp_charges: Array = []     # index 0 = spell level 1, shared pool (Pass 6 §1)
+var brace_rounds := 0          # BRACE: Def +30% for this many remaining end-of-round ticks
 var result := Result.NONE
 var log: Array = []            # [{who, what, value, crit}] per action (BattleText words them)
 var glow_cancelled := false    # last TOLL round: Edric's damage broke the toll
@@ -62,6 +65,13 @@ func _init(formation_id: String, rng_in: Pcg32, level: int = -1) -> void:
 	party.hp = party.max_hp
 	party.asleep = 0
 	draughts = r("DEV_START_DRAUGHTS")
+	mp_charges = []
+	var sl := 1
+	var table := DataTables.table("res://data/magic/spell_power.csv")
+	while table.has("SL%d" % sl):
+		mp_charges.append(PartyStats.charges(lv, sl))
+		sl += 1
+	brace_rounds = 0
 
 func is_boss() -> bool:
 	for e in enemies:
@@ -105,11 +115,103 @@ func _warden() -> Dictionary:
 
 ## Command availability (C3/C4): RUN greyed against bosses and in scripted fights.
 func commands() -> Array:
+	# Five-row column (Pass 11 §6 / screens/battle-spell): FIGHT, SPELL, CALL, ITEM, RUN.
+	# CALL is listed but greyed: no companion is in the M1 party (stub, not the CALL system).
 	return [
 		{"id": "FIGHT", "enabled": true},
+		{"id": "SPELL", "enabled": true},
+		{"id": "CALL", "enabled": false},
 		{"id": "ITEM", "enabled": draughts > 0},
 		{"id": "RUN", "enabled": not (is_boss() or scripted)},
 	]
+
+func _charge_max(spell_level: int) -> int:
+	return PartyStats.charges(int(party.level), spell_level)
+
+func charge_of(spell_level: int) -> int:
+	var i := spell_level - 1
+	return int(mp_charges[i]) if i >= 0 and i < mp_charges.size() else 0
+
+func _set_charge(spell_level: int, n: int) -> void:
+	var i := spell_level - 1
+	if i >= 0 and i < mp_charges.size():
+		mp_charges[i] = n
+
+## Edric's known innate spells at his current level (M1: STONE and BRACE at Lv 1).
+func spell_entries() -> Array:
+	var out := []
+	for row in DataTables.table("res://data/magic/spells.csv").values():
+		if String(row.owner) != String(party.id):
+			continue
+		var sl := int(row.spell_level)
+		var unlock := DataTables.int_of("res://data/magic/spell_power.csv", "SL%d" % sl, "unlock_lv")
+		if int(party.level) < unlock:
+			continue
+		var cur := charge_of(sl)
+		out.append({
+			"id": String(row.id),
+			"spell_level": sl,
+			"element": String(row.element),
+			"target": String(row.target),
+			"text": MenuFormat.spell_row(String(row.id), cur, _charge_max(sl)),
+			"enabled": cur > 0,
+		})
+	return out
+
+func _magic_rule(id: String) -> int:
+	return DataTables.int_of("res://data/magic/magic_rules.csv", id, "value")
+
+func _spell_power(spell_level: int) -> int:
+	return DataTables.int_of("res://data/magic/spell_power.csv", "SL%d" % spell_level, "power")
+
+## Pass 12 §2 innate base = floor(P × (Mag + Lv) ÷ 10).
+func innate_base(spell_level: int) -> int:
+	var mag := PartyStats.stat(party.id, party.level, "mag")
+	return _spell_power(spell_level) * (mag + int(party.level)) / 10
+
+func _element_mul(element: String, foe: Dictionary) -> Vector2i:
+	var el := element.to_upper()
+	if el == "" or el == "NONE":
+		return Vector2i(1, 1)
+	if String(foe.get("weak", "")).to_upper() == el:
+		return Vector2i(2, 1)
+	if String(foe.get("resist", "")).to_upper() == el:
+		return Vector2i(1, 2)
+	return Vector2i(1, 1)
+
+## Defense → element (weak ×2, resist ×0.5, else ×1) → crit → variance → floor 1, cap.
+func _finish_magic(base: int, foe: Dictionary, element: String) -> int:
+	var d := base * 100 / (100 + int(foe.mdef))
+	var mul := _element_mul(element, foe)
+	d = d * mul.x / mul.y
+	last_crit = roll_crit(crit_permille(party))
+	if last_crit:
+		d = crit_damage(d)
+	d = _variance(d)
+	return clampi(maxi(d, 1), 1, r("DAMAGE_CAP"))
+
+func spell_damage(spell_id: String, foe: Dictionary = {}) -> int:
+	var row := DataTables.row("res://data/magic/spells.csv", spell_id)
+	var t: Dictionary = foe if not foe.is_empty() else enemy
+	return _finish_magic(innate_base(int(row.spell_level)), t, String(row.element))
+
+## Pre-variance, pre-crit damage (for tests / the Warden "about 28" check).
+func spell_damage_before_variance(spell_id: String, foe: Dictionary = {}) -> int:
+	var row := DataTables.row("res://data/magic/spells.csv", spell_id)
+	var t: Dictionary = foe if not foe.is_empty() else enemy
+	var d := innate_base(int(row.spell_level)) * 100 / (100 + int(t.mdef))
+	var mul := _element_mul(String(row.element), t)
+	return maxi(d * mul.x / mul.y, 1)
+
+func party_defense() -> int:
+	var d := PartyStats.def(party)
+	if brace_rounds > 0:
+		d = d * (100 + _magic_rule("BRACE_DEF_PCT")) / 100
+	return d
+
+func _tick_brace() -> void:
+	if brace_rounds > 0:
+		brace_rounds -= 1
 
 func run_pct() -> int:
 	if is_boss() or scripted:
@@ -171,7 +273,7 @@ func enemy_attack_damage(foe: Dictionary = {}, power_num: int = 10, power_den: i
 	var base := atk * (int(t.lv) + atk) / 8
 	base = base * power_num / power_den
 	assert(r("ENEMY_CAN_CRIT") == 0, "no enemy crit rule exists outside skills")
-	return _finish_dmg(base, PartyStats.def(party), 0)
+	return _finish_dmg(base, party_defense(), 0)
 
 ## One round with the party's command ("FIGHT" | "ITEM"). Turn order: Agi + rand(0..Agi/4),
 ## ties to the party (Pass 12 §2).
@@ -216,10 +318,13 @@ func play_round(cmd: String, target: int = 0) -> Result:
 			_enemy_act(a.foe)
 		if all_down():
 			result = Result.WIN
+			_tick_brace()
 			return result
 		if int(party.hp) <= 0:
 			result = Result.LOSE
+			_tick_brace()
 			return result
+	_tick_brace()
 	return result
 
 func _resolve_target(target: int) -> Dictionary:
@@ -240,6 +345,30 @@ func _party_act(cmd: String, target: int = 0) -> void:
 		log.append({"who": "EDRIC", "what": "asleep", "value": 0})
 		if party.asleep == 0:
 			log.append({"who": "EDRIC", "what": "awake", "value": 0})
+		return
+	if cmd == "BRACE":
+		var sl := int(DataTables.row("res://data/magic/spells.csv", "BRACE").spell_level)
+		if charge_of(sl) <= 0:
+			return
+		_set_charge(sl, charge_of(sl) - 1)
+		brace_rounds = _magic_rule("BRACE_ROUNDS")
+		log.append({"who": "EDRIC", "what": "brace", "value": _magic_rule("BRACE_DEF_PCT")})
+		return
+	if cmd == "STONE":
+		var sl := int(DataTables.row("res://data/magic/spells.csv", "STONE").spell_level)
+		if charge_of(sl) <= 0:
+			return
+		_set_charge(sl, charge_of(sl) - 1)
+		var foe_s: Dictionary = _resolve_target(target)
+		if foe_s.is_empty():
+			return
+		# Spells always hit (Pass 12 §2).
+		var ds := spell_damage("STONE", foe_s)
+		var was_s := int(foe_s.hp)
+		foe_s.hp = maxi(0, was_s - ds)
+		_dealt_this_round = _dealt_this_round or ds > 0
+		_note_ko(foe_s, was_s)
+		log.append({"who": "EDRIC", "what": "stone", "value": ds, "crit": last_crit, "slot": int(foe_s.slot)})
 		return
 	if cmd == "ITEM" and draughts > 0:
 		draughts -= 1

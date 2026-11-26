@@ -49,6 +49,8 @@ var _pre_fight_cue := ""
 var _pre_fight_state := "Fresh"
 var _soft_loss_done := false
 var _battle_tutorial := false
+var _tutorial_queue: PackedStringArray = PackedStringArray()
+var _tutorial_kind := ""
 
 func start(world_node: Node, touch_layer: Node = null, seed_value: int = 0, map_id: String = "") -> void:
 	world = world_node
@@ -279,29 +281,71 @@ func _on_trigger(t: Dictionary) -> void:
 	if t.kind == "battle" or formation != "":
 		_battle(formation)
 
-func _on_battle_tutorial(beat: String) -> void:
-	# Pass 7 §7: "After the first enemy KO" (CH1_TUTORIAL_KO_01). Shows once; a soft-loss retry skips it.
-	if beat == "" or int(event_flags.get("ch1_tutorial_ko_done", 0)) != 0:
+func _on_battle_tutorial(payload: String) -> void:
+	# payload is a comma-separated list of BattleTutorials kinds (fight, run, stone, draught, ko).
+	if payload == "":
 		return
-	_battle_tutorial = true
+	for kind in payload.split(",", false):
+		if kind != "" and kind not in _tutorial_queue:
+			_tutorial_queue.append(kind)
+	if _battle_tutorial:
+		return
+	_play_next_tutorial()
+
+func _play_next_tutorial() -> void:
+	while not _tutorial_queue.is_empty():
+		var kind := String(_tutorial_queue[0])
+		_tutorial_queue.remove_at(0)
+		if int(event_flags.get(BattleTutorials.flag_for(kind), 0)) != 0:
+			continue
+		_tutorial_kind = kind
+		_battle_tutorial = true
+		if battle_view != null:
+			if battle_view.has_method("set_modal_lock"):
+				battle_view.set_modal_lock(true)
+			else:
+				battle_view.commands_locked = true
+		var keys: Array = BattleTutorials.keys_for(kind)
+		if keys.is_empty():
+			continue
+		_play_keys(keys)
+		return
+	_finish_battle_tutorial()
+
+func _play_keys(keys: Array) -> void:
+	var want := {}
+	for k in keys:
+		want[String(k)] = true
+	var rows := []
+	for r in CsvTable.load_file("res://data/text/strings_en.csv").rows:
+		if want.has(String(r["key"])):
+			rows.append(r)
+	if rows.is_empty():
+		return
+	_set_state(&"text")
+	var hero := "EDRIC"
+	var gs := get_node_or_null("/root/GameSave")
+	if gs and gs.has_method("hero_name"):
+		hero = gs.hero_name()
+	text.play(rows, hero)
+
+func _finish_battle_tutorial() -> void:
+	_battle_tutorial = false
+	_tutorial_kind = ""
 	if battle_view != null:
 		if battle_view.has_method("set_modal_lock"):
-			battle_view.set_modal_lock(true)
+			battle_view.set_modal_lock(false)
 		else:
-			battle_view.commands_locked = true
-	_play_beats([beat])
+			battle_view.commands_locked = false
+			battle_view.ignore_input_frames = 1
+	_set_state(&"battle")
 
 func _on_text_done(choices: Dictionary) -> void:
 	if _battle_tutorial:
-		_battle_tutorial = false
-		event_flags["ch1_tutorial_ko_done"] = 1
-		if battle_view != null:
-			if battle_view.has_method("set_modal_lock"):
-				battle_view.set_modal_lock(false)
-			else:
-				battle_view.commands_locked = false
-				battle_view.ignore_input_frames = 1
-		_set_state(&"battle")
+		var flag := BattleTutorials.flag_for(_tutorial_kind)
+		if flag != "":
+			event_flags[flag] = 1
+		_play_next_tutorial()
 		return
 	if _naming_confirming:
 		_naming_confirming = false
@@ -334,9 +378,13 @@ func _on_text_done(choices: Dictionary) -> void:
 
 func _battle(formation: String) -> void:
 	battle_model = BattleModel.new(formation, rng)
+	battle_model.mp_charges = mp_charges
+	if party_hp > 0:
+		battle_model.party.hp = mini(party_hp, int(battle_model.party.max_hp))
 	battle_view = BattleView.new()
 	battle_view.name = "Battle"
 	battle_view.touch = touch
+	battle_view.tutorial_flags = event_flags
 	var gs := get_node_or_null("/root/GameSave")
 	if gs and gs.has_method("hero_name"):
 		battle_view.hero = gs.hero_name()
@@ -360,6 +408,8 @@ func _battle(formation: String) -> void:
 		ga.play_battle(formation)
 	_soft_loss_done = false
 	_battle_tutorial = false
+	_tutorial_queue = PackedStringArray()
+	_tutorial_kind = ""
 
 var jingle_cue := ""
 var jingle_played := ""        # what GameAudio actually started (test hook)
@@ -413,6 +463,7 @@ func _finish_soft_loss() -> void:
 		battle_view.queue_free()
 		battle_view = null
 	last_result = BattleModel.Result.LOSE
+	_drop_road_tutorials()
 	field_model.cell = Vector2i(36, 8)
 	field_model.facing = &"right"
 	field_model.moving = false
@@ -422,8 +473,15 @@ func _finish_soft_loss() -> void:
 	_enter_field(true)
 	battle_finished.emit(BattleModel.Result.LOSE)
 
+func _drop_road_tutorials() -> void:
+	if battle_model != null and String(battle_model.formation) == "ROAD_TUTORIAL":
+		BattleTutorials.drop_unshown(event_flags)
+	if party_hp >= 0 and battle_model != null:
+		party_hp = int(battle_model.party.hp)
+
 func _on_battle_done(result: int) -> void:
 	last_result = result
+	_drop_road_tutorials()
 	if result == BattleModel.Result.LOSE and battle_model != null and String(battle_model.formation) == "ROAD_TUTORIAL":
 		# Soft loss: no game-over screen, no M41. Fade + resume is in _tick_soft_loss_fade.
 		jingle_cue = ""

@@ -133,8 +133,13 @@ func _physics_process(_d: float) -> void:
 			var bm := s.battle_model
 			if bv.phase == BattleView.PHASE_TARGET:
 				_tap_action(&"confirm")          # QC-001: second confirm is the default target
-			elif bm.party.hp <= 30 and bm.draughts > 0 and bv.cursor == 0:
-				_tap_action(&"down")             # cursor to ITEM
+			elif bv.phase == BattleView.PHASE_SPELL:
+				_tap_action(&"cancel")           # stay on FIGHT/ITEM, not in the SPELL list
+			elif bm.party.hp <= 30 and bm.draughts > 0:
+				if String(bm.commands()[bv.cursor].id) != "ITEM":
+					_tap_action(&"down")         # skip SPELL/CALL to ITEM
+				else:
+					_tap_action(&"confirm")
 			else:
 				_tap_action(&"confirm")
 		"after":

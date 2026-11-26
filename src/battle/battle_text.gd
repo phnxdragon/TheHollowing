@@ -30,6 +30,10 @@ static func box_for(e: Dictionary, hero: String = "") -> PackedStringArray:
 	match String(e.what):
 		"hit", "miss":
 			return PackedStringArray([a, msg("CMD_FIGHT")])
+		"stone":
+			return PackedStringArray([a, msg("CMD_STONE")])
+		"brace":
+			return PackedStringArray([a, msg("CMD_BRACE")])
 		"heal":
 			return PackedStringArray([a, msg("CMD_ITEM")])
 		"asleep", "fell_asleep":
@@ -47,7 +51,7 @@ static func box_for(e: Dictionary, hero: String = "") -> PackedStringArray:
 ## Popped over the target: damage/heal number, MISS, or "".
 static func pop_for(e: Dictionary) -> String:
 	match String(e.what):
-		"hit":
+		"hit", "stone":
 			return str(int(e.value)) if int(e.value) > 0 else ""
 		"heal":
 			return str(int(e.value))

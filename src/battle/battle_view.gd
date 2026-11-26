@@ -61,11 +61,14 @@ var result_menu_visible := false
 var result_cursor := 0
 const PHASE_COMMAND := &"command"
 const PHASE_TARGET := &"target"
+const PHASE_SPELL := &"spell"
 var phase: StringName = PHASE_COMMAND
 var pending_cmd := ""
 var target_kind := ""          # "enemy" or "party"
 var commands_locked := false  # R4: modal SYSTEM tutorial box is up
 var ignore_input_frames := 0
+var tutorial_flags: Dictionary = {}    # shared with PlaySession.event_flags when hooked
+var spell_cursor := 0
 var target_index := 0          # 0-based index into the current target list
 var _image_tap := Vector2i(-1, -1)
 const POP_PARTY := Vector2i(0, 12)
@@ -262,13 +265,17 @@ func _tick_edric() -> void:
 
 func labels() -> PackedStringArray:
 	var out := PackedStringArray()
+	if phase == PHASE_SPELL:
+		for s in model.spell_entries():
+			out.append(String(s.text))
+		return out
 	for c in model.commands():
 		out.append(String(c.id))
 	return out
 
 func _sync_touch() -> void:
 	if touch and touch.has_method("set_items"):
-		touch.set_items(labels(), cursor)
+		touch.set_items(labels(), spell_cursor if phase == PHASE_SPELL else cursor)
 
 func warden_state() -> String:
 	if _show > 0 and _qi < _queue.size():
@@ -319,6 +326,7 @@ func _physics_process(_d: float) -> void:
 			_maybe_tutorial()
 		queue_redraw()
 		return
+	_maybe_tutorial()
 	var gi := get_node_or_null("/root/GameInput")
 	_handle_input(gi)
 	# Consume the dismiss frame after input is blocked, so a tap/CONFIRM that
@@ -412,17 +420,22 @@ func _step_target(delta: int) -> void:
 
 
 func _maybe_tutorial() -> void:
-	# Pass 7 §7: the KO box is the only mid-fight tutorial with a specified trigger
-	# ("After the first enemy KO"). CH1_TUTORIAL_02–08 have no trigger points in the bible.
+	# SL 10:38 PT (L4402): 02–08 fire only at Edric's command prompt, before command
+	# input enables, and never mid-targeting or mid-SPELL list. KO_01 still follows
+	# "after the first enemy KO", on the next command prompt.
 	if model == null or model.result != BattleModel.Result.NONE:
 		return
-	# Between steps only: never in the middle of targeting (M1-07 / battle-modal-box).
-	if phase == PHASE_TARGET:
+	if commands_locked or ignore_input_frames > 0:
 		return
-	if String(model.formation) != "ROAD_TUTORIAL" or not model.tutorial_first_ko:
+	if phase != PHASE_COMMAND:
 		return
-	model.tutorial_first_ko = false
-	need_tutorial.emit("ch1_tutorial_ko_1")
+	var ids := BattleTutorials.pending(String(model.formation), tutorial_flags, model.round_no,
+		int(model.party.hp), int(model.party.max_hp), model.tutorial_first_ko)
+	if ids.is_empty():
+		return
+	if model.tutorial_first_ko and "ko" in ids:
+		model.tutorial_first_ko = false
+	need_tutorial.emit(",".join(ids))
 
 
 ## R4: while a modal SYSTEM box is up, battle input is blocked and queued taps are dropped.
@@ -447,6 +460,9 @@ func _handle_input(gi: Node) -> void:
 	if gi == null:
 		return
 	var cmds := model.commands()
+	if phase == PHASE_SPELL:
+		_handle_spell_input(gi)
+		return
 	if phase == PHASE_TARGET:
 		if gi.pressed(&"cancel"):
 			_cancel_target()
@@ -489,7 +505,12 @@ func _confirm_command(i: int) -> void:
 	if i < 0 or i >= cmds.size() or not cmds[i].enabled:
 		return
 	var id := String(cmds[i].id)
-	if id == "FIGHT":
+	if id == "SPELL":
+		phase = PHASE_SPELL
+		spell_cursor = 0
+		pending_cmd = ""
+		_sync_touch()
+	elif id == "FIGHT":
 		phase = PHASE_TARGET
 		pending_cmd = id
 		target_kind = "enemy"
@@ -510,10 +531,64 @@ func _confirm_target() -> void:
 	_play_command(pending_cmd)
 
 func _cancel_target() -> void:
+	# CANCEL from STONE's enemy-target step returns to the SPELL list, not the command column.
+	if pending_cmd == "STONE":
+		phase = PHASE_SPELL
+		target_kind = ""
+		target_index = 0
+		return
 	phase = PHASE_COMMAND
 	pending_cmd = ""
 	target_kind = ""
 	target_index = 0
+
+func cancel_spell() -> void:
+	phase = PHASE_COMMAND
+	pending_cmd = ""
+	_sync_touch()
+
+func confirm_spell(i: int) -> void:
+	var spells: Array = model.spell_entries()
+	if i < 0 or i >= spells.size():
+		return
+	var sp: Dictionary = spells[i]
+	if not bool(sp.enabled):
+		return    # 0 charges: greyed; error sfx is a UI/UX PROPOSAL, not wired
+	var sid := String(sp.id)
+	pending_cmd = sid
+	if String(sp.target) == "self":
+		_play_command(sid)
+		return
+	phase = PHASE_TARGET
+	target_kind = "enemy"
+	target_index = model.first_living_index()
+	_sync_touch()
+
+func _handle_spell_input(gi: Node) -> void:
+	var spells: Array = model.spell_entries()
+	if spells.is_empty():
+		cancel_spell()
+		return
+	if gi.pressed(&"cancel"):
+		cancel_spell()
+		return
+	var pick := -1
+	if _select >= 0:
+		if _select == spell_cursor:
+			pick = spell_cursor
+		spell_cursor = clampi(_select, 0, spells.size() - 1)
+		_select = -1
+		_sync_touch()
+	if gi.pressed(&"down"):
+		spell_cursor = (spell_cursor + 1) % spells.size()
+		_sync_touch()
+	elif gi.pressed(&"up"):
+		spell_cursor = (spell_cursor + spells.size() - 1) % spells.size()
+		_sync_touch()
+	elif gi.pressed(&"confirm"):
+		pick = spell_cursor
+	if pick >= 0:
+		confirm_spell(pick)
 
 func _play_command(id: String) -> void:
 	var t := target_index
