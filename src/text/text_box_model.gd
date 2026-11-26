@@ -26,6 +26,10 @@ var hero := "EDRIC"
 var confirm_glyph := "A"
 var input_kind: Callable          # () -> StringName (&"touch" | &"press"), read per pair
 var text_speed := &"default"      # player option: default | slow | fast
+## When the 90-frame whisper timer starts (A-04 pending in the bible): &"on_show" (current
+## Pass 7 §4) or &"after_typed". Read from text_defaults.csv WHISPER_TIMER_START.
+var whisper_timer_start: StringName = &"on_show"
+var _whisper_timer := -1          # -1 = not started
 
 var index := -1
 var phase := Phase.IDLE
@@ -43,6 +47,7 @@ func _init(run_rows: Array = [], hero_name := "EDRIC", kind_fn := Callable(), gl
 	hero = hero_name
 	confirm_glyph = glyph
 	input_kind = kind_fn if kind_fn.is_valid() else func() -> StringName: return &"press"
+	whisper_timer_start = StringName(DataTables.row("res://data/text/text_defaults.csv", "WHISPER_TIMER_START")["value"])
 
 static func rule(id: String) -> int:
 	return DataTables.int_of(RULES, id, "value")
@@ -125,10 +130,19 @@ func tick(act: Dictionary = {}) -> bool:
 			if frames >= rule("HOLD_BOX_FRAMES"):
 				_next()
 		Phase.AUTO:
+			# whispers crawl like any text; no input touches them (Pass 7 §4)
 			if shown < _full.length():
-				shown = _full.length()
-			if frames >= rule("WHISPER_FRAMES"):
-				_next()
+				_crawl_acc += 1
+				var fpc := frames_per_char()
+				while _crawl_acc >= fpc and shown < _full.length():
+					_crawl_acc -= fpc
+					shown += 1
+			if _whisper_timer >= 0:
+				_whisper_timer += 1
+				if _whisper_timer >= rule("WHISPER_FRAMES"):
+					_next()
+			elif shown >= _full.length():
+				_whisper_timer = 0      # after_typed: counting starts on the next frame
 	return active()
 
 func _pick() -> void:
@@ -155,6 +169,7 @@ func _next() -> void:
 	shown_keys.append(String(r.get("key", "")))
 	frames = 0
 	_crawl_acc = 0
+	_whisper_timer = -1
 	choice_cursor = 0
 	_full = substitute(String(r.get("text", "")).replace("\\n", "\n"), hero, confirm_glyph)
 	shown = 0
@@ -163,6 +178,8 @@ func _next() -> void:
 			phase = Phase.HOLD
 		"auto":
 			phase = Phase.AUTO
+			if whisper_timer_start == &"on_show":
+				_whisper_timer = 0
 		_:
 			phase = Phase.CRAWL
 
