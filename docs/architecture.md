@@ -35,3 +35,13 @@
   -- --boot-check --boot-report=… --screenshot=…`, retries on ANGLE if GL is missing, and uploads
   `boot.log`, `godot.log` and `boot.png`). This is the M0 Windows exit proof. It runs once the repo
   is pushed (M0-11). fps isn't gated on hosted runners, which have no GPU.
+
+## Text engine (M1-09)
+- `src/text/text_box_model.gd` (pure): plays strings_en rows. 2 frames/char crawl, held CANCEL
+  speeds it up, CONFIRM advances, hold boxes time out and can't be skipped, auto (whisper) boxes
+  dismiss after 90 frames, choice boxes use the second-tap rule, and tutorial pairs are picked by
+  `GameInput.input_kind` when the pair is reached. {HERO}/{CONFIRM} substitution. Modal (R4).
+- `text_box_view.gd` draws at the locked Pass 11 §4 layout (dev chrome and PLACEHOLDER portraits).
+- `naming_model.gd` / `naming_view.gd`: 93-glyph grid + BACK/END, cap 5, default EDRIC.
+- `text_runner.gd` feeds GameInput actions into the model each physics tick.
+- Dev check: `godot --path . -- --boot-check --demo=text:<scene> --world-shot=out.png`.

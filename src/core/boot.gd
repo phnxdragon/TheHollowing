@@ -10,6 +10,8 @@ var _frames := 0
 var _t0 := 0
 var _report := ""
 var _shot := ""
+var _world_shot := ""
+var _demo: Node
 
 @onready var display: GameDisplay = $Display
 
@@ -21,6 +23,10 @@ func _ready() -> void:
 			_report = a.trim_prefix("--boot-report=")
 		elif a.begins_with("--screenshot="):
 			_shot = a.trim_prefix("--screenshot=")
+		elif a.begins_with("--world-shot="):
+			_world_shot = a.trim_prefix("--world-shot=")
+		elif a.begins_with("--demo="):
+			_start_demo(a.trim_prefix("--demo="))
 	_t0 = Time.get_ticks_usec()
 	# Touch layer: always on mobile; on PC with `--touch-ui[=field|menu|text]` (mouse = touch).
 	for a in args:
@@ -54,7 +60,25 @@ func _process(_d: float) -> void:
 			var img := get_viewport().get_texture().get_image()
 			var err := img.save_png(_shot)
 			_emit("BOOT_SCREENSHOT %s err=%d size=%s" % [_shot, err, img.get_size()])
+		if _world_shot != "" and DisplayServer.get_name() != "headless":
+			var wimg := display.world.get_texture().get_image()
+			_emit("BOOT_WORLD_SHOT %s err=%d size=%s" % [_world_shot, wimg.save_png(_world_shot), wimg.get_size()])
 		get_tree().quit(0)
+
+## Dev demos (not gameplay): `--demo=text:<scene>[,<scene>...]` plays strings_en scenes in the
+## text box; `--demo=naming` shows the naming grid.
+func _start_demo(spec: String) -> void:
+	if spec == "naming":
+		var v := NamingView.new()
+		v.model = NamingModel.new()
+		display.world.add_child(v)
+		_demo = v
+	elif spec.begins_with("text:"):
+		var r := TextRunner.new()
+		display.world.add_child(r)
+		r.play(TextBoxModel.scene_rows(Array(spec.trim_prefix("text:").split(","))), "EDRIC")
+		r.model.shown = r.model.full_text().length()
+		_demo = r
 
 func _emit(line: String) -> void:
 	print(line)
