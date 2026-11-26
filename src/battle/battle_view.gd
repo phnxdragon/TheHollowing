@@ -32,6 +32,10 @@ const EDRIC_TEX := "res://assets/art/sprites/battle/edric.png"
 const EDRIC_ANIM := "res://assets/art/sprites/battle/edric.anim.json"
 const BOX := Color(0.05, 0.05, 0.2)
 const GREY := Color(0.5, 0.5, 0.5)
+## PLACEHOLDER 8 px pitch for a 5-row command / SPELL list. BoxLayout.LINE_TOPS is
+## the locked 3-line dialogue layout; the bible and battle.md have no in-image
+## 5-command y values (QC-014).
+const CMD_LINE_YS: Array[int] = [168, 176, 184, 192, 200]  # PLACEHOLDER
 
 var model: BattleModel
 var cursor := 0
@@ -371,6 +375,14 @@ func _physics_process(_d: float) -> void:
 		ignore_input_frames -= 1
 	queue_redraw()
 
+static func command_line_y(i: int) -> int:
+	if i < 0:
+		return CMD_LINE_YS[0]
+	if i >= CMD_LINE_YS.size():
+		return CMD_LINE_YS[CMD_LINE_YS.size() - 1]
+	return CMD_LINE_YS[i]
+
+
 ## Left-column rows in the 28×3 command box. PHASE_SPELL draws spell_entries()
 ## (STONE/BRACE + charges; 0-charge rows greyed). Otherwise the 5 commands.
 func command_box_lines() -> Array:
@@ -383,7 +395,7 @@ func command_box_lines() -> Array:
 			out.append({
 				"text": String(spells[i].text),
 				"enabled": bool(spells[i].enabled),
-				"y": BoxLayout.LINE_TOPS[0] + i * 12 if i < 3 else BoxLayout.LINE_TOPS[2],
+				"y": command_line_y(i),
 				"cursor": i == spell_cursor and _show == 0,
 			})
 		return out
@@ -392,7 +404,7 @@ func command_box_lines() -> Array:
 		out.append({
 			"text": BattleText.msg("CMD_LABEL_" + String(cmds[i].id)),
 			"enabled": bool(cmds[i].enabled),
-			"y": BoxLayout.LINE_TOPS[0] + i * 12 if i < 3 else BoxLayout.LINE_TOPS[2],
+			"y": command_line_y(i),
 			"cursor": i == cursor and _show == 0 and phase == PHASE_COMMAND,
 		})
 	return out
