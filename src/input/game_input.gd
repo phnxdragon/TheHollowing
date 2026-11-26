@@ -1,29 +1,95 @@
-## Autoload: device -> abstract action layer (Pass 11 §6). UI/battle read only
-## these actions, never a device. M0 stub: action names + keyboard defaults.
-## Full mapping, gamepad, touch layer, PC touch emulation and rebinding: M0 task 3.
+## Autoload: device -> abstract action layer (Pass 11 §6, binding).
+## UI, menus, field and battle read ONLY these actions (pressed/held/repeat) plus the
+## `pointer_select` signal (a tapped list row). They never read a device; a CI test
+## (tests/unit/test_input.gd) greps src/ui, src/battle, src/field for device APIs.
+## Devices: keyboard + gamepad via InputMap (rebindable, stored in the NON-synced
+## settings file), touch via TouchLayer (injects actions), PC touch emulation via
+## `input_devices/pointing/emulate_touch_from_mouse` (mouse acts as a finger).
 extends Node
 
-const ACTIONS: Array[StringName] = [
-	&"up", &"down", &"left", &"right",
-	&"confirm", &"cancel", &"menu", &"page_l", &"page_r", &"pause",
-]
+signal pointer_select(index: int)
+signal input_kind_changed(kind: StringName)
 
-const _DEFAULT_KEYS := {
-	&"up": KEY_UP, &"down": KEY_DOWN, &"left": KEY_LEFT, &"right": KEY_RIGHT,
-	&"confirm": KEY_Z, &"cancel": KEY_X, &"menu": KEY_C,
-	&"page_l": KEY_A, &"page_r": KEY_S, &"pause": KEY_ENTER,
-}
+const ACTIONS := InputBindings.ACTIONS
+const SETTINGS_KEY := "input_bindings"
+
+var bindings := InputBindings.new()
+## &"touch" or &"press" (gamepad/keyboard). Text uses it for `· touch`/`· press` boxes.
+var input_kind: StringName = &"press"
+## Thumb column side: &"right" (default) or &"left" (Pass 11 §6).
+var handedness: StringName = &"right"
 
 func _ready() -> void:
-	for a in ACTIONS:
-		if not InputMap.has_action(a):
-			InputMap.add_action(a)
-		var ev := InputEventKey.new()
-		ev.physical_keycode = _DEFAULT_KEYS[a]
-		InputMap.action_add_event(a, ev)
+	var s := SettingsStore.shared()
+	var saved = s.get_value(SETTINGS_KEY)
+	if saved is Dictionary:
+		bindings.from_dict(saved)
+	handedness = StringName(s.get_value("handedness", "right"))
+	if OS.has_feature("mobile"):
+		input_kind = &"touch"
+	apply()
 
+## Push bindings into Godot's InputMap (the only place devices meet actions).
+func apply() -> void:
+	for a in ACTIONS:
+		if InputMap.has_action(a):
+			InputMap.action_erase_events(a)
+		else:
+			InputMap.add_action(a, InputBindings.AXIS_DEADZONE)
+		for b in bindings.map[a]:
+			InputMap.action_add_event(a, InputBindings.to_event(b))
+
+func rebind(action: StringName, kind: String, new_bindings: Array) -> void:
+	bindings.rebind(action, kind, new_bindings)
+	apply()
+	_persist()
+
+func reset_bindings() -> void:
+	bindings.reset_defaults()
+	apply()
+	_persist()
+
+func set_handedness(side: StringName) -> void:
+	handedness = side
+	SettingsStore.shared().set_value("handedness", String(side))
+	SettingsStore.shared().save()
+
+func _persist() -> void:
+	SettingsStore.shared().set_value(SETTINGS_KEY, bindings.to_dict())
+	SettingsStore.shared().save()
+
+func _input(ev: InputEvent) -> void:
+	var k := input_kind
+	if ev is InputEventScreenTouch or ev is InputEventScreenDrag:
+		k = &"touch"
+	elif ev is InputEventKey or ev is InputEventJoypadButton:
+		k = &"press"
+	elif ev is InputEventJoypadMotion and absf((ev as InputEventJoypadMotion).axis_value) > InputBindings.AXIS_DEADZONE:
+		k = &"press"
+	if k != input_kind:
+		input_kind = k
+		input_kind_changed.emit(k)
+
+## Touch layer entry point: fire an abstract action as if a button was pressed.
+func inject(action: StringName, is_pressed: bool) -> void:
+	var e := InputEventAction.new()
+	e.action = action
+	e.pressed = is_pressed
+	Input.parse_input_event(e)
+
+func inject_tap(action: StringName) -> void:
+	inject(action, true)
+	inject(action, false)
+
+func select(index: int) -> void:
+	pointer_select.emit(index)
+
+# --- the read API for UI/battle/field -------------------------------------------
 func pressed(action: StringName) -> bool:
 	return Input.is_action_just_pressed(action)
+
+func released(action: StringName) -> bool:
+	return Input.is_action_just_released(action)
 
 func held(action: StringName) -> bool:
 	return Input.is_action_pressed(action)

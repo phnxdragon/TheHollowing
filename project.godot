@@ -28,6 +28,10 @@ window/stretch/mode="disabled"
 window/vsync/vsync_mode=1
 window/handheld/orientation=4
 
+[input_devices]
+
+pointing/emulate_touch_from_mouse=true
+
 [physics]
 
 common/physics_ticks_per_second=60

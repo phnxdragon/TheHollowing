@@ -12,8 +12,18 @@
   (GameClock). `FixedStep` (pure, integer µs×60 accumulator) is available for headless use.
 - RNG: `Pcg32` (pure, reference-vector tested). GameRng holds the one per-run generator;
   `-- --seed=N` fixes the seed.
-- Input: GameInput registers abstract actions (up/down/left/right, confirm, cancel, menu,
-  page_l, page_r, pause). Gamepad/touch/rebinding: M0 task 3.
+- Input (M0-09, Pass 11 §6): devices → abstract actions only (up/down/left/right, confirm,
+  cancel, menu, page_l, page_r, pause) + `GameInput.pointer_select(index)` for tapped rows.
+  `InputBindings` (pure): keyboard + gamepad defaults (SNES physical positions: right face =
+  CONFIRM, bottom = CANCEL, top = MENU, left unused, L/R page, Start pause), rebinding with
+  no double binds, stored in the non-synced settings file (`SettingsStore`,
+  `user://local/settings.json`). `TouchLayer` (native-res, in the side bars): FIELD = D-pad
+  left + A/B/MENU right; MENU = `ThumbColumn` (5 rows + footer on phones per CC-01, second tap
+  on the highlighted row = CONFIRM, footer PAGE_L/PAGE_R/BACK); TEXT = tap anywhere to advance,
+  hold to speed up. Left-hand option mirrors the bars. PC touch emulation:
+  `emulate_touch_from_mouse=true`; `-- --touch-ui[=menu|text]` shows the layer on PC.
+  `GameInput.input_kind` (&"touch"/&"press") picks `· touch`/`· press` text variants.
+  CI test greps src/ui, src/battle, src/field for any device API.
 - Save/Audio: stubs. Save backend: M0 task 3.
 - Data: `CsvTable` → `DataValidator` against `Schemas`. Text fit: `TextFit` (minimal 28×3).
 - Tests: `tests/run_tests.gd`, plain GDScript (no addons), `tests/unit/test_*.gd`.

@@ -22,6 +22,20 @@ func _ready() -> void:
 		elif a.begins_with("--screenshot="):
 			_shot = a.trim_prefix("--screenshot=")
 	_t0 = Time.get_ticks_usec()
+	# Touch layer: always on mobile; on PC with `--touch-ui[=field|menu|text]` (mouse = touch).
+	for a in args:
+		if a.begins_with("--touch-ui") or OS.has_feature("mobile"):
+			var t := TouchLayer.new()
+			t.name = "TouchLayer"
+			display.add_child(t)
+			t.attach(display)
+			var m := a.trim_prefix("--touch-ui").trim_prefix("=")
+			if m == "menu":
+				t.set_mode(TouchLayer.Mode.MENU)
+				t.set_items(PackedStringArray(["FIGHT", "SPELL", "CALL", "ITEM", "RUN"]))
+			elif m == "text":
+				t.set_mode(TouchLayer.Mode.TEXT)
+			break
 	_emit("BOOT world=%s window=%s %s stretch=%d engine=%s os=%s renderer=%s" % [
 		display.world.size, get_window().size, display.layout, get_window().content_scale_mode,
 		Engine.get_version_info().string, OS.get_name(),

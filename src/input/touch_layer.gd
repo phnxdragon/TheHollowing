@@ -1,0 +1,142 @@
+## Touch layer (Pass 11 §6). Native-resolution Control over the whole window; draws the
+## side-bar controls and turns touches into abstract actions via GameInput. Never draws
+## over the 256x224 image. Modes:
+##   FIELD: D-pad in the left bar, A(CONFIRM)/B(CANCEL)/MENU in the right (mirrored when
+##          left-handed). Taps on the map do nothing (no tap-to-walk in v1).
+##   MENU:  thumb column (5 rows + footer on phones, CC-01). Row tap = select, second
+##          tap on the highlighted row = CONFIRM. Footer = PAGE_L, PAGE_R, BACK.
+##   TEXT:  tap anywhere advances (CONFIRM); holding speeds text (CANCEL held). The text
+##          engine enforces that holds are never skipped.
+## PC: mouse works as touch through emulate_touch_from_mouse.
+class_name TouchLayer
+extends Control
+
+enum Mode { FIELD, MENU, TEXT }
+
+var mode := Mode.FIELD
+var column := ThumbColumn.new()
+var labels: PackedStringArray = []
+var _display: GameDisplay
+var _col: ThumbBarLayout.Result
+var _dpad_center := Vector2.ZERO
+var _dpad_size := 0.0
+var _buttons: Array = []    # [[Rect2, action]]
+var _held := {}             # touch index -> action
+
+func attach(display: GameDisplay) -> void:
+	_display = display
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	display.layout_changed.connect(func(_l): _relayout())
+	_relayout()
+
+func set_mode(m: Mode) -> void:
+	_release_all()
+	mode = m
+	queue_redraw()
+
+func set_items(item_labels: PackedStringArray, highlight: int = 0) -> void:
+	labels = item_labels
+	column.set_items(item_labels.size(), highlight)
+	queue_redraw()
+
+func _thumb_bar() -> Rect2i:
+	var l := _display.layout
+	return l.left_bar if GameInput.handedness == &"left" else l.right_bar
+
+func _dpad_bar() -> Rect2i:
+	var l := _display.layout
+	return l.right_bar if GameInput.handedness == &"left" else l.left_bar
+
+func _relayout() -> void:
+	if _display == null or _display.layout == null:
+		return
+	var pt := _display.pt_scale()
+	var phone := OS.has_feature("mobile")
+	_col = ThumbBarLayout.compute(_thumb_bar(), pt, ThumbBarLayout.PHONE_ROWS,
+		ThumbBarLayout.PHONE_ROWS if phone else 12, GameInput.handedness != &"left")
+	column.rows_per_page = _col.rows
+	var db := _dpad_bar()
+	_dpad_size = minf(db.size.x, db.size.y) * 0.8
+	_dpad_center = Vector2(db.get_center())
+	_buttons.clear()
+	var tb := _thumb_bar()
+	var b := ThumbBarLayout.ROW_PT * pt
+	var c := Vector2(tb.get_center())
+	_buttons.append([Rect2(c + Vector2(-b / 2, -b * 1.75), Vector2(b, b)), &"menu"])
+	_buttons.append([Rect2(c + Vector2(-b / 2, -b / 2), Vector2(b, b)), &"confirm"])
+	_buttons.append([Rect2(c + Vector2(-b / 2, b * 0.75), Vector2(b, b)), &"cancel"])
+	queue_redraw()
+
+func _input(ev: InputEvent) -> void:
+	if ev is InputEventScreenTouch:
+		var t := ev as InputEventScreenTouch
+		if t.pressed:
+			_press(t.index, t.position)
+		else:
+			_release(t.index)
+	elif ev is InputEventScreenDrag and mode == Mode.FIELD:
+		var d := ev as InputEventScreenDrag
+		var a := TouchPad.dpad_action(d.position, _dpad_center, _dpad_size)
+		if _held.get(d.index, &"") != a:
+			_release(d.index)
+			if a != &"":
+				_held[d.index] = a
+				GameInput.inject(a, true)
+
+func _press(idx: int, p: Vector2) -> void:
+	match mode:
+		Mode.TEXT:
+			GameInput.inject_tap(&"confirm")
+			_held[idx] = &"cancel"   # holding speeds text (never skips holds)
+			GameInput.inject(&"cancel", true)
+		Mode.FIELD:
+			var a := TouchPad.dpad_action(p, _dpad_center, _dpad_size)
+			if a == &"":
+				for b in _buttons:
+					if (b[0] as Rect2).has_point(p):
+						a = b[1]
+			if a != &"":
+				_held[idx] = a
+				GameInput.inject(a, true)
+		Mode.MENU:
+			var out := {}
+			for i in _col.rows_px.size():
+				if Rect2(_col.rows_px[i]).has_point(p):
+					out = column.tap_row(i)
+			for i in _col.footer_px.size():
+				if Rect2(_col.footer_px[i]).has_point(p):
+					out = column.tap_footer(i)
+			if out.has("select"):
+				GameInput.select(out["select"])
+			elif out.has("action"):
+				GameInput.inject_tap(out["action"])
+			queue_redraw()
+
+func _release(idx: int) -> void:
+	if _held.has(idx):
+		GameInput.inject(_held[idx], false)
+		_held.erase(idx)
+
+func _release_all() -> void:
+	for i in _held.keys():
+		_release(i)
+
+func _draw() -> void:
+	if _col == null:
+		return
+	var col := Color(1, 1, 1, 0.25)
+	var hi := Color(1, 1, 1, 0.55)
+	match mode:
+		Mode.MENU:
+			for i in _col.rows_px.size():
+				var on := i < column.visible_rows()
+				var idx := column.page * column.rows_per_page + i
+				if on:
+					draw_rect(Rect2(_col.rows_px[i]), hi if idx == column.highlighted else col)
+			for r in _col.footer_px:
+				draw_rect(Rect2(r), col)
+		Mode.FIELD:
+			draw_rect(Rect2(_dpad_center - Vector2(_dpad_size, _dpad_size) / 2, Vector2(_dpad_size, _dpad_size)), col, false, 2.0)
+			for b in _buttons:
+				draw_rect(b[0], col)
