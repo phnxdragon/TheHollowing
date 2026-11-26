@@ -20,6 +20,12 @@ EXPECT = {
 R1_TOP = 20
 BOX = (8, 160, 240, 56); PORTRAIT_WIN = (8, 96, 56, 64); PORTRAIT_ART = (16, 104, 40, 48); TAG = (72, 160, 96, 8)
 PARTY_XY = [(208, 8), (208, 48), (208, 88), (208, 128)]      # SL ruling R3, Pass 11 §6
+COMP_X = 236                                                  # C1, Pass 11 §6: 4 px gap from the owner (ends x 231)
+import re as _re
+SPELL_RE = _re.compile(r"^[A-Z{}]{1,8} {0,7} [0-9]/[0-9]$")    # C2: name padded to 8, space, cur/max
+ITEM_RE = _re.compile(r"^[A-Z{}]{1,8} {0,7}:[ 0-9][0-9]$")    # C2: name padded to 8, ':', count right-aligned 2
+FONT_PX, TEXT_PAD_PT = 8, 8
+FIELD_ONLY = {"BEDROLL", "CAMPKIT"}                            # C3: greyed in battle, tap does nothing
 SVGNS = "{http://www.w3.org/2000/svg}"
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -80,11 +86,17 @@ def check_panel(fn, g):
     for i, xy in enumerate(PARTY_XY):
         n = f"sprite-party-{i}"
         ok(n in reg and R(reg[n].get("data-game")) == (xy[0], xy[1], 24, 32), f"{P} {n} at R3 position {xy} 24x32")
+    comps = [n for n in reg if n.startswith("sprite-comp-")]
+    ok(len(comps) == 4, f"{P} 4 companion sprites drawn")
+    for i, n in enumerate(sorted(comps)):
+        cg = R(reg[n].get("data-game")); og = R(reg[f"sprite-party-{i}"].get("data-game"))
+        ok(cg[0] == COMP_X and cg[2] == 16 and cg[0] - (og[0] + og[2]) == 4 and cg[0] + cg[2] <= BASE[0],
+           f"{P} {n} at x {cg[0]} (C1: x 236, 4 px gap, ends x {cg[0]+cg[2]-1} <= 255)")
     notouch = {n: R(el.get("data-px")) for n, el in reg.items() if n.startswith("no-touch-")}
     T_ = []
     for el in g.iter():
         if el.get("data-target"):
-            T_.append(dict(id=el.get("data-target"), kind=el.get("data-kind"), st=el.get("data-state"), mn=int(el.get("data-min")),
+            T_.append(dict(text=el.get("data-text"), fn=int(el.get("data-font-n") or 0), id=el.get("data-target"), kind=el.get("data-kind"), st=el.get("data-state"), mn=int(el.get("data-min")),
                            r=R(el.get("data-px")), game=R(el.get("data-game")) if el.get("data-game") else None,
                            spr=R(el.get("data-sprite")) if el.get("data-sprite") else None))
     ids = [t["id"] for t in T_]
@@ -161,6 +173,27 @@ def check_panel(fn, g):
         ok(any(t["id"] == "foot_back" and t["st"] == "enabled" for t in prim), f"{P} A-03 review: BACK live (cancel review)")
     gap_img = min(abs(r[0] - img[0] - img[2]) if r[0] >= img[0] + img[2] else abs(img[0] - r[0] - r[2]) for r in rows + foot + [t['r'] for t in a03.values()])
     ok(gap_img / S >= GAP_PT, f"{P} side-bar-to-image gap {gap_img/S:.2f} pt >= 8")
+    if plat == "pc" and touch:   # 240 DIP column cap, LOCKED (decisions log)
+        colw = [t["r"][2] for t in prim if t["r"][2] >= 56 * S]
+        ok(bool(colw) and max(colw) <= 240 * S, f"{P} PC touch column width {max(colw) if colw else 0} px <= 240 DIP (LOCKED cap)")
+    # C2 row strings + fit of the 8x8 font in the native side bar
+    for t in prim:
+        if t["id"].startswith(("spl_", "itm_")):
+            tx = t["text"] or ""
+            if t["id"].startswith("spl_"):
+                m = SPELL_RE.match(tx); ok(bool(m) and len(tx) == 12 and int(tx[9]) <= int(tx[11]), f"{P} {t['id']} C2 spell row {tx!r}")
+            else:
+                if tx.split(":")[0].strip() in FIELD_ONLY:
+                    ok(t["st"] == "disabled", f"{P} {t['id']} field-only {tx.split(':')[0].strip()} greyed in battle (C3)")
+                ok(bool(ITEM_RE.match(tx)) and len(tx) == 11 and 0 <= int(tx[9:]) <= 99, f"{P} {t['id']} C2 item row {tx!r} (count <= 99)")
+            n = t["fn"]; pad = TEXT_PAD_PT * S
+            fits_w = len(tx) * FONT_PX * n <= t["r"][2] - 2 * pad; fits_h = FONT_PX * n <= t["r"][3] - 2 * pad
+            larger = (len(tx) * FONT_PX * (n + 1) <= t["r"][2] - 2 * pad) and (FONT_PX * (n + 1) <= t["r"][3] - 2 * pad)
+            ok(n >= 2 and fits_w and fits_h and not larger, f"{P} {t['id']} text x{n} fits row ({len(tx)*FONT_PX*n} px in {t['r'][2]-2*pad} px), largest integer")
+            worst = (12 * FONT_PX * n <= t["r"][2] - 2 * pad)
+            ok(worst, f"{P} {t['id']} worst-case 12-char row fits at x{n}")
+    if g.get("data-scripted") == "1" and mode == "command":
+        ok(any(t["id"] == "cmd_run" and t["st"] == "disabled" for t in real), f"{P} scripted fight: RUN greyed in place (C4)")
     if mode == "command":
         ok(len(rows) == 5, f"{P} command mode: 5 rows FIGHT/SPELL/CALL/ITEM/RUN")
         boss = any(el.get("data-region", "").startswith("sprite-enemy") and R(el.get("data-game"))[2] >= 64 for el in g.iter())

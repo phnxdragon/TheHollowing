@@ -8,7 +8,7 @@
 <text x="30" y="96" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#222" text-anchor="start" font-weight="normal" >lilac dashed = locked dialogue regions (Pass 11 §4), no touch · yellow = highlighted (cursor). Confirm = 2nd tap on the highlighted item (Pass 11 §6). Every rect is also in the panel's data-* attributes, which check_layout.py reads.</text>
 <text x="30" y="110" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#222" text-anchor="start" font-weight="normal" >Landscape-left/right: cutout side flips; insets are symmetric, so no rect changes on rotation. Display Zoom unsupported for M1. Status bar hidden in-game (R1). Cutout/home-indicator shapes approximate; insets are the binding numbers.</text>
 <text x="48" y="152" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >A  Command select, cutout LEFT (UIInterfaceOrientation.landscapeRight), right-hand column</text>
-<g id="iphone15-A" data-panel="A" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,0,21" data-fallback="0" data-k="4" data-hand="right" data-mode="command" data-touch-ui="1" data-island="left" data-round="2" data-party-changed="0" transform="translate(48,166) scale(1)">
+<g id="iphone15-A" data-panel="A" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,0,21" data-fallback="0" data-k="4" data-hand="right" data-mode="command" data-touch-ui="1" data-island="left" data-round="2" data-party-changed="0" data-scripted="0" transform="translate(48,166) scale(1)">
 <rect x="-12" y="-12" width="876" height="417" rx="66" fill="#1b1b1f" stroke="none" stroke-width="1" />
 <rect x="0" y="0" width="852" height="393" rx="55" fill="#0d0f14" stroke="none" stroke-width="1" data-region="screen"/>
 <rect data-region="inset-left" x="0" y="0" width="59" height="393" fill="url(#hatch)"/>
@@ -36,10 +36,10 @@
 <text x="548.67" y="177.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >SEFA</text>
 <rect x="532.67" y="207.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-3" data-game="208,128,24,32"/>
 <text x="548.67" y="230.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >OTT</text>
-<rect x="559.33" y="58" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="559.33" y="111.33" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="559.33" y="164.67" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="559.33" y="218" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="570" y="58" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-0" data-game="236,16,16,16"/>
+<rect x="570" y="111.33" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-1" data-game="236,56,16,16"/>
+<rect x="570" y="164.67" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-2" data-game="236,96,16,16"/>
+<rect x="570" y="218" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-3" data-game="236,136,16,16"/>
 <rect x="276.67" y="58" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-0" data-game="16,16,32,32"/>
 <text x="298" y="81.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY A</text>
 <rect x="340.67" y="100.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-1" data-game="64,48,32,32"/>
@@ -111,7 +111,7 @@
 <text x="930" y="327.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >anchor: safe.right, centred on safe centre Y</text>
 <text x="930" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >safe 734×372 pt · image ×4</text>
 <text x="48" y="620" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >B  Command select, cutout RIGHT (UIInterfaceOrientation.landscapeLeft), right-hand column</text>
-<g id="iphone15-B" data-panel="B" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,0,21" data-fallback="0" data-k="4" data-hand="right" data-mode="command" data-touch-ui="1" data-island="right" data-round="2" data-party-changed="0" transform="translate(48,634.0) scale(1)">
+<g id="iphone15-B" data-panel="B" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,0,21" data-fallback="0" data-k="4" data-hand="right" data-mode="command" data-touch-ui="1" data-island="right" data-round="2" data-party-changed="0" data-scripted="0" transform="translate(48,634.0) scale(1)">
 <rect x="-12" y="-12" width="876" height="417" rx="66" fill="#1b1b1f" stroke="none" stroke-width="1" />
 <rect x="0" y="0" width="852" height="393" rx="55" fill="#0d0f14" stroke="none" stroke-width="1" data-region="screen"/>
 <rect data-region="inset-left" x="0" y="0" width="59" height="393" fill="url(#hatch)"/>
@@ -139,10 +139,10 @@
 <text x="548.67" y="177.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >SEFA</text>
 <rect x="532.67" y="207.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-3" data-game="208,128,24,32"/>
 <text x="548.67" y="230.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >OTT</text>
-<rect x="559.33" y="58" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="559.33" y="111.33" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="559.33" y="164.67" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="559.33" y="218" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="570" y="58" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-0" data-game="236,16,16,16"/>
+<rect x="570" y="111.33" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-1" data-game="236,56,16,16"/>
+<rect x="570" y="164.67" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-2" data-game="236,96,16,16"/>
+<rect x="570" y="218" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-3" data-game="236,136,16,16"/>
 <rect x="276.67" y="58" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-0" data-game="16,16,32,32"/>
 <text x="298" y="81.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY A</text>
 <rect x="340.67" y="100.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-1" data-game="64,48,32,32"/>
@@ -214,7 +214,7 @@
 <text x="930" y="795.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >anchor: safe.right, centred on safe centre Y</text>
 <text x="930" y="806" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >safe 734×372 pt · image ×4</text>
 <text x="48" y="1088" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >C  Left-hand column option (Pass 11 §6), cutout LEFT</text>
-<g id="iphone15-C" data-panel="C" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,0,21" data-fallback="0" data-k="4" data-hand="left" data-mode="command" data-touch-ui="1" data-island="left" data-round="2" data-party-changed="0" transform="translate(48,1102.0) scale(1)">
+<g id="iphone15-C" data-panel="C" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,0,21" data-fallback="0" data-k="4" data-hand="left" data-mode="command" data-touch-ui="1" data-island="left" data-round="2" data-party-changed="0" data-scripted="0" transform="translate(48,1102.0) scale(1)">
 <rect x="-12" y="-12" width="876" height="417" rx="66" fill="#1b1b1f" stroke="none" stroke-width="1" />
 <rect x="0" y="0" width="852" height="393" rx="55" fill="#0d0f14" stroke="none" stroke-width="1" data-region="screen"/>
 <rect data-region="inset-left" x="0" y="0" width="59" height="393" fill="url(#hatch)"/>
@@ -242,10 +242,10 @@
 <text x="548.67" y="177.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >SEFA</text>
 <rect x="532.67" y="207.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-3" data-game="208,128,24,32"/>
 <text x="548.67" y="230.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >OTT</text>
-<rect x="559.33" y="58" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="559.33" y="111.33" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="559.33" y="164.67" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="559.33" y="218" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="570" y="58" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-0" data-game="236,16,16,16"/>
+<rect x="570" y="111.33" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-1" data-game="236,56,16,16"/>
+<rect x="570" y="164.67" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-2" data-game="236,96,16,16"/>
+<rect x="570" y="218" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-3" data-game="236,136,16,16"/>
 <rect x="276.67" y="58" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-0" data-game="16,16,32,32"/>
 <text x="298" y="81.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY A</text>
 <rect x="340.67" y="100.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-1" data-game="64,48,32,32"/>
@@ -317,7 +317,7 @@
 <text x="930" y="1263.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >anchor: safe.left, centred on safe centre Y</text>
 <text x="930" y="1274" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >safe 734×372 pt · image ×4</text>
 <text x="48" y="1556" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >D  Left-hand column option, cutout RIGHT</text>
-<g id="iphone15-D" data-panel="D" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,0,21" data-fallback="0" data-k="4" data-hand="left" data-mode="command" data-touch-ui="1" data-island="right" data-round="2" data-party-changed="0" transform="translate(48,1570.0) scale(1)">
+<g id="iphone15-D" data-panel="D" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,0,21" data-fallback="0" data-k="4" data-hand="left" data-mode="command" data-touch-ui="1" data-island="right" data-round="2" data-party-changed="0" data-scripted="0" transform="translate(48,1570.0) scale(1)">
 <rect x="-12" y="-12" width="876" height="417" rx="66" fill="#1b1b1f" stroke="none" stroke-width="1" />
 <rect x="0" y="0" width="852" height="393" rx="55" fill="#0d0f14" stroke="none" stroke-width="1" data-region="screen"/>
 <rect data-region="inset-left" x="0" y="0" width="59" height="393" fill="url(#hatch)"/>
@@ -345,10 +345,10 @@
 <text x="548.67" y="177.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >SEFA</text>
 <rect x="532.67" y="207.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-3" data-game="208,128,24,32"/>
 <text x="548.67" y="230.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >OTT</text>
-<rect x="559.33" y="58" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="559.33" y="111.33" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="559.33" y="164.67" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="559.33" y="218" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="570" y="58" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-0" data-game="236,16,16,16"/>
+<rect x="570" y="111.33" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-1" data-game="236,56,16,16"/>
+<rect x="570" y="164.67" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-2" data-game="236,96,16,16"/>
+<rect x="570" y="218" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-3" data-game="236,136,16,16"/>
 <rect x="276.67" y="58" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-0" data-game="16,16,32,32"/>
 <text x="298" y="81.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY A</text>
 <rect x="340.67" y="100.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-1" data-game="64,48,32,32"/>
@@ -420,7 +420,7 @@
 <text x="930" y="1731.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >anchor: safe.left, centred on safe centre Y</text>
 <text x="930" y="1742" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >safe 734×372 pt · image ×4</text>
 <text x="48" y="2024" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >E  R1 FALLBACK (top inset 20 pt reported): footer row moves to the opposite side bar</text>
-<g id="iphone15-E" data-panel="E" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,20,21" data-fallback="1" data-k="4" data-hand="right" data-mode="command" data-touch-ui="1" data-island="left" data-round="2" data-party-changed="0" transform="translate(48,2038.0) scale(1)">
+<g id="iphone15-E" data-panel="E" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,20,21" data-fallback="1" data-k="4" data-hand="right" data-mode="command" data-touch-ui="1" data-island="left" data-round="2" data-party-changed="0" data-scripted="0" transform="translate(48,2038.0) scale(1)">
 <rect x="-12" y="-12" width="876" height="417" rx="66" fill="#1b1b1f" stroke="none" stroke-width="1" />
 <rect x="0" y="0" width="852" height="393" rx="55" fill="#0d0f14" stroke="none" stroke-width="1" data-region="screen"/>
 <rect data-region="inset-left" x="0" y="0" width="59" height="393" fill="url(#hatch)"/>
@@ -449,10 +449,10 @@
 <text x="548.67" y="187.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >SEFA</text>
 <rect x="532.67" y="217.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-3" data-game="208,128,24,32"/>
 <text x="548.67" y="240.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >OTT</text>
-<rect x="559.33" y="68" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="559.33" y="121.33" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="559.33" y="174.67" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="559.33" y="228" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="570" y="68" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-0" data-game="236,16,16,16"/>
+<rect x="570" y="121.33" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-1" data-game="236,56,16,16"/>
+<rect x="570" y="174.67" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-2" data-game="236,96,16,16"/>
+<rect x="570" y="228" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-3" data-game="236,136,16,16"/>
 <rect x="276.67" y="68" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-0" data-game="16,16,32,32"/>
 <text x="298" y="91.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY A</text>
 <rect x="340.67" y="110.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-1" data-game="64,48,32,32"/>
@@ -525,7 +525,7 @@
 <text x="930" y="2199.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >anchor: safe.right, centred on safe centre Y</text>
 <text x="930" y="2210" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >safe 734×352 pt · image ×4</text>
 <text x="48" y="2492" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >F  R1 FALLBACK, left-hand column: footer in the right bar</text>
-<g id="iphone15-F" data-panel="F" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,20,21" data-fallback="1" data-k="4" data-hand="left" data-mode="command" data-touch-ui="1" data-island="right" data-round="2" data-party-changed="0" transform="translate(48,2506.0) scale(1)">
+<g id="iphone15-F" data-panel="F" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,20,21" data-fallback="1" data-k="4" data-hand="left" data-mode="command" data-touch-ui="1" data-island="right" data-round="2" data-party-changed="0" data-scripted="0" transform="translate(48,2506.0) scale(1)">
 <rect x="-12" y="-12" width="876" height="417" rx="66" fill="#1b1b1f" stroke="none" stroke-width="1" />
 <rect x="0" y="0" width="852" height="393" rx="55" fill="#0d0f14" stroke="none" stroke-width="1" data-region="screen"/>
 <rect data-region="inset-left" x="0" y="0" width="59" height="393" fill="url(#hatch)"/>
@@ -554,10 +554,10 @@
 <text x="548.67" y="187.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >SEFA</text>
 <rect x="532.67" y="217.33" width="32" height="42.67" rx="0" fill="#4c6a8a" stroke="#9cc" stroke-width="0.6" data-region="sprite-party-3" data-game="208,128,24,32"/>
 <text x="548.67" y="240.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#fff" text-anchor="middle" font-weight="normal" >OTT</text>
-<rect x="559.33" y="68" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="559.33" y="121.33" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="559.33" y="174.67" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
-<rect x="559.33" y="228" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85"/>
+<rect x="570" y="68" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-0" data-game="236,16,16,16"/>
+<rect x="570" y="121.33" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-1" data-game="236,56,16,16"/>
+<rect x="570" y="174.67" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-2" data-game="236,96,16,16"/>
+<rect x="570" y="228" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-3" data-game="236,136,16,16"/>
 <rect x="276.67" y="68" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-0" data-game="16,16,32,32"/>
 <text x="298" y="91.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY A</text>
 <rect x="340.67" y="110.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-1" data-game="64,48,32,32"/>

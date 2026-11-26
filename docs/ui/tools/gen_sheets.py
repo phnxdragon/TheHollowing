@@ -40,7 +40,7 @@ def draw_panel(D, p, ox, oy, disp_w=852):
     D.add(f'<g id="{p.sheet}-{p.key}" data-panel="{p.key}" data-device="{d.id}" data-platform="{d.platform}" '
           f'data-dev-px="{d.px[0]},{d.px[1]}" data-scale-pt="{S}" data-insets="{L},{R},{T},{B}" '
           f'data-fallback="{int(p.fallback)}" data-k="{p.k}" data-hand="{p.hand}" data-mode="{p.mode}" '
-          f'data-touch-ui="{int(p.touch_ui)}" data-island="{p.island}" data-round="{p.round}" data-party-changed="{int(p.party_changed)}" transform="translate({ox},{oy}) scale({fm(f)})">')
+          f'data-touch-ui="{int(p.touch_ui)}" data-island="{p.island}" data-round="{p.round}" data-party-changed="{int(p.party_changed)}" data-scripted="{int(p.scripted)}" transform="translate({ox},{oy}) scale({fm(f)})">')
     if d.platform == "pc":
         D.rect((-14 * u, -14 * u, W + 28 * u, H + 28 * u), "#26262b", rx=8 * u)
         D.rect((0, 0, W, H), C["screen"], extra='data-region="screen"')
@@ -81,8 +81,8 @@ def draw_panel(D, p, ox, oy, disp_w=852):
         x, y, w, h = G(g)
         D.rect((x, y, w, h), "#4c6a8a", "#9cc", 0.6, extra=f'data-region="sprite-party-{i}" data-game="{csv(g)}"')
         D.text(x + w / 2, y + h / 2 + 2 * u, nm if len(nm) <= 4 else nm[:3], 5.5 * u, "#fff", "middle")
-    for nm, g in M.COMPANIONS:
-        x, y, w, h = G(g); D.rect((x, y, w, h), "#5d7a5d", "#9c9", 0.6, extra='opacity="0.85"')
+    for i, (nm, g) in enumerate(M.COMPANIONS):
+        x, y, w, h = G(g); D.rect((x, y, w, h), "#5d7a5d", "#9c9", 0.6, extra=f'opacity="0.85" data-region="sprite-comp-{i}" data-game="{csv(g)}"')
     for i, (nm, g) in enumerate(p.enemies):
         x, y, w, h = G(g)
         D.rect((x, y, w, h), "#7a4848", "#e99", 0.6, extra=f'data-region="sprite-enemy-{i}" data-game="{csv(g)}"')
@@ -129,7 +129,8 @@ def draw_panel(D, p, ox, oy, disp_w=852):
     for t in p.targets:
         x, y, w, h = P(t.px)
         meta = (f'data-target="{t.id}" data-kind="{t.kind}" data-state="{t.state}" data-min="{t.min_pt}" data-px="{csv(t.px)}"'
-                + (f' data-game="{csv(t.game)}"' if t.game else "") + (f' data-sprite="{csv(t.sprite)}"' if t.sprite else ""))
+                + (f' data-game="{csv(t.game)}"' if t.game else "") + (f' data-sprite="{csv(t.sprite)}"' if t.sprite else "")
+                + (f' data-text="{E(t.text)}" data-font-n="{t.font_n}"' if t.text else ""))
         if t.kind == "advance":
             D.add(f'<rect {meta} x="{fm(x)}" y="{fm(y)}" width="{fm(w)}" height="{fm(h)}" fill="{C["hi"]}" fill-opacity="0.07" '
                   f'stroke="{C["hi"]}" stroke-width="{fm(1.2*u)}" stroke-dasharray="8 4"/>')
@@ -146,7 +147,15 @@ def draw_panel(D, p, ox, oy, disp_w=852):
                   f'fill="{fill}" stroke="{stroke}" stroke-width="{fm((3 if t.state=="highlighted" else 1)*u)}" opacity="{op}"'
                   + (' stroke-dasharray="4 2"' if t.id.startswith("a03_") else "") + '/>')
             big = t.min_pt >= 56
-            if big and t.id.startswith("rv_"):
+            if big and t.text:
+                n = t.font_n; gh = M.FONT_PX * n / S; tw = len(t.text) * M.FONT_PX * n / S
+                tx0 = x + M.ROW_TEXT_PAD_PT
+                D.add(f'<text x="{fm(tx0)}" y="{fm(y + h/2 + gh*0.4)}" font-family="DejaVu Sans Mono, monospace" font-size="{fm(gh)}" '
+                      f'fill="#fff" textLength="{fm(tw)}" lengthAdjust="spacingAndGlyphs" xml:space="preserve">{E(t.text)}</text>')
+                D.text(x + w - 4 * u, y + 9 * u, f"{fm(w)}×{fm(h)} pt · 8×8 font ×{n} ({fm(gh)} pt glyph)", 5 * u, "#e6eeff", "end")
+                tag = {"disabled": "greyed", "inert": "inert: box up", "highlighted": "▶ highlighted"}.get(t.state, "")
+                if tag: D.text(x + w - 4 * u, y + h - 4 * u, tag, 5.5 * u, C["hi"] if t.state == "highlighted" else "#eee", "end")
+            elif big and t.id.startswith("rv_"):
                 D.text(x + 8 * u, y + 17 * u, t.label, 11 * u, "#fff", weight="bold")
                 D.text(x + w - 8 * u, y + 17 * u, f"{fm(w)}×{fm(h)} pt", 5.5 * u, "#e6eeff", "end")
                 D.text(x + 8 * u, y + 32 * u, t.sub, 8.5 * u, "#fff")
@@ -246,7 +255,7 @@ def dev_header(d):
                  "Status bar hidden in-game (R1). Cutout/home-indicator shapes approximate; insets are the binding numbers.")
     else:
         h.append("PC: no insets, no orientation. 1 pt = 1 DIP (100% scaling); at 125–150% scaling the DIP column is larger in px. "
-                 "Touch column on PC is a PROPOSAL (bible: on PC touchscreens both surfaces work, Pass 11 §6).")
+                 "Touchscreen PC: column width capped at 240 DIP (LOCKED, decisions log); both surfaces work (Pass 11 §6). Showing it after the first touch is a PROPOSAL.")
     return h
 
 
@@ -264,7 +273,7 @@ def main(png=True):
               "battle-repeat-speed": "REPEAT review, greyed states, SPEED (A-03, Pass 11 §6 / §7)"}
     for name, panels in M.screens().items():
         hdr = [f"Lead device iPhone 15/16 (non-Pro), 852×393 pt, insets 59/59/0/21 pt, ×4. Same column rects as the device sheet. "
-               f"Strings: bible-exact where cited, else PLACEHOLDER (menu text and content belong to the SL).",
+               f"Strings: bible-exact where cited; list rows use the C2 formats (Pass 11 §6) in the 8×8 font at the largest integer scale that fits; bag contents/positions PLACEHOLDER.",
                LEGEND, LEGEND2,
                "In-image list/command windows are not drawn: their pixel layout isn't in the bible yet (SL). When locked, their rows "
                "become padded secondary targets like the sprites here."]
