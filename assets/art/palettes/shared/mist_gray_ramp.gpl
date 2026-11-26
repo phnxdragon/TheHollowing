@@ -1,0 +1,13 @@
+GIMP Palette
+Name: Mist gray ramp (shared, 8 steps) - PROPOSAL
+Columns: 16
+#
+  0   0   0	transparent
+ 24  24  24	mist 0
+ 48  48  48	mist 1
+ 72  72  72	mist 2
+104 104 104	mist 3
+136 136 136	mist 4
+168 168 168	mist 5
+200 200 200	mist 6
+232 232 232	mist 7

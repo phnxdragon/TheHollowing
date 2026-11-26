@@ -1,0 +1,130 @@
+{
+ "schema": "hollowing.metatiles/0.2 (PROPOSAL, to agree with Code Lead)",
+ "layer": "objects",
+ "opaque": false,
+ "transparency": "index 0 = transparent hard cutout (colour key, not translucency; Pass 11 sec.3)",
+ "tile_size": 8,
+ "metatile_size": 16,
+ "sheet": "tamar_town_objects.png",
+ "mist_sheet": "tamar_town_objects_mist.png",
+ "sheet_columns": 16,
+ "tile_count": 65,
+ "order": "tl,tr,bl,br tile indices (row-major, 16 per row)",
+ "palette": "palettes/kesh/tamar_town.gpl",
+ "mist_palette": "palettes/shared/mist_gray_ramp.gpl",
+ "multi_metatile_objects": {
+  "palm": "2x2 (_tl,_tr,_bl,_br)",
+  "stall": "2x2",
+  "well": "2x2"
+ },
+ "metatiles": {
+  "palm_tl": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "palm_tr": [
+   5,
+   6,
+   7,
+   8
+  ],
+  "palm_bl": [
+   9,
+   10,
+   0,
+   11
+  ],
+  "palm_br": [
+   12,
+   9,
+   13,
+   0
+  ],
+  "stall_tl": [
+   14,
+   15,
+   16,
+   17
+  ],
+  "stall_tr": [
+   18,
+   19,
+   20,
+   21
+  ],
+  "stall_bl": [
+   22,
+   23,
+   24,
+   25
+  ],
+  "stall_br": [
+   26,
+   27,
+   25,
+   28
+  ],
+  "well_tl": [
+   29,
+   30,
+   31,
+   32
+  ],
+  "well_tr": [
+   33,
+   34,
+   35,
+   36
+  ],
+  "well_bl": [
+   37,
+   38,
+   39,
+   40
+  ],
+  "well_br": [
+   41,
+   42,
+   43,
+   44
+  ],
+  "step": [
+   45,
+   46,
+   0,
+   0
+  ],
+  "rock": [
+   47,
+   48,
+   49,
+   50
+  ],
+  "tuft": [
+   0,
+   0,
+   51,
+   52
+  ],
+  "jars": [
+   53,
+   54,
+   55,
+   56
+  ],
+  "crate": [
+   57,
+   58,
+   59,
+   60
+  ],
+  "reeds": [
+   61,
+   62,
+   63,
+   64
+  ]
+ }
+}

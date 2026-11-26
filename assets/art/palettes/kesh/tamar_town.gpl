@@ -1,0 +1,20 @@
+GIMP Palette
+Name: Tamar town (Kesh) v2 - PROPOSAL
+Columns: 16
+#
+  0   0   0	transparent
+ 40  24  24	outline / darkest
+ 96  56  48	deep shadow / wet mud
+144  96  64	wood / trunk
+184 104  72	terracotta
+232 152  88	orange highlight
+184 136  96	sand shadow / mortar
+216 176 128	sand
+240 216 160	sand light / adobe
+248 240 216	cream highlight
+ 48  72 112	deep water
+ 72 128 176	water
+152 208 224	water highlight
+ 40  80  56	palm dark
+ 88 136  72	palm green
+160 192  96	palm light

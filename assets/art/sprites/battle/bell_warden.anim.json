@@ -1,0 +1,30 @@
+{
+ "schema": "hollowing.anim/0.1 (PROPOSAL, to agree with Code Lead)",
+ "sheet": "bell_warden.png",
+ "frame_size": [
+  64,
+  64
+ ],
+ "frame_count": 1,
+ "layout": "horizontal strip, frame i at x = 64*i",
+ "frame_names": [
+  "idle_0"
+ ],
+ "states": {
+  "idle": {
+   "frames": [
+    0
+   ],
+   "ticks": [
+    8
+   ],
+   "loop": true
+  }
+ },
+ "palette_notes": {
+  "15 (G, glow core)": "reserved, unused at idle; TOLL tell lights the hymn band + eye with E/G",
+  "13 (e) / 14 (E)": "eye ember at idle; E doubles as the tell glow"
+ },
+ "notes": "v2 capability-check sample: idle frame 0 only. Locked minimum still to author: idle 4-frame loop ~8 fps (8 ticks/frame), tell 2 frames (glow before TOLL), attack/hit 2 frames (Pass 8 sec.1). Faces right.",
+ "bible": "L288, Pass 8 L3213, Pass 12 L4148; 64x64 per SL 2026-11-26"
+}
