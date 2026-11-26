@@ -1,0 +1,123 @@
+{
+ "schema": "hollowing.anim/0.1 (PROPOSAL, to agree with Code Lead)",
+ "sheet": "edric.png",
+ "frame_size": [
+  16,
+  24
+ ],
+ "frame_count": 9,
+ "layout": "horizontal strip, frame i at x = 16*i",
+ "frame_names": [
+  "down_step_a",
+  "down_stand",
+  "down_step_b",
+  "up_step_a",
+  "up_stand",
+  "up_step_b",
+  "left_step_a",
+  "left_stand",
+  "left_step_b"
+ ],
+ "states": {
+  "idle_down": {
+   "frames": [
+    1
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true
+  },
+  "idle_up": {
+   "frames": [
+    4
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true
+  },
+  "idle_left": {
+   "frames": [
+    7
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true
+  },
+  "idle_right": {
+   "frames": [
+    7
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true,
+   "flip_h": true
+  },
+  "walk_down": {
+   "frames": [
+    0,
+    1,
+    2,
+    1
+   ],
+   "ticks": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "loop": true
+  },
+  "walk_up": {
+   "frames": [
+    3,
+    4,
+    5,
+    4
+   ],
+   "ticks": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "loop": true
+  },
+  "walk_left": {
+   "frames": [
+    6,
+    7,
+    8,
+    7
+   ],
+   "ticks": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "loop": true
+  },
+  "walk_right": {
+   "frames": [
+    6,
+    7,
+    8,
+    7
+   ],
+   "ticks": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "loop": true,
+   "flip_h": true
+  }
+ },
+ "notes": "Right facing is a runtime horizontal flip of left (SL ruling 2026-11-26; sword/pauldron flipping side accepted). Ticks are 60 Hz frames; 8 ticks/frame (PROPOSAL). Pivot proposal: feet at (8, 23).",
+ "bible": "Pass 11 sec.3 (16x24); Cast L137; facings per SL ruling"
+}
