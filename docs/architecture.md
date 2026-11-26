@@ -24,6 +24,8 @@
   `emulate_touch_from_mouse=true`; `-- --touch-ui[=menu|text]` shows the layer on PC.
   `GameInput.input_kind` (&"touch"/&"press") picks `· touch`/`· press` text variants.
   CI test greps src/ui, src/battle, src/field for any device API.
-- Save/Audio: stubs. Save backend: M0 task 3.
+- Save (M0-09, Pass 11 §5): `GameSave` autoload (src/save/) over a `SaveBackend` interface
+  (`LocalSaveBackend` now, `ICloudSaveBackend` stub). See docs/save-format.md.
+- Audio: stub.
 - Data: `CsvTable` → `DataValidator` against `Schemas`. Text fit: `TextFit` (minimal 28×3).
 - Tests: `tests/run_tests.gd`, plain GDScript (no addons), `tests/unit/test_*.gd`.
