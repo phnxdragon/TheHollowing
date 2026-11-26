@@ -27,5 +27,6 @@
 - Save (M0-09, Pass 11 §5): `GameSave` autoload (src/save/) over a `SaveBackend` interface
   (`LocalSaveBackend` now, `ICloudSaveBackend` stub). See docs/save-format.md.
 - Audio: stub.
-- Data: `CsvTable` → `DataValidator` against `Schemas`. Text fit: `TextFit` (minimal 28×3).
+- Data: `CsvTable` → `DataValidator` against `Schemas`. Text fit: `TextFit` (full 28×3 validator, see
+  src/ui/text_fit.gd header) + `BoxLayout` (Pass 11 §4 portrait layout).
 - Tests: `tests/run_tests.gd`, plain GDScript (no addons), `tests/unit/test_*.gd`.

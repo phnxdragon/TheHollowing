@@ -1,9 +1,17 @@
-## CI: 28x3 validator over every text table (minimal; see src/ui/text_fit.gd).
+## CI: 28x3 validator over every text table + name caps in data tables (Pass 7 §1, §4;
+## Pass 11 §4). See src/ui/text_fit.gd for the rules.
 extends SceneTree
+
+const NAME_TABLES := ["res://data/stats/enemies.csv", "res://data/items/items.csv",
+	"res://data/items/gear.csv", "res://data/magic/spells.csv"]
 
 func _initialize() -> void:
 	var errs := 0
 	var n := 0
+	var portraits := {}
+	for r in CsvTable.load_file("res://data/text/portraits.csv").rows:
+		for t in String(r["speaker_tags"]).split("|"):
+			portraits[t] = r["id"]
 	for p in Schemas.TABLES:
 		var s: Dictionary = Schemas.TABLES[p]
 		if not s.get("text", false):
@@ -11,8 +19,26 @@ func _initialize() -> void:
 		var t := CsvTable.load_file(p)
 		for r in t.rows:
 			n += 1
-			for e in TextFit.check(r["text"], r.get("speaker", "")):
-				printerr("TEXT ERROR %s:%d [%s] %s" % [p, r["_line"], r[s["key"]], e])
+			var row: Dictionary = r
+			if s.get("whispers", false):
+				for e in TextFit.check_whisper(r["text"]):
+					errs += _err(p, r, e)
+				continue
+			for e in TextFit.check_box(row, portraits):
+				errs += _err(p, r, e)
+		if not s.get("whispers", false):
+			for e in TextFit.check_turns(t.rows):
+				printerr("TEXT ERROR %s [%s] %s" % [p, e[0], e[1]])
 				errs += 1
-	print("TEXT strings=%d errors=%d (28x3 minimal validator)" % [n, errs])
+	for p in NAME_TABLES:
+		for r in CsvTable.load_file(p).rows:
+			var nm: String = r.get("name", r.get("id", ""))
+			if nm.length() > TextFit.NAME_MAX:
+				printerr("TEXT ERROR %s:%d name '%s' over %d (L3761)" % [p, r["_line"], nm, TextFit.NAME_MAX])
+				errs += 1
+	print("TEXT boxes=%d errors=%d (28x3, <=4/turn, charset, holds, Oru/whisper rules, name caps)" % [n, errs])
 	quit(1 if errs > 0 else 0)
+
+func _err(p: String, r: Dictionary, e: String) -> int:
+	printerr("TEXT ERROR %s:%d [%s] %s" % [p, r["_line"], r[Schemas.TABLES[p]["key"]], e])
+	return 1

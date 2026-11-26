@@ -32,6 +32,27 @@ Status: OPEN (filed, waiting on SL/Brad) or RESOLVED (ruled; ruling cited).
   `GameSave.wipe_options()`.
 - **Build impact:** none until M1 battle flow. Default (a) is in place.
 
+## CC-04 · OPEN · Pass 7 §1 / Pass 11 §4 (font glyph list)
+- **Problem:** the font is locked as "mixed-case, about 90 glyphs, 8×8 fixed-width" (L632, L3755),
+  but no glyph list is locked. The validator's charset check needs one.
+- **Built (provisional):** printable ASCII minus `{`, `}` and `\` (92 glyphs). All 88 Ch 1 boxes pass.
+  The `▼` prompt is a UI tile, not a text glyph.
+- **Rec:** the SL locks the glyph list with the pixel-art lead when the font is drawn, and I swap it
+  in (`TextFit.FONT_CHARSET`). Non-blocking.
+
+## CC-05 · OPEN · Pass 11 §4 (token display-name length)
+- **Problem:** the name-length table caps items, spells, companions and enemies at 8 (L3761), but
+  says nothing about tokens. The locked text names "TAMAR TOKEN" (11 characters, L765). The TOKENS
+  page needs a cap to lay out.
+- **Options:** (a) tokens show their place name only ("TAMAR", ≤ 8) on lists, and the full name in
+  boxes; (b) a token-name cap of 12 for lists.
+- **Rec:** (a). It keeps the list column width the same as items. Non-blocking for M1 (one token).
+
+## Ch 1 script 28×3 check (Brad LOCKED 2026-11-25)
+- All 80 Ch 1 + Scene A boxes, the 8 Kesh whispers and 2 UI labels pass: ≤ 28 × 3, ≤ 4 boxes per
+  speaker turn (tap/press pairs count once), charset, holds, Oru and whisper rules, tag and portrait
+  rules. **No locked line fails, so nothing is filed.**
+
 ## Implementation notes (not conflicts; no spec change)
 1. Godot viewport stretch could not draw native-res side bars or respect the iOS safe area.
    Replaced by the custom integer scaler (M1-08 groundwork; JP approved as Code Lead scope).
