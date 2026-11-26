@@ -198,3 +198,24 @@ func test_jingle_events_and_m40_states() -> void:
 	check(cut.all(func(k): return String(k).ends_with("_cut")) and cut.size() == 8, "PostReveal = *_cut stems")
 	var cut_mist: Array = c.stems_on("PostReveal", ["mist_tile"])
 	check(not ("V2_harmony_cut" in cut_mist), "MistTile drops V2 in PostReveal too")
+
+## M40 cue.json re-pull (bible 275f8bb5): Default / PostReveal / MistTile; MistTile drops V2 or V2_harmony_cut.
+func test_m40_mist_tile_state_matches_cue_json() -> void:
+	var c := MusicCue.load_cue("M40")
+	check(c.cue.states.has("MistTile"), "cue.json has MistTile")
+	var via_mod: Array = c.stems_on("Default", ["mist_tile"])
+	var via_state: Array = c.stems_on("MistTile")
+	via_mod.sort(); via_state.sort()
+	eq(via_mod, via_state, "mist_tile mod == cue.json MistTile state")
+
+## Drop-offset reader for tile_gray_sync (unwired; M43 on hold) on a fixture shaped like M43's cue.json.
+func test_drop_offsets_reader() -> void:
+	var c := MusicCue.new()
+	c.cue = {"format": {"sample_rate": 48000}, "drop_points_48k": {
+		"V2_harmony": {"bar": 7, "sample_48k": 844088}, "V8_heavy": {"bar": 3, "sample_48k": 263056},
+		"V6_pad1": {"bar": 5, "sample_48k": 543590}, "V7_pad2": {"bar": 5, "sample_48k": 543590},
+		"note": "ignored"}}
+	var d := c.drop_offsets()
+	eq(d.map(func(e): return e.key), ["V8_heavy", "V6_pad1", "V7_pad2", "V2_harmony"])
+	eq(d[0].sample, 263056)
+	eq(MusicCue.load_cue("M40").drop_offsets(), [], "cues without drop points")

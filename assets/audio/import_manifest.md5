@@ -1,4 +1,4 @@
-# md5 hash lock of imported audio (written 2026-11-26 02:12 PST); PLACEHOLDER cues excluded. Check: rg -v '^#' | md5sum -c
+# md5 hash lock of imported audio (written 2026-11-26 02:20 PST); PLACEHOLDER cues excluded. Check: rg -v '^#' | md5sum -c
 6dd2a084e138a91562272b91ed12b8dd  assets/audio/music/M10/M10_V1_lead.ogg
 ea02853bd62c6120ba2f47aff01ebd22  assets/audio/music/M10/M10_V1_lead_fading.ogg
 016273e41cf431044ceaefd7cb68f7a1  assets/audio/music/M10/M10_V2_harmony.ogg
@@ -45,7 +45,7 @@ d423ac3a777d44e3fae1b69e08628e1b  assets/audio/music/M40/M40_V5_bell_cut.ogg
 c2aa8dc06db67fd0a9767349837830e1  assets/audio/music/M40/M40_V7_pad2_cut.ogg
 f3469952b53adb6a4c65f057c9b60caa  assets/audio/music/M40/M40_V8_heavy.ogg
 0a22b82d6c878df53a17ceafd6e1bcf4  assets/audio/music/M40/M40_V8_heavy_cut.ogg
-f2a4e088c8dd3578d325e61802a01a0a  assets/audio/music/M40/M40.cue.json
+0afe17076465fdc2a0c8ae75921ee24d  assets/audio/music/M40/M40.cue.json
 c21542d4a06fdf17a7a9fcd0a9c7c7e7  assets/audio/music/M41/M41_V1_lead.ogg
 5415a5e1af00c80e8e8ce2911a8bbf28  assets/audio/music/M41/M41_V3_bass.ogg
 b75194c97e84aaa2228febecb939a0ee  assets/audio/music/M41/M41.cue.json

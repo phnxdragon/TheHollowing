@@ -53,6 +53,21 @@ func flag_state(body: Dictionary) -> String:
 				return String(r["location"]).trim_prefix("state:")
 	return "Default"
 
+## Voice drop points from cue.json "drop_points_48k" (M43 The Summoning: tiles gray on these,
+## SL 2026-11-26 `tile_gray_sync`, PLACEHOLDER). Returns [{key, sample}] sorted by sample, in the
+## cue's own sample rate; entries without "sample_48k" are skipped. NOT WIRED yet (M43 on hold,
+## no tile system); a caller compares these against the player's playback sample position.
+func drop_offsets() -> Array:
+	var out := []
+	var pts: Dictionary = cue.get("drop_points_48k", {})
+	var sr := sample_rate()
+	for k in pts:
+		var p = pts[k]
+		if p is Dictionary and p.has("sample_48k"):
+			out.append({"key": String(k), "sample": int(int(p.sample_48k) * sr / 48000)})
+	out.sort_custom(func(a, b): return a.sample < b.sample or (a.sample == b.sample and a.key < b.key))
+	return out
+
 ## Jingle cue for a game event (data/audio/jingles.csv: BATTLE_WIN -> M40, GAME_OVER -> M41).
 static func jingle_for(event: String) -> String:
 	return String(DataTables.row("res://data/audio/jingles.csv", event).get("cue", ""))

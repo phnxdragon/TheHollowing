@@ -66,6 +66,8 @@ func transition(transition_id: String, st: String = "Fresh") -> void:
 			push_error("unknown music transition type " + String(r.type))
 	last_transition = transition_id
 
+## No separate bell SFX ever fires with a hard cut: the M43 opening strike is in M43 V5 at
+## sample 0 (SL 2026-11-26, bible 275f8bb5).
 func hard_cut(cue_id: String, st: String = "Fresh", with_mods: Array = []) -> void:
 	player.stop()
 	player.volume_db = 0.0

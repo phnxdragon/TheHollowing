@@ -1,13 +1,13 @@
 {
  "cue": "M40",
  "name": "Victory",
- "status": "REVIEW (awaits SL clearance and Brad's ear)",
+ "status": "CLEARED (SL 2026-11-26; Brad may veto by ear)",
  "bible_ref": "Pass 10 \u00a73 Events and jingles, M40 row; \u00a74 (post-reveal cut); \u00a71b",
  "bpm": 140,
  "bpm_exact": 139.9825,
  "meter": "4/4 (7 beats: 1-beat pickup + 6)",
  "bars": 1,
- "mode": "A major (PROPOSAL)",
+ "mode": "A major (SL-accepted)",
  "format": {
   "codec": "ogg_vorbis",
   "quality": 6,
@@ -159,18 +159,32 @@
    "V6_pad1_cut",
    "V7_pad2_cut",
    "V8_heavy_cut"
+  ],
+  "MistTile": [
+   "V1_lead",
+   "V3_bass",
+   "V4_perc",
+   "V5_bell",
+   "V6_pad1",
+   "V7_pad2",
+   "V8_heavy"
   ]
  },
- "states_note": "Pre-reveal (all of M1): Default. From the Ch 9 reveal on (Pass 10 \u00a74, LOCKED): PostReveal swaps every stem for its _cut alternate, so the final A chord never sounds (the G#5 is left hanging). No Hunger variant (\u00a75). Mist-tile battles: no ruling for M40 (SL question).",
+ "states_note": "Pre-reveal (all of M1): Default. From the Ch 9 reveal on (Pass 10 \u00a74, LOCKED): PostReveal swaps every stem for its _cut alternate, so the final A chord never sounds (the G#5 is left hanging). No Hunger variant (\u00a75). Mist-tile battles (SL 2026-11-26): MistTile drops V2 by flag, no new stems, same as M30/M31; post-reveal on a Mist tile = PostReveal minus V2_harmony_cut.",
  "flags": {
-  "PostReveal": "PLACEHOLDER (Code Lead): story_flag_reveal_seen (Ch 9) -> play the *_cut stems"
+  "PostReveal": "PLACEHOLDER (Code Lead): story_flag_reveal_seen (Ch 9) -> play the *_cut stems",
+  "MistTile": "PLACEHOLDER (Code Lead): battle_on_mist_tile -> mute V2_harmony (and V2_harmony_cut post-reveal)"
  },
- "proposals": [
+ "proposals_accepted_by_SL": [
   "A major, 7 beats (28 sixteenths) at 139.98 BPM = 3.0 s plus a short release",
   "motif-free (no H/M/U/B)",
   "'tired' = soft horn lead, sagging A5-G#5-F#5 line, timpani not kick, low velocities",
   "voices: horn, strings (harmony + 2 pads), round bass, snare/shaker, timpani on V5, heavy brass on V8",
   "short battle echo: EDL 6 (96 ms), EFB 0.20",
   "post-reveal cut authored now (alternates), though only used after Ch 9"
+ ],
+ "sl_rulings": [
+  "MistTile drops V2 (flag only)",
+  "\"3 seconds\" = the music; ~4 s file with release is fine"
  ]
 }
