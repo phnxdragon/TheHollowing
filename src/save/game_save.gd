@@ -117,16 +117,22 @@ func has_checkpoint() -> bool:
 	return backend.exists("checkpoint")
 
 ## Restore only: the snapshot comes back exactly as written (no healing, no refill).
-## The checkpoint is NOT deleted (you can wake there again); the next boss overwrites it.
+## The checkpoint is NOT deleted on wake (you can wake there again). It is cleared when
+## its boss falls (CC-03, SL ruling 2026-11-25) and overwritten at the next boss.
 func load_checkpoint() -> Dictionary:
 	var r := read("checkpoint")
 	if r.ok:
 		r.data.erase("_checkpoint_boss")
 	return r
 
+## CC-03 (RESOLVED): the checkpoint is cleared when its boss falls, so a wipe anywhere
+## else offers LOAD SAVE only.
+func on_boss_defeated(boss_id: String) -> void:
+	var r := read("checkpoint")
+	if not r.ok or String(r.data.get("_checkpoint_boss", "")) == boss_id:
+		backend.remove("checkpoint")
+
 ## Wipe prompt choices (L3776). Keys are string-table keys.
-## Scope of the checkpoint after its boss is beaten is OPEN (docs/conflicts.md CC-03);
-## until ruled, the literal rule applies: offer it whenever one exists.
 func wipe_options() -> PackedStringArray:
 	var out: PackedStringArray = []
 	if has_checkpoint():

@@ -4,7 +4,7 @@
 ##  - one row = one box; lines split on "\n" (literal backslash-n in CSV); <= 3 lines;
 ##    each line <= 28 display chars ({HERO} = 5, {CONFIRM} = 3, L1070)
 ##  - wrap: no empty line inside a box, no leading/trailing/double spaces, no tabs
-##  - font charset: 8x8 fixed-width mixed-case font (FONT_CHARSET; see CC-04)
+##  - font charset: the locked 92-glyph 8x8 set (FONT_CHARSET, CC-04)
 ##  - holds: mode=hold has no text, no speaker, no portrait (never skippable: engine)
 ##  - <= 4 boxes per speaker turn inside a beat; a touch/press pair counts as one box
 ##    (only one of the pair shows, L1071); a choice box ends the turn; holds don't count
@@ -14,7 +14,8 @@
 ##    "...", broken border, no name, no portrait (L683)
 ##  - speaker tag <= 12 (L3763); portrait only for the locked portrait cast (L629),
 ##    tag fits the top border at x 72 / 16 (L3747)
-##  - names: items/spells/companions/enemies <= 8, combo battle line <= 16 (L3756-3763)
+##  - names: items/spells/companions/enemies <= 8, token list names <= 8 (CC-05),
+##    combo battle line <= 16 (L3756-3763)
 class_name TextFit
 extends RefCounted
 
@@ -26,8 +27,8 @@ const COMBO_LINE_MAX := 16
 const MAX_BOXES_PER_TURN := 4
 const ORU_REVEAL_CHAPTER := 9
 const TOKENS := {"{HERO}": 5, "{CONFIRM}": 3}
-## Printable ASCII minus the token braces and backslash (92 glyphs; bible: "about 90").
-## Provisional until the SL locks the glyph list (docs/conflicts.md CC-04).
+## LOCKED font set (CC-04, SL ruling 2026-11-25): printable ASCII minus the token braces
+## and backslash, 92 glyphs.
 const FONT_CHARSET := " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_`abcdefghijklmnopqrstuvwxyz|~"
 
 static func display_len(s: String) -> int:
