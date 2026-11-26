@@ -179,6 +179,18 @@ func apply_enemy_tap(index: int) -> StringName:
 func in_enemy_target_step() -> bool:
 	return phase == PHASE_TARGET and target_kind == "enemy"
 
+## PLACEHOLDER target cursor rect (UI/UX art not delivered). Empty when not targeting.
+func target_highlight_rect() -> Rect2i:
+	if phase != PHASE_TARGET or model == null:
+		return Rect2i()
+	if target_kind == "enemy":
+		if target_index < 0 or target_index >= model.enemies.size() or int(model.enemies[target_index].hp) <= 0:
+			return Rect2i()
+		return enemy_rect(model.formation, target_index + 1)
+	if target_kind == "party":
+		return party_rect(clampi(target_index, 0, 3) + 1)
+	return Rect2i()
+
 func _on_image_tap(pos: Vector2i) -> void:
 	_image_tap = pos
 
@@ -263,8 +275,25 @@ func _tick_edric() -> void:
 	_sync_touch()
 	queue_redraw()
 
+## L3929: party targets list 4 party members in party order; row 5 is ALL for a
+## group spell or item, else empty. M1 has only Edric; DRAUGHT is "1 ally".
+func is_group_target() -> bool:
+	return false
+
+func party_target_labels() -> PackedStringArray:
+	var out := PackedStringArray()
+	var name := hero if hero != "" else (String(model.party.id) if model else "EDRIC")
+	out.append(name)
+	out.append("")
+	out.append("")
+	out.append("")
+	out.append("ALL" if is_group_target() else "")
+	return out
+
 func labels() -> PackedStringArray:
 	var out := PackedStringArray()
+	if phase == PHASE_TARGET and target_kind == "party":
+		return party_target_labels()
 	if phase == PHASE_SPELL:
 		for s in model.spell_entries():
 			out.append(String(s.text))
@@ -275,7 +304,12 @@ func labels() -> PackedStringArray:
 
 func _sync_touch() -> void:
 	if touch and touch.has_method("set_items"):
-		touch.set_items(labels(), spell_cursor if phase == PHASE_SPELL else cursor)
+		var hl := cursor
+		if phase == PHASE_SPELL:
+			hl = spell_cursor
+		elif phase == PHASE_TARGET:
+			hl = target_index
+		touch.set_items(labels(), hl)
 
 func warden_state() -> String:
 	if _show > 0 and _qi < _queue.size():
@@ -362,6 +396,10 @@ func _draw() -> void:
 		draw_texture_rect_region(_edric_tex, Rect2(pr), Rect2(Vector2(pr.size.x * edric_frame(), 0), Vector2(pr.size)))
 	else:
 		draw_rect(Rect2(pr), GREY)                 # gray-box fallback in the R3 frame
+	# QC-008: PLACEHOLDER target cursor until UI/UX art lands (white 2 px frame).
+	var hl := target_highlight_rect()
+	if hl.size != Vector2i.ZERO:
+		draw_rect(Rect2(hl), Color.WHITE, false, 2.0)
 	var pop := current_pop()
 	if pop != "":
 		var e: Dictionary = _queue[_qi]
@@ -459,6 +497,10 @@ func _handle_input(gi: Node) -> void:
 			return
 	if gi == null:
 		return
+	if gi.pressed(&"page_l") or gi.pressed(&"page_r") or gi.pressed(&"repeat"):
+		_deny()
+		_select = -1
+		return
 	var cmds := model.commands()
 	if phase == PHASE_SPELL:
 		_handle_spell_input(gi)
@@ -468,16 +510,18 @@ func _handle_input(gi: Node) -> void:
 			_cancel_target()
 			_sync_touch()
 			return
-		var n := enemy_target_count() if target_kind == "enemy" else 1
 		if target_kind == "enemy":
 			if gi.pressed(&"down"):
 				_step_target(1)
 			elif gi.pressed(&"up"):
 				_step_target(-1)
-		elif gi.pressed(&"down"):
-			target_index = (target_index + 1) % maxi(n, 1)
-		elif gi.pressed(&"up"):
-			target_index = (target_index + maxi(n, 1) - 1) % maxi(n, 1)
+		else:
+			if _handle_party_target_tap():
+				return
+			if gi.pressed(&"down"):
+				_step_party_target(1)
+			elif gi.pressed(&"up"):
+				_step_party_target(-1)
 		if gi.pressed(&"confirm"):
 			_confirm_target()
 		_select = -1
@@ -500,9 +544,60 @@ func _handle_input(gi: Node) -> void:
 	if pick >= 0:
 		_confirm_command(pick)
 
+func play_error_sfx() -> void:
+	var ga := get_node_or_null("/root/GameAudio")
+	if ga and ga.has_method("play_sfx"):
+		ga.play_sfx("SFX_ERROR")
+
+func _deny() -> void:
+	play_error_sfx()
+
+## Confirm a battle item-list row. Disabled (field-only) rows play sfx_error and do nothing.
+func confirm_item_entry(entry: Dictionary) -> bool:
+	if not bool(entry.get("enabled", false)):
+		_deny()
+		return false
+	return true
+
+func _party_target_slots() -> Array:
+	var rows := party_target_labels()
+	var out: Array = []
+	for i in rows.size():
+		if String(rows[i]) != "":
+			out.append(i)
+	return out
+
+func _step_party_target(delta: int) -> void:
+	var live := _party_target_slots()
+	if live.is_empty():
+		return
+	var i := live.find(target_index)
+	if i < 0:
+		target_index = int(live[0])
+		return
+	target_index = int(live[(i + delta) % live.size()])
+
+func _handle_party_target_tap() -> bool:
+	if _select < 0:
+		return false
+	var rows := party_target_labels()
+	var i := _select
+	_select = -1
+	if i < 0 or i >= rows.size() or String(rows[i]) == "":
+		return false
+	if i == target_index:
+		_confirm_target()
+		return true
+	target_index = i
+	_sync_touch()
+	return false
+
 func _confirm_command(i: int) -> void:
 	var cmds := model.commands()
-	if i < 0 or i >= cmds.size() or not cmds[i].enabled:
+	if i < 0 or i >= cmds.size():
+		return
+	if not cmds[i].enabled:
+		_deny()
 		return
 	var id := String(cmds[i].id)
 	if id == "SPELL":
@@ -553,7 +648,8 @@ func confirm_spell(i: int) -> void:
 		return
 	var sp: Dictionary = spells[i]
 	if not bool(sp.enabled):
-		return    # 0 charges: greyed; error sfx is a UI/UX PROPOSAL, not wired
+		_deny()
+		return
 	var sid := String(sp.id)
 	pending_cmd = sid
 	if String(sp.target) == "self":
