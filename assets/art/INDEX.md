@@ -11,6 +11,7 @@
 | sprites/field/townswoman.png (+ townswoman.anim.json) — 16×24 washerwoman, 9-frame strip, **no swaps**; pivot (8,23); 2-frame walk at 16 ticks (PLACEHOLDER, data). **Rev b** (not rev a): mid-dark clay dress reads against Tamar sand at ×1; apron cream; dark skirt outline. | Pass 11 §3 (16×24); SL Townswoman rev b PASS, bible f6e8b7ee / L4367 | 144×24 strip, 9 frames, same layout as field Edric | palettes/sprites/townswoman (15 + transparent) | CLEARED |
 | sprites/field/child.png (+ child.anim.json) — 16×24, 9-frame strip; 20 px visible (4 empty rows at top, 8-row head); pivot (8,23); 2-frame walk at 16 ticks (PLACEHOLDER, data); 2 palettes: **child_girl default** (Mira, the well girl, dusty rose) and child_child (dusty teal); same silhouette, no gendered accessory. | Pass 11 §3 (16×24); SL Child PASS, bible f6e8b7ee / L4367 | 144×24 strip, 9 frames, same layout as field Edric | palettes/sprites/child_girl (default, same as child.hex) + child_child (15 + transparent) | CLEARED |
 | sprites/field/tobin.png (+ tobin.anim.json) — 16×24 guildmaster, 9-frame strip, **no swaps**, stand-only for Ch 1 (walk slots are copies of the stand of that facing); pivot (8,23); deep olive coat, gold Tally sash, ledger at the hip; no hood. Off the Tamar day street. No portrait in this file. | Pass 11 §3 (16×24); SL Tobin field base PASS as proposed, bible 21155e9b / L4373 | 144×24 strip, 9 frames, same layout as field Edric | palettes/sprites/tobin (15 + transparent) | CLEARED |
+| sprites/field/precentor.png (+ precentor.anim.json) — 16×24 shared Precentor base, 9-frame strip, **no swaps**, stand-only for M1 (walk slots are copies of the stand; walk due before Ch 5); pivot (8,23). **Rev b** (not rev a): 4-row belt bell reads at 1×, dark hard-edged cowl, face in cowl shadow with two pale 1 px eye points. Stationed at the Tamar well [11,9]. | Pass 11 §3 (16×24); SL Precentor rev b PASS, bible 5f596d65 / L4374 | 144×24 strip, 9 frames, same layout as field Edric | palettes/sprites/precentor (15 + transparent) | CLEARED |
 | sprites/battle/edric.png (+ edric.anim.json) — rev 3c: adult proportions (head 8 px of 31, ~1/4), hood down, lit face, C3 gear; faces left | Pass 11 §3 (battle party 24×32); C3; SL QA 2026-11-26 (head fix) | 240×32 strip, 10 frames: idle_0–1 (unchanged slots), attack_0–1, cast_0–1, hit, ko, victory_0–1; non-idle ticks PROPOSAL; `pivot_frame_local: true`, pivot (12,31) → screen (220, y+31) at R3 | palettes/sprites/edric_field (shared) | CLEARED |
 | sprites/battle/bell_warden.png (+ bell_warden.anim.json) — v3: thicker legs/arms; locked animation minimum | L288; Pass 8 §1 L3085; Pass 12 L4148; SL note (1) L4342 | 512×64 strip, 8 frames: idle_0–3 (8 ticks), tell_0–1 (6), attack (16), hit (12); non-idle ticks PROPOSAL | palettes/sprites/bell_warden (unchanged; slot 15 'G' used only in tell_1) | CLEARED |
 | backdrops/well_cistern/far.png — opaque; rev 3c re-layout: short back wall y 0–37, floor from y 38 so every sprite row (y 14–160) stands on floor; vents moved into the arch passages (y 21–25), no orange on the floor | Pass 11 §3; dungeon L427/L1299; SL notes L4342 + QA 2026-11-26 | 256×224 | palettes/kesh/cistern (unchanged; min luma 67) | CLEARED (rev 4) |
@@ -59,6 +60,8 @@ Both backdrop layers are assumed to draw behind all sprites (SNES BG order); the
 - 2026-11-26 09:31 PST: Child imported after SL QA PASS (bible f6e8b7ee, L4367): sprites/field/child.* + palettes/sprites/child{,_girl,_child}. child_girl (Mira, WELL_GIRL) is the default sheet; child_child is the swap. Hash-locked. Tally guard is still not delivered and stays a PLACEHOLDER gray box on TAMAR_DEV.
 
 - 2026-11-26 09:48 PST: Tobin field base imported after SL QA PASS as proposed (bible 21155e9b, L4373): sprites/field/tobin.* + palettes/sprites/tobin (no swaps). Stand-only for Ch 1. Gold sash is the Tally guild mark; olive is Tobin's alone. Hash-locked. Not placed on TAMAR_DEV (day street stays at 8 palettes). The Precentor is still not imported (3 look fixes pending).
+
+- 2026-11-26 10:00 PST: Precentor rev b imported after SL QA PASS (bible 5f596d65, L4374): sprites/field/precentor.* + palettes/sprites/precentor (no swaps). Import is rev b (4-row belt bell, hard-edged cowl, two eye points in shadow); rev a in handoff art-src/precentor_rev_a/ was not imported. Hash-locked. Wired to the TAMAR_DEV well slot [11,9]. Stand-only for M1.
 
 ## Import hashes (md5, paths from the repo root)
 ```md5
@@ -116,6 +119,10 @@ a723946c34c449cfb721642e6e608d5e  assets/art/palettes/sprites/child_girl.gpl
 1b0492e584463713abcedd5cc09ff214  assets/art/sprites/field/tobin.anim.json
 3234f527b6046e7fc10164f687f2b72e  assets/art/palettes/sprites/tobin.gpl
 14dd4fb77e79b5f96f4fd0ac894e073a  assets/art/palettes/sprites/tobin.hex
+f85fc0742d62293776235c5a2d4dce86  assets/art/sprites/field/precentor.png
+fddf6e20e56c8e6f8779daa8f92f73b1  assets/art/sprites/field/precentor.anim.json
+c5f5c20df7ea56dc906cfebe9093fd2d  assets/art/palettes/sprites/precentor.gpl
+3e2e6126c304cf78cfeceffa1a34e52a  assets/art/palettes/sprites/precentor.hex
 ```
 
 ## Imported, not hash-locked (PLACEHOLDER)

@@ -1,0 +1,20 @@
+GIMP Palette
+Name: Precentor Tamar/Kesh default rev b (bible 21155e9b)
+Columns: 16
+#
+  0   0   0	transparent
+ 32  16  16	outline
+ 16  16  24	unused (was skin shadow)
+ 16  16  24	unused (was skin)
+208 200 184	pale eye point
+  8   8  16	cowl inner void / face shadow
+ 16  16  24	robe dark
+ 32  32  40	robe
+ 48  48  56	robe light
+ 24  24  32	robe mid-dark / hem
+128 112  88	stole
+144 136 104	stole light
+ 64  40  16	bronze dark
+112  88  24	bronze
+200 160  48	bronze highlight / clapper
+ 16  16  16	shoe

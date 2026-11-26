@@ -130,7 +130,8 @@ func test_townswoman_and_child_sheets_are_imported_tally_guard_is_not() -> void:
 	check(FileAccess.file_exists("res://assets/art/palettes/sprites/child_girl.hex"))
 	check(FileAccess.file_exists("res://assets/art/palettes/sprites/child_child.hex"))
 	check(not FileAccess.file_exists("res://assets/art/sprites/field/tally_guard.png"), "tally guard not delivered")
-	check(not FileAccess.file_exists("res://assets/art/sprites/field/precentor.png"), "precentor not passed, 3 fixes pending")
+	check(FileAccess.file_exists("res://assets/art/sprites/field/precentor.png"))
+	check(FileAccess.file_exists("res://assets/art/palettes/sprites/precentor.hex"))
 	check(FileAccess.file_exists("res://assets/art/palettes/sprites/townsman_camel_trader.hex"), "camel trader swap stays authored")
 
 func test_npc_without_a_beat_does_not_talk() -> void:
@@ -150,7 +151,7 @@ func test_tobin_sheet_is_imported_and_is_not_on_tamar_day() -> void:
 	check(FileAccess.file_exists("res://assets/art/sprites/field/tobin.png"))
 	check(FileAccess.file_exists("res://assets/art/sprites/field/tobin.anim.json"))
 	check(FileAccess.file_exists("res://assets/art/palettes/sprites/tobin.hex"))
-	check(not FileAccess.file_exists("res://assets/art/sprites/field/precentor.png"), "precentor still held")
+	check(FileAccess.file_exists("res://assets/art/sprites/field/precentor.png"))
 	var m := FieldMap.load_map("TAMAR_DEV")
 	var pals := FieldMap.sprite_palettes(m.npcs)
 	eq(pals.size(), 8, ",".join(pals))

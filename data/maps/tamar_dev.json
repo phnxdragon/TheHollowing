@@ -142,8 +142,7 @@
    "facing": "left",
    "beat": "ch1_cistern_job_1",
    "sprite": "precentor",
-   "palette": "precentor",
-   "status": "PLACEHOLDER: art not passed (3 look fixes pending, L4372)"
+   "palette": "precentor"
   },
   {
    "id": "STALL_KEEPER",
