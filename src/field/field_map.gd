@@ -13,7 +13,9 @@ var solid_objects := {}
 var start_cell := Vector2i.ZERO
 var start_facing := &"down"
 var npcs: Array = []          # {id, cell: Vector2i, facing, beat, sprite, palette}
-var triggers: Array = []      # {id, cell: Vector2i, kind, formation}
+var triggers: Array = []      # {id, cell, cells, kind, formation, beats, set_flag}
+var exits: Array = []         # {id, cell, cells, to, need_flag}
+var auto_scene := {}          # {beat, flag} or empty
 var ground_sheet := ""
 var objects_sheet := ""
 var location := ""
@@ -39,10 +41,34 @@ static func load_map(map_id: String) -> FieldMap:
 		m.npcs.append({"id": String(n.id), "cell": Vector2i(int(n.cell[0]), int(n.cell[1])),
 			"facing": StringName(n.facing), "beat": String(n.beat), "sprite": String(n.sprite),
 			"palette": String(n.get("palette", n.sprite))})
+	if d.has("auto_scene"):
+		m.auto_scene = {"beat": String(d.auto_scene.get("beat", "")), "flag": String(d.auto_scene.get("flag", ""))}
 	for t in d.triggers:
-		m.triggers.append({"id": String(t.id), "cell": Vector2i(int(t.cell[0]), int(t.cell[1])),
-			"kind": String(t.kind), "formation": String(t.get("formation", ""))})
+		var cells: Array = _cells_of(t)
+		var beats: Array = []
+		for b in t.get("beats", []):
+			beats.append(String(b))
+		m.triggers.append({"id": String(t.id), "cell": cells[0] if cells else Vector2i.ZERO, "cells": cells,
+			"kind": String(t.kind), "formation": String(t.get("formation", "")),
+			"beats": beats, "set_flag": String(t.get("set_flag", ""))})
+	for e in d.get("exits", []):
+		var cells: Array = _cells_of(e)
+		m.exits.append({"id": String(e.get("id", "")), "cell": cells[0] if cells else Vector2i.ZERO,
+			"cells": cells, "to": String(e.get("to", "")), "need_flag": String(e.get("need_flag", ""))})
 	return m
+
+static func _cells_of(d: Dictionary) -> Array:
+	var cells: Array = []
+	if d.has("cells"):
+		for c in d.cells:
+			cells.append(Vector2i(int(c[0]), int(c[1])))
+	elif d.has("column"):
+		var x := int(d.column)
+		for y in range(int(d.get("y0", 0)), int(d.get("y1", -1)) + 1):
+			cells.append(Vector2i(x, y))
+	elif d.has("cell"):
+		cells.append(Vector2i(int(d.cell[0]), int(d.cell[1])))
+	return cells
 
 const MAP_RULES := "res://data/maps/map_rules.csv"
 
@@ -83,10 +109,30 @@ func npc_at(c: Vector2i) -> Dictionary:
 			return n
 	return {}
 
-func trigger_at(c: Vector2i) -> Dictionary:
+func _has_cell(cells: Array, c: Vector2i) -> bool:
+	for x in cells:
+		if x == c:
+			return true
+	return false
+
+func trigger_at(c: Vector2i, flags: Dictionary = {}) -> Dictionary:
 	for t in triggers:
-		if t.cell == c:
-			return t
+		if not _has_cell(t.get("cells", [t.cell]), c):
+			continue
+		var spent := String(t.get("set_flag", ""))
+		if spent != "" and int(flags.get(spent, 0)) != 0:
+			continue
+		return t
+	return {}
+
+func exit_at(c: Vector2i, flags: Dictionary = {}) -> Dictionary:
+	for e in exits:
+		if not _has_cell(e.cells, c):
+			continue
+		var need := String(e.get("need_flag", ""))
+		if need != "" and int(flags.get(need, 0)) == 0:
+			continue
+		return e
 	return {}
 
 ## Blocked: off-map, solid ground or object metatile, or an NPC.

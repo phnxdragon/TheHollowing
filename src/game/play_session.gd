@@ -30,21 +30,36 @@ var rng := Pcg32.new()
 var last_result := -1
 var audio_on := true
 
-func start(world_node: Node, touch_layer: Node = null, seed_value: int = 0) -> void:
+var event_flags := {}
+var _pending_formation := ""
+var _pending_set_flag := ""
+var _pending_lose_cell := Vector2i.ZERO
+var _auto_flag := ""
+
+func start(world_node: Node, touch_layer: Node = null, seed_value: int = 0, map_id: String = MAP_ID) -> void:
 	world = world_node
 	touch = touch_layer
+	event_flags = {}
 	var gr := get_node_or_null("/root/GameRng")
 	rng.seed_with(seed_value if seed_value != 0 else (gr.seed_value if gr else 1), 0x46_50)  # stream "FP"
-	field_model = FieldModel.new(FieldMap.load_map(MAP_ID))
-	field_view = FieldView.new()
-	field_view.name = "Field"
-	world.add_child(field_view)
-	field_view.setup(field_model)
 	text = TextRunner.new()
 	text.name = "Text"
 	world.add_child(text)
 	text.finished.connect(_on_text_done)
+	_load_field(map_id)
 	_enter_field()
+	_maybe_auto_scene()
+
+func _load_field(map_id: String) -> void:
+	if field_view != null:
+		field_view.queue_free()
+		field_view = null
+	field_model = FieldModel.new(FieldMap.load_map(map_id))
+	field_model.flags = event_flags
+	field_view = FieldView.new()
+	field_view.name = "Field"
+	world.add_child(field_view)
+	field_view.setup(field_model)
 
 func _gi() -> Node:
 	return get_node_or_null("/root/GameInput")
@@ -61,7 +76,9 @@ func _set_state(s: StringName) -> void:
 func _music_location() -> void:
 	var ga := get_node_or_null("/root/GameAudio")
 	if ga and audio_on:
-		ga.play_location(field_model.map.location, {})
+		var op: String = ga.enter_map(field_model.map.id)
+		if op == "none":
+			ga.play_location(field_model.map.location, {})
 		if last_result == BattleModel.Result.WIN and battle_model != null and ga.cue != null:
 			var want := MusicDirector.after_battle(battle_model.formation, ga.cue.id)
 			if want != ga.cue.id:
@@ -94,9 +111,13 @@ func _physics_process(_d: float) -> void:
 				_talk(e.npc)
 				return
 			"trigger":
-				if e.trigger.kind == "battle":
-					_battle(String(e.trigger.formation))
-					return
+				_on_trigger(e.trigger)
+				return
+			"exit":
+				_load_field(String(e.exit.to))
+				_enter_field()
+				_maybe_auto_scene()
+				return
 
 var _talk_npc := ""
 ## The CONFIRM that closes a box or ends a battle must not also act on the field (it would
@@ -105,10 +126,16 @@ var _confirm_latch := false
 
 func _talk(npc: Dictionary) -> void:
 	_talk_npc = String(npc.id)
+	_play_beats([String(npc.beat)])
+
+func _play_beats(beats: Array) -> void:
 	var rows := []
-	for r in CsvTable.load_file("res://data/text/strings_en.csv").rows:
-		if String(r["beat"]) == String(npc.beat):
-			rows.append(r)
+	for b in beats:
+		for r in CsvTable.load_file("res://data/text/strings_en.csv").rows:
+			if String(r["beat"]) == String(b):
+				rows.append(r)
+	if rows.is_empty():
+		return
 	_set_state(&"text")
 	var hero := "EDRIC"
 	var gs := get_node_or_null("/root/GameSave")
@@ -116,9 +143,40 @@ func _talk(npc: Dictionary) -> void:
 		hero = gs.hero_name()
 	text.play(rows, hero)
 
+func _maybe_auto_scene() -> void:
+	var a: Dictionary = field_model.map.auto_scene
+	if a.is_empty():
+		return
+	var flag := String(a.get("flag", ""))
+	if flag != "" and int(event_flags.get(flag, 0)) != 0:
+		return
+	_auto_flag = flag
+	_play_beats([String(a.get("beat", ""))])
+
+func _on_trigger(t: Dictionary) -> void:
+	_talk_npc = String(t.id)
+	_pending_lose_cell = field_model.cell + Vector2i(-1, 0)
+	_pending_set_flag = String(t.get("set_flag", ""))
+	var beats: Array = t.get("beats", [])
+	var formation := String(t.get("formation", ""))
+	if not beats.is_empty():
+		if formation != "":
+			_pending_formation = formation
+		_play_beats(beats)
+		return
+	if t.kind == "battle" or formation != "":
+		_battle(formation)
+
 func _on_text_done(_choices: Dictionary) -> void:
+	if _auto_flag != "":
+		event_flags[_auto_flag] = 1
+		_auto_flag = ""
 	_enter_field()
 	talk_finished.emit(_talk_npc)
+	if _pending_formation != "":
+		var f := _pending_formation
+		_pending_formation = ""
+		_battle(f)
 
 func _battle(formation: String) -> void:
 	battle_model = BattleModel.new(formation, rng)
@@ -258,6 +316,14 @@ func _return_from_battle() -> void:
 	var result := last_result
 	battle_view.queue_free()
 	battle_view = null
+	if result == BattleModel.Result.WIN and _pending_set_flag != "":
+		event_flags[_pending_set_flag] = 1
+	elif result != BattleModel.Result.WIN and _pending_set_flag != "":
+		# Fight 1 only: on a loss, step back west of the column so the trigger can fire again.
+		field_model.cell = _pending_lose_cell
+		field_model.moving = false
+	_pending_set_flag = ""
+	_pending_lose_cell = Vector2i.ZERO
 	_enter_field()
 	battle_finished.emit(result)
 
