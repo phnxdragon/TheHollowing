@@ -38,6 +38,7 @@ func _physics_process(_d: float) -> void:
 		return
 	var act := {
 		"confirm": gi.pressed(&"confirm"),
+		"cancel": gi.pressed(&"cancel"),
 		"cancel_held": gi.held(&"cancel"),
 		"left": gi.pressed(&"left"), "right": gi.pressed(&"right"),
 		"up": gi.pressed(&"up"), "down": gi.pressed(&"down"),

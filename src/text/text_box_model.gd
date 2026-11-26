@@ -126,6 +126,9 @@ func tick(act: Dictionary = {}) -> bool:
 					choice_cursor = int(act["select"])
 			elif act.get("confirm", false):
 				_pick()
+			elif act.get("cancel", false):
+				choice_cursor = 1
+				_pick()
 		Phase.HOLD:
 			if frames >= rule("HOLD_BOX_FRAMES"):
 				_next()

@@ -103,3 +103,69 @@ func test_only_back_or_cancel_deletes_a_letter() -> void:
 	s.naming_model.cancel()
 	eq(s.naming_model.name, "EDRI")
 	_free(world, s)
+
+func test_naming_33x33_grid_rects() -> void:
+	# naming.md drop-in; identical on every device, including R1.
+	eq(NamingView.COLS, 6)
+	eq(NamingView.ORIGIN, Vector2i(14, 31))
+	eq(NamingView.CELL, Vector2i(33, 33))
+	eq(NamingView.PITCH, Vector2i(39, 39))
+	eq(NamingView.cell_rect(0), Rect2i(14, 31, 33, 33))
+	eq(NamingView.cell_rect(5), Rect2i(14 + 39 * 5, 31, 33, 33))
+	eq(NamingView.cell_rect(6), Rect2i(14, 31 + 39, 33, 33))
+	eq(NamingView.cell_rect(29), Rect2i(14 + 39 * 5, 31 + 39 * 4, 33, 33))
+	# Gaps take no taps.
+	eq(NamingView.cell_at(Vector2i(14 + 33 + 1, 31 + 16), 29), -1, "gap between col 0 and 1")
+	eq(NamingView.cell_at(Vector2i(14 + 16, 31 + 33 + 1), 29), -1, "gap between row 0 and 1")
+	# Empty slots on page 1 (26 letters): slot 26+ is dead.
+	eq(NamingView.cell_at(NamingView.cell_rect(0).get_center(), 26), 0)
+	eq(NamingView.cell_at(NamingView.cell_rect(25).get_center(), 26), 25)
+	eq(NamingView.cell_at(NamingView.cell_rect(26).get_center(), 26), -1)
+	eq(NamingView.cell_at(NamingView.cell_rect(26).get_center(), 29), 26, "page 2 has 29")
+	eq(NamingView.cell_at(Vector2i(0, 0), 29), -1)
+	# Phones: strip is art only.
+	eq(NamingView.strip_at(NamingView.STRIP_END.get_center(), true), "")
+	eq(NamingView.strip_at(NamingView.TAB_ABC.get_center(), true), "")
+	eq(NamingView.strip_at(NamingView.STRIP_END.get_center(), false), NamingModel.CMD_END)
+	eq(NamingView.strip_at(NamingView.TAB_ABC.get_center(), false), NamingModel.LABEL_ABC)
+	eq(NamingView.strip_at(NamingView.TAB_ABC_LOWER.get_center(), false), NamingModel.LABEL_ABC_LOWER)
+
+func test_naming_column_cmds_and_confirm_no_returns_to_end() -> void:
+	var pair := _session()
+	var world: Node = pair[0]
+	var s: PlaySession = pair[1]
+	eq(s.naming_model.name, "EDRIC")
+	check(s.naming_model.on_end)
+	# Footer BACK, one tap.
+	s._on_naming_cmd(&"back")
+	eq(s.naming_model.name, "EDRI")
+	s._on_naming_cmd(&"page2")
+	eq(s.naming_model.page, 2)
+	s._on_naming_cmd(&"page2")
+	eq(s.naming_model.page, 2, "current tab is silent")
+	s._on_naming_cmd(&"page1")
+	eq(s.naming_model.page, 1)
+	# Put the default back and fire END (already highlighted: one tap).
+	s.naming_model.name = "EDRIC"
+	s.naming_model.jump_to_end()
+	s.naming_model.done = false
+	s._on_naming_cmd(&"end")
+	check(s.naming_model.done)
+	eq(s.state, &"text")
+	var guard := 0
+	while s.state == &"text" and s.text != null and s.text.model != null and guard < 400:
+		var phase = s.text.model.phase
+		if phase == TextBoxModel.Phase.CHOICE:
+			s.text.model.tick({"cancel": true})
+		elif phase == TextBoxModel.Phase.CRAWL or phase == TextBoxModel.Phase.WAIT:
+			s.text.model.tick({"confirm": true})
+		else:
+			s.text.model.tick({})
+		if not s.text.model.active():
+			s._on_text_done(s.text.model.choices)
+		guard += 1
+	eq(s.state, &"naming", "NO returns to the grid")
+	eq(s.naming_model.name, "EDRIC", "name is kept")
+	check(s.naming_model.on_end, "cursor is back on END")
+	check(not s.naming_model.done)
+	_free(world, s)

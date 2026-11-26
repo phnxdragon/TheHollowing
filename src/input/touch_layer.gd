@@ -7,17 +7,20 @@
 ##          tap on the highlighted row = CONFIRM. Footer = PAGE_L, PAGE_R, BACK.
 ##   TEXT:  tap anywhere advances (CONFIRM); holding speeds text (CANCEL held). The text
 ##          engine enforces that holds are never skipped.
-##   NAMING: image taps go to NamingModel.tap(cell_at) via GameInput.image_tap. Nothing
-##          injects CONFIRM or CANCEL (QC-012). BACK and END are their own cells.
+##   NAMING: no CONFIRM/CANCEL inject (QC-012). Grid taps are image_tap; row 5 is END
+##          (Q1); footer is ABC / abc / BACK (one tap). Confirm-box: YES/NO rows, BACK=NO.
 ## PC: mouse works as touch through emulate_touch_from_mouse.
 class_name TouchLayer
 extends Control
 
 enum Mode { FIELD, MENU, TEXT, NAMING }
 
+signal naming_cmd(cmd: StringName)
+
 var mode := Mode.FIELD
 var column := ThumbColumn.new()
 var labels: PackedStringArray = []
+var naming_confirm := false
 var _display: GameDisplay
 var _col: ThumbBarLayout.Result
 var _dpad_center := Vector2.ZERO
@@ -94,11 +97,7 @@ func _press(idx: int, p: Vector2) -> void:
 			_held[idx] = &"cancel"   # holding speeds text (never skips holds)
 			GameInput.inject(&"cancel", true)
 		Mode.NAMING:
-			# QC-012: no CONFIRM/CANCEL inject. A tap on a cell is handled by PlaySession.
-			if _display and _display.layout:
-				var ip: Vector2i = _display.layout.image_pos(p)
-				if ip.x >= 0:
-					GameInput.image_tap(ip)
+			_press_naming(p)
 		Mode.FIELD:
 			var a := TouchPad.dpad_action(p, _dpad_center, _dpad_size)
 			if a == &"":
@@ -127,6 +126,50 @@ func _press(idx: int, p: Vector2) -> void:
 				if ip.x >= 0:
 					GameInput.image_tap(ip)
 			queue_redraw()
+
+func _press_naming(p: Vector2) -> void:
+	# Column first (off-image), then the 256×224 grid. Nothing injects CONFIRM or CANCEL.
+	if _col != null:
+		if naming_confirm:
+			for i in _col.rows_px.size():
+				if i <= 1 and Rect2(_col.rows_px[i]).has_point(p):
+					var out: Dictionary = column.tap_row(i)
+					if out.has("select"):
+						naming_cmd.emit(&"yes_focus" if int(out["select"]) == 0 else &"no_focus")
+					elif out.get("action") == &"confirm":
+						naming_cmd.emit(&"yes" if column.highlighted == 0 else &"no")
+					queue_redraw()
+					return
+			for i in _col.footer_px.size():
+				if Rect2(_col.footer_px[i]).has_point(p):
+					if i == 2:
+						naming_cmd.emit(&"no")
+					else:
+						_play_error_sfx()
+					queue_redraw()
+					return
+		else:
+			for i in _col.rows_px.size():
+				if i == 4 and Rect2(_col.rows_px[i]).has_point(p):
+					var out: Dictionary = column.tap_row(i)
+					if out.has("select") or out.get("action") == &"confirm":
+						naming_cmd.emit(&"end")
+					queue_redraw()
+					return
+			for i in _col.footer_px.size():
+				if Rect2(_col.footer_px[i]).has_point(p):
+					if i == 0:
+						naming_cmd.emit(&"page1")
+					elif i == 1:
+						naming_cmd.emit(&"page2")
+					elif i == 2:
+						naming_cmd.emit(&"back")
+					queue_redraw()
+					return
+	if _display and _display.layout:
+		var ip: Vector2i = _display.layout.image_pos(p)
+		if ip.x >= 0:
+			GameInput.image_tap(ip)
 
 func _release(idx: int) -> void:
 	if _held.has(idx):
@@ -158,7 +201,7 @@ func _draw() -> void:
 	var hi := Color(1, 1, 1, 0.55)
 	var dim := Color(1, 1, 1, 0.12)
 	match mode:
-		Mode.MENU:
+		Mode.MENU, Mode.NAMING:
 			for i in _col.rows_px.size():
 				var on := i < column.visible_rows()
 				var idx := column.page * column.rows_per_page + i
@@ -166,10 +209,12 @@ func _draw() -> void:
 					draw_rect(Rect2(_col.rows_px[i]), hi if idx == column.highlighted else col)
 					var lab := labels[idx] if idx < labels.size() else ""
 					_draw_row_text(_col.rows_px[i], lab, Color.WHITE)
-			var foot := PackedStringArray(["<", ">", "BACK"])
+			var foot := PackedStringArray(["ABC", "abc", "BACK"]) if mode == Mode.NAMING else PackedStringArray(["<", ">", "BACK"])
 			for i in _col.footer_px.size():
 				var enabled := true
-				if i == 0:
+				if mode == Mode.NAMING:
+					enabled = not naming_confirm or i == 2
+				elif i == 0:
 					enabled = column.can_page_l()
 				elif i == 1:
 					enabled = column.can_page_r()

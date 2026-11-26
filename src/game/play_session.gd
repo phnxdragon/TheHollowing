@@ -107,6 +107,7 @@ func _start_naming() -> void:
 	_bind_naming_touch()
 	_confirm_latch = true
 	_set_state(&"naming")
+	_sync_naming_column()
 	var ga := get_node_or_null("/root/GameAudio")
 	if ga and audio_on:
 		ga.music_event("screen:naming")
@@ -218,16 +219,79 @@ func _bind_naming_touch() -> void:
 	var gi := _gi()
 	if gi and gi.has_signal("pointer_image") and not gi.pointer_image.is_connected(_on_naming_image_tap):
 		gi.pointer_image.connect(_on_naming_image_tap)
+	if touch and touch.has_signal("naming_cmd") and not touch.naming_cmd.is_connected(_on_naming_cmd):
+		touch.naming_cmd.connect(_on_naming_cmd)
 
 func _unbind_naming_touch() -> void:
 	var gi := _gi()
 	if gi and gi.has_signal("pointer_image") and gi.pointer_image.is_connected(_on_naming_image_tap):
 		gi.pointer_image.disconnect(_on_naming_image_tap)
+	if touch and touch.has_signal("naming_cmd") and touch.naming_cmd.is_connected(_on_naming_cmd):
+		touch.naming_cmd.disconnect(_on_naming_cmd)
 
-func _on_naming_image_tap(p: Vector2i) -> void:
+func _sync_naming_column() -> void:
+	if touch == null:
+		return
+	touch.naming_confirm = _naming_confirming
+	if _naming_confirming:
+		touch.set_mode(TouchLayer.Mode.NAMING)
+		var hl := 0
+		if text != null and text.model != null:
+			hl = text.model.choice_cursor
+		touch.set_items(PackedStringArray(["YES", "NO"]), hl)
+	else:
+		var hl := 4 if (naming_model != null and naming_model.on_end) else 0
+		touch.set_items(PackedStringArray(["", "", "", "", NamingModel.CMD_END]), hl)
+
+func _on_naming_cmd(cmd: StringName) -> void:
+	if _naming_confirming:
+		if text == null or text.model == null or not text.is_modal():
+			return
+		var act := {}
+		match cmd:
+			&"yes_focus":
+				act = {"select": 0}
+			&"no_focus":
+				act = {"select": 1}
+			&"yes":
+				act = {"confirm": true} if text.model.choice_cursor == 0 else {"select": 0}
+			&"no":
+				act = {"cancel": true}
+			_:
+				return
+		if not text.model.tick(act):
+			_on_text_done(text.model.choices)
+		else:
+			_sync_naming_column()
+		return
 	if state != &"naming" or naming_model == null:
 		return
-	naming_model.tap(NamingView.cell_at(p, naming_model.page_len()))
+	match cmd:
+		&"end":
+			naming_model.tap(NamingModel.CMD_END)
+		&"back":
+			naming_model.cancel()
+		&"page1":
+			naming_model.set_page(1)
+		&"page2":
+			naming_model.set_page(2)
+	_sync_naming_column()
+	if naming_model.done:
+		_on_name_entered()
+
+func _on_naming_image_tap(p: Vector2i) -> void:
+	if state != &"naming" or naming_model == null or _naming_confirming:
+		return
+	var strip := NamingView.strip_at(p, OS.has_feature("mobile"))
+	if strip == NamingModel.LABEL_ABC:
+		naming_model.set_page(1)
+	elif strip == NamingModel.LABEL_ABC_LOWER:
+		naming_model.set_page(2)
+	elif strip == NamingModel.CMD_END:
+		naming_model.tap(NamingModel.CMD_END)
+	else:
+		naming_model.tap(NamingView.cell_at(p, naming_model.page_len()))
+	_sync_naming_column()
 	if naming_model.done:
 		_on_name_entered()
 
@@ -251,8 +315,13 @@ func _tick_naming() -> void:
 		naming_model.cancel()
 	elif gi.pressed(&"menu"):
 		naming_model.jump_to_end()
+	elif gi.pressed(&"page_l"):
+		naming_model.set_page(1)
+	elif gi.pressed(&"page_r"):
+		naming_model.set_page(2)
 	elif gi.pressed(&"confirm"):
 		naming_model.confirm()
+	_sync_naming_column()
 	if naming_model.done:
 		_on_name_entered()
 
@@ -262,6 +331,7 @@ func _on_name_entered() -> void:
 		gs.set_hero_name(naming_model.name)
 	_naming_confirming = true
 	_play_beats(["ch1_naming_2"])
+	_sync_naming_column()
 
 func _talk(npc: Dictionary) -> void:
 	_talk_npc = String(npc.id)
@@ -385,8 +455,10 @@ func _on_text_done(choices: Dictionary) -> void:
 			picked = String(choices[k])
 		if picked != "YES":
 			naming_model.done = false
+			naming_model.jump_to_end()
 			_confirm_latch = true
 			_set_state(&"naming")
+			_sync_naming_column()
 			return
 		if naming_view != null:
 			naming_view.queue_free()
