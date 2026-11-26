@@ -1,0 +1,103 @@
+{
+  "schema": "hollowing.ui.input_map",
+  "version": 1,
+  "status": "LOCKED",
+  "source": "Bible Pass 11 §6 (button table, physical mapping P1); decisions log: SL rulings on M1-07 batch 2, K1/P1/F1",
+  "pad_snes_note": "Pass 11 §6 table letters = SNES positions: A right, B bottom, X top, Y left",
+  "pad_godot_note": "Godot 4 JoyButton (positional SDL): A bottom, B right, X left, Y top. Default layout = Xbox/PlayStation/Deck. nintendo_godot = Nintendo-layout override (CONFIRM/CANCEL only). Options toggle swaps CONFIRM/CANCEL on any pad.",
+  "actions": {
+    "UP": {
+      "keys": [
+        "Up",
+        "W"
+      ],
+      "pad_snes": "D-pad up",
+      "pad_godot": "JOY_BUTTON_DPAD_UP"
+    },
+    "DOWN": {
+      "keys": [
+        "Down",
+        "S"
+      ],
+      "pad_snes": "D-pad down",
+      "pad_godot": "JOY_BUTTON_DPAD_DOWN"
+    },
+    "LEFT": {
+      "keys": [
+        "Left",
+        "A"
+      ],
+      "pad_snes": "D-pad left",
+      "pad_godot": "JOY_BUTTON_DPAD_LEFT"
+    },
+    "RIGHT": {
+      "keys": [
+        "Right",
+        "D"
+      ],
+      "pad_snes": "D-pad right",
+      "pad_godot": "JOY_BUTTON_DPAD_RIGHT"
+    },
+    "CONFIRM": {
+      "keys": [
+        "Enter",
+        "Z"
+      ],
+      "pad_snes": "A",
+      "pad_godot": "JOY_BUTTON_A",
+      "nintendo_godot": "JOY_BUTTON_B"
+    },
+    "CANCEL": {
+      "keys": [
+        "Escape",
+        "X"
+      ],
+      "pad_snes": "B",
+      "pad_godot": "JOY_BUTTON_B",
+      "nintendo_godot": "JOY_BUTTON_A"
+    },
+    "MENU": {
+      "keys": [
+        "C"
+      ],
+      "pad_snes": "X",
+      "pad_godot": "JOY_BUTTON_Y"
+    },
+    "PAGE_L": {
+      "keys": [
+        "Q"
+      ],
+      "pad_snes": "L",
+      "pad_godot": "JOY_BUTTON_LEFT_SHOULDER"
+    },
+    "PAGE_R": {
+      "keys": [
+        "E"
+      ],
+      "pad_snes": "R",
+      "pad_godot": "JOY_BUTTON_RIGHT_SHOULDER"
+    },
+    "PAUSE": {
+      "keys": [
+        "P",
+        "Escape (field, nothing open)"
+      ],
+      "pad_snes": "Start",
+      "pad_godot": "JOY_BUTTON_START"
+    },
+    "REPEAT": {
+      "keys": [
+        "R"
+      ],
+      "pad_snes": "Y",
+      "pad_godot": "JOY_BUTTON_X"
+    },
+    "SPEED": {
+      "keys": [
+        "Tab"
+      ],
+      "pad_snes": "Select",
+      "pad_godot": "JOY_BUTTON_BACK"
+    }
+  }
+}
