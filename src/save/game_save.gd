@@ -1,0 +1,136 @@
+## Autoload: save system front end (Pass 11 §5). M0-09 backend interface.
+## - Manual slots: shrines only (game decides when), unlimited, synced, monotonic
+##   save_counter per slot, header for cloud conflicts.
+## - Suspend: written on quit / background / kill, deleted the moment it is loaded
+##   (can't be kept or loaded twice). Battles suspend at the start of the round (the
+##   state provider's job). Device-local.
+## - Checkpoint: one autosave before each boss, overwritten each time; restore only,
+##   no healing (the snapshot is restored as-is: HP, charges, token charge, Hunger,
+##   flags, Mist tiles all revert). Rules per boss in data/maps/checkpoints.csv
+##   (none in the Heart, none where a fight can't be lost). Device-local.
+## - Wipe: offers WAKE AT CHECKPOINT and/or LOAD SAVE (wipe_options()).
+extends Node
+
+const CHECKPOINT_TABLE := "res://data/maps/checkpoints.csv"
+
+var backend: SaveBackend = LocalSaveBackend.new()
+var settings: SettingsStore
+## Callable() -> Dictionary returning the current SaveState body, or null if no game is
+## running. Set by the game loop; null in M0 (nothing to suspend yet).
+var state_provider: Callable
+
+func _ready() -> void:
+	settings = SettingsStore.shared()
+	get_tree().auto_accept_quit = false
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT when OS.has_feature("mobile"):
+			write_suspend()
+		NOTIFICATION_WM_CLOSE_REQUEST:
+			write_suspend()
+			get_tree().quit()
+
+func _write(id: String, kind: String, data: Dictionary) -> Error:
+	var prev := read_header(id)
+	var counter := int(prev.get("save_counter", 0)) + 1
+	var hdr := SaveCodec.make_header(kind, data, counter, String(settings.get_value("device_id")))
+	return backend.write(id, SaveCodec.encode(hdr, data))
+
+func read_header(id: String) -> Dictionary:
+	var txt := backend.read(id)
+	if txt == "":
+		return {}
+	var r := SaveCodec.decode(txt)
+	return r.header if r.ok else {}
+
+## {"ok","error","header","data"}; migrates old formats.
+func read(id: String) -> Dictionary:
+	var txt := backend.read(id)
+	if txt == "":
+		return {"ok": false, "error": "missing", "header": {}, "data": {}}
+	var r := SaveCodec.decode(txt)
+	if not r.ok:
+		return r
+	var m := SaveMigrations.migrate({"header": r.header, "data": r.data})
+	if m.is_empty():
+		return {"ok": false, "error": "no migration", "header": r.header, "data": {}}
+	var missing := SaveState.missing_keys(m.data)
+	if not missing.is_empty():
+		return {"ok": false, "error": "missing keys %s" % [missing], "header": m.header, "data": {}}
+	return {"ok": true, "error": "", "header": m.header, "data": m.data}
+
+# --- manual slots ------------------------------------------------------------------
+func list_slots() -> PackedStringArray:
+	return backend.list_slots()
+
+func next_free_slot() -> String:
+	var n := 1
+	while backend.exists(SaveBackend.slot_id(n)):
+		n += 1
+	return SaveBackend.slot_id(n)
+
+func write_manual(id: String, data: Dictionary) -> Error:
+	assert(id.begins_with("slot_"))
+	return _write(id, "manual", data)
+
+func load_manual(id: String) -> Dictionary:
+	return read(id)
+
+# --- suspend -----------------------------------------------------------------------
+func write_suspend() -> Error:
+	if not state_provider.is_valid():
+		return ERR_UNAVAILABLE
+	var data = state_provider.call()
+	if not (data is Dictionary):
+		return ERR_UNAVAILABLE
+	return _write("suspend", "suspend", data)
+
+func has_suspend() -> bool:
+	return backend.exists("suspend")
+
+## Load and delete in one step: the suspend can never be loaded twice.
+func load_suspend() -> Dictionary:
+	var r := read("suspend")
+	backend.remove("suspend")
+	return r
+
+# --- checkpoint --------------------------------------------------------------------
+## Rule lookup: returns {"allowed": bool, "location": String}. Bosses not in the table
+## get the general rule (a checkpoint before every boss, L3771) with no fixed location.
+static func checkpoint_rule(boss_id: String, table: CsvTable = null) -> Dictionary:
+	if table == null:
+		table = CsvTable.load_file(CHECKPOINT_TABLE)
+	for r in table.rows:
+		if r["id"] == boss_id:
+			return {"allowed": r["checkpoint"] == "1", "location": r["location"]}
+	return {"allowed": true, "location": ""}
+
+func write_checkpoint(boss_id: String, data: Dictionary) -> Error:
+	if not checkpoint_rule(boss_id).allowed:
+		return ERR_UNAUTHORIZED
+	var d := data.duplicate(true)
+	d["_checkpoint_boss"] = boss_id
+	return _write("checkpoint", "checkpoint", d)
+
+func has_checkpoint() -> bool:
+	return backend.exists("checkpoint")
+
+## Restore only: the snapshot comes back exactly as written (no healing, no refill).
+## The checkpoint is NOT deleted (you can wake there again); the next boss overwrites it.
+func load_checkpoint() -> Dictionary:
+	var r := read("checkpoint")
+	if r.ok:
+		r.data.erase("_checkpoint_boss")
+	return r
+
+## Wipe prompt choices (L3776). Keys are string-table keys.
+## Scope of the checkpoint after its boss is beaten is OPEN (docs/conflicts.md CC-03);
+## until ruled, the literal rule applies: offer it whenever one exists.
+func wipe_options() -> PackedStringArray:
+	var out: PackedStringArray = []
+	if has_checkpoint():
+		out.append("SYS_WIPE_WAKE_AT_CHECKPOINT")
+	if not list_slots().is_empty():
+		out.append("SYS_WIPE_LOAD_SAVE")
+	return out

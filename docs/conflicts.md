@@ -20,6 +20,18 @@ Status: OPEN (filed, waiting on SL/Brad) or RESOLVED (ruled; ruling cited).
 - **Rec:** iPhone 15/16 class = lead device; iPhone 11 class = 60 fps floor.
 - **Ruling (SL, 2026-11-25; in bible Pass 11 §2):** as recommended; "(the lead)" removed from the min-spec line.
 
+## CC-03 · OPEN · Pass 11 §5 (checkpoint scope after its boss)
+- **Problem:** §5 says the checkpoint is "overwritten each time" and "a wipe offers WAKE AT
+  CHECKPOINT or LOAD SAVE". It doesn't say whether the checkpoint survives after its boss is
+  beaten. If it does, a wipe in a random fight hours later could wake the party before the
+  previous boss, rolling back Hunger, flags and Mist tiles (L3776).
+- **Options:** (a) the literal rule: a checkpoint is offered whenever one exists (built now);
+  (b) clear the checkpoint when its boss is beaten, so a wipe elsewhere offers LOAD SAVE only;
+  (c) keep it, but offer it only on a wipe in that boss's fight.
+- **Rec:** (b). It's the classic behaviour, avoids surprise rollbacks, and is a one-line change in
+  `GameSave.wipe_options()`.
+- **Build impact:** none until M1 battle flow. Default (a) is in place.
+
 ## Implementation notes (not conflicts; no spec change)
 1. Godot viewport stretch could not draw native-res side bars or respect the iOS safe area.
    Replaced by the custom integer scaler (M1-08 groundwork; JP approved as Code Lead scope).

@@ -17,7 +17,7 @@ run/max_fps=60
 GameClock="*res://src/core/game_clock.gd"
 GameRng="*res://src/core/game_rng.gd"
 GameInput="*res://src/input/game_input.gd"
-GameSave="*res://src/core/game_save.gd"
+GameSave="*res://src/save/game_save.gd"
 GameAudio="*res://src/audio/game_audio.gd"
 
 [display]

@@ -27,4 +27,5 @@ const TABLES := {
 	"res://data/text/strings_en.csv": {"key": "key", "required": ["key", "speaker", "text", "status", "source"], "text": true},
 	"res://data/text/whispers_en.csv": {"key": "key", "required": ["key", "text", "status", "source"], "text": true},
 	"res://data/maps/location_order.csv": {"key": "id", "required": ["id", "status", "source"]},
+	"res://data/maps/checkpoints.csv": {"key": "id", "required": ["id", "checkpoint", "location", "status", "source"]},
 }
