@@ -268,3 +268,36 @@ func test_command_labels_come_from_data_and_hp_uses_hero() -> void:
 	check(bv.labels().size() >= 1)
 	# labels() is still the command ids; the drawn string is CMD_LABEL_* (see BattleView._draw)
 	bv.queue_free()
+
+## L4368 / L4370: no portraits in battle; speech is speaker + <=16; SYSTEM 28x3 stays.
+## Ottilie line pending Brad veto. Warden stays at (48,64). No Warden-vs-portrait check.
+func test_battle_boxes_carry_no_portraits_speech_is_two_lines() -> void:
+	eq(BattleText.battle_text_errors(), PackedStringArray())
+	eq(BattleText.portrait_errors(), PackedStringArray())
+	eq(BattleText.speech_box("OTTILIE", BattleText.SPEECH_OTTILIE_SILENCE), PackedStringArray(["OTTILIE", "Hit the silence!"]))
+	eq(BattleText.msg(BattleText.SPEECH_OTTILIE_SILENCE).length(), 16)
+	var bad_msg := {"id": "OTTILIE_TOLL", "text": "Hit the silence!", "portrait": "1", "_line": 99}
+	check(BattleText.row_carries_portrait(bad_msg))
+	check(BattleText.portrait_error_of(BattleText.MSG, bad_msg).contains("must not carry a portrait"))
+	var field := {"key": "CH1_GRAIN", "scene": "ch1_grain_wagon", "speaker": "TOBIN", "portrait": "1", "_line": 2}
+	eq(BattleText.portrait_error_of("res://data/text/strings_en.csv", field), "", "field portraits stay allowed")
+	var mid := {"key": "OTTILIE_01", "scene": "battle_colossus", "speaker": "OTTILIE", "portrait": "1", "text": "Hit the silence!", "_line": 3}
+	check(BattleText.portrait_error_of("res://data/text/strings_en.csv", mid).contains("must not carry a portrait"))
+	var sys := {"key": "CH1_TUTORIAL_02", "scene": "ch1_tutorial", "speaker": "SYSTEM", "portrait": "0", "text": "Tap a command.", "_line": 4}
+	eq(BattleText.portrait_error_of("res://data/text/strings_en.csv", sys), "", "SYSTEM 28x3 in battle has no portrait")
+	var sys_bad := {"key": "CH1_TUTORIAL_X", "scene": "ch1_tutorial", "speaker": "SYSTEM", "portrait": "1", "text": "Tap a command.", "_line": 5}
+	check(BattleText.portrait_error_of("res://data/text/strings_en.csv", sys_bad).contains("must not carry a portrait"))
+	eq(BattleView.enemy_rect("WARDEN_FIGHT"), Rect2i(48, 64, 64, 64), "Warden stays at (48,64)")
+
+
+func test_tobin_grain_sacks_is_a_field_box_not_in_battle() -> void:
+	var found := false
+	for r in CsvTable.load_file("res://data/text/strings_en.csv").rows:
+		if "Rats in the grain sacks." not in String(r.get("text", "")):
+			continue
+		found = true
+		eq(String(r["speaker"]), "TOBIN")
+		eq(String(r["portrait"]), "1")
+		eq(String(r["scene"]), "ch1_grain_wagon")
+		check(not BattleText.is_in_battle_strings(r), "grain wagon is field")
+	check(found, "Tobin grain-sacks line still exists")

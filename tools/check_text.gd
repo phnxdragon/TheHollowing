@@ -54,7 +54,11 @@ func _initialize() -> void:
 			for e in TextFit.check_speaker(t):
 				printerr("TEXT ERROR portraits.csv:%d %s (Pass 11 §4)" % [r["_line"], e])
 				errs += 1
-	print("TEXT boxes=%d errors=%d (28x3, <=4/turn, charset, holds, Oru/whisper rules, name caps)" % [n, errs])
+	# L4368 / L4370: no portraits in battle; speech is speaker + <=16; SYSTEM 28x3 stays.
+	for e in BattleText.battle_text_errors():
+		printerr("TEXT ERROR %s" % e)
+		errs += 1
+	print("TEXT boxes=%d errors=%d (28x3, <=4/turn, charset, holds, Oru/whisper rules, name caps, no battle portraits)" % [n, errs])
 	quit(1 if errs > 0 else 0)
 
 func _err(p: String, r: Dictionary, e: String) -> int:
