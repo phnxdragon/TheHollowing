@@ -1,0 +1,101 @@
+{
+ "schema": "hollowing.anim/0.1 (PROPOSAL, to agree with Code Lead)",
+ "sheet": "edric.png",
+ "frame_size": [
+  24,
+  32
+ ],
+ "frame_count": 10,
+ "layout": "horizontal strip, frame i at x = 24*i",
+ "frame_names": [
+  "idle_0",
+  "idle_1",
+  "attack_0",
+  "attack_1",
+  "cast_0",
+  "cast_1",
+  "hit",
+  "ko",
+  "victory_0",
+  "victory_1"
+ ],
+ "states": {
+  "idle": {
+   "frames": [
+    0,
+    1
+   ],
+   "ticks": [
+    30,
+    30
+   ],
+   "loop": true
+  },
+  "attack": {
+   "frames": [
+    2,
+    3
+   ],
+   "ticks": [
+    8,
+    16
+   ],
+   "loop": false,
+   "ticks_status": "PROPOSAL"
+  },
+  "cast": {
+   "frames": [
+    4,
+    5
+   ],
+   "ticks": [
+    10,
+    10
+   ],
+   "loop": true,
+   "ticks_status": "PROPOSAL (loops while the spell fx plays)"
+  },
+  "hit": {
+   "frames": [
+    6
+   ],
+   "ticks": [
+    12
+   ],
+   "loop": false,
+   "ticks_status": "PROPOSAL"
+  },
+  "ko": {
+   "frames": [
+    7
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": false,
+   "ticks_status": "PROPOSAL (held)"
+  },
+  "victory": {
+   "frames": [
+    8,
+    9
+   ],
+   "ticks": [
+    40,
+    8
+   ],
+   "loop": true,
+   "ticks_status": "PROPOSAL"
+  }
+ },
+ "facing": "left (party column on the right, Pass 11 sec.3)",
+ "pivot": [
+  12,
+  31
+ ],
+ "pivot_frame_local": true,
+ "pivot_note": "Pivot (12,31) is local to the 24x32 cell (bottom centre, feet). At UI spec R3 the frame top-left sits at (208, y) for y in 8/48/88/128, so the pivot lands at screen (220, y+31). Anchor by the corner or by (220, y+31), never by the pivot at (208, y). Hit pads and the x 236 companion are measured from the corner.",
+ "palette": "palettes/sprites/edric_field (shared with the field sprite)",
+ "notes": "idle_0/idle_1 stay at frames 0-1. KO is a kneeling collapse with the sword on the ground (a lying pose does not fit 24 px wide at adult proportions) - PROPOSAL. Spell light is FX, not baked into cast frames.",
+ "bible": "Pass 11 sec.3 battle party 24x32; C3 gear; SL QA 3b (hood down, lit face); SL QA 2026-11-26 (head ~1/4)"
+}

@@ -1,18 +1,22 @@
-# Art index (Pixel Art Lead handoff rows, production rev 3 / 3b, SL QA pass bible 33aab488; merged by the Code Lead)
+# Art index (Pixel Art Lead handoff rows, rev 3b + rev 4, SL QA bible a56ae244; merged by the Code Lead)
 
 | Asset (path under assets/art/) | Bible line | Size | Palette | Status |
 |---|---|---|---|---|
 | tiles/tamar/tamar_town.png (+ tamar_town.metatiles.json) — ground layer, opaque; rev 3 appends heat shimmer (rev 2 tile/metatile indices unchanged) | Ch 1 L278–285, Kesh row L36; Pass 11 §3; M1-05 list (heat shimmer) | 128×80 sheet, 147 8×8 tiles, 47 metatiles (+ sand_shimmer_0..3, `animations` block: 4 × 10 ticks, loop; ticks PROPOSAL) | palettes/kesh/tamar_town (15 + transparent) | CLEARED |
 | tiles/tamar/tamar_town_mist.png — ground, Mist redraw | Pass 11 §3 Mist rules | 128×80, same layout | palettes/shared/mist_gray_ramp (8 + transparent; values PROPOSAL) | CLEARED |
-| tiles/tamar/tamar_town_objects.png (+ tamar_town_objects.metatiles.json) — object layer, index 0 colour key; rev 3 appends stall_empty (dusk) 2×2 | Pass 11 §3; stall L1232–1250; A-01 L4308 ("at dusk it's gone with the stall") | 128×40 sheet, 76 tiles (tile 0 empty), 22 metatiles | palettes/kesh/tamar_town | CLEARED |
+| tiles/tamar/tamar_town_objects.png (+ tamar_town_objects.metatiles.json) — object layer, index 0 colour key; rev 3c: stall_empty CUT (SL: dusk map leaves the object off); identical to rev 2 | Pass 11 §3; stall L1232–1250; L1257 | 128×40 sheet, 65 tiles (tile 0 empty), 18 metatiles; no index moved | palettes/kesh/tamar_town | CLEARED |
 | tiles/tamar/tamar_town_objects_mist.png — objects, Mist redraw | Pass 11 §3 | 128×40, same layout | palettes/shared/mist_gray_ramp | CLEARED |
 | sprites/field/edric.png (+ edric.anim.json) — **rev 3b**: hood set back (hair + lit young face), brass hilt at hip front/back, left step B legs separated; C3 gear | Pass 11 §3 (16×24); C3 L4030; SL rev 3 QA (bible c48dcdd9); Brad 2026-11-26 | 144×24 strip, 9 frames, same names/layout as rev 2/3 | palettes/sprites/edric_field (15 + transparent; slot 'w' iron highlight → 'c' skin light, unused before) | CLEARED |
-| sprites/battle/edric.png (+ edric.anim.json) — new, hood down / lit face, iron sword drawn, faces left | Pass 11 §3 (battle party 24×32); C3 | 48×32 strip, 2 frames (idle_0, idle_1; 30 ticks each). Other states not drawn | palettes/sprites/edric_field (shared with field) | HELD (head fix; not imported) |
+| sprites/battle/edric.png (+ edric.anim.json) — rev 3c: adult proportions (head 8 px of 31, ~1/4), hood down, lit face, C3 gear; faces left | Pass 11 §3 (battle party 24×32); C3; SL QA 2026-11-26 (head fix) | 240×32 strip, 10 frames: idle_0–1 (unchanged slots), attack_0–1, cast_0–1, hit, ko, victory_0–1; non-idle ticks PROPOSAL; `pivot_frame_local: true`, pivot (12,31) → screen (220, y+31) at R3 | palettes/sprites/edric_field (shared) | CLEARED |
 | sprites/battle/bell_warden.png (+ bell_warden.anim.json) — v3: thicker legs/arms; locked animation minimum | L288; Pass 8 §1 L3085; Pass 12 L4148; SL note (1) L4342 | 512×64 strip, 8 frames: idle_0–3 (8 ticks), tell_0–1 (6), attack (16), hit (12); non-idle ticks PROPOSAL | palettes/sprites/bell_warden (unchanged; slot 15 'G' used only in tell_1) | CLEARED |
-| backdrops/well_cistern/far.png — opaque | Pass 11 §3 (2-layer parallax); dungeon L427/L1299; SL note (2) L4342 (mid-value) | 256×224 | palettes/kesh/cistern (15 + transparent, PROPOSAL; min luma 67 vs Warden bronze 1 = 31) | CLEARED |
-| backdrops/well_cistern/near.png — index-0 keyed cutout (pillars, lintel, chain) | Pass 11 §3 | 256×224 | palettes/kesh/cistern | CLEARED |
+| backdrops/well_cistern/far.png — opaque; rev 3c re-layout: short back wall y 0–37, floor from y 38 so every sprite row (y 14–160) stands on floor; vents moved into the arch passages (y 21–25), no orange on the floor | Pass 11 §3; dungeon L427/L1299; SL notes L4342 + QA 2026-11-26 | 256×224 | palettes/kesh/cistern (unchanged; min luma 67) | CLEARED (rev 4) |
+| backdrops/well_cistern/near.png — index-0 keyed cutout (pillars, thin lintel, short chain) | Pass 11 §3 | 256×224 | palettes/kesh/cistern | CLEARED (rev 4) |
+| backdrops/tamar_well_dusk/far.png — NEW, opaque: dusk sky bands, adobe row with lamplit windows, palms, the well with the Tuning Bell on its frame, mauve sand plaza | L711 Scene A; L4169 (Warden fought at the well); SL QA 2026-11-26 | 256×224 | palettes/kesh/tamar_well_dusk (11 reused from tamar_town + 4 new; min luma 65 vs Warden bronze 1 = 31) | PLACEHOLDER (4b coming: larger well, broken-up floor) |
+| backdrops/tamar_well_dusk/near.png — NEW, index-0 cutout (palm left, adobe corner right) | Pass 11 §3 | 256×224 | palettes/kesh/tamar_well_dusk | PLACEHOLDER (4b coming: larger well, broken-up floor) |
 
-Kesh tile-palette count: tamar_town 15 + cistern 15 = 30 / 48 (sprite palettes and the Mist ramp excluded per SL ruling).
+Kesh tile-palette count (unique colours): tamar_town 15 + cistern 15 + tamar_well_dusk 4 new = 34 / 48 (sprite palettes and the Mist ramp excluded per SL ruling).
+
+Both backdrop layers are assumed to draw behind all sprites (SNES BG order); the near layer never covers party, companion or enemy sprites.
 
 ## Code Lead import log
 - 2026-11-26 01:59 PST: rev 2 imported (Brad OK 01:55, SL style QA pass): tiles/tamar (4 PNG + 2 metatiles.json),
@@ -31,11 +35,20 @@ Kesh tile-palette count: tamar_town 15 + cistern 15 = 30 / 48 (sprite palettes a
 - Hash record: the md5 block below is the record of what is imported. CI (art_hash_lock) checks the files against
   THIS block, so a cleared rev change updates the block in the same commit and does not fail CI.
   `assets/art/import_manifest.md5` is retired.
+- 2026-11-26 02:20 PST: rev 4 imported after SL QA (bible a56ae244): sprites/battle/edric.* (10-frame 240x32 strip:
+  idle 0-1, attack x2, cast x2, hit, ko kneel, victory x2; non-idle ticks PLACEHOLDER), drawn at the R3 frame corner
+  (208, y) == pivot (12,31) at (220, y+31). backdrops/well_cistern/{far,near} re-imported (new floor; B1/B2 only).
+  backdrops/tamar_well_dusk/{far,near} + palettes/kesh/tamar_well_dusk: Warden backdrop as PLACEHOLDER (4b coming),
+  NOT hash-locked (listed in the md5-placeholder block). Both backdrop layers draw behind every sprite and the UI
+  (BattleView backdrop nodes at z -2/-1). Objects sheet/JSON unchanged (stall_empty cut, no index moved).
+- Hash record: the md5 block below is the record of what is imported. CI (art_hash_lock, tools/check_art_hashes.sh)
+  checks every art file against THIS block, so a cleared rev change updates the block in the same commit and does
+  not fail CI. Files in the md5-placeholder block are imported but not locked.
 
 ## Import hashes (md5, paths from the repo root)
 ```md5
-04035b8ce971c860b1b9886ba9d0701e  assets/art/backdrops/well_cistern/far.png
-9791d55b2bb9ac2239678a41a161c5fc  assets/art/backdrops/well_cistern/near.png
+021acb22d9a4369d95c669e854f0e543  assets/art/backdrops/well_cistern/far.png
+d525aa021da566f1aefb9dbd15eb31bc  assets/art/backdrops/well_cistern/near.png
 4beb9789afe6b821adc577d83da1e8a8  assets/art/palettes/kesh/cistern.gpl
 083f1f0a9cb4dc5ae7110c0f93f86d1a  assets/art/palettes/kesh/cistern.hex
 5c7b5f860a6fc13a01baed83ebd2bc4e  assets/art/palettes/kesh/tamar_town.gpl
@@ -48,6 +61,8 @@ be1b98ada753a3b82fddf760a1a72aef  assets/art/palettes/sprites/edric_field.gpl
 367f1926a28fbeec2a94d1c3e920809d  assets/art/palettes/sprites/edric_field.hex
 aa8b56d7654f413383605b49fd42c0fa  assets/art/sprites/battle/bell_warden.anim.json
 e46d885baba98e12718072c5ec4c6f2a  assets/art/sprites/battle/bell_warden.png
+3d916590b2e1171d35dc163f3a345cfd  assets/art/sprites/battle/edric.anim.json
+38564f987f8f1fa15edf5fb7565986b7  assets/art/sprites/battle/edric.png
 5a1e01e4048ace6cb211d1e3737a34da  assets/art/sprites/field/edric.anim.json
 2203393fb0618deb8867d3c28efaea51  assets/art/sprites/field/edric.png
 020d727cd9c5a7d860411fecb5b3a0a3  assets/art/tiles/tamar/tamar_town.metatiles.json
@@ -56,4 +71,12 @@ e46d885baba98e12718072c5ec4c6f2a  assets/art/sprites/battle/bell_warden.png
 e5d66833ebb1f8cbe522438a8ec670e5  assets/art/tiles/tamar/tamar_town_objects.metatiles.json
 555c50996c832342af58c09a0d43d17a  assets/art/tiles/tamar/tamar_town_objects.png
 edc6beb48318cae1a1df08d52a47b934  assets/art/tiles/tamar/tamar_town_objects_mist.png
+```
+
+## Imported, not hash-locked (PLACEHOLDER)
+```md5-placeholder
+assets/art/backdrops/tamar_well_dusk/far.png
+assets/art/backdrops/tamar_well_dusk/near.png
+assets/art/palettes/kesh/tamar_well_dusk.gpl
+assets/art/palettes/kesh/tamar_well_dusk.hex
 ```
