@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://b1sow44c4etjx"
+
+[deps]
+
+files=["res://data/text/text_rules.value.translation", "res://data/text/text_rules.status.translation", "res://data/text/text_rules.source.translation"]
+
+source_file="res://data/text/text_rules.csv"
+dest_files=["res://data/text/text_rules.value.translation", "res://data/text/text_rules.status.translation", "res://data/text/text_rules.source.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

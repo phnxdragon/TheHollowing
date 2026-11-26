@@ -102,3 +102,14 @@ func from_dict(d: Dictionary) -> void:
 					for k in b: c[k] = int(b[k])
 					arr.append(c)
 			map[a] = arr
+
+## PLACEHOLDER glyph text for {CONFIRM} (final art is a UI tile per platform; gap logged).
+## Gamepad: the SNES name of the confirm button ("A"). Keyboard: the first bound key's name, <= 3.
+func confirm_glyph(device: StringName) -> String:
+	if device == &"gamepad":
+		return "A"
+	for b in map.get(&"confirm", []):
+		if b.has("k"):
+			var n := OS.get_keycode_string(int(b["k"]))
+			return n.substr(0, 3).to_upper()
+	return "A"

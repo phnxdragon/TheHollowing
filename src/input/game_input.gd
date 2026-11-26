@@ -16,6 +16,8 @@ const SETTINGS_KEY := "input_bindings"
 var bindings := InputBindings.new()
 ## &"touch" or &"press" (gamepad/keyboard). Text uses it for `· touch`/`· press` boxes.
 var input_kind: StringName = &"press"
+## Last press device, for the {CONFIRM} glyph: &"keyboard" or &"gamepad".
+var press_device: StringName = &"keyboard"
 ## Thumb column side: &"right" (default) or &"left" (Pass 11 §6).
 var handedness: StringName = &"right"
 
@@ -62,8 +64,12 @@ func _input(ev: InputEvent) -> void:
 	var k := input_kind
 	if ev is InputEventScreenTouch or ev is InputEventScreenDrag:
 		k = &"touch"
-	elif ev is InputEventKey or ev is InputEventJoypadButton:
+	elif ev is InputEventKey:
 		k = &"press"
+		press_device = &"keyboard"
+	elif ev is InputEventJoypadButton:
+		k = &"press"
+		press_device = &"gamepad"
 	elif ev is InputEventJoypadMotion and absf((ev as InputEventJoypadMotion).axis_value) > InputBindings.AXIS_DEADZONE:
 		k = &"press"
 	if k != input_kind:
@@ -83,6 +89,10 @@ func inject_tap(action: StringName) -> void:
 
 func select(index: int) -> void:
 	pointer_select.emit(index)
+
+## {CONFIRM} text for press-tutorial boxes (Pass 7 §7: the platform's confirm glyph, <= 3 chars).
+func confirm_glyph() -> String:
+	return bindings.confirm_glyph(press_device)
 
 # --- the read API for UI/battle/field -------------------------------------------
 func pressed(action: StringName) -> bool:
