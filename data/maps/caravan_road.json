@@ -1,0 +1,167 @@
+{
+ "id": "caravan_road",
+ "status": "PLACEHOLDER: tiles are gray-box (road, dune edge, wagon, scrub/rock not delivered). Layout and NPC cells are bible M1-32 / L1136-L1150 (10:06 PT). Arrival cell on TAMAR_DEV is PLACEHOLDER. Event flag ids are not named in the bible. A PLACEHOLDER rock at [37,5] closes the wagon-shoulder bypass around the x 37 trigger (1-tile collision fix; trigger column stays y 6\u20139 as written).",
+ "size": [
+  48,
+  14
+ ],
+ "ground_sheet": "res://assets/art/tiles/caravan_road/caravan_road.metatiles.json",
+ "objects_sheet": "res://assets/art/tiles/caravan_road/caravan_road_objects.metatiles.json",
+ "ground_legend": {
+  ".": "sand",
+  "=": "road",
+  "D": "dune"
+ },
+ "ground": [
+  "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+  "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+  "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+  "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+  "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+  "D...............................................",
+  "D===============================================",
+  "D===============================================",
+  "D===============================================",
+  "D===============================================",
+  "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+  "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+  "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD",
+  "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD"
+ ],
+ "objects_legend": {
+  ".": "",
+  "W": "wagon_w",
+  "E": "wagon_e",
+  "r": "rock",
+  "s": "scrub"
+ },
+ "objects": [
+  "................................................",
+  "................................................",
+  "................................................",
+  "................................................",
+  "...r......r......r......r......r......r......r..",
+  "......WE....WE....WE....WE....WE.....rWE........",
+  "................................................",
+  "................................................",
+  "................................................",
+  "................................................",
+  ".....s......s......s......s......s......s......s",
+  "................................................",
+  "................................................",
+  "................................................"
+ ],
+ "solid_ground": [
+  "dune"
+ ],
+ "solid_objects": [
+  "wagon_w",
+  "wagon_e",
+  "rock",
+  "scrub"
+ ],
+ "start": {
+  "cell": [
+   3,
+   8
+  ],
+  "facing": "right"
+ },
+ "npcs": [
+  {
+   "id": "AXLE_HAND",
+   "cell": [
+    7,
+    7
+   ],
+   "facing": "left",
+   "beat": "",
+   "sprite": "tally",
+   "palette": "tally_hand"
+  },
+  {
+   "id": "PILGRIM_A",
+   "cell": [
+    4,
+    6
+   ],
+   "facing": "down",
+   "beat": "",
+   "sprite": "pilgrim",
+   "palette": "pilgrim"
+  },
+  {
+   "id": "PILGRIM_HUMMER",
+   "cell": [
+    5,
+    9
+   ],
+   "facing": "up",
+   "beat": "",
+   "sprite": "pilgrim",
+   "palette": "pilgrim"
+  },
+  {
+   "id": "PILGRIM_C",
+   "cell": [
+    8,
+    9
+   ],
+   "facing": "down",
+   "beat": "",
+   "sprite": "pilgrim",
+   "palette": "pilgrim"
+  },
+  {
+   "id": "HOLLIN_HAND",
+   "cell": [
+    25,
+    7
+   ],
+   "facing": "down",
+   "beat": "ch1_hollin_1",
+   "sprite": "tally",
+   "palette": "tally_hand"
+  },
+  {
+   "id": "TOBIN",
+   "cell": [
+    39,
+    7
+   ],
+   "facing": "left",
+   "beat": "ch1_tobin_after_1",
+   "sprite": "tobin",
+   "palette": "tobin"
+  }
+ ],
+ "auto_scene": {
+  "beat": "ch1_road_2",
+  "flag": "ch1_road_opener_done"
+ },
+ "triggers": [
+  {
+   "id": "FIGHT_1",
+   "column": 37,
+   "y0": 6,
+   "y1": 9,
+   "kind": "scene_battle",
+   "beats": [
+    "ch1_road_scene_a_1",
+    "ch1_grain_wagon_1"
+   ],
+   "formation": "ROAD_TUTORIAL",
+   "set_flag": "ch1_fight1_done"
+  }
+ ],
+ "exits": [
+  {
+   "id": "TO_TAMAR_DAY",
+   "column": 47,
+   "y0": 6,
+   "y1": 9,
+   "to": "TAMAR_DEV",
+   "need_flag": "ch1_fight1_done"
+  }
+ ]
+}
