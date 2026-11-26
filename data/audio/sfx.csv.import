@@ -1,19 +1,3 @@
 [remap]
 
-importer="csv_translation"
-type="Translation"
-uid="uid://cfspmrop2yk6u"
-
-[deps]
-
-files=["res://data/audio/sfx.file.translation", "res://data/audio/sfx.bus.translation", "res://data/audio/sfx.loop.translation", "res://data/audio/sfx.status.translation", "res://data/audio/sfx.source.translation"]
-
-source_file="res://data/audio/sfx.csv"
-dest_files=["res://data/audio/sfx.file.translation", "res://data/audio/sfx.bus.translation", "res://data/audio/sfx.loop.translation", "res://data/audio/sfx.status.translation", "res://data/audio/sfx.source.translation"]
-
-[params]
-
-compress=1
-delimiter=0
-unescape_keys=false
-unescape_translations=true
+importer="keep"

@@ -11,7 +11,7 @@ step() { # name, cmd...
   local name="$1"; shift
   printf '== %s\n' "$name"
   if "$@" >"$LOG/$name.log" 2>&1; then
-    rg -N '^(TESTS|DATA|TEXT|ART|PLACEHOLDER|BOOT|EXPORT|LAYOUT|CUE|AUDIO_SYNC)' "$LOG/$name.log" || true
+    rg -N '^(TESTS|DATA|TEXT|ART|PLACEHOLDER|BOOT|EXPORT|LAYOUT|CUE|AUDIO_SYNC|CSV_IMPORT|CLEAN_IMPORT|ART_HASH|PLAYTEST)' "$LOG/$name.log" || true
     echo "   PASS"
   else
     rg -N 'ERROR|FAIL|error|Error' "$LOG/$name.log" | head -40
@@ -28,6 +28,10 @@ echo "== engine $v"
 # UI/UX Lead layout checker (stdlib only, owned under docs/ui/; fails on nonzero exit).
 step ui_layout_check python3 docs/ui/tools/check_layout.py -q
 step ui_layout_selftest python3 docs/ui/tools/test_check_layout.py
+# Import gate: CSVs must use importer="keep" (csv_translation crashed cold imports), then a cold
+# --import in a scratch copy with no .godot/ (what a fresh clone / export machine does).
+step csv_import tools/check_csv_import.sh
+step clean_import tools/clean_import.sh
 step import G --import
 # Script/parse errors surface on import; treat them as failures.
 if rg -q 'SCRIPT ERROR|Parse Error|Failed to load script' "$LOG/import.log"; then rg 'SCRIPT ERROR|Parse Error' -A2 "$LOG/import.log"; echo "   FAIL import has script errors"; fail=1; fi
