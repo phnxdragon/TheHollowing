@@ -7,6 +7,7 @@
 | tiles/tamar/tamar_town_objects.png (+ tamar_town_objects.metatiles.json) — object layer, index 0 colour key; rev 3c: stall_empty CUT (SL: dusk map leaves the object off); identical to rev 2 | Pass 11 §3; stall L1232–1250; L1257 | 128×40 sheet, 65 tiles (tile 0 empty), 18 metatiles; no index moved | palettes/kesh/tamar_town | CLEARED |
 | tiles/tamar/tamar_town_objects_mist.png — objects, Mist redraw | Pass 11 §3 | 128×40, same layout | palettes/shared/mist_gray_ramp | CLEARED |
 | sprites/field/edric.png (+ edric.anim.json) — **rev 3b**: hood set back (hair + lit young face), brass hilt at hip front/back, left step B legs separated; C3 gear | Pass 11 §3 (16×24); C3 L4030; SL rev 3 QA (bible c48dcdd9); Brad 2026-11-26 | 144×24 strip, 9 frames, same names/layout as rev 2/3 | palettes/sprites/edric_field (15 + transparent; slot 'w' iron highlight → 'c' skin light, unused before) | CLEARED |
+| sprites/field/townsman.png (+ townsman.anim.json) — 16×24 civilian, 9-frame strip, 3 palette swaps (stall_keeper default, camel_trader, old man in gray and indigo, approved); pivot (8,23); 2-frame walk at 16 ticks (PLACEHOLDER, data) | Pass 11 §3 (16×24); SL Townsman QA PASS, bible a44fb334 / L4364 (c) | 144×24 strip, 9 frames, same layout as field Edric | palettes/sprites/townsman_stall_keeper (default) + townsman_camel_trader, townsman_old_man (15 + transparent) | CLEARED |
 | sprites/battle/edric.png (+ edric.anim.json) — rev 3c: adult proportions (head 8 px of 31, ~1/4), hood down, lit face, C3 gear; faces left | Pass 11 §3 (battle party 24×32); C3; SL QA 2026-11-26 (head fix) | 240×32 strip, 10 frames: idle_0–1 (unchanged slots), attack_0–1, cast_0–1, hit, ko, victory_0–1; non-idle ticks PROPOSAL; `pivot_frame_local: true`, pivot (12,31) → screen (220, y+31) at R3 | palettes/sprites/edric_field (shared) | CLEARED |
 | sprites/battle/bell_warden.png (+ bell_warden.anim.json) — v3: thicker legs/arms; locked animation minimum | L288; Pass 8 §1 L3085; Pass 12 L4148; SL note (1) L4342 | 512×64 strip, 8 frames: idle_0–3 (8 ticks), tell_0–1 (6), attack (16), hit (12); non-idle ticks PROPOSAL | palettes/sprites/bell_warden (unchanged; slot 15 'G' used only in tell_1) | CLEARED |
 | backdrops/well_cistern/far.png — opaque; rev 3c re-layout: short back wall y 0–37, floor from y 38 so every sprite row (y 14–160) stands on floor; vents moved into the arch passages (y 21–25), no orange on the floor | Pass 11 §3; dungeon L427/L1299; SL notes L4342 + QA 2026-11-26 | 256×224 | palettes/kesh/cistern (unchanged; min luma 67) | CLEARED (rev 4) |
@@ -48,6 +49,8 @@ Both backdrop layers are assumed to draw behind all sprites (SNES BG order); the
 - 2026-11-26 02:25 PST: tamar_well_dusk rev 4c CLEARED and FINAL (SL, bible f236f088): far.png re-imported (near.png
   and palettes/kesh/tamar_well_dusk unchanged). PLACEHOLDER lifted; all four files now hash-locked.
 
+- 2026-11-26 09:15 PST: Townsman imported after SL QA PASS (bible a44fb334, L4364 (c)): sprites/field/townsman.* plus palettes/sprites/townsman{,_stall_keeper,_camel_trader,_old_man}. Old-man indigo approved. Hash-locked. Townswoman is in SL review and is not imported; her Tamar day-street slot stays a PLACEHOLDER gray box, as do the child, girl and Tally guard until those sheets are cleared.
+
 ## Import hashes (md5, paths from the repo root)
 ```md5
 5d37f19d1408a6c51bda04ccee42e677  assets/art/backdrops/tamar_well_dusk/far.png
@@ -78,6 +81,16 @@ e46d885baba98e12718072c5ec4c6f2a  assets/art/sprites/battle/bell_warden.png
 e5d66833ebb1f8cbe522438a8ec670e5  assets/art/tiles/tamar/tamar_town_objects.metatiles.json
 555c50996c832342af58c09a0d43d17a  assets/art/tiles/tamar/tamar_town_objects.png
 edc6beb48318cae1a1df08d52a47b934  assets/art/tiles/tamar/tamar_town_objects_mist.png
+4bb9d3ad27f9d16fb26588fe3b0b626f  assets/art/sprites/field/townsman.png
+a59d614c7d46e5c87a2f174236ce9253  assets/art/sprites/field/townsman.anim.json
+ba9511310d77c6838ef1ad4a48c7a846  assets/art/palettes/sprites/townsman.gpl
+f48874ff767ef212add5743141123fb3  assets/art/palettes/sprites/townsman.hex
+326cac4056a827295665873835ca84bd  assets/art/palettes/sprites/townsman_camel_trader.gpl
+1e6a6d730b0e0198b25bbf5263f8e4f8  assets/art/palettes/sprites/townsman_camel_trader.hex
+35847ee584539630345b52f1d68d3a56  assets/art/palettes/sprites/townsman_old_man.gpl
+7b154ed4b91c2afa1a24510dddc42e9f  assets/art/palettes/sprites/townsman_old_man.hex
+ba9511310d77c6838ef1ad4a48c7a846  assets/art/palettes/sprites/townsman_stall_keeper.gpl
+f48874ff767ef212add5743141123fb3  assets/art/palettes/sprites/townsman_stall_keeper.hex
 ```
 
 ## Imported, not hash-locked (PLACEHOLDER)

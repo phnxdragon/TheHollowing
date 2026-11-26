@@ -1,0 +1,20 @@
+GIMP Palette
+Name: Townsman camel trader (PROPOSAL)
+Columns: 16
+#
+  0   0   0	transparent
+ 32  16  16	outline
+152  88  64	skin shadow
+208 144 104	skin
+240 192 152	skin light (lit face)
+ 40  24  16	hair/beard dark
+ 80  48  32	hair/beard
+120  80  48	hair/beard light
+ 80  40  24	tunic dark
+136  80  48	tunic
+176 120  72	tunic light
+ 96  32  32	sash/headband dark
+168  64  56	sash/headband light
+ 48  32  24	trouser/sandal dark
+ 88  64  48	trousers
+ 96  56  32	pouch / sandal strap
