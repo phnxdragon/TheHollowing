@@ -93,6 +93,7 @@ func test_suspend_without_game_is_noop() -> void:
 func test_checkpoint_restore_only_no_healing() -> void:
 	var gs := _fresh()
 	var s := _state(12)
+	s.chapter = 2   # D-24: from Ch 2 a checkpoint never heals (Ch 1 Warden top-up is A-01)
 	s.hunger = 7
 	s.mist_zones[3] = 1
 	s.event_flags = {"X": 1}

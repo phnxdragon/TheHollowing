@@ -64,6 +64,7 @@ func test_hold_box_cannot_be_skipped() -> void:
 
 func test_whisper_auto_dismisses_after_90_frames() -> void:
 	var m := TextBoxModel.new([_row("...who's ringing...", {"mode": "auto", "border": "broken", "speaker": "", "portrait": "0"})])
+	m.whisper_timer_start = &"on_show"   # pre-A-04 mode stays switchable
 	m.start()
 	eq(m.phase, TextBoxModel.Phase.AUTO)
 	check(m.chrome().one_line and m.chrome().border == "broken" and not m.chrome().portrait and m.chrome().tag == "")
@@ -76,8 +77,7 @@ func test_whisper_auto_dismisses_after_90_frames() -> void:
 func test_whisper_timer_start_is_switchable() -> void:
 	var w := _row("...sand in my mouth...", {"mode": "auto", "border": "broken", "speaker": "", "portrait": "0"})
 	var m := TextBoxModel.new([w])
-	eq(m.whisper_timer_start, &"on_show", "current Pass 7 §4 (A-04 not in the bible yet)")
-	m.whisper_timer_start = &"after_typed"
+	eq(m.whisper_timer_start, &"after_typed", "A-04 Pass 7 §4 default: 90 frames after the line finishes typing")
 	m.start()
 	var typed: int = String(w.text).length() * TextBoxModel.rule("FRAMES_PER_CHAR_DEFAULT")
 	for i in typed + 89:

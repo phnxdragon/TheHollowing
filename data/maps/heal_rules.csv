@@ -1,0 +1,9 @@
+id,value,status,source
+CHECKPOINT_TOPUP_LAST_CHAPTER,1,BIBLE,Pass11 §5 A-01 D-24 from Ch 2 no exceptions (hint L3821 L3825)
+WELL_HEAL_CHAPTER,1,BIBLE,Pass7 §7 Ch 1 Tamar well by day A-01 (hint L1259)
+WELL_HEAL_HP_FULL,1,BIBLE,Pass7 §7 Ch 1 Tamar well (hint L1260)
+WELL_HEAL_CHARGES_FULL,1,BIBLE,Pass7 §7 Ch 1 Tamar well (hint L1260)
+WELL_HEAL_CURES_STATUS,0,BIBLE,Pass7 §7 Ch 1 Tamar well (hint L1260)
+WELL_HEAL_COST,0,BIBLE,Pass7 §7 Ch 1 Tamar well free and unlimited (hint L1260)
+WELL_HEAL_DAY_ONLY,1,BIBLE,Pass7 §7 Ch 1 Tamar well gone at dusk (hint L1262)
+CISTERN_EXIT_TO_WELL_BY_DAY,1,BIBLE,Pass7 §7 Ch 1 Tamar well B1 and B2 exits (hint L1261)

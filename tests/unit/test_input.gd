@@ -19,8 +19,10 @@ func test_snes_layout_physical_positions() -> void:
 	eq(b.actions_for(ev), [&"cancel"])
 	ev.button_index = JOY_BUTTON_Y  # top face = SNES X
 	eq(b.actions_for(ev), [&"menu"])
-	ev.button_index = JOY_BUTTON_X  # left face = SNES Y, unused in v1
-	eq(b.actions_for(ev), [])
+	ev.button_index = JOY_BUTTON_X  # left face = SNES Y = REPEAT (A-03)
+	eq(b.actions_for(ev), [&"repeat"])
+	ev.button_index = JOY_BUTTON_BACK  # Select = SPEED (A-03)
+	eq(b.actions_for(ev), [&"speed"])
 	ev.button_index = JOY_BUTTON_START
 	eq(b.actions_for(ev), [&"pause"])
 
@@ -111,3 +113,13 @@ func _gd(dir: String) -> PackedStringArray:
 	for d in DirAccess.get_directories_at(dir):
 		out.append_array(_gd(dir.path_join(d)))
 	return out
+
+## A-03: REPEAT and SPEED are abstract actions with rebindable keyboard keys.
+func test_repeat_speed_keyboard_rebindable() -> void:
+	var b := InputBindings.new()
+	b.rebind(&"repeat", "key", [{"k": KEY_F}])
+	var e := InputEventKey.new(); e.physical_keycode = KEY_F
+	eq(b.actions_for(e), [&"repeat"])
+	b.rebind(&"speed", "key", [{"k": KEY_G}])
+	e.physical_keycode = KEY_G
+	eq(b.actions_for(e), [&"speed"])

@@ -1,81 +1,84 @@
 key,scene,beat,speaker,portrait,border,input,mode,speed,text,status,source
-CH1_NAMING_01,ch1_naming,ch1_naming_1,SYSTEM,0,white,any,normal,default,Name the sellsword.\n(5 letters),BIBLE,Pass7 L1085-1087
-CH1_NAMING_02,ch1_naming,ch1_naming_2,SYSTEM,0,white,any,choice,default,{HERO}. Is that right?\nYES / NO,BIBLE,Pass7 L1091-1093
-CH1_NAMING_03,ch1_naming,ch1_naming_2,SYSTEM,0,white,touch,normal,default,Tap anywhere to read on.,BIBLE,Pass7 L1095-1096
-CH1_NAMING_04,ch1_naming,ch1_naming_2,SYSTEM,0,white,press,normal,default,Press {CONFIRM} to read on.,BIBLE,Pass7 L1098-1099
-CH1_ROAD_01,ch1_road,ch1_road_2,TALLY HAND,0,white,any,normal,default,Sand in the axles again.\nThird time since dawn.,BIBLE,Pass7 L1106-1108
-CH1_ROAD_02,ch1_road,ch1_road_2,{HERO},1,white,any,normal,default,Third time's still paid.\nPush.,BIBLE,Pass7 L1110-1112
-CH1_ROAD_03,ch1_road,ch1_road_2,PILGRIM,0,white,any,normal,default,Mm. Mm-mm. Mm.,BIBLE,Pass7 L1114-1115
-CH1_ROAD_04,ch1_road,ch1_road_2,,0,white,any,hold,default,,BIBLE,Pass7 L1117
-CH1_ROAD_05,ch1_road,ch1_road_2,TALLY HAND,0,white,any,normal,default,They hum all day.\nSame five notes.,BIBLE,Pass7 L1119-1121
-CH1_ROAD_06,ch1_road,ch1_road_2,{HERO},1,white,any,normal,default,They pay triple.\nThey can hum.,BIBLE,Pass7 L1123-1125
-CH1_SCENE_A_OPEN_01,ch1_road_scene_a,ch1_road_scene_a_1,TOBIN,1,white,any,normal,default,"Easy money, {HERO}.\nPilgrims, one oasis,\nno bandits.",BIBLE,Pass7 L693-696
-CH1_SCENE_A_OPEN_02,ch1_road_scene_a,ch1_road_scene_a_1,{HERO},1,white,any,normal,default,Pilgrims don't pay triple.,BIBLE,Pass7 L698-699
-CH1_SCENE_A_OPEN_03,ch1_road_scene_a,ch1_road_scene_a_1,TOBIN,1,white,any,normal,default,These do. Don't ask.,BIBLE,Pass7 L701-702
-CH1_HOLLIN_01,ch1_hollin,ch1_hollin_1,TALLY HAND,0,white,any,normal,default,Used to run salt north.\nVillage up in Varrow.\nHol-something.,BIBLE,Pass7 L1131-1134
-CH1_HOLLIN_02,ch1_hollin,ch1_hollin_1,TALLY HAND,0,white,any,normal,default,Can't picture it now.\nFunny. I sold there\ntwenty years.,BIBLE,Pass7 L1136-1139
-CH1_TUTORIAL_01,ch1_tutorial,ch1_tutorial_1,TOBIN,1,white,any,normal,default,"Rats in the grain sacks.\nEarn your geld, {HERO}.",BIBLE,Pass7 L1144-1146
-CH1_TUTORIAL_02,ch1_tutorial,ch1_tutorial_1,SYSTEM,0,white,touch,normal,default,Tap a command. FIGHT\nswings your sword.,BIBLE,Pass7 L1148-1150
-CH1_TUTORIAL_03,ch1_tutorial,ch1_tutorial_1,SYSTEM,0,white,press,normal,default,"Pick a command, press\n{CONFIRM}. FIGHT swings\nyour sword.",BIBLE,Pass7 L1152-1155
-CH1_TUTORIAL_04,ch1_tutorial,ch1_tutorial_1,SYSTEM,0,white,touch,normal,default,"Tap SPELL, then STONE.\nEarth. Costs 1 charge.\nInns refill charges.",BIBLE,Pass7 L1157-1160
-CH1_TUTORIAL_05,ch1_tutorial,ch1_tutorial_1,SYSTEM,0,white,press,normal,default,"Pick SPELL, then STONE.\nEarth. Costs 1 charge.\nInns refill charges.",BIBLE,Pass7 L1162-1165
-CH1_TUTORIAL_06,ch1_tutorial,ch1_tutorial_1,SYSTEM,0,white,touch,normal,default,"Hurt? Tap ITEM, then a\nDRAUGHT. It heals 60 HP.",BIBLE,Pass7 L1167-1169
-CH1_TUTORIAL_07,ch1_tutorial,ch1_tutorial_1,SYSTEM,0,white,press,normal,default,"Hurt? Pick ITEM, then a\nDRAUGHT. It heals 60 HP.",BIBLE,Pass7 L1171-1173
-CH1_TUTORIAL_08,ch1_tutorial,ch1_tutorial_1,SYSTEM,0,white,any,normal,default,RUN won't work here.\nFinish the job.,BIBLE,Pass7 L1175-1177
-CH1_TUTORIAL_KO_01,ch1_tutorial_ko,ch1_tutorial_ko_1,SYSTEM,0,white,any,normal,default,Foes give XP and geld.\nEvery fighter alive\ngets the full XP.,BIBLE,Pass7 L1181-1184
-CH1_TAMAR_01,ch1_tamar,ch1_tamar_2,GIRL,0,white,any,normal,default,The well's free.\nOnly thing in Tamar\nthat is.,BIBLE,Pass7 L1191-1194
-CH1_TAMAR_02,ch1_tamar,ch1_tamar_2,GIRL,0,white,any,normal,default,My cup's just tin.\nThe well makes it sweet.,BIBLE,Pass7 L1196-1198
-CH1_TAMAR_03,ch1_tamar,ch1_tamar_3,OLD MAN,0,white,any,normal,default,"Four hundred years,\nthat well. Never once\nrun dry.",BIBLE,Pass7 L1200-1203
-CH1_TAMAR_04,ch1_tamar,ch1_tamar_4,WASHERWOMAN,0,white,any,normal,default,Fog on the dunes last\nnight. In Kesh. Fog.,BIBLE,Pass7 L1205-1207
-CH1_TAMAR_05,ch1_tamar,ch1_tamar_5,TALLY GUARD,0,white,any,normal,default,Tobin says keep folk off\nthe well tonight.\nDon't ask me why.,BIBLE,Pass7 L1209-1212
-CH1_TAMAR_06,ch1_tamar,ch1_tamar_6,CHILD,0,white,any,normal,default,A pilgrim gave me a bell.\nIt won't ring for me.,BIBLE,Pass7 L1214-1216
-CH1_TAMAR_07,ch1_tamar,ch1_tamar_7,PILGRIM,0,white,any,normal,default,We came to hear the\nwell sing.,BIBLE,Pass7 L1218-1220
-CH1_TAMAR_08,ch1_tamar,ch1_tamar_7,PILGRIM,0,white,any,normal,default,"Hush, sister.\nNot till dusk.",BIBLE,Pass7 L1222-1224
-CH1_TAMAR_09,ch1_tamar,ch1_tamar_8,CAMEL TRADER,0,white,any,normal,default,Counted my camels twice.\nCame up one short.\nNobody's missing one.,BIBLE,Pass7 L1226-1229
-CH1_STALL_01,ch1_stall,ch1_stall_1,STALL KEEPER,0,white,any,normal,default,DRAUGHTS and BITTERS.\nPilgrims bought the rest.,BIBLE,Pass7 L1234-1236
-CH1_STALL_02,ch1_stall,ch1_stall_3,STALL KEEPER,0,white,any,normal,default,Good. Road's long.,BIBLE,Pass7 L1240-1241
-CH1_STALL_03,ch1_stall,ch1_stall_4,STALL KEEPER,0,white,any,normal,default,"Geld first, sellsword.",BIBLE,Pass7 L1243-1244
-CH1_STALL_04,ch1_stall,ch1_stall_5,STALL KEEPER,0,white,any,normal,default,Back before dusk.\nI close at the bell.,BIBLE,Pass7 L1246-1248
-CH1_CISTERN_JOB_01,ch1_cistern_job,ch1_cistern_job_1,PRECENTOR,0,white,any,normal,default,Sellsword. Our well is\nchoked below. Vermin.,BIBLE,Pass7 L1254-1256
-CH1_CISTERN_JOB_02,ch1_cistern_job,ch1_cistern_job_1,PRECENTOR,0,white,any,normal,default,Clear it. Tonight the\nbell must sing true.,BIBLE,Pass7 L1258-1260
-CH1_CISTERN_JOB_03,ch1_cistern_job,ch1_cistern_job_1,{HERO},1,white,any,normal,default,Rats cost extra.,BIBLE,Pass7 L1262-1263
-CH1_CISTERN_JOB_04,ch1_cistern_job,ch1_cistern_job_1,PRECENTOR,0,white,any,normal,default,Forty geld. Our gift.,BIBLE,Pass7 L1265-1266
-CH1_CISTERN_JOB_05,ch1_cistern_job,ch1_cistern_job_1,{HERO},1,white,any,normal,default,Fifty.,BIBLE,Pass7 L1268-1269
-CH1_CISTERN_JOB_06,ch1_cistern_job,ch1_cistern_job_1,PRECENTOR,0,white,any,normal,default,Fifty. We are not poor\nin anything.,BIBLE,Pass7 L1271-1273
-CH1_CISTERN_01,ch1_cistern,ch1_cistern_1,SIGN,0,white,any,normal,default,The vents breathe.\nWait for the hiss.,BIBLE,Pass7 L1278-1280
-CH1_CISTERN_02,ch1_cistern,ch1_cistern_1,SYSTEM,0,white,any,normal,default,Glowing vents burn.\nStep on the dark ones.,BIBLE,Pass7 L1282-1284
-CH1_CISTERN_03,ch1_cistern,ch1_cistern_2,SYSTEM,0,white,any,normal,default,{HERO} found WELLSTN.,BIBLE,Pass7 L1288-1289
-CH1_CISTERN_04,ch1_cistern,ch1_cistern_2,SYSTEM,0,white,any,normal,default,A stone from the well's\nfirst lining. Still cool.,BIBLE,Pass7 L1291-1293
-CH1_CISTERN_LAST_01,ch1_cistern_last,ch1_cistern_last_1,{HERO},1,white,any,normal,default,That's not rats.,BIBLE,Pass7 L1297-1298
-CH1_CISTERN_LAST_02,ch1_cistern_last,ch1_cistern_last_1,,0,broken,any,auto,default,...who's ringing...,BIBLE,Pass7 L1300-1301
-CH1_SCENE_A_DUSK_01,ch1_dusk_scene_a,ch1_dusk_scene_a_2,PRECENTOR,0,white,any,normal,default,"Be still, Tamar.\nYou are about to be sung.",BIBLE,Pass7 L706-708
-CH1_SCENE_A_DUSK_02,ch1_dusk_scene_a,ch1_dusk_scene_a_2,GIRL,0,white,any,normal,default,Sir? Why is the well\nringing?,BIBLE,Pass7 L710-712
-CH1_SCENE_A_DUSK_03,ch1_dusk_scene_a,ch1_dusk_scene_a_2,PRECENTOR,0,white,any,normal,default,"Hold the gate, sellsword.\nYou're paid to.",BIBLE,Pass7 L714-716
-CH1_SCENE_A_DUSK_04,ch1_dusk_scene_a,ch1_dusk_scene_a_2,{HERO},1,white,any,normal,default,I'm paid to escort.\nNot to watch.,BIBLE,Pass7 L718-720
-CH1_WARDEN_PRE_01,ch1_warden_pre,ch1_warden_pre_1,SYSTEM,0,white,any,normal,default,"A cold stillness. Fall,\nand you wake here.\nWounds stay.",BIBLE,Pass7 L1309-1312
-CH1_WARDEN_PRE_02,ch1_warden_pre,ch1_warden_pre_1,PRECENTOR,0,white,any,normal,default,Warden. Keep the song.,BIBLE,Pass7 L1314-1315
-CH1_WARDEN_TELL_01,ch1_warden_tell,ch1_warden_tell_1,SYSTEM,0,white,any,normal,default,"The bell glows. Hit it\nnow, or it tolls.",BIBLE,Pass7 L1319-1321
-CH1_WARDEN_AFTER_01,ch1_warden_after,ch1_warden_after_2,PRECENTOR,0,white,any,normal,default,"You broke a hymn,\nsellsword. That costs.",BIBLE,Pass7 L1327-1329
-CH1_SCENE_A_AFTER_01,ch1_warden_scene_a,ch1_warden_scene_a_1,ORRIN,1,white,any,normal,default,Leave it. He's not\nworth a bell.,BIBLE,Pass7 L726-728
-CH1_SCENE_A_AFTER_02,ch1_warden_scene_a,ch1_warden_scene_a_1,{HERO},1,white,any,normal,default,Go. Don't look back.,BIBLE,Pass7 L730-731
-CH1_CONTRACT_01,ch1_contract,ch1_contract_1,TOBIN,1,white,any,normal,default,"That was the whole\nUnsung account, {HERO}.",BIBLE,Pass7 L1335-1337
-CH1_CONTRACT_02,ch1_contract,ch1_contract_1,{HERO},1,white,any,normal,default,Bill me.,BIBLE,Pass7 L1339-1340
-CH1_CONTRACT_03,ch1_contract,ch1_contract_1,TOBIN,1,white,any,normal,default,The Tally always bills.,BIBLE,Pass7 L1342-1343
-CH1_CONTRACT_04,ch1_contract,ch1_contract_1,,0,white,any,hold,default,,BIBLE,Pass7 L1345
-CH1_CONTRACT_05,ch1_contract,ch1_contract_1,TOBIN,1,white,any,normal,default,"Run, then. Your price\nposts by morning.",BIBLE,Pass7 L1347-1349
-CH1_SCENE_A_SHRINE_01,ch1_shrine_scene_a,ch1_shrine_scene_a_2,,0,broken,any,normal,slow,You stepped in.,BIBLE,Pass7 L735-736
-CH1_SCENE_A_SHRINE_02,ch1_shrine_scene_a,ch1_shrine_scene_a_2,,0,broken,any,normal,slow,"No one steps in.\nThey watch, or they run.",BIBLE,Pass7 L738-740
-CH1_SCENE_A_SHRINE_03,ch1_shrine_scene_a,ch1_shrine_scene_a_2,{HERO},1,white,any,normal,default,Who's asking?,BIBLE,Pass7 L742-743
-CH1_SCENE_A_SHRINE_04,ch1_shrine_scene_a,ch1_shrine_scene_a_2,,0,broken,any,normal,slow,One who listens.\nThe voices in that bell\nneed a home.,BIBLE,Pass7 L745-748
-CH1_SCENE_A_SHRINE_05,ch1_shrine_scene_a,ch1_shrine_scene_a_2,,0,broken,any,normal,slow,Carry them for us.,BIBLE,Pass7 L750-751
-CH1_SCENE_A_SHRINE_06,ch1_shrine_scene_a,ch1_shrine_scene_a_2,{HERO},1,white,any,normal,default,What's it pay?,BIBLE,Pass7 L753-754
-CH1_SCENE_A_SHRINE_07,ch1_shrine_scene_a,ch1_shrine_scene_a_2,,0,white,any,hold,default,,BIBLE,Pass7 L756
-CH1_SCENE_A_SHRINE_08,ch1_shrine_scene_a,ch1_shrine_scene_a_2,,0,broken,any,normal,slow,...Everything.,BIBLE,Pass7 L758-759
-CH1_SCENE_A_SHRINE_09,ch1_shrine_scene_a,ch1_shrine_scene_a_3,SYSTEM,0,white,any,normal,default,{HERO} received\nTAMAR TOKEN.,BIBLE,Pass7 L763-765
-CH1_SCENE_A_SHRINE_10,ch1_shrine_scene_a,ch1_shrine_scene_a_3,,0,broken,any,auto,default,...the well's so cold...,BIBLE,Pass7 L767-768
-CH1_FIRST_SAVE_01,ch1_first_save,ch1_first_save_1,SYSTEM,0,white,any,choice,default,A shrine. Rest here to\nkeep your journey.\nSave? YES / NO,BIBLE,Pass7 L1357-1360
-CH1_FIRST_QUIT_01,ch1_first_quit,ch1_first_quit_1,SYSTEM,0,white,any,normal,default,Quitting keeps one\nsuspend. It's gone once\nloaded. Shrines keep.,BIBLE,Pass7 L1364-1367
-CH1_END_01,ch1_end,ch1_end_1,SYSTEM,0,white,any,normal,default,END OF CHAPTER 1\nTHE ESCORT,BIBLE,Pass7 L1382-1384
-CH1_END_02,ch1_end,ch1_end_1,SYSTEM,0,white,any,choice,default,Save before going on?\nYES / NO,BIBLE,Pass7 L1386-1388
-SYS_WIPE_WAKE_AT_CHECKPOINT,ui,ui_wipe,,0,white,any,label,default,WAKE AT CHECKPOINT,BIBLE,Pass11 L3798
-SYS_WIPE_LOAD_SAVE,ui,ui_wipe,,0,white,any,label,default,LOAD SAVE,BIBLE,Pass11 L3798
+CH1_NAMING_01,ch1_naming,ch1_naming_1,SYSTEM,0,white,any,normal,default,Name the sellsword.\n(5 letters),BIBLE,Pass7 §7 (hint L1092-1094)
+CH1_NAMING_02,ch1_naming,ch1_naming_2,SYSTEM,0,white,any,choice,default,{HERO}. Is that right?\nYES / NO,BIBLE,Pass7 §7 (hint L1098-1100)
+CH1_NAMING_03,ch1_naming,ch1_naming_2,SYSTEM,0,white,touch,normal,default,Tap anywhere to read on.,BIBLE,Pass7 §7 (hint L1102-1103)
+CH1_NAMING_04,ch1_naming,ch1_naming_2,SYSTEM,0,white,press,normal,default,Press {CONFIRM} to read on.,BIBLE,Pass7 §7 (hint L1105-1106)
+CH1_ROAD_01,ch1_road,ch1_road_2,TALLY HAND,0,white,any,normal,default,Sand in the axles again.\nThird time since dawn.,BIBLE,Pass7 §7 (hint L1113-1115)
+CH1_ROAD_02,ch1_road,ch1_road_2,{HERO},1,white,any,normal,default,Third time's still paid.\nPush.,BIBLE,Pass7 §7 (hint L1117-1119)
+CH1_ROAD_03,ch1_road,ch1_road_2,PILGRIM,0,white,any,normal,default,Mm. Mm-mm. Mm.,BIBLE,Pass7 §7 (hint L1121-1122)
+CH1_ROAD_04,ch1_road,ch1_road_2,,0,white,any,hold,default,,BIBLE,Pass7 §7 (hint L1124)
+CH1_ROAD_05,ch1_road,ch1_road_2,TALLY HAND,0,white,any,normal,default,They hum all day.\nSame five notes.,BIBLE,Pass7 §7 (hint L1126-1128)
+CH1_ROAD_06,ch1_road,ch1_road_2,{HERO},1,white,any,normal,default,They pay triple.\nThey can hum.,BIBLE,Pass7 §7 (hint L1130-1132)
+CH1_SCENE_A_OPEN_01,ch1_road_scene_a,ch1_road_scene_a_1,TOBIN,1,white,any,normal,default,"Easy money, {HERO}.\nPilgrims, one oasis,\nno bandits.",BIBLE,Pass7 §5 (hint L700-703)
+CH1_SCENE_A_OPEN_02,ch1_road_scene_a,ch1_road_scene_a_1,{HERO},1,white,any,normal,default,Pilgrims don't pay triple.,BIBLE,Pass7 §5 (hint L705-706)
+CH1_SCENE_A_OPEN_03,ch1_road_scene_a,ch1_road_scene_a_1,TOBIN,1,white,any,normal,default,These do. Don't ask.,BIBLE,Pass7 §5 (hint L708-709)
+CH1_HOLLIN_01,ch1_hollin,ch1_hollin_1,TALLY HAND,0,white,any,normal,default,Used to run salt north.\nVillage up in Varrow.\nHol-something.,BIBLE,Pass7 §7 (hint L1138-1141)
+CH1_HOLLIN_02,ch1_hollin,ch1_hollin_1,TALLY HAND,0,white,any,normal,default,Can't picture it now.\nFunny. I sold there\ntwenty years.,BIBLE,Pass7 §7 (hint L1143-1146)
+CH1_TUTORIAL_01,ch1_tutorial,ch1_tutorial_1,TOBIN,1,white,any,normal,default,"Rats in the grain sacks.\nEarn your geld, {HERO}.",BIBLE,Pass7 §7 (hint L1151-1153)
+CH1_TUTORIAL_02,ch1_tutorial,ch1_tutorial_1,SYSTEM,0,white,touch,normal,default,Tap a command. FIGHT\nswings your sword.,BIBLE,Pass7 §7 (hint L1155-1157)
+CH1_TUTORIAL_03,ch1_tutorial,ch1_tutorial_1,SYSTEM,0,white,press,normal,default,"Pick a command, press\n{CONFIRM}. FIGHT swings\nyour sword.",BIBLE,Pass7 §7 (hint L1159-1162)
+CH1_TUTORIAL_04,ch1_tutorial,ch1_tutorial_1,SYSTEM,0,white,touch,normal,default,"Tap SPELL, then STONE.\nEarth. Costs 1 charge.\nInns refill charges.",BIBLE,Pass7 §7 (hint L1164-1167)
+CH1_TUTORIAL_05,ch1_tutorial,ch1_tutorial_1,SYSTEM,0,white,press,normal,default,"Pick SPELL, then STONE.\nEarth. Costs 1 charge.\nInns refill charges.",BIBLE,Pass7 §7 (hint L1169-1172)
+CH1_TUTORIAL_06,ch1_tutorial,ch1_tutorial_1,SYSTEM,0,white,touch,normal,default,"Hurt? Tap ITEM, then a\nDRAUGHT. It heals 60 HP.",BIBLE,Pass7 §7 (hint L1174-1176)
+CH1_TUTORIAL_07,ch1_tutorial,ch1_tutorial_1,SYSTEM,0,white,press,normal,default,"Hurt? Pick ITEM, then a\nDRAUGHT. It heals 60 HP.",BIBLE,Pass7 §7 (hint L1178-1180)
+CH1_TUTORIAL_08,ch1_tutorial,ch1_tutorial_1,SYSTEM,0,white,any,normal,default,RUN won't work here.\nFinish the job.,BIBLE,Pass7 §7 (hint L1182-1184)
+CH1_TUTORIAL_KO_01,ch1_tutorial_ko,ch1_tutorial_ko_1,SYSTEM,0,white,any,normal,default,Foes give XP and geld.\nEvery fighter alive\ngets the full XP.,BIBLE,Pass7 §7 (hint L1188-1191)
+CH1_TAMAR_01,ch1_tamar,ch1_tamar_2,GIRL,0,white,any,normal,default,The well's free.\nOnly thing in Tamar\nthat is.,BIBLE,Pass7 §7 (hint L1198-1201)
+CH1_TAMAR_02,ch1_tamar,ch1_tamar_2,GIRL,0,white,any,normal,default,My cup's just tin.\nThe well makes it sweet.,BIBLE,Pass7 §7 (hint L1203-1205)
+CH1_TAMAR_03,ch1_tamar,ch1_tamar_3,OLD MAN,0,white,any,normal,default,"Four hundred years,\nthat well. Never once\nrun dry.",BIBLE,Pass7 §7 (hint L1207-1210)
+CH1_TAMAR_04,ch1_tamar,ch1_tamar_4,WASHERWOMAN,0,white,any,normal,default,Fog on the dunes last\nnight. In Kesh. Fog.,BIBLE,Pass7 §7 (hint L1212-1214)
+CH1_TAMAR_05,ch1_tamar,ch1_tamar_5,TALLY GUARD,0,white,any,normal,default,Tobin says keep folk off\nthe well tonight.\nDon't ask me why.,BIBLE,Pass7 §7 (hint L1216-1219)
+CH1_TAMAR_06,ch1_tamar,ch1_tamar_6,CHILD,0,white,any,normal,default,A pilgrim gave me a bell.\nIt won't ring for me.,BIBLE,Pass7 §7 (hint L1221-1223)
+CH1_TAMAR_07,ch1_tamar,ch1_tamar_7,PILGRIM,0,white,any,normal,default,We came to hear the\nwell sing.,BIBLE,Pass7 §7 (hint L1225-1227)
+CH1_TAMAR_08,ch1_tamar,ch1_tamar_7,PILGRIM,0,white,any,normal,default,"Hush, sister.\nNot till dusk.",BIBLE,Pass7 §7 (hint L1229-1231)
+CH1_TAMAR_09,ch1_tamar,ch1_tamar_8,CAMEL TRADER,0,white,any,normal,default,Counted my camels twice.\nCame up one short.\nNobody's missing one.,BIBLE,Pass7 §7 (hint L1233-1236)
+CH1_STALL_01,ch1_stall,ch1_stall_1,STALL KEEPER,0,white,any,normal,default,DRAUGHTS and BITTERS.\nPilgrims bought the rest.,BIBLE,Pass7 §7 (hint L1241-1243)
+CH1_STALL_02,ch1_stall,ch1_stall_3,STALL KEEPER,0,white,any,normal,default,Good. Road's long.,BIBLE,Pass7 §7 (hint L1247-1248)
+CH1_STALL_03,ch1_stall,ch1_stall_4,STALL KEEPER,0,white,any,normal,default,"Geld first, sellsword.",BIBLE,Pass7 §7 (hint L1250-1251)
+CH1_STALL_04,ch1_stall,ch1_stall_5,STALL KEEPER,0,white,any,normal,default,Back before dusk.\nI close at the bell.,BIBLE,Pass7 §7 (hint L1253-1255)
+CH1_WELL_01,ch1_well,ch1_well_1,SYSTEM,0,white,any,normal,default,"{HERO} drinks. Cold,\nsweet, four hundred\nyears deep.",BIBLE,Pass7 §7 (hint L1265-1268)
+CH1_WELL_02,ch1_well,ch1_well_2,SYSTEM,0,white,any,normal,default,HP and charges restored.\nThe well asks nothing.,BIBLE,Pass7 §7 (hint L1270-1272)
+CH1_CISTERN_JOB_01,ch1_cistern_job,ch1_cistern_job_1,PRECENTOR,0,white,any,normal,default,Sellsword. Our well is\nchoked below. Vermin.,BIBLE,Pass7 §7 (hint L1277-1279)
+CH1_CISTERN_JOB_02,ch1_cistern_job,ch1_cistern_job_1,PRECENTOR,0,white,any,normal,default,Clear it. Tonight the\nbell must sing true.,BIBLE,Pass7 §7 (hint L1281-1283)
+CH1_CISTERN_JOB_03,ch1_cistern_job,ch1_cistern_job_1,{HERO},1,white,any,normal,default,Rats cost extra.,BIBLE,Pass7 §7 (hint L1285-1286)
+CH1_CISTERN_JOB_04,ch1_cistern_job,ch1_cistern_job_1,PRECENTOR,0,white,any,normal,default,Forty geld. Our gift.,BIBLE,Pass7 §7 (hint L1288-1289)
+CH1_CISTERN_JOB_05,ch1_cistern_job,ch1_cistern_job_1,{HERO},1,white,any,normal,default,Fifty.,BIBLE,Pass7 §7 (hint L1291-1292)
+CH1_CISTERN_JOB_06,ch1_cistern_job,ch1_cistern_job_1,PRECENTOR,0,white,any,normal,default,Fifty. We are not poor\nin anything.,BIBLE,Pass7 §7 (hint L1294-1296)
+CH1_CISTERN_01,ch1_cistern,ch1_cistern_1,SIGN,0,white,any,normal,default,The vents breathe.\nWait for the hiss.,BIBLE,Pass7 §7 (hint L1301-1303)
+CH1_CISTERN_02,ch1_cistern,ch1_cistern_1,SYSTEM,0,white,any,normal,default,Glowing vents burn.\nStep on the dark ones.,BIBLE,Pass7 §7 (hint L1305-1307)
+CH1_CISTERN_03,ch1_cistern,ch1_cistern_2,SYSTEM,0,white,any,normal,default,{HERO} found WELLSTN.,BIBLE,Pass7 §7 (hint L1311-1312)
+CH1_CISTERN_04,ch1_cistern,ch1_cistern_2,SYSTEM,0,white,any,normal,default,A stone from the well's\nfirst lining. Still cool.,BIBLE,Pass7 §7 (hint L1314-1316)
+CH1_CISTERN_LAST_01,ch1_cistern_last,ch1_cistern_last_1,{HERO},1,white,any,normal,default,That's not rats.,BIBLE,Pass7 §7 (hint L1320-1321)
+CH1_CISTERN_LAST_02,ch1_cistern_last,ch1_cistern_last_1,,0,broken,any,auto,default,...who's ringing...,BIBLE,Pass7 §7 (hint L1323-1324)
+CH1_SCENE_A_DUSK_01,ch1_dusk_scene_a,ch1_dusk_scene_a_2,PRECENTOR,0,white,any,normal,default,"Be still, Tamar.\nYou are about to be sung.",BIBLE,Pass7 §5 (hint L713-715)
+CH1_SCENE_A_DUSK_02,ch1_dusk_scene_a,ch1_dusk_scene_a_2,GIRL,0,white,any,normal,default,Sir? Why is the well\nringing?,BIBLE,Pass7 §5 (hint L717-719)
+CH1_SCENE_A_DUSK_03,ch1_dusk_scene_a,ch1_dusk_scene_a_2,PRECENTOR,0,white,any,normal,default,"Hold the gate, sellsword.\nYou're paid to.",BIBLE,Pass7 §5 (hint L721-723)
+CH1_SCENE_A_DUSK_04,ch1_dusk_scene_a,ch1_dusk_scene_a_2,{HERO},1,white,any,normal,default,I'm paid to escort.\nNot to watch.,BIBLE,Pass7 §5 (hint L725-727)
+CH1_WARDEN_PRE_01,ch1_warden_pre,ch1_warden_pre_1,GIRL,0,white,any,normal,default,"Drink, sir. I filled it\nbefore they came.",BIBLE,Pass7 §7 (hint L1333-1335)
+CH1_WARDEN_PRE_02,ch1_warden_pre,ch1_warden_pre_2,SYSTEM,0,white,any,normal,default,"A cold stillness. Fall,\nand you wake here.",BIBLE,Pass7 §7 (hint L1337-1339)
+CH1_WARDEN_PRE_03,ch1_warden_pre,ch1_warden_pre_3,PRECENTOR,0,white,any,normal,default,Warden. Keep the song.,BIBLE,Pass7 §7 (hint L1341-1342)
+CH1_WARDEN_TELL_01,ch1_warden_tell,ch1_warden_tell_1,SYSTEM,0,white,any,normal,default,"The bell glows. Hit it\nnow, or it tolls.",BIBLE,Pass7 §7 (hint L1346-1348)
+CH1_WARDEN_AFTER_01,ch1_warden_after,ch1_warden_after_2,PRECENTOR,0,white,any,normal,default,"You broke a hymn,\nsellsword. That costs.",BIBLE,Pass7 §7 (hint L1354-1356)
+CH1_SCENE_A_AFTER_01,ch1_warden_scene_a,ch1_warden_scene_a_1,ORRIN,1,white,any,normal,default,Leave it. He's not\nworth a bell.,BIBLE,Pass7 §5 (hint L733-735)
+CH1_SCENE_A_AFTER_02,ch1_warden_scene_a,ch1_warden_scene_a_1,{HERO},1,white,any,normal,default,Go. Don't look back.,BIBLE,Pass7 §5 (hint L737-738)
+CH1_CONTRACT_01,ch1_contract,ch1_contract_1,TOBIN,1,white,any,normal,default,"That was the whole\nUnsung account, {HERO}.",BIBLE,Pass7 §7 (hint L1362-1364)
+CH1_CONTRACT_02,ch1_contract,ch1_contract_1,{HERO},1,white,any,normal,default,Bill me.,BIBLE,Pass7 §7 (hint L1366-1367)
+CH1_CONTRACT_03,ch1_contract,ch1_contract_1,TOBIN,1,white,any,normal,default,The Tally always bills.,BIBLE,Pass7 §7 (hint L1369-1370)
+CH1_CONTRACT_04,ch1_contract,ch1_contract_1,,0,white,any,hold,default,,BIBLE,Pass7 §7 (hint L1372)
+CH1_CONTRACT_05,ch1_contract,ch1_contract_1,TOBIN,1,white,any,normal,default,"Run, then. Your price\nposts by morning.",BIBLE,Pass7 §7 (hint L1374-1376)
+CH1_SCENE_A_SHRINE_01,ch1_shrine_scene_a,ch1_shrine_scene_a_2,,0,broken,any,normal,slow,You stepped in.,BIBLE,Pass7 §5 (hint L742-743)
+CH1_SCENE_A_SHRINE_02,ch1_shrine_scene_a,ch1_shrine_scene_a_2,,0,broken,any,normal,slow,"No one steps in.\nThey watch, or they run.",BIBLE,Pass7 §5 (hint L745-747)
+CH1_SCENE_A_SHRINE_03,ch1_shrine_scene_a,ch1_shrine_scene_a_2,{HERO},1,white,any,normal,default,Who's asking?,BIBLE,Pass7 §5 (hint L749-750)
+CH1_SCENE_A_SHRINE_04,ch1_shrine_scene_a,ch1_shrine_scene_a_2,,0,broken,any,normal,slow,One who listens.\nThe voices in that bell\nneed a home.,BIBLE,Pass7 §5 (hint L752-755)
+CH1_SCENE_A_SHRINE_05,ch1_shrine_scene_a,ch1_shrine_scene_a_2,,0,broken,any,normal,slow,Carry them for us.,BIBLE,Pass7 §5 (hint L757-758)
+CH1_SCENE_A_SHRINE_06,ch1_shrine_scene_a,ch1_shrine_scene_a_2,{HERO},1,white,any,normal,default,What's it pay?,BIBLE,Pass7 §5 (hint L760-761)
+CH1_SCENE_A_SHRINE_07,ch1_shrine_scene_a,ch1_shrine_scene_a_2,,0,white,any,hold,default,,BIBLE,Pass7 §5 (hint L763)
+CH1_SCENE_A_SHRINE_08,ch1_shrine_scene_a,ch1_shrine_scene_a_2,,0,broken,any,normal,slow,...Everything.,BIBLE,Pass7 §5 (hint L765-766)
+CH1_SCENE_A_SHRINE_09,ch1_shrine_scene_a,ch1_shrine_scene_a_3,SYSTEM,0,white,any,normal,default,{HERO} received\nTAMAR TOKEN.,BIBLE,Pass7 §5 (hint L770-772)
+CH1_SCENE_A_SHRINE_10,ch1_shrine_scene_a,ch1_shrine_scene_a_3,,0,broken,any,auto,default,...the well's so cold...,BIBLE,Pass7 §5 (hint L774-775)
+CH1_FIRST_SAVE_01,ch1_first_save,ch1_first_save_1,SYSTEM,0,white,any,choice,default,A shrine. Rest here to\nkeep your journey.\nSave? YES / NO,BIBLE,Pass7 §7 (hint L1384-1387)
+CH1_FIRST_QUIT_01,ch1_first_quit,ch1_first_quit_1,SYSTEM,0,white,any,normal,default,Quitting keeps one\nsuspend. It's gone once\nloaded. Shrines keep.,BIBLE,Pass7 §7 (hint L1391-1394)
+CH1_END_01,ch1_end,ch1_end_1,SYSTEM,0,white,any,normal,default,END OF CHAPTER 1\nTHE ESCORT,BIBLE,Pass7 §7 (hint L1409-1411)
+CH1_END_02,ch1_end,ch1_end_1,SYSTEM,0,white,any,choice,default,Save before going on?\nYES / NO,BIBLE,Pass7 §7 (hint L1413-1415)
+SYS_WIPE_WAKE_AT_CHECKPOINT,ui,ui_wipe,,0,white,any,label,default,WAKE AT CHECKPOINT,BIBLE,Pass11 §5 (hint L3831)
+SYS_WIPE_LOAD_SAVE,ui,ui_wipe,,0,white,any,label,default,LOAD SAVE,BIBLE,Pass11 §5 (hint L3831)

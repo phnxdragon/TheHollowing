@@ -1,7 +1,7 @@
 ## Device -> abstract action bindings (Pass 11 §6). Pure, no node deps.
-## Actions: up/down/left/right, CONFIRM, CANCEL, MENU, PAGE_L, PAGE_R, PAUSE.
+## Actions: up/down/left/right, CONFIRM, CANCEL, MENU, PAGE_L, PAGE_R, PAUSE, REPEAT, SPEED (A-03).
 ## Gamepad defaults use SNES *physical* positions (§6 table: A=Confirm is the right
-## face button, B=Cancel bottom, X=Menu top, Y unused, L/R page, Start pause).
+## face button, B=Cancel bottom, X=Menu top, Y=REPEAT, Select=SPEED, L/R page, Start pause).
 ## Platform glyphs are G5 (open, pass11-gap-review); positions here are rebindable.
 ## Binding descriptors (JSON-safe): {"k": physical_keycode} | {"jb": button}
 ## | {"ja": axis, "s": -1|1}. Stored in the non-synced settings file.
@@ -11,6 +11,7 @@ extends RefCounted
 const ACTIONS: Array[StringName] = [
 	&"up", &"down", &"left", &"right",
 	&"confirm", &"cancel", &"menu", &"page_l", &"page_r", &"pause",
+	&"repeat", &"speed",
 ]
 const AXIS_DEADZONE := 0.5
 
@@ -26,6 +27,11 @@ static func defaults() -> Dictionary:
 		&"page_l": [{"k": KEY_Q}, {"jb": JOY_BUTTON_LEFT_SHOULDER}],
 		&"page_r": [{"k": KEY_E}, {"jb": JOY_BUTTON_RIGHT_SHOULDER}],
 		&"pause": [{"k": KEY_ENTER}, {"k": KEY_ESCAPE}, {"jb": JOY_BUTTON_START}],
+		# A-03 (Pass 11 §6 button table): Y = REPEAT (SNES Y = left face = Godot X),
+		# Select = SPEED. Keyboard keys: the bible only says "rebindable"; R / V are
+		# DEV defaults (gap G-KB-A03, listed in docs/conflicts.md), rebindable.
+		&"repeat": [{"k": KEY_R}, {"jb": JOY_BUTTON_X}],
+		&"speed": [{"k": KEY_V}, {"jb": JOY_BUTTON_BACK}],
 	}
 
 var map: Dictionary = {}

@@ -53,7 +53,7 @@ def block_after(heading_text, start):
     return a, b
 
 rows = []
-def emit(scene, boxes, beat_mode="speaker", key_prefix=None, start_beat=1):
+def emit(scene, boxes, beat_mode="speaker", key_prefix=None, start_beat=1, sec="§7"):
     """beat_mode: 'speaker' = stage directions break beats; 'each' = every box its own beat;
     'npc' = a speaker change also breaks the beat (separate NPC conversations)."""
     beat, prev_spk, idx = start_beat, None, 0
@@ -81,7 +81,7 @@ def emit(scene, boxes, beat_mode="speaker", key_prefix=None, start_beat=1):
         rows.append({"key": "%s_%02d" % (key_prefix or scene.upper(), idx), "scene": scene,
                      "beat": "%s_%d" % (scene, beat), "speaker": spk, "portrait": portrait,
                      "border": border, "input": inp, "mode": mode, "speed": speed,
-                     "text": text, "status": "BIBLE", "source": "Pass7 " + ref})
+                     "text": text, "status": "BIBLE", "source": "Pass7 %s (hint %s)" % (sec, ref)})
 
 # --- Scene A (Pass 7 §5), split where it plays (Pass 7 §7 notes) -------------------
 sa0 = find("#### Scene A: Ch 1")
@@ -101,22 +101,25 @@ def blk(heading, start=c0):
 
 emit("ch1_naming", blk("**1. Title → naming screen**"))
 emit("ch1_road", blk("**2. Caravan road (Kesh Expanse"))
-emit("ch1_road_scene_a", sa_slice("[TOBIN · portrait · white]", "These do. Don't ask."), key_prefix="CH1_SCENE_A_OPEN")
+emit("ch1_road_scene_a", sa_slice("[TOBIN · portrait · white]", "These do. Don't ask."), key_prefix="CH1_SCENE_A_OPEN", sec="§5")
 emit("ch1_hollin", blk("**Hollin tell**"))
 emit("ch1_tutorial", blk("**3. Battle tutorial**"))
 emit("ch1_tutorial_ko", blk("*After the first enemy KO:*"))
 emit("ch1_tamar", blk("**4. Tamar by day**"), beat_mode="npc")
 emit("ch1_stall", blk("**Tamar stall** (DRAUGHT"), beat_mode="each")
+# A-01 well by day (Ch 1 only): first drink shows both boxes, later drinks the second only.
+emit("ch1_well", blk("**The Tamar well by day**"), beat_mode="each")
 emit("ch1_cistern_job", blk("**The cistern job**"))
 emit("ch1_cistern", blk("**5. Tamar well-cistern**"))
 emit("ch1_cistern_last", blk("*Last room: the bell rings overhead"))
-emit("ch1_dusk_scene_a", sa_slice("— Tamar at dusk.", "Not to watch."), key_prefix="CH1_SCENE_A_DUSK")
-emit("ch1_warden_pre", blk("**6. Bell Warden**"))
-emit("ch1_warden_tell", blk("*It's the pre-boss checkpoint box"))
+emit("ch1_dusk_scene_a", sa_slice("— Tamar at dusk.", "Not to watch."), key_prefix="CH1_SCENE_A_DUSK", sec="§5")
+# 6. Warden: the GIRL top-up box shows only below the 60% floor (A-01), so it is its own beat.
+emit("ch1_warden_pre", blk("**6. Bell Warden**"), beat_mode="npc")
+emit("ch1_warden_tell", blk("*The SYSTEM box is the pre-boss checkpoint box"))
 emit("ch1_warden_after", blk("*After the Warden falls:*"))
-emit("ch1_warden_scene_a", sa_slice("[ORRIN · portrait · white]", "Go. Don't look back."), key_prefix="CH1_SCENE_A_AFTER")
+emit("ch1_warden_scene_a", sa_slice("[ORRIN · portrait · white]", "Go. Don't look back."), key_prefix="CH1_SCENE_A_AFTER", sec="§5")
 emit("ch1_contract", blk("**7. Contract break**"))
-emit("ch1_shrine_scene_a", sa_slice("— Night. A broken roadside shrine. —", "...the well's so cold..."), key_prefix="CH1_SCENE_A_SHRINE")
+emit("ch1_shrine_scene_a", sa_slice("— Night. A broken roadside shrine. —", "...the well's so cold..."), key_prefix="CH1_SCENE_A_SHRINE", sec="§5")
 emit("ch1_first_save", blk("**First save at the shrine:**"))
 emit("ch1_first_quit", blk("*First quit, on mobile only:*"))
 emit("ch1_end", blk("**9. Chapter end**"))
@@ -125,7 +128,7 @@ emit("ch1_end", blk("**9. Chapter end**"))
 w = find("A wipe offers **WAKE AT CHECKPOINT** or **LOAD SAVE**")
 for k, t in (("SYS_WIPE_WAKE_AT_CHECKPOINT", "WAKE AT CHECKPOINT"), ("SYS_WIPE_LOAD_SAVE", "LOAD SAVE")):
     rows.append({"key": k, "scene": "ui", "beat": "ui_wipe", "speaker": "", "portrait": "0", "border": "white",
-                 "input": "any", "mode": "label", "speed": "default", "text": t, "status": "BIBLE", "source": "Pass11 L%d" % w})
+                 "input": "any", "mode": "label", "speed": "default", "text": t, "status": "BIBLE", "source": "Pass11 §5 (hint L%d)" % w})
 
 cols = ["key", "scene", "beat", "speaker", "portrait", "border", "input", "mode", "speed", "text", "status", "source"]
 with open("data/text/strings_en.csv", "w", newline="", encoding="utf-8") as f:
@@ -138,7 +141,7 @@ for i in range(1, 9):
     n = find("%d. `" % i, p, p + 10)
     t = re.search(r"`(.+)`", L[n - 1]).group(1)
     wrows.append({"key": "WHISPER_KESH_%d" % i, "region": "KESH", "phase": "pre_reveal",
-                  "mimic": "1" if i == 8 else "0", "text": t, "status": "BIBLE", "source": "Pass7 L%d L%d" % (p, n)})
+                  "mimic": "1" if i == 8 else "0", "text": t, "status": "BIBLE", "source": "Pass7 §7 Kesh whisper pool (hint L%d L%d)" % (p, n)})
 with open("data/text/whispers_en.csv", "w", newline="", encoding="utf-8") as f:
     wr = csv.DictWriter(f, fieldnames=["key", "region", "phase", "mimic", "text", "status", "source"], lineterminator="\n")
     wr.writeheader(); wr.writerows(wrows)
