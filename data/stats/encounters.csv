@@ -1,7 +1,7 @@
 id,map,rate_256,grace_steps,status,source
-caravan_road,caravan_road,8,8,BIBLE,Pass12 L4077 L4072
-tamar,tamar,0,8,BIBLE,Pass12 L4078 L4072
-cistern_b1,cistern_b1,12,8,BIBLE,Pass12 L4079 L4072
-cistern_b2,cistern_b2,12,8,BIBLE,Pass12 L4080 L4072
-cistern_last,cistern_last,0,8,BIBLE,Pass12 L4081 L4072
-night_road,night_road,0,8,BIBLE,Pass12 L4082 L4072
+caravan_road,caravan_road,8,8,BIBLE,Pass12 L4101 L4096
+tamar,tamar,0,8,BIBLE,Pass12 L4102 L4096
+cistern_b1,cistern_b1,12,8,BIBLE,Pass12 L4103 L4096
+cistern_b2,cistern_b2,12,8,BIBLE,Pass12 L4104 L4096
+cistern_last,cistern_last,0,8,BIBLE,Pass12 L4105 L4096
+night_road,night_road,0,8,BIBLE,Pass12 L4106 L4096

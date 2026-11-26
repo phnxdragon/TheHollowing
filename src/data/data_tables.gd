@@ -29,11 +29,15 @@ static func int_of(path: String, id: String, col: String = "value") -> int:
 		push_error("data: %s[%s].%s is not an int: '%s'" % [path, id, col, v])
 	return int(v)
 
-## Token list label (CC-05, Pass 11): data-driven `list_name` (<= 8) plus an optional
-## marker tile id (masters). The full name is for boxes only.
+## Token list label (CC-05, Pass 11 §4 table): text from token_list_names.csv (<= 8) and the
+## master marker tile id for masters ("" otherwise; the tile art is PLACEHOLDER). Boxes use the
+## full name (tokens.csv `name`); BOLT is lists only.
 static func token_list_label(token_id: String) -> Dictionary:
-	var r := row("res://data/magic/tokens.csv", token_id)
-	return {"text": r.get("list_name", ""), "icon": "" if r.get("marker_icon", "none") == "none" else r["marker_icon"]}
+	var t := row("res://data/magic/tokens.csv", token_id)
+	var l := row("res://data/magic/token_list_names.csv", String(t.get("list_id", token_id)))
+	if l.is_empty():
+		l = row("res://data/magic/token_list_names.csv", token_id)
+	return {"text": l.get("list_name", ""), "icon": "" if l.get("marker_icon", "none") == "none" else l["marker_icon"]}
 
 static func clear_cache() -> void:
 	_cache.clear()
