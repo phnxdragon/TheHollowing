@@ -231,6 +231,9 @@ func target_highlight_rect() -> Rect2i:
 const CURSOR_SHEET := "res://assets/art/ui/target_cursor.png"
 const CURSOR_ANIM := "res://assets/art/ui/target_cursor.json"
 var _cursor_tex: Texture2D
+## Pre-flipped 8×8 ImageTextures generated at load (frame, corner). QC-027: a negative
+## source region samples outside the 16×8 strip (TR on 'out', BL/BR on every frame).
+var _cursor_frames: Dictionary = {}
 var _cursor_anim: Dictionary = {}
 var cursor_ticks := 0           # ticks since the current target frame appeared
 var _cursor_key := ""
@@ -287,8 +290,6 @@ func _tick_cursor() -> void:
 		cursor_ticks += 1
 
 ## Dest rects for the four brackets: always a positive 8×8 at the tile origin (QC-027).
-## Flips are applied to the source region, not the dest (negative dest size was drawing
-## TR/BL/BR 8 px outside the 12:10 position).
 func cursor_dest_rects() -> Dictionary:
 	var n := int(cursor_anim().get("frame_size", [8, 8])[0])
 	var out := {}
@@ -296,34 +297,85 @@ func cursor_dest_rects() -> Dictionary:
 		out[t.corner] = Rect2i(t.pos, Vector2i(n, n))
 	return out
 
-## Source regions matching _draw_cursor (negative size flips in place).
-func cursor_src_rects() -> Dictionary:
+## Unflipped source region of the current (or given) animation frame in the 16×8 strip.
+## Always a positive, in-bounds 8×8. Flips live in the pre-flipped frames, not here.
+func cursor_src_rects(frame: int = -1) -> Dictionary:
 	var n := int(cursor_anim().get("frame_size", [8, 8])[0])
-	var base := n * cursor_frame()
+	var f := cursor_frame() if frame < 0 else frame
+	var src := Rect2(n * f, 0, n, n)
 	var out := {}
 	for t in cursor_tiles():
-		var src := Rect2(base, 0, n, n)
-		if t.flip_h:
-			src.position.x += n
-			src.size.x = -n
-		if t.flip_v:
-			src.position.y += n
-			src.size.y = -n
 		out[t.corner] = src
 	return out
 
-func _draw_cursor() -> void:
-	var tiles := cursor_tiles()
-	if tiles.is_empty():
+## Build TR/BL/BR (and TL) tiles from the sheet at load. Art files are not modified.
+func _ensure_cursor_frames() -> void:
+	if not _cursor_frames.is_empty():
 		return
 	if _cursor_tex == null and ResourceLoader.exists(CURSOR_SHEET):
 		_cursor_tex = load(CURSOR_SHEET)
 	if _cursor_tex == null:
 		return
+	var sheet: Image = _cursor_tex.get_image()
+	if sheet == null:
+		var loaded := Image.new()
+		if loaded.load(CURSOR_SHEET) != OK:
+			return
+		sheet = loaded
+	if sheet.is_compressed():
+		sheet.decompress()
+	if sheet.get_format() != Image.FORMAT_RGBA8:
+		sheet.convert(Image.FORMAT_RGBA8)
+	var n := int(cursor_anim().get("frame_size", [8, 8])[0])
+	var frames := int(cursor_anim().get("frame_count", 2))
+	for f in frames:
+		var base := sheet.get_region(Rect2i(n * f, 0, n, n))
+		for c in ["tl", "tr", "bl", "br"]:
+			var im := base.duplicate()
+			if c == "tr" or c == "br":
+				im.flip_x()
+			if c == "bl" or c == "br":
+				im.flip_y()
+			_cursor_frames["%d:%s" % [f, c]] = ImageTexture.create_from_image(im)
+
+## The pre-flipped 8×8 Image actually drawn for this animation frame and corner.
+func cursor_frame_image(frame: int, corner: String) -> Image:
+	_ensure_cursor_frames()
+	var tex: ImageTexture = _cursor_frames.get("%d:%s" % [frame, corner], null)
+	return tex.get_image() if tex else null
+
+## Offscreen composite of the four brackets at their dest origins (256×224, transparent).
+## Headless-safe: built from the same pre-flipped frames _draw_cursor stamps. No viewport.
+func cursor_composite_image(frame: int = -1) -> Image:
+	_ensure_cursor_frames()
+	var img := Image.create(IntegerScaler.BASE.x, IntegerScaler.BASE.y, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var f := cursor_frame() if frame < 0 else frame
 	var dests := cursor_dest_rects()
-	var srcs := cursor_src_rects()
+	for c in dests.keys():
+		var tile := cursor_frame_image(f, String(c))
+		if tile == null:
+			continue
+		if tile.get_format() != Image.FORMAT_RGBA8:
+			tile.convert(Image.FORMAT_RGBA8)
+		img.blit_rect(tile, Rect2i(Vector2i.ZERO, tile.get_size()), dests[c].position)
+	return img
+
+func _draw_cursor() -> void:
+	var tiles := cursor_tiles()
+	if tiles.is_empty():
+		return
+	_ensure_cursor_frames()
+	if _cursor_frames.is_empty():
+		return
+	var dests := cursor_dest_rects()
+	var f := cursor_frame()
 	for t in tiles:
-		draw_texture_rect_region(_cursor_tex, Rect2(dests[t.corner]), srcs[t.corner])
+		var tex: Texture2D = _cursor_frames.get("%d:%s" % [f, t.corner], null)
+		if tex == null:
+			continue
+		# Positive dest, unflipped blit of a pre-flipped frame — stays inside the sheet.
+		draw_texture_rect(tex, Rect2(dests[t.corner]), false)
 
 func _on_image_tap(pos: Vector2i) -> void:
 	_image_tap = pos

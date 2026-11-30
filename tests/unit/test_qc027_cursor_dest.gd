@@ -30,12 +30,13 @@ func _assert_corners(bv: BattleView, expect: Dictionary, tap: Rect2i, label: Str
 	eq(dests["tr"].position.x + 4, tap.end.x, "%s TR innermost x (fx+fw)" % label)
 	eq(dests["tl"].position.y + 3, tap.position.y - 1, "%s TL innermost y" % label)
 	eq(dests["bl"].position.y + 4, tap.end.y, "%s BL innermost y (fy+fh)" % label)
-	# src flip (not dest): TR/BL/BR use a negative source size
+	# source region is a positive, in-bounds 8×8 (flips are pre-rendered frames, QC-027)
 	var srcs: Dictionary = bv.cursor_src_rects()
-	check(srcs["tl"].size.x > 0 and srcs["tl"].size.y > 0, "%s TL src unflipped" % label)
-	check(srcs["tr"].size.x < 0 and srcs["tr"].size.y > 0, "%s TR src flip_h" % label)
-	check(srcs["bl"].size.x > 0 and srcs["bl"].size.y < 0, "%s BL src flip_v" % label)
-	check(srcs["br"].size.x < 0 and srcs["br"].size.y < 0, "%s BR src flip_h+v" % label)
+	for c in ["tl", "tr", "bl", "br"]:
+		var s: Rect2 = srcs[c]
+		check(s.size.x > 0 and s.size.y > 0, "%s %s src is positive" % [label, c])
+		check(s.position.x >= 0 and s.position.x + s.size.x <= 16, "%s %s src x in the 16×8 strip" % [label, c])
+		check(s.position.y >= 0 and s.position.y + s.size.y <= 8, "%s %s src y in the 16×8 strip" % [label, c])
 
 func test_dunerat_dest_rects_match_12_10() -> void:
 	var bv := _view("ROAD_TUTORIAL")
