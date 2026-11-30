@@ -29,6 +29,7 @@ var battle_view: BattleView
 var battle_model: BattleModel
 var rng := Pcg32.new()
 var last_result := -1
+var _battle_map_id := ""  # map the current/last fight started on (QC-016)
 var audio_on := true
 
 var event_flags := {}
@@ -163,7 +164,10 @@ func _music_location() -> void:
 		var op: String = ga.enter_map(field_model.map.id, event_flags)
 		if op == "none":
 			ga.play_location(field_model.map.location, {})
-		if last_result == BattleModel.Result.WIN and battle_model != null and ga.cue != null:
+		# QC-016 / L4420: after_battle return music applies only on the map the
+		# battle started on. Entering Tamar always plays M16.
+		if (last_result == BattleModel.Result.WIN and battle_model != null and ga.cue != null
+				and field_model != null and field_model.map.id == _battle_map_id):
 			var want := MusicDirector.after_battle(battle_model.formation, ga.cue.id)
 			if want != ga.cue.id:
 				var c := MusicCue.load_cue(want)
@@ -514,6 +518,7 @@ func _on_text_done(choices: Dictionary) -> void:
 
 func _battle(formation: String) -> void:
 	last_result = BattleModel.Result.NONE
+	_battle_map_id = field_model.map.id if field_model else ""
 	_xp_awarded = false
 	battle_model = BattleModel.new(formation, rng)
 	battle_model.mp_charges = mp_charges
