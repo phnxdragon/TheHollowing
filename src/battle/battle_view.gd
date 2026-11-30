@@ -43,6 +43,11 @@ const GREY := Color(0.5, 0.5, 0.5)
 ## the locked 3-line dialogue layout; the bible and battle.md have no in-image
 ## 5-command y values (QC-014).
 const CMD_LINE_YS: Array[int] = [168, 176, 184, 192, 200]  # PLACEHOLDER
+const CMD_TEXT_X := 24
+## PLACEHOLDER: bible and UI docs give no x for the HP/DRAUGHT column and no gap (QC-024).
+## An 8 px (1 glyph) gap after a 12-char C2 spell row at CMD_TEXT_X (ends at 120).
+const HP_COL_X := 128
+const HP_COL_GAP := 8
 
 var model: BattleModel
 var cursor := 0
@@ -572,13 +577,13 @@ func _draw() -> void:
 		return
 	for line in command_box_lines():
 		var col := Color.WHITE if line.enabled else GREY
-		DevFont.draw(self, Vector2i(24, line.y), String(line.text), col)
+		DevFont.draw(self, Vector2i(CMD_TEXT_X, line.y), String(line.text), col)
 		if line.cursor:
 			DevFont.draw(self, Vector2i(16, line.y), ">")
 	var who := hero if hero != "" else String(model.party.id)
 	var hp := "%s %d/%d" % [who, int(model.party.hp), int(model.party.max_hp)]
-	DevFont.draw(self, Vector2i(120, BoxLayout.LINE_TOPS[0]), hp)
-	DevFont.draw(self, Vector2i(120, BoxLayout.LINE_TOPS[1]), MenuFormat.item_row("DRAUGHT", model.draughts))
+	DevFont.draw(self, Vector2i(HP_COL_X, BoxLayout.LINE_TOPS[0]), hp)
+	DevFont.draw(self, Vector2i(HP_COL_X, BoxLayout.LINE_TOPS[1]), MenuFormat.item_row("DRAUGHT", model.draughts))
 
 func _living_target_indices() -> Array:
 	var out: Array = []
