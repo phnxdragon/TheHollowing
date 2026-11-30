@@ -732,6 +732,12 @@ func _copy_battle_party_back() -> void:
 	if party_hp >= 0 and battle_model != null:
 		party_hp = int(battle_model.party.hp)
 
+## Victory geld goes to the shared purse (QC-025, Pass 12 income / L4156). Capped at GELD_CAP.
+func award_geld(n: int) -> void:
+	var cap := DataTables.int_of("res://data/stats/rules.csv", "GELD_CAP")
+	geld = clampi(geld + n, 0, cap)
+	_sync_purse_save()
+
 func award_xp(n: int) -> void:
 	# Earned, shown (victory box) and stored. M1 does not level (SG-12 / L4423).
 	party_xp += n
@@ -767,6 +773,7 @@ func _on_battle_done(result: int) -> void:
 		_xp_awarded = true
 		_copy_battle_party_back()   # QC-023: HP back before the XP sync writes the save body
 		award_xp(battle_model.formation_xp())
+		award_geld(battle_model.formation_geld())  # QC-025 / L4156
 	if result == BattleModel.Result.LOSE and battle_model != null and String(battle_model.formation) == "ROAD_TUTORIAL":
 		# Soft loss: no game-over screen, no M41. Messages are already shown
 		# (finished fired after the action log). Play KO_01 if it is still due,
