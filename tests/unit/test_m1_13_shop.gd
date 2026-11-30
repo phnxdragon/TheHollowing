@@ -80,9 +80,9 @@ func test_starting_purse_50_and_buy_one_draught() -> void:
 	eq(s.shop_confirm(0), ShopModel.Result.BOUGHT)
 	eq(ga.last_sfx, "SFX_BUY")
 	eq(s.geld, 25)
-	eq(s.shop_model.count_of("DRAUGHT"), 1, "one item per confirm")
+	eq(s.shop_model.count_of("DRAUGHT"), 2, "start 1 + one confirm")
 	eq(int(_gs().live["geld"]), 25)
-	eq(_gs().live["items"], [["DRAUGHT", 1]])
+	eq(_gs().live["items"], [["DRAUGHT", 2]])
 	eq(s.state, &"text")
 	eq(_key(s), "CH1_STALL_02")
 	# double-buy guard: confirm while the reply box is up does nothing

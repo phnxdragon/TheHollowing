@@ -616,7 +616,7 @@ func _maybe_tutorial() -> void:
 	if phase != PHASE_COMMAND:
 		return
 	var ids := BattleTutorials.pending(String(model.formation), tutorial_flags, model.round_no,
-		int(model.party.hp), int(model.party.max_hp), model.tutorial_first_ko)
+		int(model.party.hp), int(model.party.max_hp), model.tutorial_first_ko, int(model.draughts))
 	if ids.is_empty():
 		return
 	if model.tutorial_first_ko and "ko" in ids:

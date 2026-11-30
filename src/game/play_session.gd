@@ -117,10 +117,34 @@ func _init_party() -> void:
 		sl += 1
 	_sync_party_save()
 
-## Pass 9 §1 starting purse (data/stats/start.csv START_GELD); empty bag.
+## Pass 9 §1 starting purse (START_GELD) and bag (START_DRAUGHTS, 1 DRAUGHT, SG-17).
 func _init_purse() -> void:
 	geld = DataTables.int_of("res://data/stats/start.csv", "START_GELD")
 	items = []
+	# SG-17 / Pass 9 §1: start with 1 DRAUGHT in the one shared bag (bible 0678f6a9).
+	var start_d := DataTables.int_of("res://data/stats/start.csv", "START_DRAUGHTS")
+	if start_d > 0:
+		items.append(["DRAUGHT", start_d])
+	_sync_purse_save()
+
+func item_count(id: String) -> int:
+	for e in items:
+		if String(e[0]) == id:
+			return int(e[1])
+	return 0
+
+func set_item_count(id: String, n: int) -> void:
+	n = maxi(0, n)
+	for i in items.size():
+		if String(items[i][0]) == id:
+			if n == 0:
+				items.remove_at(i)
+			else:
+				items[i][1] = n
+			_sync_purse_save()
+			return
+	if n > 0:
+		items.append([id, n])
 	_sync_purse_save()
 
 func _sync_purse_save() -> void:
@@ -576,6 +600,7 @@ func _battle(formation: String) -> void:
 	_xp_awarded = false
 	battle_model = BattleModel.new(formation, rng)
 	battle_model.mp_charges = mp_charges
+	battle_model.draughts = item_count("DRAUGHT")  # QC-026: shared bag, not DEV_START_DRAUGHTS
 	if party_hp > 0:
 		battle_model.party.hp = mini(party_hp, int(battle_model.party.max_hp))
 	battle_view = BattleView.new()
@@ -729,8 +754,12 @@ func _drop_road_tutorials() -> void:
 ## QC-023 / bible §5 (L3849 suspend, L3873 party stats saved): the live party copy takes the
 ## battle HP before any save-body sync, so a suspend in that window stores the real HP.
 func _copy_battle_party_back() -> void:
-	if party_hp >= 0 and battle_model != null:
+	if battle_model == null:
+		return
+	if party_hp >= 0:
 		party_hp = int(battle_model.party.hp)
+	# QC-026: using a DRAUGHT in battle writes the shared bag (persists after the fight).
+	set_item_count("DRAUGHT", int(battle_model.draughts))
 
 ## Victory geld goes to the shared purse (QC-025, Pass 12 income / L4156). Capped at GELD_CAP.
 func award_geld(n: int) -> void:

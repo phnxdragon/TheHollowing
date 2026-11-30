@@ -64,7 +64,7 @@ func _init(formation_id: String, rng_in: Pcg32, level: int = -1) -> void:
 	party.max_hp = PartyStats.max_hp(party)
 	party.hp = party.max_hp
 	party.asleep = 0
-	draughts = r("DEV_START_DRAUGHTS")
+	# draughts stay 0 unless the caller (PlaySession) copies the shared bag (QC-026 / SG-17)
 	mp_charges = []
 	var sl := 1
 	var table := DataTables.table("res://data/magic/spell_power.csv")

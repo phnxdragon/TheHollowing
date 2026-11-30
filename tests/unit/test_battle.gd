@@ -12,7 +12,7 @@ func test_setup_from_data() -> void:
 	eq(int(m.party.level), 3)
 	eq(int(m.party.max_hp), 69, "Lv 3 Edric HP (Pass 12 growth)")
 	eq(int(m.enemy.hp), 180)
-	eq(m.draughts, BattleModel.r("DEV_START_DRAUGHTS"))
+	eq(m.draughts, 0, "isolated BattleModel does not invent a bag (QC-026)")
 
 func test_run_greyed_and_zero_against_boss() -> void:
 	var m := _model(7)
@@ -67,6 +67,7 @@ func test_warden_glows_every_third_round_and_damage_cancels_toll() -> void:
 
 func test_draught_heals_up_to_max() -> void:
 	var m := _model(7)
+	m.draughts = 1
 	m.party.hp = int(m.party.max_hp) - 5
 	m.enemy.agi = 0      # party acts first is irrelevant for the heal amount
 	m._party_act("ITEM")

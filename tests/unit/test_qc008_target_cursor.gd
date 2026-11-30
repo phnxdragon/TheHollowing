@@ -29,6 +29,8 @@ func test_target_step_shows_a_cursor_and_party_column() -> void:
 	check(bv.command_box_lines()[0].cursor == false, "command > is hidden while targeting")
 	bv._cancel_target()
 	# ITEM: party column lists Edric on row 1; rows 2–4 empty; row 5 empty (1 ally).
+	# Isolated BattleModel starts with 0 DRAUGHTs (QC-026); seed the bag so ITEM is enabled.
+	bv.model.draughts = 1
 	var item_i := -1
 	for i in bv.model.commands().size():
 		if String(bv.model.commands()[i].id) == "ITEM":
@@ -92,6 +94,7 @@ func test_rev_b_tiles_match_the_json_examples() -> void:
 	eq(bv.cursor_frame(), 0)
 	# party
 	bv._cancel_target()
+	bv.model.draughts = 1
 	var item_i := -1
 	for i in bv.model.commands().size():
 		if String(bv.model.commands()[i].id) == "ITEM":

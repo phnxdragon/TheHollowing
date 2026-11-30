@@ -38,7 +38,10 @@ static func hp_under_half(hp: int, max_hp: int) -> bool:
 
 ## Command-prompt boxes for this turn (round_no is 0 at the first prompt), then KO if pending.
 ## Turn 1: FIGHT then RUN. Turn 2: STONE. DRAUGHT at the first under-50% prompt, else at turn 3.
-static func pending(formation: String, flags: Dictionary, round_no: int, hp: int, max_hp: int, first_ko: bool = false) -> PackedStringArray:
+## draughts: bag/battle count. 0 drops a due DRAUGHT box (SG-17) and marks it shown, the
+## same as a box not shown by the fight's end. -1 (default) does not filter, for tests
+## that only exercise the turn/HP trigger.
+static func pending(formation: String, flags: Dictionary, round_no: int, hp: int, max_hp: int, first_ko: bool = false, draughts: int = -1) -> PackedStringArray:
 	var out := PackedStringArray()
 	if formation != FORMATION:
 		return out
@@ -52,7 +55,10 @@ static func pending(formation: String, flags: Dictionary, round_no: int, hp: int
 		out.append("stone")
 	var draught_due := (hp_under_half(hp, max_hp) or turn >= 3) and not _done(flags, FLAG_DRAUGHT)
 	if draught_due:
-		out.append("draught")
+		if draughts == 0:
+			flags[FLAG_DRAUGHT] = 1   # SG-17: dropped, will not repeat
+		else:
+			out.append("draught")
 	if first_ko and not _done(flags, FLAG_KO):
 		out.append("ko")
 	return out
