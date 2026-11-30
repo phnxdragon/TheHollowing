@@ -59,7 +59,8 @@ func test_old_man_townswoman_and_child_play_their_fresh_lines() -> void:
 		eq(s.text.model.full_text(), String(EXPECTED[id].text), id)
 		_free(world, s)
 
-func test_stall_keeper_stays_silent() -> void:
+func test_stall_keeper_opens_the_shop_not_a_tamar_line() -> void:
+	# M1-13: the keeper has no Tamar talk beat; CONFIRM opens the stall (CH1_STALL_01).
 	var pair := _session()
 	var world: Node = pair[0]
 	var s: PlaySession = pair[1]
@@ -67,6 +68,9 @@ func test_stall_keeper_stays_silent() -> void:
 	check(not npc.is_empty())
 	eq(String(npc.get("beat", "")), "")
 	_face(s, npc)
-	eq(s.field_model.tick({"confirm": true}), [])
-	eq(s.state, &"field")
+	var ev := s.field_model.tick({"confirm": true})
+	eq(ev.size(), 1)
+	s._talk(ev[0].npc)
+	eq(s.state, &"text")
+	eq(String(s.text.model.current().get("key", "")), "CH1_STALL_01")
 	_free(world, s)

@@ -2,3 +2,4 @@ id,file,bus,loop,status,source
 AMB_WIND_GONE,res://assets/audio/sfx/amb_wind_gone.ogg,SFX,1,BIBLE,Pass10 §4 Gone ambience + decisions log amb_wind_gone cleared (hint L3604 L4356)
 TUNING_BELL,res://assets/audio/sfx/tuning_bell.wav,SFX,0,BIBLE,Pass10 §1 V5 Bell signature sample (hint L3516)
 SFX_ERROR,res://assets/audio/sfx/sfx_error.wav,SFX,0,BIBLE,Pass10 decisions log SL QA sfx_error rev a M1 final (hint L4407)
+SFX_BUY,res://assets/audio/sfx/sfx_buy.wav,SFX,0,BIBLE,Pass10 decisions log SL QA sfx_buy M1 final 12:19 md5 c8e624b4 (hint L4417)

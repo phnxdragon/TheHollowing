@@ -31,6 +31,7 @@ func setup(m: FieldModel) -> void:
 		var s := _make_npc_sprite(n)
 		s.name = String(n.id)
 		s.position = _sprite_pos(Vector2(n.cell * _mt()))
+		s.visible = m.map.npc_present(n, m.flags)
 		add_child(s)
 		npc_nodes[n.id] = s
 	edric = Sprite2D.new()
@@ -214,6 +215,8 @@ func _update() -> void:
 	_update_edric()
 	for n in model.map.npcs:
 		var id := String(n.id)
+		if npc_nodes.has(id):
+			npc_nodes[id].visible = model.map.npc_present(n, model.flags)
 		if not npc_nodes.has(id) or not _npc_anim.has(id):
 			continue
 		var rec: Dictionary = _npc_anim[id]

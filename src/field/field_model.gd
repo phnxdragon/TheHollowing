@@ -57,7 +57,7 @@ func tick(act: Dictionary) -> Array:
 		else:
 			return ev
 	if act.get("confirm", false):
-		var n := map.npc_at(facing_cell())
+		var n := map.npc_at(facing_cell(), flags)
 		if not n.is_empty() and npc_talkable(n, flags):
 			ev.append({"type": "talk", "npc": n})
 			return ev
@@ -65,7 +65,7 @@ func tick(act: Dictionary) -> Array:
 		if act.get(String(d), false):
 			facing = d
 			var to: Vector2i = cell + DIRS[d]
-			if map.blocked(to):
+			if map.blocked(to, flags):
 				ev.append({"type": "bump"})
 			else:
 				move_from = cell
@@ -75,13 +75,17 @@ func tick(act: Dictionary) -> Array:
 			break
 	return ev
 
-## Talk if the NPC has a beat or pinned string keys, and any need_flag is set.
+## Talk if the NPC has a beat, pinned string keys or an open shop, and any need_flag is set.
 static func npc_talkable(n: Dictionary, flags: Dictionary = {}) -> bool:
 	var need := String(n.get("need_flag", ""))
 	if need != "" and int(flags.get(need, 0)) == 0:
 		return false
 	if String(n.get("beat", "")) != "":
 		return true
+	# M1-13: a shop keeper talks while the shop has stock. After its shops.csv lost_at
+	# flag is set (Tamar stall: ch1_dusk) the tile has no text (Pass 7 §7, locked).
+	if String(n.get("shop", "")) != "":
+		return not ShopModel.stock(String(n.shop), flags).is_empty()
 	var keys = n.get("keys", [])
 	return keys is Array and not keys.is_empty()
 

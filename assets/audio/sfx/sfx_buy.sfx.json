@@ -1,0 +1,14 @@
+{
+ "asset": "sfx_buy",
+ "bus": "sfx",
+ "echo": false,
+ "one_shot": true,
+ "samples_48k": 2880,
+ "seconds": 0.06,
+ "peak_dbfs": -6.0,
+ "brr_bytes": 540,
+ "native_sr": 16000,
+ "trigger": "successful stall buy only",
+ "status": "FINAL (SL QA PASS 12:19 PT, bible md5 8fbb0eb9); iPhone-speaker check by Brad/QC owed",
+ "spec": "bible decisions log 2026-11-26 12:12 PT (md5 7a1ac844)"
+}
