@@ -11,7 +11,9 @@
 ##  - auto boxes (whispers): 1 line, dismiss after WHISPER_FRAMES (90) with no input.
 ##  - choice boxes: YES / NO on the last line; left/right moves, CONFIRM picks. Result in `choices`.
 ##  - tutorial pairs (input = touch | press): only the row matching the last-used input kind
-##    shows; that kind is read when the pair is reached, not when the run starts.
+##    shows. The kind is snapshotted when the pair is reached (when that box opens). A
+##    device switch while the box is open does not change it or reveal the other variant
+##    (SG-11 / L4420, QC-019).
 ##  - {HERO} -> hero name, {CONFIRM} -> the platform confirm glyph (<= 3 chars).
 ##  - Modal (Pass 11 §6 R4): while the model is active it consumes every input.
 class_name TextBoxModel
@@ -24,7 +26,8 @@ const RULES := "res://data/text/text_rules.csv"
 var rows: Array = []              # raw rows (Dictionary) in play order
 var hero := "EDRIC"
 var confirm_glyph := "A"
-var input_kind: Callable          # () -> StringName (&"touch" | &"press"), read per pair
+var input_kind: Callable          # () -> StringName (&"touch" | &"press")
+var _locked_kind := &""           # snapshotted when a touch/press row is reached (QC-019)
 var text_speed := &"default"      # player option: default | slow | fast
 ## When the 90-frame whisper timer starts (A-04 pending in the bible): &"on_show" (current
 ## Pass 7 §4) or &"after_typed". Read from text_defaults.csv WHISPER_TIMER_START.
@@ -60,6 +63,7 @@ func active() -> bool:
 
 func start() -> void:
 	index = -1
+	_locked_kind = &""
 	_next()
 
 func current() -> Dictionary:
@@ -160,7 +164,10 @@ func _next() -> void:
 	while index < rows.size():
 		var r: Dictionary = rows[index]
 		var want := String(r.get("input", "any"))
-		if want == "any" or want == String(input_kind.call()):
+		if want != "any" and _locked_kind == &"":
+			_locked_kind = StringName(input_kind.call()) if input_kind.is_valid() else &"press"
+		var kind := _locked_kind if _locked_kind != &"" else StringName(input_kind.call())
+		if want == "any" or want == String(kind):
 			break
 		index += 1
 	if index >= rows.size():

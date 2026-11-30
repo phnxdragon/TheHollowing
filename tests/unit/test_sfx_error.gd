@@ -72,7 +72,8 @@ func test_qc008_target_highlight_and_item_party_column() -> void:
 	eq(bv.phase, BattleView.PHASE_TARGET)
 	eq(bv.target_kind, "enemy")
 	var r := bv.target_highlight_rect()
-	eq(r, BattleView.enemy_rect(m.formation, bv.target_index + 1))
+	eq(bv.tap_frame_rect(), BattleView.enemy_tap_frame(m.formation, bv.target_index + 1))
+	eq(r, bv.tap_frame_rect().grow(BattleView.CURSOR_OUTSET))
 	check(r.size != Vector2i.ZERO)
 	# KO is still untappable (existing enemy_index_at); highlight stays on a living foe.
 	eq(bv.apply_enemy_tap(bv.target_index), &"confirm")
@@ -89,7 +90,8 @@ func test_qc008_target_highlight_and_item_party_column() -> void:
 	eq(bv.phase, BattleView.PHASE_TARGET)
 	eq(bv.target_kind, "party")
 	eq(bv.labels(), PackedStringArray(["EDRIC", "", "", "", ""]))
-	eq(bv.target_highlight_rect(), BattleView.party_rect(1))
+	eq(bv.tap_frame_rect(), BattleView.PARTY_TAP_FRAME)
+	eq(bv.target_highlight_rect(), BattleView.PARTY_TAP_FRAME.grow(BattleView.CURSOR_OUTSET))
 	bv.free()
 
 func test_qc010_touch_column_keeps_row_labels() -> void:

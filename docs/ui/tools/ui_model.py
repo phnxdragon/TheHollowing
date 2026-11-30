@@ -113,12 +113,22 @@ PARTY_PAD = lambda r: (r[0] - 4, r[1] - 1, 33, 33)
 MSG_BOX = (8, 8, 144, 32)
 ENEMY_MIN_Y = 48               # G-04: formation slots start at y >= 48 (clear of MSG_BOX)
 ENEMY_MAX_X = 160              # decisions log ruling (7): enemies left of x 160, 16 px grid
-# Example enemy slots (PLACEHOLDER; real slots per formation in data/battle/formation_slots.csv).
-ENEMY_SLOTS = [(16, 48, 32, 32), (64, 64, 32, 32), (112, 96, 32, 32)]
+# ROAD_TUTORIAL (BIBLE, Pass 7 §7 Ch 1). data/battle/formation_slots.csv is the source of
+# truth; the engine reads positions from the CSV. Sheets show this formation (not a placeholder).
+ENEMY_SLOTS = [(32, 80, 32, 32), (96, 80, 32, 32)]
 # Bell Warden 64x64 at (48,64): decisions log ruling (7) + 03:12 amendment; data/battle/formation_slots.csv WARDEN_1.
 # QC-002: tap target = the full 64x64 frame, no padding.
 WARDEN = (48, 64, 64, 64)
 PAD2 = lambda r: (r[0] - 2, r[1] - 2, r[2] + 4, r[3] + 4)
+# QC-002: boss (>= 64) tap frame = the full sprite, no padding. Small enemies: +2 px each side.
+def tap_frame(g):
+    return g if g[2] >= 64 else PAD2(g)
+# QC-008: one 8x8 top-left corner tile, engine-flipped; brackets sit 1 px outside the tap frame.
+# Tile origins are the same for both pulse frames; frame 2 draws 1 px further out inside the tile.
+def cursor_corner_origins(tap):
+    fx, fy, fw, fh = tap
+    return {"tl": (fx - 4, fy - 4), "tr": (fx + fw - 4, fy - 4),
+            "bl": (fx - 4, fy + fh - 4), "br": (fx + fw - 4, fy + fh - 4)}
 
 
 # C2 menu text (Pass 11 §6, 93-glyph 8x8 font): spell row = name padded to 8, a space, cur/max charges;
@@ -257,7 +267,7 @@ def build_panel(p: Panel, rows_spec, foot_state=("disabled", "disabled", "enable
     if enemy_targets:
         for i, (nm, g) in enumerate(p.enemies):
             st = rows_spec[i][3] if i < len(rows_spec) and rows_spec[i] else "enabled"
-            pg = g if g[2] >= 64 else PAD2(g)    # QC-002: boss frame = target, no padding
+            pg = tap_frame(g)    # QC-002: boss frame = target, no padding; else +2 px
             p.targets.append(Target(f"img_enemy_{i}", nm, f"same as row {i+1} (secondary)", "secondary",
                                     g2px(img, k, pg), MIN_PT, st, game=pg, sprite=g))
     if party_targets:
@@ -290,7 +300,6 @@ def cmd_rows(highlight="cmd_fight", run_disabled=False, call_disabled=True, all_
 
 
 DUNERATS = [("DUNERAT A", ENEMY_SLOTS[0]), ("DUNERAT B", ENEMY_SLOTS[1])]
-GENERIC_ENEMIES = [("ENEMY A", ENEMY_SLOTS[0]), ("ENEMY B", ENEMY_SLOTS[1]), ("ENEMY C", ENEMY_SLOTS[2])]
 
 
 def device_sheet(dev_id):
@@ -298,30 +307,29 @@ def device_sheet(dev_id):
     ps = []
     if d.platform == "pc":
         ps.append(build_panel(Panel("A", "A  Windows 1080p default: keyboard/gamepad, NO touch column (Pass 11 §6)", d,
-                                    island="none", touch_ui=False, enemies=GENERIC_ENEMIES), []))
+                                    island="none", touch_ui=False, enemies=DUNERATS), []))
         ps.append(build_panel(Panel("B", "B  Touchscreen PC: column capped at 240 DIP (LOCKED). Show-after-first-touch = PROPOSAL", d,
-                                    island="none", enemies=GENERIC_ENEMIES), cmd_rows()))
+                                    island="none", enemies=DUNERATS), cmd_rows()))
         ps.append(build_panel(Panel("C", "C  Touchscreen PC, target select: both surfaces work (Pass 11 §6); 240 DIP cap LOCKED", d,
-                                    island="none", mode="target", enemies=GENERIC_ENEMIES,
+                                    island="none", mode="target", enemies=DUNERATS,
                                     crumb=["FIGHT ▸ choose target"]),
-                              [("tgt_row_0", "ENEMY A", "tap highlighted = CONFIRM", "highlighted", ""),
-                               ("tgt_row_1", "ENEMY B", "tap = move cursor", "enabled", ""),
-                               ("tgt_row_2", "ENEMY C", "tap = move cursor", "enabled", ""), None, None],
+                              [("tgt_row_0", "DUNERAT A", "tap highlighted = CONFIRM", "highlighted", ""),
+                               ("tgt_row_1", "DUNERAT B", "tap = move cursor", "enabled", ""), None, None, None],
                               enemy_targets=True))
         return ps
     ps.append(build_panel(Panel("A", f"A  Command select, cutout LEFT (UIInterfaceOrientation.landscapeRight), right-hand column", d,
-                                island="left", enemies=GENERIC_ENEMIES), cmd_rows()))
+                                island="left", enemies=DUNERATS), cmd_rows()))
     ps.append(build_panel(Panel("B", f"B  Command select, cutout RIGHT (UIInterfaceOrientation.landscapeLeft), right-hand column", d,
-                                island="right", enemies=GENERIC_ENEMIES), cmd_rows()))
+                                island="right", enemies=DUNERATS), cmd_rows()))
     ps.append(build_panel(Panel("C", "C  Left-hand column option (Pass 11 §6), cutout LEFT", d, island="left", hand="left",
-                                enemies=GENERIC_ENEMIES), cmd_rows()))
+                                enemies=DUNERATS), cmd_rows()))
     ps.append(build_panel(Panel("D", "D  Left-hand column option, cutout RIGHT", d, island="right", hand="left",
-                                enemies=GENERIC_ENEMIES), cmd_rows()))
+                                enemies=DUNERATS), cmd_rows()))
     if dev_id == "iphone15":
         ps.append(build_panel(Panel("E", "E  R1 FALLBACK (top inset 20 pt reported): footer row moves to the opposite side bar", d,
-                                    island="left", fallback=True, enemies=GENERIC_ENEMIES), cmd_rows()))
+                                    island="left", fallback=True, enemies=DUNERATS), cmd_rows()))
         ps.append(build_panel(Panel("F", "F  R1 FALLBACK, left-hand column: footer in the right bar", d,
-                                    island="right", hand="left", fallback=True, enemies=GENERIC_ENEMIES), cmd_rows()))
+                                    island="right", hand="left", fallback=True, enemies=DUNERATS), cmd_rows()))
     return ps
 
 
@@ -364,11 +372,10 @@ def screens():
                                        "highlighted" if i == hi else "enabled", "") for i in range(4)] + \
         [("pty_all", "ALL", "group spell/item: whole party", "highlighted" if hi == 4 else "enabled", "") if all_row else None]
     out["battle-targeting"] = [
-        build_panel(Panel("A", "A  FIGHT ▸ enemy target. Default target = 2 taps total, other = 3 (Pass 11 §6, Q1)", d,
-                          mode="target", enemies=GENERIC_ENEMIES, crumb=["FIGHT ▸ choose target"]),
-                    [("tgt_row_0", "ENEMY A", "tap highlighted = CONFIRM", "highlighted", ""),
-                     ("tgt_row_1", "ENEMY B", "tap = move cursor", "enabled", ""),
-                     ("tgt_row_2", "ENEMY C", "tap = move cursor", "enabled", ""), None, None], enemy_targets=True),
+        build_panel(Panel("A", "A  FIGHT ▸ enemy target (ROAD_TUTORIAL, two DUNERATs). Default target = 2 taps total, other = 3 (Pass 11 §6, Q1)", d,
+                          mode="target", enemies=DUNERATS, crumb=["FIGHT ▸ choose target"]),
+                    [("tgt_row_0", "DUNERAT A", "tap highlighted = CONFIRM", "highlighted", ""),
+                     ("tgt_row_1", "DUNERAT B", "tap = move cursor", "enabled", ""), None, None, None], enemy_targets=True),
         build_panel(Panel("B", "B  ITEM DRAUGHT ▸ party target (R3): rows 1–4 = party in order, row 5 empty (single-target)", d,
                           mode="party", enemies=DUNERATS, crumb=["ITEM ▸ DRAUGHT ▸ ally"]),
                     party_rows(0, False), party_targets=4),
@@ -418,21 +425,21 @@ def screens():
         build_panel(Panel("D", "D  Last box closed: commands enable (FIGHT highlighted). Round 1: REPEAT greyed (A-03)", d,
                           mode="command", round=1, scripted=True, enemies=DUNERATS), cmd_rows(run_disabled=True)),
     ]
-    two = [("ENEMY A", ENEMY_SLOTS[0]), ("ENEMY C", ENEMY_SLOTS[2])]   # ENEMY B died last round
+    two = [("DUNERAT A", ENEMY_SLOTS[0])]   # DUNERAT B died last round (ROAD_TUTORIAL)
     ed = "tap = select member; tap highlighted = edit this member's command"
-    review = [("rv_0", "{HERO}", ed, "enabled", "FIGHT ▸ ENEMY A"),
+    review = [("rv_0", "{HERO}", ed, "enabled", "FIGHT ▸ DUNERAT A"),
               ("rv_1", "NELL", ed, "enabled", "MEND ▸ SEFA"),
-              ("rv_2", "SEFA", ed, "enabled", "EMBER ▸ ENEMY A", "⚠ RETARGET: ENEMY B gone → default"),
-              ("rv_3", "OTTILIE", ed, "enabled", "FIGHT ▸ ENEMY A", "⚠ FALLBACK: TOLL no charges → FIGHT"),
+              ("rv_2", "SEFA", ed, "enabled", "EMBER ▸ DUNERAT A", "⚠ RETARGET: DUNERAT B gone → default"),
+              ("rv_3", "OTTILIE", ed, "enabled", "FIGHT ▸ DUNERAT A", "⚠ FALLBACK: TOLL no charges → FIGHT"),
               None]
-    review_ko = [("rv_0", "{HERO}", ed, "enabled", "FIGHT ▸ ENEMY A"),
+    review_ko = [("rv_0", "{HERO}", ed, "enabled", "FIGHT ▸ DUNERAT A"),
                  ("rv_1", "NELL", "none: KO'd, skipped", "disabled", "KO: skipped"),
-                 ("rv_2", "SEFA", ed, "enabled", "FIGHT ▸ ENEMY A", "⚠ FALLBACK: out of FIREPOT → FIGHT"),
-                 ("rv_3", "OTTILIE", ed, "enabled", "FROST ▸ ENEMY C"),
+                 ("rv_2", "SEFA", ed, "enabled", "FIGHT ▸ DUNERAT A", "⚠ FALLBACK: out of FIREPOT → FIGHT"),
+                 ("rv_3", "OTTILIE", ed, "enabled", "FROST ▸ DUNERAT A"),
                  None]
     out["battle-repeat-speed"] = [
         build_panel(Panel("A", "A  Round 2+, command entry: REPEAT live (opposite bar, right-hand column). SPEED 1x", d,
-                          mode="command", round=2, enemies=GENERIC_ENEMIES), cmd_rows()),
+                          mode="command", round=2, enemies=DUNERATS), cmd_rows()),
         build_panel(Panel("B", "B  REPEAT REVIEW: queue prefilled per member; fallbacks flagged; REPEAT ✓ = run, BACK = cancel", d,
                           mode="review", round=3, enemies=two, crumb=["REVIEW round: tap REPEAT ✓ to run"]),
                     review, foot_state=("disabled", "disabled", "enabled")),
@@ -440,13 +447,13 @@ def screens():
                           mode="review", round=4, speed="2x", enemies=two, crumb=["REVIEW round: tap REPEAT ✓ to run"]),
                     review_ko, foot_state=("disabled", "disabled", "enabled")),
         build_panel(Panel("D", "D  Greyed: round 1 (nothing to repeat). SPEED stays live", d,
-                          mode="command", round=1, enemies=GENERIC_ENEMIES), cmd_rows()),
+                          mode="command", round=1, enemies=DUNERATS), cmd_rows()),
         build_panel(Panel("E", "E  Greyed: party changed last round (KO'd member revived)", d,
-                          mode="command", round=5, party_changed=True, enemies=GENERIC_ENEMIES), cmd_rows()),
+                          mode="command", round=5, party_changed=True, enemies=DUNERATS), cmd_rows()),
         build_panel(Panel("F", "F  Left-hand mode: column left, REPEAT/SPEED swap to the right bar. SPEED 4x", d, hand="left",
-                          mode="command", round=2, speed="4x", enemies=GENERIC_ENEMIES), cmd_rows()),
+                          mode="command", round=2, speed="4x", enemies=DUNERATS), cmd_rows()),
         build_panel(Panel("G", "G  R1 fallback, right-hand: REPEAT/SPEED top + PAGE/BACK footer bottom, both in the left bar", d,
-                          fallback=True, mode="command", round=2, enemies=GENERIC_ENEMIES), cmd_rows()),
+                          fallback=True, mode="command", round=2, enemies=DUNERATS), cmd_rows()),
         build_panel(Panel("H", "H  R1 fallback, left-hand: REPEAT/SPEED + footer in the right bar; REVIEW state", d,
                           fallback=True, hand="left", island="right", mode="review", round=3, enemies=two,
                           crumb=["REVIEW round"]), review, foot_state=("disabled", "disabled", "enabled")),

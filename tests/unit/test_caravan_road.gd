@@ -1,4 +1,16 @@
 extends TestCase
+
+func _run_soft_loss(s: PlaySession, through: StringName = &"done") -> void:
+	# Tick the SG-10 30/15/30 fade until the named phase starts, or until it finishes.
+	var guard := 0
+	s._tick_soft_loss_fade()
+	while guard < 200:
+		if through == &"done" and s._soft_loss_phase == &"":
+			return
+		if s._soft_loss_phase == through:
+			return
+		s._tick_soft_loss_fade()
+		guard += 1
 ## M1-32 caravan road (bible L1136–L1150 / L4391): map load, 4-of-8 palette cap,
 ## trigger column, flag-gated east exit, scripted walk to fight 1.
 
@@ -221,9 +233,7 @@ func test_fight1_soft_loss_resumes_m01_and_refills() -> void:
 	s.last_result = BattleModel.Result.LOSE
 	s._end_fade_started = false
 	s._jingle_pending = false
-	s._tick_soft_loss_fade()
-	s._battle_fade_left = 0
-	s._tick_soft_loss_fade()
+	_run_soft_loss(s, &"fade_in")
 	eq(s.field_model.cell, Vector2i(36, 8))
 	eq(String(s.field_model.facing), "right")
 	eq(s.party_hp, s.party_max_hp, "full HP after soft loss")
@@ -259,11 +269,9 @@ func test_retry_after_soft_loss_is_not_an_auto_loss() -> void:
 	s._battle("ROAD_TUTORIAL")
 	s.battle_model.result = BattleModel.Result.LOSE
 	s._end_fade_started = false
-	s._tick_soft_loss_fade()
-	s._battle_fade_left = 0
-	s._tick_soft_loss_fade()
+	_run_soft_loss(s, &"done")
 	eq(s.state, &"field")
-	eq(s.last_result, BattleModel.Result.LOSE)
+	eq(s.last_result, BattleModel.Result.NONE, "loss flag cleared during the black hold")
 	eq(s.party_hp, s.party_max_hp)
 	s._battle("ROAD_TUTORIAL")
 	eq(s.last_result, BattleModel.Result.NONE, "retry clears the stale loss")
@@ -338,10 +346,13 @@ func test_fight_taps_are_full_frames_and_skip_ko() -> void:
 	eq(BattleView.enemy_rect("ROAD_TUTORIAL", 2), Rect2i(96, 80, 32, 32), "slot 2: full frame, no padding")
 	eq(bv.enemy_index_at(Vector2i(32, 80)), 0)
 	eq(bv.enemy_index_at(Vector2i(63, 111)), 0)
-	eq(bv.enemy_index_at(Vector2i(31, 80)), -1, "no padding left of slot 1")
-	eq(bv.enemy_index_at(Vector2i(64, 80)), -1, "no padding right of slot 1")
+	eq(bv.enemy_index_at(Vector2i(30, 78)), 0, "QC-008: tap frame is the slot plus 2 px")
+	eq(bv.enemy_index_at(Vector2i(65, 111)), 0, "QC-008: slot 1 tap frame right edge")
+	eq(bv.enemy_index_at(Vector2i(29, 80)), -1, "outside the tap frame")
+	eq(bv.enemy_index_at(Vector2i(66, 80)), -1, "gap between the two tap frames")
 	eq(bv.enemy_index_at(Vector2i(96, 80)), 1)
-	eq(bv.enemy_index_at(Vector2i(95, 80)), -1)
+	eq(bv.enemy_index_at(Vector2i(94, 80)), 1, "QC-008: slot 2 tap frame left pad")
+	eq(bv.enemy_index_at(Vector2i(93, 80)), -1)
 	eq(bv.apply_enemy_tap(0), &"ignore", "command phase: ignored")
 	bv._confirm_command(0)
 	eq(bv.phase, BattleView.PHASE_TARGET)

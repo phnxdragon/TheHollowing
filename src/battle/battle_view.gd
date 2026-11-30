@@ -28,6 +28,13 @@ const BACKDROPS := "res://data/battle/battle_backdrops.csv"
 const SLOTS := "res://data/battle/formation_slots.csv"
 const PARTY_POS := "res://data/ui/battle_party_positions.csv"
 const PARTY_FRAME := Vector2i(24, 32)   # Pass 11 §3 battle party frame (data/art/sprite_sizes.csv)
+## QC-008 / 12:10 PT (docs/ui/spec/battle.md): small-enemy tap frame is the CSV slot
+## plus 2 px each side; brackets sit 1 px outside that. Boss (>= 64) is unpadded (QC-002).
+## Party-pad tap frame is the R3 33×33 at (204, 7). Rev b cursor art is a later import.
+const ENEMY_TAP_PAD := 2
+const CURSOR_OUTSET := 1
+const PARTY_TAP_FRAME := Rect2i(204, 7, 33, 33)
+const BOSS_TAP_MIN := 64
 const EDRIC_TEX := "res://assets/art/sprites/battle/edric.png"
 const EDRIC_ANIM := "res://assets/art/sprites/battle/edric.anim.json"
 const BOX := Color(0.05, 0.05, 0.2)
@@ -139,8 +146,18 @@ static func layout_errors() -> PackedStringArray:
 			errs.append("message box %s covers enemy pop %s %s" % [box, r["id"], pop])
 	return errs
 
-## 0-based enemy target under an image-space point, or -1. The rect is the slot
-## with no padding (QC-002: Warden (48,64,64,64) game px).
+## Tap frame for a formation slot: CSV slot + 2 px each side for small enemies;
+## the full sprite, no padding, when width or height is >= 64 (QC-002 / QC-008).
+static func enemy_tap_frame(formation: String, slot: int = 1) -> Rect2i:
+	var er := enemy_rect(formation, slot)
+	if er.size == Vector2i.ZERO:
+		return er
+	if er.size.x >= BOSS_TAP_MIN or er.size.y >= BOSS_TAP_MIN:
+		return er
+	return er.grow(ENEMY_TAP_PAD)
+
+## 0-based enemy target under an image-space point, or -1. Hits use the tap frame
+## (QC-008). KO'd frames stay untappable.
 func enemy_index_at(pos: Vector2i) -> int:
 	if model == null:
 		return -1
@@ -152,7 +169,7 @@ func enemy_index_at(pos: Vector2i) -> int:
 		if i < model.enemies.size() and int(model.enemies[i].hp) <= 0:
 			i += 1
 			continue
-		var er := Rect2i(int(r["x"]), int(r["y"]), int(r["w"]), int(r["h"]))
+		var er := enemy_tap_frame(String(r["formation"]), int(r["slot"]))
 		if er.has_point(pos):
 			return i
 		i += 1
@@ -183,17 +200,25 @@ func apply_enemy_tap(index: int) -> StringName:
 func in_enemy_target_step() -> bool:
 	return phase == PHASE_TARGET and target_kind == "enemy"
 
-## PLACEHOLDER target cursor rect (UI/UX art not delivered). Empty when not targeting.
-func target_highlight_rect() -> Rect2i:
+## Current target's tap frame, or empty when not targeting. Brackets sit 1 px outside this.
+func tap_frame_rect() -> Rect2i:
 	if phase != PHASE_TARGET or model == null:
 		return Rect2i()
 	if target_kind == "enemy":
 		if target_index < 0 or target_index >= model.enemies.size() or int(model.enemies[target_index].hp) <= 0:
 			return Rect2i()
-		return enemy_rect(model.formation, target_index + 1)
+		return enemy_tap_frame(model.formation, target_index + 1)
 	if target_kind == "party":
-		return party_rect(clampi(target_index, 0, 3) + 1)
+		return PARTY_TAP_FRAME
 	return Rect2i()
+
+## PLACEHOLDER cursor bounds until rev b art is imported: 1 px outside the tap frame
+## (QC-008 placement; the 2 px white outline stands in for the navy brackets).
+func target_highlight_rect() -> Rect2i:
+	var tap := tap_frame_rect()
+	if tap.size == Vector2i.ZERO:
+		return Rect2i()
+	return tap.grow(CURSOR_OUTSET)
 
 func _on_image_tap(pos: Vector2i) -> void:
 	_image_tap = pos
@@ -435,7 +460,7 @@ func _draw() -> void:
 		draw_texture_rect_region(_edric_tex, Rect2(pr), Rect2(Vector2(pr.size.x * edric_frame(), 0), Vector2(pr.size)))
 	else:
 		draw_rect(Rect2(pr), GREY)                 # gray-box fallback in the R3 frame
-	# QC-008: PLACEHOLDER target cursor until UI/UX art lands (white 2 px frame).
+	# QC-008: PLACEHOLDER outline at the bracket placement (rev b art is a later import).
 	var hl := target_highlight_rect()
 	if hl.size != Vector2i.ZERO:
 		draw_rect(Rect2(hl), Color.WHITE, false, 2.0)

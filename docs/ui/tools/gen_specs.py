@@ -44,6 +44,53 @@ F1_TEXT = ("**Side-bar font (F1, LOCKED, decisions log; Pass 11 §6):** the side
            "Mixed pixel density beside the image is an accepted risk (SL). Checker: integer n, n = the device value, font source/filter, glyph origin whole px, glyph run inside the padded row.")
 
 
+
+def lead_game_rects(game):
+    """Lead-device (iPhone 15/16, ×4 @3x) derived px and pt for a game-px rect."""
+    d = M.DEVICES["iphone15"]
+    safe = M.safe_px(d)
+    k = M.scale_for(safe)
+    img = M.image_px(safe, k)
+    r = M.g2px(img, k, game)
+    S = d.s
+    return f"{game[0]},{game[1]},{game[2]},{game[3]}", f"{r[0]}, {r[1]}, {r[2]}×{r[3]}", f"{f(r[0]/S)}, {f(r[1]/S)}, {f(r[2]/S)}×{f(r[3]/S)}"
+
+
+def qc008_text():
+    # Hashes verified from the Pixel Art handoff of rev b (files not yet in this repo at generation time).
+    PNG = "e8c9d2b6279d14f8c204ecfe475e7b571c9a4f7fd71edd568c2178da15cce6b1"
+    JSON = "a5b3f83193abd82c8c9c23c314d3e5b1a6468797c3cf2afd2c4e2af536d1fb48"
+    examples = [
+        ("ROAD_TUTORIAL DUNERAT A", M.tap_frame(M.ENEMY_SLOTS[0])),
+        ("ROAD_TUTORIAL DUNERAT B", M.tap_frame(M.ENEMY_SLOTS[1])),
+        ("WARDEN_FIGHT Warden (no padding, QC-002)", M.tap_frame(M.WARDEN)),
+        ("party pad, {HERO} / Edric (R3)", M.PARTY_PAD(M.PARTY[0][1])),
+    ]
+    lines = [
+        "**Target cursor (QC-008, M1 final, SL QA PASS 2026-11-26 12:10 PT, rev b; shape approved 12:04 PT; Pass 7 §7 Ch 1, Pass 11 §6):** "
+        "four corner brackets from one 8×8 top-left corner tile, engine-flipped to the other three corners "
+        "(TR flip-h, BL flip-v, BR flip-h+flip-v). Arms are **2 px thick** in locked UI navy (16,16,48) and **4 px long**, "
+        "with a **1 px** locked UI white (248,248,248) outline on the outer edges only (M1-34 base pair, decisions log 12:06 PT; "
+        "the 12:04 PT rev-a 1 px white arms failed on sand and Mist at ×3). No alpha, never hidden. "
+        "Two frames: frame 2 is moved 1 px outward (tile top-left stays put; the pulse is drawn further out inside the tile), "
+        "toggling every 8 ticks at 60 fps (16-frame cycle).",
+        "  - **Placement:** brackets sit **1 px outside the full tap frame**. For small enemies the tap frame is the CSV slot padded 2 px each side "
+        "(decisions log 12:10 PT: “the CSV slot plus 2 px, with the brackets 1 px outside that”). "
+        "The Warden tap frame is the full 64×64, no padding (QC-002). The party-pad tap frame is 33×33 at (204,7) (R3). "
+        "Enemy positions come from `data/battle/formation_slots.csv`.",
+        "  - **Column highlight:** when the cursor is on a party sprite, the side-column party rows keep their row highlight.",
+        "  - **Party-pad crowding (accepted, 12:10 PT):** on the 33×33 party pad the brackets crowd Edric but stay clear of his silhouette. No layout change.",
+        "  - **Asset:** `assets/art/ui/target_cursor.png` (sha256 `" + PNG + "`), placement data `assets/art/ui/target_cursor.json` "
+        "(sha256 `" + JSON + "`). Hashes verified from the Pixel Art handoff of rev b; Code Lead imports them into `assets/art/ui/`.",
+        "  - **Worked examples** (game px; lead device iPhone 15/16 ×4 @3x derived px / pt). Corner tiles are 8×8 at the origins below (same for both frames):",
+    ]
+    for name, tap in examples:
+        g, px, pt = lead_game_rects(tap)
+        corners = M.cursor_corner_origins(tap)
+        cstr = ", ".join(f"{k.upper()} ({v[0]},{v[1]})" for k, v in corners.items())
+        lines.append(f"    - {name}: tap frame `{g}` → {px} px = {pt} pt. Tiles: {cstr}.")
+    return "\n".join(lines)
+
 def battle_md():
     L = []; a = L.append
     a("# Battle screen: touch spec (M1-07, iPhone 15/16 lead device)")
@@ -53,7 +100,7 @@ def battle_md():
     a("")
     a(f"Bible md5 {BIBLE_MD5}, {BIBLE_LINES} lines. Refs by Pass and § (no line numbers; they move): Pass 11 §2 (display, safe area, scale), Pass 11 §3 (sprite sizes, battle layout), "
       "Pass 11 §4 (dialogue layout), Pass 11 §6 (input, touch rules, CC-01, M1-07 rulings), Pass 6 §1 (spells), Pass 9 §2–3 (bag, consumables), "
-      "Pass 7 §7 Ch 1 (battle tutorial strings), Pass 12 §2 (RUN%), Pass 12 §5 (Ch 1 enemies, Warden check); decisions log entries CC-01, CC-02, M1-07 rulings.")
+      "Pass 7 §7 Ch 1 (battle tutorial strings and ROAD_TUTORIAL slots), Pass 12 §2 (RUN%), Pass 12 §5 (Ch 1 enemies, Warden check); decisions log entries CC-01, CC-02, M1-07 rulings, QC-008 (12:04 PT and 12:10 PT).")
     a("")
     a("Sheets: `docs/ui/layouts/iphone15-landscape-battle.svg` (device sheet incl. R1 fallback), `docs/ui/screens/battle-spell.svg`, "
       "`battle-item.svg`, `battle-targeting.svg`, `battle-run-blocked.svg`, `battle-modal-box.svg` (each + `.png`).")
@@ -132,11 +179,16 @@ def battle_md():
     a("- **Message box (G-04 / QC-003):** top-left at game px **(8,8), 144×32** (PLACEHOLDER size). 2 lines, ≤ 16 chars each (Pass 11 §4): actor on line 1, command/skill/item on line 2 "
       "(`EDRIC` / `ATTACK`, `WARDEN` / `TOLL`, `EDRIC` / `DRAUGHT`). Never covers a party sprite (x ≥ 208) or a damage number. No touch (non-interactive; drawn as `no-touch-msgbox`). "
       "Supersedes any bottom placement (the earlier (8,176,144,40) idea is dropped; the Pass 11 §4 text box at (8,160) stays for dialogue).")
-    a("- **Enemy formation slots:** top-left on the 16 px grid, left of x 160, **y ≥ 48**, bottom ≤ y 160. Real slots live per formation in `data/battle/formation_slots.csv`; the sheets' example slots are "
-      "(16,48), (64,64), (112,96) at 32×32 (PLACEHOLDER), padded targets 36×36 (e.g. `img_enemy_0` = 14,46,36,36). Checker fails any enemy above y 48, right of x 160, off-grid, or touching either box.")
+    a("- **Enemy formation slots:** top-left on the 16 px grid, left of x 160, **y ≥ 48**, bottom ≤ y 160. "
+      "`data/battle/formation_slots.csv` is the source of truth (BIBLE, Pass 7 §7 Ch 1); the engine reads positions from the CSV. "
+      "The sheets show the **ROAD_TUTORIAL** formation: two DUNERATs at **(32,80)** and **(96,80)**, 32×32. "
+      "Tap frames = the sprite padded 2 px = `img_enemy_0` 30,78,36,36 and `img_enemy_1` 94,78,36,36. "
+      "The earlier placeholder slots (16,48), (64,64), (112,96) and the padded example (14,46,36,36) are corrected (decisions log 12:04 PT). "
+      "Checker fails any enemy above y 48, right of x 160, off-grid, or touching either box.")
     a("- **Bell Warden (QC-002):** frame at **(48,64), 64×64** (`formation_slots.csv` WARDEN_1). Tap target = the **full frame (48,64,64,64), no padding** (≥ 85 pt at ×4@3x). "
       "Live only in the enemy target step (after QC-001's target step exists); a tap on the highlighted target = CONFIRM, a tap on another target moves the highlight (Q1). Sheet: `battle-targeting.svg` panel E.")
     a("  - The earlier Warden / portrait-window overlap note is **moot**: battle has no portrait window (ruling below). Warden stays at (48,64); no backdrop rev.")
+    a("- " + qc008_text())
     a("- **No portraits in battle (SL, decisions log 2026-11-26 09:34 + 09:38 follow-ups; Pass 11 §4 text box, Pass 11 §6):** character speech in battle goes through the G-04 message box (8,8,144,32): "
       "**speaker name on line 1, the speech (≤ 16 chars) on line 2, no portrait**. Portrait dialogue (the 28×3 box with portrait window/art/tag) is field-only, before or after a fight. "
       "Battle panels draw **no** portrait window, portrait art or portrait tag region (the earlier workaround that made them no-touch only while a box was up is reverted: they don't exist in battle).")
@@ -166,6 +218,7 @@ def battle_md():
     a("- Error shake/haptic feel on greyed RUN/CALL; modal-box tap consumption (no tap leaks to the column).")
     a("- error SFX loudness and feel on iPhone speaker; owner Brad/QC")
     a("- Pixel-exact ×4 / ×5 / ×3 rendering and ≤ 1 frame tap latency.")
+    a("- **QC-008 target cursor (SL-required, decisions log 12:04 PT and 12:10 PT):** readability of the 2 px navy brackets at ×3 and ×4 on sand and on Mist (Brad or QC).")
     open(os.path.join(UI, "spec", "battle.md"), "w").write("\n".join(L) + "\n")
 
 
