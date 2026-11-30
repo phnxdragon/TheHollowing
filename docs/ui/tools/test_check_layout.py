@@ -49,7 +49,7 @@ cases = [
     ("P1 MENU on the Xbox X (left) button", os.path.join(here, "..", "spec", "input-map.json"),
      r'"pad_godot": "JOY_BUTTON_Y"', '"pad_godot": "JOY_BUTTON_X"'),
     ("G-04 enemy slot back at y 16 (above the message box line)", TG,
-     r'data-region="sprite-enemy-0" data-game="16,48,32,32"', 'data-region="sprite-enemy-0" data-game="16,16,32,32"'),
+     r'data-region="sprite-enemy-0" data-game="32,80,32,32"', 'data-region="sprite-enemy-0" data-game="32,16,32,32"'),
     ("G-04 message box moved to the old bottom proposal", TG, r'(data-region="no-touch-msgbox" data-game=")8,8,144,32', r'\g<1>8,176,144,40'),
     ("QC-002 Warden target padded", TG,
      r'(data-target="img_enemy_0" data-kind="secondary" data-state="highlighted" data-min="44" data-px="958,366,256,256" data-game=")48,64,64,64',

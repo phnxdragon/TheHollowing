@@ -6,7 +6,7 @@
 <text x="30" y="68" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#222" text-anchor="start" font-weight="normal" >Legend: red hatch = safe-area inset (nothing allowed) · green dashed = live safe area · navy = letterbox/pillarbox (region-tinted, Pass 11 §2) · blue = PRIMARY side-bar target · dashed white/yellow = SECONDARY in-image padded target</text>
 <text x="30" y="82" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#222" text-anchor="start" font-weight="normal" >lilac dashed = locked dialogue regions (Pass 11 §4), no touch · yellow = highlighted (cursor). Confirm = 2nd tap on the highlighted item (Pass 11 §6). Every rect is also in the panel's data-* attributes, which check_layout.py reads.</text>
 <text x="30" y="96" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#222" text-anchor="start" font-weight="normal" >In-image list/command windows are not drawn: their pixel layout isn't in the bible yet (SL). When locked, their rows become padded secondary targets like the sprites here.</text>
-<text x="48" y="138" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >A  FIGHT ▸ enemy target. Default target = 2 taps total, other = 3 (Pass 11 §6, Q1)</text>
+<text x="48" y="138" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >A  FIGHT ▸ enemy target (ROAD_TUTORIAL, two DUNERATs). Default target = 2 taps total, other = 3 (Pass 11 §6, Q1)</text>
 <g id="battle-targeting-A" data-panel="A" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,0,21" data-fallback="0" data-k="4" data-hand="right" data-mode="target" data-touch-ui="1" data-island="left" data-round="2" data-party-changed="0" data-scripted="0" data-gate="" data-context="battle" data-box-portrait="0" data-box-tag="" data-box-lines="" data-msg-lines="EDRIC|ATTACK" data-msg-overflow="" transform="translate(48,152) scale(1)">
 <rect x="-12" y="-12" width="876" height="417" rx="66" fill="#1b1b1f" stroke="none" stroke-width="1" />
 <rect x="0" y="0" width="852" height="393" rx="55" fill="#0d0f14" stroke="none" stroke-width="1" data-region="screen"/>
@@ -39,12 +39,10 @@
 <rect x="570" y="111.33" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-1" data-game="236,56,16,16"/>
 <rect x="570" y="164.67" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-2" data-game="236,96,16,16"/>
 <rect x="570" y="218" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-3" data-game="236,136,16,16"/>
-<rect x="276.67" y="100.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-0" data-game="16,48,32,32"/>
-<text x="298" y="124" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY A</text>
-<rect x="340.67" y="122" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-1" data-game="64,64,32,32"/>
-<text x="362" y="145.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY B</text>
-<rect x="404.67" y="164.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-2" data-game="112,96,32,32"/>
-<text x="426" y="188" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >ENEMY C</text>
+<rect x="298" y="143.33" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-0" data-game="32,80,32,32"/>
+<text x="319.33" y="166.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >DUNERAT A</text>
+<rect x="383.33" y="143.33" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-1" data-game="96,80,32,32"/>
+<text x="404.67" y="166.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >DUNERAT B</text>
 <rect data-region="no-touch-msgbox" data-game="8,8,144,32" data-px="798,142,576,128" x="266" y="47.33" width="192" height="42.67" fill="#1c2a6a" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.8"/>
 <text x="268" y="56.33" font-family="DejaVu Sans Mono, monospace" font-size="6" fill="#ffe9a8" text-anchor="start" font-weight="bold" >EDRIC</text>
 <text x="268" y="65.33" font-family="DejaVu Sans Mono, monospace" font-size="6" fill="#fff" text-anchor="start" font-weight="normal" >ATTACK</text>
@@ -58,14 +56,11 @@
 <text x="157.17" y="215" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#ffd23f" text-anchor="middle" font-weight="bold" >FIGHT ▸ choose target</text>
 <text x="157.17" y="226" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ccc" text-anchor="middle" font-weight="normal" >breadcrumb, non-interactive (PROPOSAL)</text>
 <rect data-target="tgt_row_0" data-kind="primary" data-state="highlighted" data-min="56" data-px="1814,12,565,168" x="604.67" y="4" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#ffd23f" stroke-width="3" opacity="1"/>
-<text x="698.83" y="29" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >ENEMY A ▶</text>
+<text x="698.83" y="29" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >DUNERAT A ▶</text>
 <text x="698.83" y="41" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
 <rect data-target="tgt_row_1" data-kind="primary" data-state="enabled" data-min="56" data-px="1814,204,565,168" x="604.67" y="68" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
-<text x="698.83" y="93" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >ENEMY B</text>
+<text x="698.83" y="93" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >DUNERAT B</text>
 <text x="698.83" y="105" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
-<rect data-target="tgt_row_2" data-kind="primary" data-state="enabled" data-min="56" data-px="1814,396,565,168" x="604.67" y="132" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
-<text x="698.83" y="157" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold" >ENEMY C</text>
-<text x="698.83" y="169" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×56 pt (565×168 px)</text>
 <rect data-target="foot_page_l" data-kind="primary" data-state="disabled" data-min="44" data-px="1814,972,172,132" x="604.67" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
 <text x="633.33" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_L</text>
 <text x="633.33" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
@@ -86,36 +81,31 @@
 <text x="153.17" y="82" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >SPEED 1x</text>
 <text x="153.17" y="92" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >188.33×44 pt</text>
 <text x="153.17" y="100" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >565×132 px</text>
-<rect data-target="img_enemy_0" data-kind="secondary" data-state="highlighted" data-min="44" data-px="822,294,144,144" data-game="14,46,36,36" data-sprite="16,48,32,32" x="274" y="98" width="48" height="48" fill="none" stroke="#ffd23f" stroke-width="2" stroke-dasharray="3 2"/>
-<text x="298" y="152" font-family="DejaVu Sans, Arial, sans-serif" font-size="4.5" fill="#ffd23f" text-anchor="middle" font-weight="normal" >48×48pt / 36×36 gpx</text>
-<text x="298" y="96" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#ffd23f" text-anchor="middle" font-weight="bold" >▼ TARGET</text>
-<rect data-target="img_enemy_1" data-kind="secondary" data-state="enabled" data-min="44" data-px="1014,358,144,144" data-game="62,62,36,36" data-sprite="64,64,32,32" x="338" y="119.33" width="48" height="48" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-dasharray="3 2"/>
-<text x="362" y="173.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="4.5" fill="#fff" text-anchor="middle" font-weight="normal" >48×48pt / 36×36 gpx</text>
-<rect data-target="img_enemy_2" data-kind="secondary" data-state="enabled" data-min="44" data-px="1206,486,144,144" data-game="110,94,36,36" data-sprite="112,96,32,32" x="402" y="162" width="48" height="48" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-dasharray="3 2"/>
-<text x="426" y="216" font-family="DejaVu Sans, Arial, sans-serif" font-size="4.5" fill="#fff" text-anchor="middle" font-weight="normal" >48×48pt / 36×36 gpx</text>
+<rect data-target="img_enemy_0" data-kind="secondary" data-state="highlighted" data-min="44" data-px="886,422,144,144" data-game="30,78,36,36" data-sprite="32,80,32,32" x="295.33" y="140.67" width="48" height="48" fill="none" stroke="#ffd23f" stroke-width="2" stroke-dasharray="3 2"/>
+<text x="319.33" y="194.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="4.5" fill="#ffd23f" text-anchor="middle" font-weight="normal" >48×48pt / 36×36 gpx</text>
+<text x="319.33" y="138.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#ffd23f" text-anchor="middle" font-weight="bold" >▼ TARGET</text>
+<rect data-target="img_enemy_1" data-kind="secondary" data-state="enabled" data-min="44" data-px="1142,422,144,144" data-game="94,78,36,36" data-sprite="96,80,32,32" x="380.67" y="140.67" width="48" height="48" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-dasharray="3 2"/>
+<text x="404.67" y="194.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="4.5" fill="#fff" text-anchor="middle" font-weight="normal" >48×48pt / 36×36 gpx</text>
 <text x="600.67" y="186" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#ffb347" text-anchor="middle" font-weight="normal" transform="rotate(-90 600.67 186)" dominant-baseline="middle">8 pt gap to image</text>
 </g>
 <text x="930" y="156" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >HIT AREAS: rect pt (x, y, w×h) · px</text>
 <text x="930" y="166.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >tgt_row_0: 604.67,4 188.33×56 pt · 565×168 px [highlighted]</text>
 <text x="930" y="177" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >tgt_row_1: 604.67,68 188.33×56 pt · 565×168 px</text>
-<text x="930" y="187.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >tgt_row_2: 604.67,132 188.33×56 pt · 565×168 px</text>
-<text x="930" y="198" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_l: 604.67,324 57.33×44 pt · 172×132 px [disabled]</text>
-<text x="930" y="208.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_r: 670,324 57.33×44 pt · 172×132 px [disabled]</text>
-<text x="930" y="219" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_back: 735.33,324 57.33×44 pt · 172×132 px</text>
-<text x="930" y="229.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >a03_repeat: 59,4 188.33×56 pt · 565×168 px [disabled]</text>
-<text x="930" y="240" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >a03_speed: 59,68 188.33×44 pt · 565×132 px</text>
-<text x="930" y="250.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >img_enemy_0: 274,98 48×48 pt · 144×144 px [highlighted]</text>
-<text x="930" y="261" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >   game px 14,46 36×36 (pads sprite 16,48,32,32)</text>
-<text x="930" y="271.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >img_enemy_1: 338,119.33 48×48 pt · 144×144 px</text>
-<text x="930" y="282" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >   game px 62,62 36×36 (pads sprite 64,64,32,32)</text>
-<text x="930" y="292.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >img_enemy_2: 402,162 48×48 pt · 144×144 px</text>
-<text x="930" y="303" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >   game px 110,94 36×36 (pads sprite 112,96,32,32)</text>
-<text x="930" y="313.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" ></text>
-<text x="930" y="324" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >COLUMN</text>
-<text x="930" y="334.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >rows x 604.67–793 pt, y 4–368 pt</text>
-<text x="930" y="345" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >5×56+4×8+8+44 = 364 pt; slack 8 pt</text>
-<text x="930" y="355.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >anchor: safe.right, centred on safe centre Y</text>
-<text x="930" y="366" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >safe 734×372 pt · image ×4</text>
+<text x="930" y="187.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_l: 604.67,324 57.33×44 pt · 172×132 px [disabled]</text>
+<text x="930" y="198" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_r: 670,324 57.33×44 pt · 172×132 px [disabled]</text>
+<text x="930" y="208.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_back: 735.33,324 57.33×44 pt · 172×132 px</text>
+<text x="930" y="219" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >a03_repeat: 59,4 188.33×56 pt · 565×168 px [disabled]</text>
+<text x="930" y="229.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >a03_speed: 59,68 188.33×44 pt · 565×132 px</text>
+<text x="930" y="240" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >img_enemy_0: 295.33,140.67 48×48 pt · 144×144 px [highlighted]</text>
+<text x="930" y="250.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >   game px 30,78 36×36 (pads sprite 32,80,32,32)</text>
+<text x="930" y="261" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >img_enemy_1: 380.67,140.67 48×48 pt · 144×144 px</text>
+<text x="930" y="271.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >   game px 94,78 36×36 (pads sprite 96,80,32,32)</text>
+<text x="930" y="282" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" ></text>
+<text x="930" y="292.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >COLUMN</text>
+<text x="930" y="303" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >rows x 604.67–793 pt, y 4–368 pt</text>
+<text x="930" y="313.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >5×56+4×8+8+44 = 364 pt; slack 8 pt</text>
+<text x="930" y="324" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >anchor: safe.right, centred on safe centre Y</text>
+<text x="930" y="334.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >safe 734×372 pt · image ×4</text>
 <text x="48" y="606" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >B  ITEM DRAUGHT ▸ party target (R3): rows 1–4 = party in order, row 5 empty (single-target)</text>
 <g id="battle-targeting-B" data-panel="B" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,0,21" data-fallback="0" data-k="4" data-hand="right" data-mode="party" data-touch-ui="1" data-island="left" data-round="2" data-party-changed="0" data-scripted="0" data-gate="" data-context="battle" data-box-portrait="0" data-box-tag="" data-box-lines="" data-msg-lines="EDRIC|ATTACK" data-msg-overflow="" transform="translate(48,620.0) scale(1)">
 <rect x="-12" y="-12" width="876" height="417" rx="66" fill="#1b1b1f" stroke="none" stroke-width="1" />
@@ -149,10 +139,10 @@
 <rect x="570" y="111.33" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-1" data-game="236,56,16,16"/>
 <rect x="570" y="164.67" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-2" data-game="236,96,16,16"/>
 <rect x="570" y="218" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-3" data-game="236,136,16,16"/>
-<rect x="276.67" y="100.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-0" data-game="16,48,32,32"/>
-<text x="298" y="124" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >DUNERAT A</text>
-<rect x="340.67" y="122" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-1" data-game="64,64,32,32"/>
-<text x="362" y="145.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >DUNERAT B</text>
+<rect x="298" y="143.33" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-0" data-game="32,80,32,32"/>
+<text x="319.33" y="166.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >DUNERAT A</text>
+<rect x="383.33" y="143.33" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-1" data-game="96,80,32,32"/>
+<text x="404.67" y="166.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >DUNERAT B</text>
 <rect data-region="no-touch-msgbox" data-game="8,8,144,32" data-px="798,142,576,128" x="266" y="47.33" width="192" height="42.67" fill="#1c2a6a" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.8"/>
 <text x="268" y="56.33" font-family="DejaVu Sans Mono, monospace" font-size="6" fill="#ffe9a8" text-anchor="start" font-weight="bold" >EDRIC</text>
 <text x="268" y="65.33" font-family="DejaVu Sans Mono, monospace" font-size="6" fill="#fff" text-anchor="start" font-weight="normal" >ATTACK</text>
@@ -264,10 +254,10 @@
 <rect x="570" y="111.33" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-1" data-game="236,56,16,16"/>
 <rect x="570" y="164.67" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-2" data-game="236,96,16,16"/>
 <rect x="570" y="218" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-3" data-game="236,136,16,16"/>
-<rect x="276.67" y="100.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-0" data-game="16,48,32,32"/>
-<text x="298" y="124" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >DUNERAT A</text>
-<rect x="340.67" y="122" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-1" data-game="64,64,32,32"/>
-<text x="362" y="145.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >DUNERAT B</text>
+<rect x="298" y="143.33" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-0" data-game="32,80,32,32"/>
+<text x="319.33" y="166.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >DUNERAT A</text>
+<rect x="383.33" y="143.33" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-1" data-game="96,80,32,32"/>
+<text x="404.67" y="166.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >DUNERAT B</text>
 <rect data-region="no-touch-msgbox" data-game="8,8,144,32" data-px="798,142,576,128" x="266" y="47.33" width="192" height="42.67" fill="#1c2a6a" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.8"/>
 <text x="268" y="56.33" font-family="DejaVu Sans Mono, monospace" font-size="6" fill="#ffe9a8" text-anchor="start" font-weight="bold" >EDRIC</text>
 <text x="268" y="65.33" font-family="DejaVu Sans Mono, monospace" font-size="6" fill="#fff" text-anchor="start" font-weight="normal" >ATTACK</text>
@@ -383,10 +373,10 @@
 <rect x="570" y="111.33" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-1" data-game="236,56,16,16"/>
 <rect x="570" y="164.67" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-2" data-game="236,96,16,16"/>
 <rect x="570" y="218" width="21.33" height="21.33" rx="0" fill="#5d7a5d" stroke="#9c9" stroke-width="0.6" opacity="0.85" data-region="sprite-comp-3" data-game="236,136,16,16"/>
-<rect x="276.67" y="100.67" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-0" data-game="16,48,32,32"/>
-<text x="298" y="124" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >DUNERAT A</text>
-<rect x="340.67" y="122" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-1" data-game="64,64,32,32"/>
-<text x="362" y="145.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >DUNERAT B</text>
+<rect x="298" y="143.33" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-0" data-game="32,80,32,32"/>
+<text x="319.33" y="166.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >DUNERAT A</text>
+<rect x="383.33" y="143.33" width="42.67" height="42.67" rx="0" fill="#7a4848" stroke="#e99" stroke-width="0.6" data-region="sprite-enemy-1" data-game="96,80,32,32"/>
+<text x="404.67" y="166.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >DUNERAT B</text>
 <rect data-region="no-touch-msgbox" data-game="8,8,144,32" data-px="798,142,576,128" x="266" y="47.33" width="192" height="42.67" fill="#1c2a6a" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.8"/>
 <text x="268" y="56.33" font-family="DejaVu Sans Mono, monospace" font-size="6" fill="#ffe9a8" text-anchor="start" font-weight="bold" >EDRIC</text>
 <text x="268" y="65.33" font-family="DejaVu Sans Mono, monospace" font-size="6" fill="#fff" text-anchor="start" font-weight="normal" >ATTACK</text>
