@@ -18,6 +18,7 @@ signal battle_finished(result: int)
 
 const MAP_ID := "TAMAR_DEV"          # dev/playtest: skip naming, start on Tamar
 const NEW_GAME_MAP := "caravan_road"  # new game: naming screen, then the road
+const SCREEN_FADE := preload("res://src/game/screen_fade.gd")
 
 var world: Node                 # the 256x224 SubViewport (GameDisplay.world)
 var touch: Node                 # TouchLayer or null
@@ -55,6 +56,11 @@ var resumed_sample := -1       # test hook: sample M01 was resumed at
 var _pre_fight_cue := ""
 var _pre_fight_state := "Fresh"
 var _soft_loss_done := false
+var _soft_loss_ready := false   # action log (and KO_01) finished
+var _soft_loss_ko := false      # KO_01 is up before the fade
+var _soft_loss_phase := &""     # fade_out / black / fade_in
+var _soft_loss_left := 0
+var _screen_fade: Node2D
 var _battle_tutorial := false
 var _tutorial_queue: PackedStringArray = PackedStringArray()
 var _tutorial_kind := ""
@@ -191,11 +197,19 @@ func _resume_pre_fight_music() -> void:
 	resumed_sample = ga.last_entry_sample
 
 func _physics_process(_d: float) -> void:
+	if _soft_loss_phase != &"":
+		_tick_soft_loss_fade()
+		return
 	if state == &"naming":
 		_tick_naming()
 		return
 	if state == &"battle":
 		if _is_fight1_soft_loss():
+			# SG-10: play the losing round (messages + KO_01) before the fade.
+			if text != null and text.is_modal():
+				return
+			if not _soft_loss_ready:
+				return
 			_tick_soft_loss_fade()
 			return
 		_tick_battle_end_fade()
@@ -473,6 +487,12 @@ func _on_text_done(choices: Dictionary) -> void:
 		_set_state(&"naming")
 		_sync_naming_column()
 		return
+	if _soft_loss_ko:
+		_soft_loss_ko = false
+		event_flags[BattleTutorials.FLAG_KO] = 1
+		_soft_loss_ready = true
+		_set_state(&"battle")
+		return
 	if _battle_tutorial:
 		var flag := BattleTutorials.flag_for(_tutorial_kind)
 		if flag != "":
@@ -552,6 +572,11 @@ func _battle(formation: String) -> void:
 			pre_fight_sample = int(ga.last_entry_sample)
 		ga.play_battle(formation)
 	_soft_loss_done = false
+	_soft_loss_ready = false
+	_soft_loss_ko = false
+	_soft_loss_phase = &""
+	_soft_loss_left = 0
+	_clear_screen_fade()
 	_battle_tutorial = false
 	_tutorial_queue = PackedStringArray()
 	_tutorial_kind = ""
@@ -580,33 +605,66 @@ func _is_fight1_soft_loss() -> bool:
 		return false
 	return battle_model.result == BattleModel.Result.LOSE
 
+func _soft_loss_frames(id: String) -> int:
+	return BattleModel.r(id)
+
+func _ensure_screen_fade() -> Node2D:
+	if _screen_fade != null and is_instance_valid(_screen_fade):
+		return _screen_fade
+	_screen_fade = SCREEN_FADE.new()
+	_screen_fade.name = "ScreenFade"
+	if world:
+		world.add_child(_screen_fade)
+	return _screen_fade
+
+func _clear_screen_fade() -> void:
+	if _screen_fade != null and is_instance_valid(_screen_fade):
+		_screen_fade.queue_free()
+	_screen_fade = null
+
 func _tick_soft_loss_fade() -> void:
-	if not _end_fade_started:
-		_end_fade_started = true
-		var ms := BattleModel.r("BATTLE_MUSIC_FADE_OUT_MS")
+	if _soft_loss_done and _soft_loss_phase == &"":
+		return
+	jingle_cue = ""
+	jingle_played = ""
+	_jingle_pending = false
+	if _soft_loss_phase == &"":
+		_soft_loss_phase = &"fade_out"
+		_soft_loss_left = _soft_loss_frames("SOFT_LOSS_FADE_OUT_FRAMES")
+		_ensure_screen_fade()
 		var ga := get_node_or_null("/root/GameAudio")
 		if ga and audio_on:
-			ga.fade_out(ms / 1000.0)
-		_battle_fade_left = ms_to_frames(ms) if audio_on else 0
-		last_result = BattleModel.Result.LOSE
-		jingle_cue = ""
-		jingle_played = ""
-		_jingle_pending = false
-	if _battle_fade_left > 0:
-		_battle_fade_left -= 1
-	if _battle_fade_left <= 0:
-		_finish_soft_loss()
+			# Music fades over the same 30 frames (0.5 s), not the 250 ms placeholder.
+			ga.fade_out(float(_soft_loss_left) / float(Engine.physics_ticks_per_second))
+	match _soft_loss_phase:
+		&"fade_out":
+			_soft_loss_left -= 1
+			_ensure_screen_fade().alpha = 1.0 - float(maxi(_soft_loss_left, 0)) / float(_soft_loss_frames("SOFT_LOSS_FADE_OUT_FRAMES"))
+			if _soft_loss_left <= 0:
+				_soft_loss_phase = &"black"
+				_soft_loss_left = _soft_loss_frames("SOFT_LOSS_BLACK_FRAMES")
+				_apply_soft_loss_reset()
+		&"black":
+			_soft_loss_left -= 1
+			_ensure_screen_fade().alpha = 1.0
+			if _soft_loss_left <= 0:
+				_soft_loss_phase = &"fade_in"
+				_soft_loss_left = _soft_loss_frames("SOFT_LOSS_FADE_IN_FRAMES")
+				_resume_pre_fight_music()
+		&"fade_in":
+			_soft_loss_left -= 1
+			_ensure_screen_fade().alpha = float(maxi(_soft_loss_left, 0)) / float(_soft_loss_frames("SOFT_LOSS_FADE_IN_FRAMES"))
+			if _soft_loss_left <= 0:
+				_finish_soft_loss()
 
-func _finish_soft_loss() -> void:
-	if _soft_loss_done:
-		return
-	_soft_loss_done = true
+func _apply_soft_loss_reset() -> void:
+	# During the 15-frame black hold (SG-10 / L4420).
 	if battle_view != null:
 		if battle_view.finished.is_connected(_on_battle_done):
 			battle_view.finished.disconnect(_on_battle_done)
 		battle_view.queue_free()
 		battle_view = null
-	last_result = BattleModel.Result.LOSE
+	last_result = BattleModel.Result.NONE   # loss flag cleared
 	_drop_road_tutorials()
 	field_model.cell = Vector2i(36, 8)
 	field_model.facing = &"right"
@@ -614,7 +672,20 @@ func _finish_soft_loss() -> void:
 	_refill_party()
 	_pending_set_flag = ""
 	_pending_lose_cell = Vector2i.ZERO
-	_enter_field(true)
+	_confirm_latch = true
+	if field_view != null:
+		field_view.visible = true
+	_set_state(&"field")
+
+func _finish_soft_loss() -> void:
+	if _soft_loss_done:
+		_clear_screen_fade()
+		_soft_loss_phase = &""
+		return
+	_soft_loss_done = true
+	_soft_loss_phase = &""
+	_soft_loss_ready = false
+	_clear_screen_fade()
 	battle_finished.emit(BattleModel.Result.LOSE)
 
 func _drop_road_tutorials() -> void:
@@ -657,13 +728,22 @@ func _on_battle_done(result: int) -> void:
 	if result == BattleModel.Result.WIN and battle_model != null and not _xp_awarded:
 		_xp_awarded = true
 		award_xp(battle_model.formation_xp())
-	_drop_road_tutorials()
 	if result == BattleModel.Result.LOSE and battle_model != null and String(battle_model.formation) == "ROAD_TUTORIAL":
-		# Soft loss: no game-over screen, no M41. Fade + resume is in _tick_soft_loss_fade.
+		# Soft loss: no game-over screen, no M41. Messages are already shown
+		# (finished fired after the action log). Play KO_01 if it is still due,
+		# then the 30/15/30 fade in _tick_soft_loss_fade (SG-10 / L4420).
 		jingle_cue = ""
 		jingle_played = ""
 		_jingle_pending = false
+		_end_fade_started = true   # do not start the 250 ms win/loss fade
+		if (battle_model.tutorial_first_ko
+				and int(event_flags.get(BattleTutorials.FLAG_KO, 0)) == 0):
+			_soft_loss_ko = true
+			_play_keys(["CH1_TUTORIAL_KO_01"])
+			return
+		_soft_loss_ready = true
 		return
+	_drop_road_tutorials()
 	var win := result == BattleModel.Result.WIN
 	var ev := "BATTLE_WIN" if win else "GAME_OVER"
 	jingle_cue = MusicCue.jingle_for(ev)

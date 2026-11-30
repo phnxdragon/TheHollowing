@@ -1,4 +1,16 @@
 extends TestCase
+
+func _run_soft_loss(s: PlaySession, through: StringName = &"done") -> void:
+	# Tick the SG-10 30/15/30 fade until the named phase starts, or until it finishes.
+	var guard := 0
+	s._tick_soft_loss_fade()
+	while guard < 200:
+		if through == &"done" and s._soft_loss_phase == &"":
+			return
+		if s._soft_loss_phase == through:
+			return
+		s._tick_soft_loss_fade()
+		guard += 1
 ## M1-32 caravan road (bible L1136–L1150 / L4391): map load, 4-of-8 palette cap,
 ## trigger column, flag-gated east exit, scripted walk to fight 1.
 
@@ -221,9 +233,7 @@ func test_fight1_soft_loss_resumes_m01_and_refills() -> void:
 	s.last_result = BattleModel.Result.LOSE
 	s._end_fade_started = false
 	s._jingle_pending = false
-	s._tick_soft_loss_fade()
-	s._battle_fade_left = 0
-	s._tick_soft_loss_fade()
+	_run_soft_loss(s, &"fade_in")
 	eq(s.field_model.cell, Vector2i(36, 8))
 	eq(String(s.field_model.facing), "right")
 	eq(s.party_hp, s.party_max_hp, "full HP after soft loss")
@@ -259,11 +269,9 @@ func test_retry_after_soft_loss_is_not_an_auto_loss() -> void:
 	s._battle("ROAD_TUTORIAL")
 	s.battle_model.result = BattleModel.Result.LOSE
 	s._end_fade_started = false
-	s._tick_soft_loss_fade()
-	s._battle_fade_left = 0
-	s._tick_soft_loss_fade()
+	_run_soft_loss(s, &"done")
 	eq(s.state, &"field")
-	eq(s.last_result, BattleModel.Result.LOSE)
+	eq(s.last_result, BattleModel.Result.NONE, "loss flag cleared during the black hold")
 	eq(s.party_hp, s.party_max_hp)
 	s._battle("ROAD_TUTORIAL")
 	eq(s.last_result, BattleModel.Result.NONE, "retry clears the stale loss")
