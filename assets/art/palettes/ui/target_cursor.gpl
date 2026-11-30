@@ -1,0 +1,7 @@
+GIMP Palette
+Name: UI base pair (LOCKED SL 12:06 PT, bible 0d279378) - target cursor rev b PROPOSAL
+Columns: 16
+#
+  0   0   0	transparent
+ 16  16  48	UI navy (locked: fill + outline) -> arms (2 px)
+248 248 248	UI white (locked: border + text) -> outer outline

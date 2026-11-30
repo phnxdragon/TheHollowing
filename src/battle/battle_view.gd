@@ -212,13 +212,95 @@ func tap_frame_rect() -> Rect2i:
 		return PARTY_TAP_FRAME
 	return Rect2i()
 
-## PLACEHOLDER cursor bounds until rev b art is imported: 1 px outside the tap frame
-## (QC-008 placement; the 2 px white outline stands in for the navy brackets).
+## Bracket bounds: the innermost arm pixels of the rev b cursor in frame 'rest' sit 1 px
+## outside the tap frame (QC-008; target_cursor.json anchor_rule).
 func target_highlight_rect() -> Rect2i:
 	var tap := tap_frame_rect()
 	if tap.size == Vector2i.ZERO:
 		return Rect2i()
 	return tap.grow(CURSOR_OUTSET)
+
+## QC-008 rev b cursor (assets/art/ui/target_cursor.png + .json): one 8x8 TL corner tile,
+## engine-flipped for TR (h), BL (v), BR (h+v). Tile origins per the json anchor_rule:
+## TL (fx-4, fy-4), TR (fx+fw-4, fy-4), BL (fx-4, fy+fh-4), BR (fx+fw-4, fy+fh-4).
+const CURSOR_SHEET := "res://assets/art/ui/target_cursor.png"
+const CURSOR_ANIM := "res://assets/art/ui/target_cursor.json"
+var _cursor_tex: Texture2D
+var _cursor_anim: Dictionary = {}
+var cursor_ticks := 0           # ticks since the current target frame appeared
+var _cursor_key := ""
+
+func cursor_anim() -> Dictionary:
+	if _cursor_anim.is_empty() and FileAccess.file_exists(CURSOR_ANIM):
+		_cursor_anim = JSON.parse_string(FileAccess.get_file_as_string(CURSOR_ANIM))
+	return _cursor_anim
+
+## Frame index (0 rest, 1 out) at `ticks` from the json targeting state (8/8 loop).
+func cursor_frame(ticks: int = -1) -> int:
+	var t := cursor_ticks if ticks < 0 else ticks
+	var st: Dictionary = cursor_anim().get("states", {}).get("targeting", {})
+	var frames: Array = st.get("frames", [0])
+	var ticks_l: Array = st.get("ticks", [1])
+	var total := 0
+	for k in ticks_l:
+		total += int(k)
+	var r := t % maxi(1, total)
+	for i in frames.size():
+		if r < int(ticks_l[i]):
+			return int(frames[i])
+		r -= int(ticks_l[i])
+	return int(frames[0])
+
+## [{corner, pos: Vector2i, flip_h, flip_v}] for the current tap frame, or [].
+func cursor_tiles() -> Array:
+	var f := tap_frame_rect()
+	if f.size == Vector2i.ZERO:
+		return []
+	var a := cursor_anim()
+	var tile := int(a.get("frame_size", [8, 8])[0])
+	var off := tile / 2   # innermost 'rest' arm pixel is at tile-4 = 3 -> 1 px outside
+	var corners: Dictionary = a.get("corners", {})
+	var pos := {
+		"tl": Vector2i(f.position.x - off, f.position.y - off),
+		"tr": Vector2i(f.end.x - off, f.position.y - off),
+		"bl": Vector2i(f.position.x - off, f.end.y - off),
+		"br": Vector2i(f.end.x - off, f.end.y - off),
+	}
+	var out := []
+	for c in ["tl", "tr", "bl", "br"]:
+		var fl: Dictionary = corners.get(c, {})
+		out.append({"corner": c, "pos": pos[c], "flip_h": bool(fl.get("flip_h", false)), "flip_v": bool(fl.get("flip_v", false))})
+	return out
+
+func _tick_cursor() -> void:
+	var f := tap_frame_rect()
+	var key := "" if f.size == Vector2i.ZERO else "%s:%d:%s" % [target_kind, target_index, str(f)]
+	if key != _cursor_key:
+		_cursor_key = key
+		cursor_ticks = 0
+	elif key != "":
+		cursor_ticks += 1
+
+func _draw_cursor() -> void:
+	var tiles := cursor_tiles()
+	if tiles.is_empty():
+		return
+	if _cursor_tex == null and ResourceLoader.exists(CURSOR_SHEET):
+		_cursor_tex = load(CURSOR_SHEET)
+	if _cursor_tex == null:
+		return
+	var n := int(cursor_anim().get("frame_size", [8, 8])[0])
+	var src := Rect2(n * cursor_frame(), 0, n, n)
+	for t in tiles:
+		var p := Vector2(t.pos)
+		var size := Vector2(n, n)
+		if t.flip_h:
+			p.x += n
+			size.x = -n
+		if t.flip_v:
+			p.y += n
+			size.y = -n
+		draw_texture_rect_region(_cursor_tex, Rect2(p, size), src)
 
 func _on_image_tap(pos: Vector2i) -> void:
 	_image_tap = pos
@@ -372,6 +454,7 @@ func enemy_frame() -> int:
 func _physics_process(_d: float) -> void:
 	if model == null:
 		return
+	_tick_cursor()
 	_tick_edric()
 	if _done:
 		queue_redraw()
@@ -460,10 +543,8 @@ func _draw() -> void:
 		draw_texture_rect_region(_edric_tex, Rect2(pr), Rect2(Vector2(pr.size.x * edric_frame(), 0), Vector2(pr.size)))
 	else:
 		draw_rect(Rect2(pr), GREY)                 # gray-box fallback in the R3 frame
-	# QC-008: PLACEHOLDER outline at the bracket placement (rev b art is a later import).
-	var hl := target_highlight_rect()
-	if hl.size != Vector2i.ZERO:
-		draw_rect(Rect2(hl), Color.WHITE, false, 2.0)
+	# QC-008: rev b corner brackets, 1 px outside the tap frame.
+	_draw_cursor()
 	var pop := current_pop()
 	if pop != "":
 		var e: Dictionary = _queue[_qi]
