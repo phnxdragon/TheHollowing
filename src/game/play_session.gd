@@ -996,6 +996,8 @@ func _shop_list() -> void:
 	_shop_select = -1
 	if shop_view != null:
 		shop_view.visible = true
+		# QC-029 / SG-15: in-frame GELD only when there is no touch bar.
+		shop_view.show_frame_geld = (touch == null)
 	_set_state(&"shop")
 	if touch:
 		touch.set_mode(TouchLayer.Mode.MENU)
