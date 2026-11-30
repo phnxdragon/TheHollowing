@@ -234,6 +234,8 @@ var _cursor_tex: Texture2D
 ## Pre-flipped 8×8 ImageTextures generated at load (frame, corner). QC-027: a negative
 ## source region samples outside the 16×8 strip (TR on 'out', BL/BR on every frame).
 var _cursor_frames: Dictionary = {}
+## Calls actually issued by _draw_cursor, in order. Tests rasterize this log.
+var _cursor_log: Array = []
 var _cursor_anim: Dictionary = {}
 var cursor_ticks := 0           # ticks since the current target frame appeared
 var _cursor_key := ""
@@ -361,7 +363,40 @@ func cursor_composite_image(frame: int = -1) -> Image:
 		img.blit_rect(tile, Rect2i(Vector2i.ZERO, tile.get_size()), dests[c].position)
 	return img
 
+## Draw calls _draw_cursor issued, newest pass. Each entry: dest, src, flip_h, flip_v, tex_size, image.
+func cursor_draw_log() -> Array:
+	return _cursor_log
+
+## The one seam _draw_cursor uses. The log records these exact dest/src/flip values, and the
+## CanvasItem draw uses them too (no parallel "correct" description).
+func _issue_cursor_blit(tex: Texture2D, dest: Rect2, src: Rect2, flip_h: bool = false, flip_v: bool = false) -> void:
+	var im: Image = null
+	if tex != null:
+		im = tex.get_image()
+		if im != null:
+			if im.is_compressed():
+				im.decompress()
+			if im.get_format() != Image.FORMAT_RGBA8:
+				im.convert(Image.FORMAT_RGBA8)
+			im = im.duplicate()
+	_cursor_log.append({
+		"dest": dest, "src": src, "flip_h": flip_h, "flip_v": flip_v,
+		"tex_size": tex.get_size() if tex else Vector2.ZERO, "image": im,
+	})
+	if tex == null:
+		return
+	# Never encode a flip as a negative source region (QC-027). Flags use a dest transform.
+	if flip_h or flip_v:
+		var ox := dest.position.x + (dest.size.x if flip_h else 0.0)
+		var oy := dest.position.y + (dest.size.y if flip_v else 0.0)
+		draw_set_transform(Vector2(ox, oy), 0.0, Vector2(-1.0 if flip_h else 1.0, -1.0 if flip_v else 1.0))
+		draw_texture_rect_region(tex, Rect2(0, 0, dest.size.x, dest.size.y), src)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	else:
+		draw_texture_rect_region(tex, dest, src)
+
 func _draw_cursor() -> void:
+	_cursor_log.clear()
 	var tiles := cursor_tiles()
 	if tiles.is_empty():
 		return
@@ -370,12 +405,13 @@ func _draw_cursor() -> void:
 		return
 	var dests := cursor_dest_rects()
 	var f := cursor_frame()
+	var n := int(cursor_anim().get("frame_size", [8, 8])[0])
 	for t in tiles:
 		var tex: Texture2D = _cursor_frames.get("%d:%s" % [f, t.corner], null)
 		if tex == null:
 			continue
 		# Positive dest, unflipped blit of a pre-flipped frame — stays inside the sheet.
-		draw_texture_rect(tex, Rect2(dests[t.corner]), false)
+		_issue_cursor_blit(tex, Rect2(dests[t.corner]), Rect2(0, 0, n, n), false, false)
 
 func _on_image_tap(pos: Vector2i) -> void:
 	_image_tap = pos
