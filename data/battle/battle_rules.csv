@@ -1,6 +1,5 @@
 id,value,status,source
 WARDEN_PARTY_LEVEL,3,BIBLE,Pass12 §1 checkpoints Lv 3 (Bell Warden) (hint L4021)
-DEV_START_DRAUGHTS,2,PLACEHOLDER,none
 DRAUGHT_HEAL,60,BIBLE,Pass12 §2 item heals flat (hint L4055)
 SLEEP_MAX_ROUNDS,2,BIBLE,Pass12 §2 status lengths (hint L4101)
 TOLL_SLEEP_CHANCE_PCT,100,BIBLE,Pass12 §2 + decisions log conflicts rulings (5) TOLL sleep 100% base (hint L4362)

@@ -12,7 +12,7 @@ var solid_ground := {}
 var solid_objects := {}
 var start_cell := Vector2i.ZERO
 var start_facing := &"down"
-var npcs: Array = []          # {id, cell: Vector2i, facing, beat, sprite, palette}
+var npcs: Array = []          # {id, cell: Vector2i, facing, beat, sprite, palette, shop}
 var triggers: Array = []      # {id, cell, cells, kind, formation, beats, set_flag}
 var exits: Array = []         # {id, cell, cells, to, need_flag}
 var auto_scene := {}          # {beat, flag} or empty
@@ -44,7 +44,7 @@ static func load_map(map_id: String) -> FieldMap:
 		m.npcs.append({"id": String(n.id), "cell": Vector2i(int(n.cell[0]), int(n.cell[1])),
 			"facing": StringName(n.facing), "beat": String(n.beat), "sprite": String(n.sprite),
 			"palette": String(n.get("palette", n.sprite)), "keys": keys,
-			"need_flag": String(n.get("need_flag", ""))})
+			"need_flag": String(n.get("need_flag", "")), "shop": String(n.get("shop", ""))})
 	if d.has("auto_scene"):
 		m.auto_scene = {"beat": String(d.auto_scene.get("beat", "")), "flag": String(d.auto_scene.get("flag", ""))}
 	for t in d.triggers:
@@ -115,11 +115,19 @@ static func _grid(rows: Array, legend: Dictionary, sz: Vector2i) -> Array:
 func in_bounds(c: Vector2i) -> bool:
 	return c.x >= 0 and c.y >= 0 and c.x < size.x and c.y < size.y
 
-func npc_at(c: Vector2i) -> Dictionary:
+func npc_at(c: Vector2i, flags: Dictionary = {}) -> Dictionary:
 	for n in npcs:
-		if n.cell == c:
+		if n.cell == c and npc_present(n, flags):
 			return n
 	return {}
+
+## After a shop's lost_at flag (Tamar stall: ch1_dusk) the keeper is gone: an empty
+## tile with no text (Pass 7 §7, locked).
+func npc_present(n: Dictionary, flags: Dictionary = {}) -> bool:
+	var shop := String(n.get("shop", ""))
+	if shop == "":
+		return true
+	return not ShopModel.stock(shop, flags).is_empty()
 
 func _has_cell(cells: Array, c: Vector2i) -> bool:
 	for x in cells:
@@ -148,9 +156,9 @@ func exit_at(c: Vector2i, flags: Dictionary = {}) -> Dictionary:
 	return {}
 
 ## Blocked: off-map, solid ground or object metatile, or an NPC.
-func blocked(c: Vector2i) -> bool:
+func blocked(c: Vector2i, flags: Dictionary = {}) -> bool:
 	if not in_bounds(c):
 		return true
 	if solid_ground.has(ground[c.y][c.x]) or solid_objects.has(objects[c.y][c.x]):
 		return true
-	return not npc_at(c).is_empty()
+	return not npc_at(c, flags).is_empty()

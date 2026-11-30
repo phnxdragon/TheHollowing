@@ -37,6 +37,7 @@ CH1_STALL_01,ch1_stall,ch1_stall_1,STALL KEEPER,0,white,any,normal,default,DRAUG
 CH1_STALL_02,ch1_stall,ch1_stall_3,STALL KEEPER,0,white,any,normal,default,Good. Road's long.,BIBLE,Pass7 §7 (hint L1247-1248)
 CH1_STALL_03,ch1_stall,ch1_stall_4,STALL KEEPER,0,white,any,normal,default,"Geld first, sellsword.",BIBLE,Pass7 §7 (hint L1250-1251)
 CH1_STALL_04,ch1_stall,ch1_stall_5,STALL KEEPER,0,white,any,normal,default,Back before dusk.\nI close at the bell.,BIBLE,Pass7 §7 (hint L1253-1255)
+CH1_STALL_05,ch1_stall,ch1_stall_6,STALL KEEPER,0,white,any,normal,default,Your pack's full.,BIBLE,Pass7 §7 (hint L1276)
 CH1_WELL_01,ch1_well,ch1_well_1,SYSTEM,0,white,any,normal,default,"{HERO} drinks. Cold,\nsweet, four hundred\nyears deep.",BIBLE,Pass7 §7 (hint L1265-1268)
 CH1_WELL_02,ch1_well,ch1_well_2,SYSTEM,0,white,any,normal,default,HP and charges restored.\nThe well asks nothing.,BIBLE,Pass7 §7 (hint L1270-1272)
 CH1_CISTERN_JOB_01,ch1_cistern_job,ch1_cistern_job_1,PRECENTOR,0,white,any,normal,default,Sellsword. Our well is\nchoked below. Vermin.,BIBLE,Pass7 §7 (hint L1277-1279)

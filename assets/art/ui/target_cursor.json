@@ -1,0 +1,133 @@
+{
+ "schema": "hollowing.anim/0.1 (PROPOSAL, to agree with Code Lead)",
+ "status": "rev b, PROPOSAL pending SL QA (rev a 3058ddda FAILED SL QA 12:04 PT, bible 28490aa1; shape approved)",
+ "sheet": "target_cursor.png",
+ "palette": "palettes/ui/target_cursor.gpl",
+ "frame_size": [
+  8,
+  8
+ ],
+ "frame_count": 2,
+ "layout": "horizontal strip, frame i at x = 8*i; each frame is the TOP-LEFT corner tile",
+ "frame_names": [
+  "rest",
+  "out"
+ ],
+ "states": {
+  "targeting": {
+   "frames": [
+    0,
+    1
+   ],
+   "ticks": [
+    8,
+    8
+   ],
+   "loop": true,
+   "note": "toggle every 8 frames at 60 fps (16-frame cycle); no alpha, never hidden"
+  }
+ },
+ "corners": {
+  "tl": {
+   "flip_h": false,
+   "flip_v": false
+  },
+  "tr": {
+   "flip_h": true,
+   "flip_v": false
+  },
+  "bl": {
+   "flip_h": false,
+   "flip_v": true
+  },
+  "br": {
+   "flip_h": true,
+   "flip_v": true
+  }
+ },
+ "art": "arms 2 px thick x 4 px long, navy (index 1); 1 px white outline (index 2) on the outside edge only",
+ "innermost_arm_pixel_in_tile": {
+  "rest": 3,
+  "out": 2
+ },
+ "anchor_rule": "Tap frame (fx, fy, fw, fh) = sprite slot from data/battle/formation_slots.csv padded 2 px each side. Brackets sit 1 px outside the tap frame: in frame 'rest' the innermost arm pixels are at x = fx-1 / fx+fw and y = fy-1 / fy+fh. Tile top-left positions (same for both frames; 'out' is drawn 1 px further out inside the tile): TL (fx-4, fy-4); TR (fx+fw-4, fy-4) flip_h; BL (fx-4, fy+fh-4) flip_v; BR (fx+fw-4, fy+fh-4) flip_h+flip_v. Integer pixels only, no subpixel motion.",
+ "examples": {
+  "dunerat1 tap frame 36x36 @ (30,78)": {
+   "tl": [
+    26,
+    74
+   ],
+   "tr": [
+    62,
+    74
+   ],
+   "bl": [
+    26,
+    110
+   ],
+   "br": [
+    62,
+    110
+   ]
+  },
+  "dunerat2 tap frame 36x36 @ (94,78)": {
+   "tl": [
+    90,
+    74
+   ],
+   "tr": [
+    126,
+    74
+   ],
+   "bl": [
+    90,
+    110
+   ],
+   "br": [
+    126,
+    110
+   ]
+  },
+  "warden tap frame 64x64 @ (48,64)": {
+   "tl": [
+    44,
+    60
+   ],
+   "tr": [
+    108,
+    60
+   ],
+   "bl": [
+    44,
+    124
+   ],
+   "br": [
+    108,
+    124
+   ]
+  },
+  "party tap frame 33x33 @ (204,7)": {
+   "tl": [
+    200,
+    3
+   ],
+   "tr": [
+    233,
+    3
+   ],
+   "bl": [
+    200,
+    36
+   ],
+   "br": [
+    233,
+    36
+   ]
+  }
+ },
+ "colours": {
+  "1": "16,16,48 arms (locked UI navy)",
+  "2": "248,248,248 outer outline (locked UI white)"
+ },
+ "palette_status": "locked UI base pair, SL 2026-11-26 12:06 PT, bible md5 0d279378 (M1-34 partly closed)"
+}

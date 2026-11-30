@@ -79,6 +79,8 @@ func test_qc008_target_highlight_and_item_party_column() -> void:
 	eq(bv.apply_enemy_tap(bv.target_index), &"confirm")
 	bv._cancel_target()
 	# ITEM: side column is EDRIC, three empty party slots, no ALL (DRAUGHT is 1 ally, L3929).
+	# Isolated BattleModel starts with 0 DRAUGHTs (QC-026); seed the bag so ITEM is enabled.
+	m.draughts = 1
 	var item_i := -1
 	var cmds: Array = m.commands()
 	for i in cmds.size():

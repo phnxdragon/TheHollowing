@@ -86,6 +86,8 @@ Both backdrop layers are assumed to draw behind all sprites (SNES BG order); the
 
 - 2026-11-26: Six Ch 1 party portraits imported after SL QA PASS (11:14 PT, bible md5 0ab19391): edric rev d (sha256 0fbdd277…), tobin rev d (da8266d9…), nell rev a (813896e4…), orrin rev b (2f8300c6…), sefa rev b (afb92b8f…), ottilie rev b (d992fda5…). Hash-locked with palettes/sprites/{nell,orrin,sefa,ottilie}_portrait; edric and tobin reuse edric_field and tobin. TextBoxView draws these 40×48 sheets in the portrait window; speakers with no sheet still get the gray 40×48 placeholder. Battle boxes stay portrait-free (L4368).
 
+- 2026-11-30: QC-008 target cursor imported as **rev b, M1 final** (Pixel Art 12:10 PT, bible 8fbb0eb9): ui/target_cursor.png (sha256 e8c9d2b6…, verified in full) + target_cursor.json (sha256 a5b3f831…, verified in full), palette palettes/ui/target_cursor (locked UI base pair 16,16,48 / 248,248,248). One 8×8 TL corner tile, engine-flipped for TR/BL/BR; 2 frames (rest, out) toggling every 8 ticks. BattleView draws it 1 px outside the tap frame and replaces the QC-008 PLACEHOLDER outline. The json `status` text still reads "PROPOSAL pending SL QA"; the M1-final call is the Pixel Art/JP handoff. Hash-locked.
+
 ## Import hashes (md5, paths from the repo root)
 ```md5
 5d37f19d1408a6c51bda04ccee42e677  assets/art/backdrops/tamar_well_dusk/far.png
@@ -178,6 +180,10 @@ efdae1764ea42ecd8d4f13034cf3c420  assets/art/palettes/sprites/orrin_portrait.gpl
 6396d0c96b8fdbba8728bc8937eb2782  assets/art/palettes/sprites/sefa_portrait.hex
 f63ca6cbd0bbcc117ba565c5a3a6d1fa  assets/art/palettes/sprites/ottilie_portrait.gpl
 53d3d4710b386461d8e41a618f00d1ef  assets/art/palettes/sprites/ottilie_portrait.hex
+aa5dcffa6aa2fd1c3c810d7c24378d9a  assets/art/ui/target_cursor.png
+851cf677eb8cfc40970cd255a59c966f  assets/art/ui/target_cursor.json
+db963c604a566d6de985df0f2caa3967  assets/art/palettes/ui/target_cursor.gpl
+95c675d93750916d2c6ed483ab397899  assets/art/palettes/ui/target_cursor.hex
 ```
 
 ## Imported, not hash-locked (PLACEHOLDER)

@@ -21,6 +21,7 @@ var mode := Mode.FIELD
 var column := ThumbColumn.new()
 var labels: PackedStringArray = []
 var naming_confirm := false
+var geld := -1               # M1-13: >= 0 draws the GELD counter on the opposite bar (MENU mode)
 var _display: GameDisplay
 var _col: ThumbBarLayout.Result
 var _dpad_center := Vector2.ZERO
@@ -44,6 +45,22 @@ func set_items(item_labels: PackedStringArray, highlight: int = 0) -> void:
 	labels = item_labels
 	column.set_items(item_labels.size(), highlight)
 	queue_redraw()
+
+## M1-13 GELD counter (ruling 12:08 PT (3)): top of the opposite side bar, top-aligned with
+## row 1, same column width, mirrored from the thumb column. Not a hit target.
+func set_geld(amount: int) -> void:
+	geld = amount
+	queue_redraw()
+
+func geld_rect() -> Rect2:
+	if _col == null or _col.rows_px.is_empty() or _display == null or _display.layout == null:
+		return Rect2()
+	var r0 := Rect2(_col.rows_px[0])
+	var tb := Rect2(_thumb_bar())
+	var db := Rect2(_dpad_bar())
+	# mirror the row's offset from the thumb bar's outer (safe-edge) side onto the opposite bar
+	var x := db.position.x + (tb.end.x - r0.end.x) if GameInput.handedness != &"left" else db.end.x - (r0.position.x - tb.position.x) - r0.size.x
+	return Rect2(x, r0.position.y, r0.size.x, r0.size.y)
 
 func _thumb_bar() -> Rect2i:
 	var l := _display.layout
@@ -220,7 +237,22 @@ func _draw() -> void:
 					enabled = column.can_page_r()
 				draw_rect(Rect2(_col.footer_px[i]), col if enabled else dim)
 				_draw_row_text(_col.footer_px[i], foot[i] if i < foot.size() else "", Color.WHITE if enabled else Color(1, 1, 1, 0.45))
+			if mode == Mode.MENU and geld >= 0:
+				_draw_geld()
 		Mode.FIELD:
 			draw_rect(Rect2(_dpad_center - Vector2(_dpad_size, _dpad_size) / 2, Vector2(_dpad_size, _dpad_size)), col, false, 2.0)
 			for b in _buttons:
 				draw_rect(b[0], col)
+
+## 8x8 font, "GELD" on line 1, amount right-aligned on line 2 (no taps; _press never reads it).
+## Scale 3 matches the sheet; x3 vs x4 still needs a device check (shop.md).
+func _draw_geld() -> void:
+	var r := geld_rect()
+	if r.size.x <= 0:
+		return
+	var lines := ShopModel.geld_lines(geld)
+	var s := 3      # PLACEHOLDER: sheet draws x3 for readability; x3/x4 needs a device check
+	var pad := 8    # PLACEHOLDER inset (shop.md gives the column rect, not the text inset)
+	DevFont.draw_scaled(self, Vector2i(int(r.position.x) + pad, int(r.position.y) + pad), lines[0], s, Color.WHITE)
+	var w := 8 * lines[1].length() * s
+	DevFont.draw_scaled(self, Vector2i(int(r.end.x) - pad - w, int(r.position.y) + pad + 8 * s + 4), lines[1], s, Color.WHITE)

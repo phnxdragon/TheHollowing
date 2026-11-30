@@ -155,8 +155,8 @@ func test_townswoman_child_precentor_and_tally_sheets_are_imported() -> void:
 	check(not str(tg.get("status", "")).begins_with("PLACEHOLDER"))
 
 func test_npc_without_a_beat_does_not_talk() -> void:
-	# Stall keeper has no beat and no keys (SG-07 shop is not built). Other day-street
-	# NPCs with scripted lines must talk (QC-009).
+	# A beat-less NPC with no keys and no shop stays silent. The stall keeper has no beat
+	# but opens TAMAR_STALL (M1-13) until its ch1_dusk lost_at flag is set.
 	var map := FieldMap.load_map("TAMAR_DEV")
 	var stall: Dictionary = {}
 	for n in map.npcs:
@@ -166,10 +166,23 @@ func test_npc_without_a_beat_does_not_talk() -> void:
 	check(not stall.is_empty())
 	eq(String(stall.get("beat", "")), "")
 	eq((stall.get("keys", []) as Array).size(), 0)
+	eq(String(stall.get("shop", "")), "TAMAR_STALL")
+	var silent := stall.duplicate()
+	silent["shop"] = ""
+	check(not FieldModel.npc_talkable(silent), "no beat, keys or shop: silent")
 	var m := FieldModel.new(map)
 	m.cell = stall.cell + Vector2i(-1, 0)
 	m.facing = &"right"
-	eq(m.tick({"confirm": true}), [], "stall keeper stays silent until the shop is wired")
+	var ev := m.tick({"confirm": true})
+	eq(ev.size(), 1)
+	eq(String(ev[0].type), "talk", "stall keeper opens the shop by day")
+	var dusk := FieldModel.new(map)
+	dusk.flags = {"ch1_dusk": 1}
+	dusk.cell = stall.cell + Vector2i(-1, 0)
+	dusk.facing = &"right"
+	eq(dusk.tick({"confirm": true}), [], "after dusk the stall has no text (locked)")
+	check(not map.npc_present(stall, {"ch1_dusk": 1}), "after dusk the tile is empty")
+	check(map.npc_present(stall, {}), "keeper there by day")
 
 func test_old_man_townswoman_and_child_talk_on_tamar_day() -> void:
 	var map := FieldMap.load_map("TAMAR_DEV")

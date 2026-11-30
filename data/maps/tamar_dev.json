@@ -152,6 +152,7 @@
    ],
    "facing": "down",
    "beat": "",
+   "shop": "TAMAR_STALL",
    "sprite": "townsman",
    "palette": "townsman_stall_keeper"
   },

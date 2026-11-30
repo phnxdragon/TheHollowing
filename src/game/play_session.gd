@@ -64,6 +64,15 @@ var _screen_fade: Node2D
 var _battle_tutorial := false
 var _tutorial_queue: PackedStringArray = PackedStringArray()
 var _tutorial_kind := ""
+## M1-13 shop (SG-07, rulings 12:08 / 12:14 PT). Purse and bag mirror GameSave.live.
+var geld := 0
+var items: Array = []          # [[item_id, count]] (SaveState shape)
+var shop_model: ShopModel
+var shop_view: ShopView
+var shop_phase := &""          # intro / list / reply / farewell
+var _shop_latch := false       # CONFIRM/CANCEL that closed a box must be released first
+var _shop_lock_left := 0       # QC-030 / SG-16: frames to ignore after a box closes (PLACEHOLDER)
+var _shop_select := -1
 
 func start(world_node: Node, touch_layer: Node = null, seed_value: int = 0, map_id: String = "") -> void:
 	world = world_node
@@ -75,6 +84,7 @@ func start(world_node: Node, touch_layer: Node = null, seed_value: int = 0, map_
 	var gr := get_node_or_null("/root/GameRng")
 	rng.seed_with(seed_value if seed_value != 0 else (gr.seed_value if gr else 1), 0x46_50)  # stream "FP"
 	_init_party()
+	_init_purse()
 	text = TextRunner.new()
 	text.name = "Text"
 	world.add_child(text)
@@ -107,6 +117,45 @@ func _init_party() -> void:
 		mp_charges.append(PartyStats.charges(lv, sl))
 		sl += 1
 	_sync_party_save()
+
+## Pass 9 §1 starting purse (START_GELD) and bag (START_DRAUGHTS, 1 DRAUGHT, SG-17).
+func _init_purse() -> void:
+	geld = DataTables.int_of("res://data/stats/start.csv", "START_GELD")
+	items = []
+	# SG-17 / Pass 9 §1: start with 1 DRAUGHT in the one shared bag (bible 0678f6a9).
+	var start_d := DataTables.int_of("res://data/stats/start.csv", "START_DRAUGHTS")
+	if start_d > 0:
+		items.append(["DRAUGHT", start_d])
+	_sync_purse_save()
+
+func item_count(id: String) -> int:
+	for e in items:
+		if String(e[0]) == id:
+			return int(e[1])
+	return 0
+
+func set_item_count(id: String, n: int) -> void:
+	n = maxi(0, n)
+	for i in items.size():
+		if String(items[i][0]) == id:
+			if n == 0:
+				items.remove_at(i)
+			else:
+				items[i][1] = n
+			_sync_purse_save()
+			return
+	if n > 0:
+		items.append([id, n])
+	_sync_purse_save()
+
+func _sync_purse_save() -> void:
+	var gs := get_node_or_null("/root/GameSave")
+	if gs == null:
+		return
+	if gs.live.is_empty():
+		gs.live = SaveState.empty()
+	gs.live["geld"] = geld
+	gs.live["items"] = items.duplicate(true)
 
 func _refill_party() -> void:
 	party_hp = party_max_hp
@@ -202,6 +251,9 @@ func _physics_process(_d: float) -> void:
 		return
 	if state == &"naming":
 		_tick_naming()
+		return
+	if state == &"shop":
+		_tick_shop()
 		return
 	if state == &"battle":
 		if _is_fight1_soft_loss():
@@ -374,6 +426,9 @@ func _enter_road_after_naming() -> void:
 
 func _talk(npc: Dictionary) -> void:
 	_talk_npc = String(npc.id)
+	if String(npc.get("shop", "")) != "":
+		open_shop(String(npc.shop))
+		return
 	var keys = npc.get("keys", [])
 	if keys is Array and not keys.is_empty():
 		_play_keys(keys)
@@ -481,6 +536,9 @@ func _finish_battle_tutorial() -> void:
 	_set_state(&"battle")
 
 func _on_text_done(choices: Dictionary) -> void:
+	if shop_model != null:
+		_shop_text_done()
+		return
 	if _naming_prompt:
 		_naming_prompt = false
 		_confirm_latch = true
@@ -543,6 +601,7 @@ func _battle(formation: String) -> void:
 	_xp_awarded = false
 	battle_model = BattleModel.new(formation, rng)
 	battle_model.mp_charges = mp_charges
+	battle_model.draughts = item_count("DRAUGHT")  # QC-026: shared bag, not DEV_START_DRAUGHTS
 	if party_hp > 0:
 		battle_model.party.hp = mini(party_hp, int(battle_model.party.max_hp))
 	battle_view = BattleView.new()
@@ -691,8 +750,23 @@ func _finish_soft_loss() -> void:
 func _drop_road_tutorials() -> void:
 	if battle_model != null and String(battle_model.formation) == "ROAD_TUTORIAL":
 		BattleTutorials.drop_unshown(event_flags)
-	if party_hp >= 0 and battle_model != null:
+	_copy_battle_party_back()
+
+## QC-023 / bible §5 (L3849 suspend, L3873 party stats saved): the live party copy takes the
+## battle HP before any save-body sync, so a suspend in that window stores the real HP.
+func _copy_battle_party_back() -> void:
+	if battle_model == null:
+		return
+	if party_hp >= 0:
 		party_hp = int(battle_model.party.hp)
+	# QC-026: using a DRAUGHT in battle writes the shared bag (persists after the fight).
+	set_item_count("DRAUGHT", int(battle_model.draughts))
+
+## Victory geld goes to the shared purse (QC-025, Pass 12 income / L4156). Capped at GELD_CAP.
+func award_geld(n: int) -> void:
+	var cap := DataTables.int_of("res://data/stats/rules.csv", "GELD_CAP")
+	geld = clampi(geld + n, 0, cap)
+	_sync_purse_save()
 
 func award_xp(n: int) -> void:
 	# Earned, shown (victory box) and stored. M1 does not level (SG-12 / L4423).
@@ -727,7 +801,9 @@ func _on_battle_done(result: int) -> void:
 	last_result = result
 	if result == BattleModel.Result.WIN and battle_model != null and not _xp_awarded:
 		_xp_awarded = true
+		_copy_battle_party_back()   # QC-023: HP back before the XP sync writes the save body
 		award_xp(battle_model.formation_xp())
+		award_geld(battle_model.formation_geld())  # QC-025 / L4156
 	if result == BattleModel.Result.LOSE and battle_model != null and String(battle_model.formation) == "ROAD_TUTORIAL":
 		# Soft loss: no game-over screen, no M41. Messages are already shown
 		# (finished fired after the action log). Play KO_01 if it is still due,
@@ -882,3 +958,164 @@ func _maybe_start_jingle() -> void:
 	_result_gate = ms_to_frames(BattleModel.r("VICTORY_INPUT_AFTER_MS" if win else "GAME_OVER_INPUT_AFTER_MS"))
 	_result_frames = 0
 	_result_latch = true
+
+
+# --- M1-13 shop -------------------------------------------------------------------------
+## Talk -> intro box (CH1_STALL_01) -> buy list. Every box is modal (R4); CANCEL advances
+## it like CONFIRM (ruling 12:08 (6)). Music is unchanged (no shop cue, 12:12 PT).
+func open_shop(id: String) -> void:
+	shop_model = ShopModel.new(id, geld, items, event_flags)
+	if shop_model.stock_rows.is_empty():
+		shop_model = null
+		return
+	shop_view = ShopView.new()
+	shop_view.name = "Shop"
+	shop_view.model = shop_model
+	shop_view.visible = false
+	world.add_child(shop_view)
+	_raise_text()
+	_bind_shop_touch()
+	_shop_box("intro", "CH1_STALL_01")
+
+func _shop_box(phase: String, key: String) -> void:
+	shop_phase = StringName(phase)
+	if shop_view != null:
+		shop_view.visible = false
+	_play_keys([key])
+	if text.model != null:
+		text.model.cancel_advances = true
+
+func _shop_text_done() -> void:
+	if shop_phase == &"farewell":
+		_close_shop()
+		return
+	_shop_list()
+
+func _shop_list() -> void:
+	shop_phase = &"list"
+	_shop_latch = true
+	_shop_select = -1
+	# QC-030 / SG-16: ignore input for N frames; a press must start after the box closed.
+	_shop_lock_left = int(MenuFormat.rule("SHOP_INPUT_LOCK_FRAMES"))
+	if shop_view != null:
+		shop_view.visible = true
+		# QC-029 / SG-15: in-frame GELD only when there is no touch bar.
+		shop_view.show_frame_geld = (touch == null)
+	_set_state(&"shop")
+	if touch:
+		touch.set_mode(TouchLayer.Mode.MENU)
+		touch.set_items(shop_model.labels(), shop_model.cursor)
+		if touch.has_method("set_geld"):
+			touch.set_geld(geld)
+
+func _close_shop() -> void:
+	_unbind_shop_touch()
+	if touch and touch.has_method("set_geld"):
+		touch.set_geld(-1)
+	if shop_view != null:
+		shop_view.queue_free()
+		shop_view = null
+	shop_model = null
+	shop_phase = &""
+	_enter_field(false, false)
+	talk_finished.emit(_talk_npc)
+
+func _bind_shop_touch() -> void:
+	var gi := _gi()
+	if gi and not gi.pointer_select.is_connected(_on_shop_select):
+		gi.pointer_select.connect(_on_shop_select)
+
+func _unbind_shop_touch() -> void:
+	var gi := _gi()
+	if gi and gi.pointer_select.is_connected(_on_shop_select):
+		gi.pointer_select.disconnect(_on_shop_select)
+
+func _on_shop_select(i: int) -> void:
+	if state == &"shop":
+		_shop_select = i
+
+## Q1 tap on a row: a non-highlighted selectable row moves the cursor, the highlighted row
+## confirms. Empty rows 3-4 have no hit area.
+func shop_input_locked() -> bool:
+	return _shop_lock_left > 0 or (text != null and text.is_modal())
+
+func shop_tap(i: int) -> void:
+	if shop_input_locked():
+		return
+	if shop_model == null or not shop_model.selectable(i):
+		if touch and shop_model != null:
+			touch.column.set_highlight(shop_model.cursor)
+		return
+	if i == shop_model.cursor:
+		shop_confirm(i)
+	else:
+		shop_model.cursor = i
+		if touch:
+			touch.column.set_highlight(i)
+
+## CONFIRM on row i. Ignored while any box is up (double-buy guard, R4).
+func shop_confirm(i: int) -> int:
+	if shop_model == null or shop_phase != &"list" or shop_input_locked():
+		return ShopModel.Result.NONE
+	var res := shop_model.confirm(i)
+	match res:
+		ShopModel.Result.NONE:
+			return res
+		ShopModel.Result.LEAVE:
+			shop_leave()
+			return res
+		ShopModel.Result.BOUGHT:
+			geld = shop_model.geld
+			items = shop_model.items
+			_sync_purse_save()
+			var ga := get_node_or_null("/root/GameAudio")
+			if ga and ga.has_method("play_sfx"):
+				ga.play_sfx("SFX_BUY")   # successful buy only (12:12 PT)
+	# NO_GELD / FULL are silent: no sfx_error, no sfx_buy; the row stays enabled.
+	_shop_box("reply", ShopModel.reply_key(res))
+	return res
+
+## LEAVE (row 5), footer BACK or CANCEL: farewell box, then the field.
+func shop_leave() -> void:
+	if shop_model == null or shop_phase != &"list" or shop_input_locked():
+		return
+	_shop_box("farewell", ShopModel.reply_key(ShopModel.Result.LEAVE))
+
+func _tick_shop() -> void:
+	# Decrement the post-box lock even when GameInput is missing (unit tests).
+	if _shop_lock_left > 0:
+		_shop_select = -1
+		_shop_lock_left -= 1
+		return
+	if shop_model == null or text.is_modal():
+		_shop_select = -1
+		return
+	var gi := _gi()
+	if gi == null:
+		return
+	if _shop_latch:
+		if not gi.held(&"confirm") and not gi.held(&"cancel"):
+			_shop_latch = false
+		_shop_select = -1
+		return
+	if _shop_select >= 0:
+		var i := _shop_select
+		_shop_select = -1
+		shop_tap(i)
+		return
+	if gi.pressed(&"confirm"):
+		shop_confirm(shop_model.cursor)
+	elif gi.pressed(&"cancel"):
+		shop_leave()
+	elif gi.pressed(&"page_l") or gi.pressed(&"page_r"):
+		var ga := get_node_or_null("/root/GameAudio")
+		if ga and ga.has_method("play_sfx"):
+			ga.play_sfx("SFX_ERROR")   # PAGE_L / PAGE_R greyed in M1 (one page)
+	elif gi.pressed(&"down"):
+		shop_model.move(1)
+	elif gi.pressed(&"up"):
+		shop_model.move(-1)
+	if touch:
+		touch.column.set_highlight(shop_model.cursor)
+		if touch.has_method("set_geld"):
+			touch.set_geld(geld)

@@ -17,6 +17,16 @@ static func item_row(item_name: String, count: int) -> String:
 	var d := int(rule("ITEM_COUNT_DIGITS"))
 	return item_name.rpad(int(rule("MENU_NAME_PAD"))) + ":" + str(clampi(count, 0, stack_cap())).lpad(d)
 
+## Shop row (M1-13 ruling 2026-11-26 12:08 PT): name padded to MENU_NAME_PAD, then the price
+## right-aligned with a G -> "DRAUGHT   25G" (13 chars at a 2-digit price).
+static func shop_row(item_name: String, price: int) -> String:
+	return item_name.rpad(int(rule("MENU_NAME_PAD"))) + ("%dG" % price).lpad(5)
+
+## Shop buy limit: the locked bag cap is 16 kinds x 9 (Pass 9 §2). The 99 below is the C2
+## display cap only (CC-07); a shop never grants a 10th copy.
+static func shop_stack_cap() -> int:
+	return int(rule("SHOP_STACK_CAP"))
+
 static func stack_cap() -> int:
 	return int(rule("ITEM_STACK_CAP"))
 

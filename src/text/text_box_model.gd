@@ -29,6 +29,9 @@ var confirm_glyph := "A"
 var input_kind: Callable          # () -> StringName (&"touch" | &"press")
 var _locked_kind := &""           # snapshotted when a touch/press row is reached (QC-019)
 var text_speed := &"default"      # player option: default | slow | fast
+## M1-13 ruling 12:08 PT (6): CANCEL advances a waiting box like CONFIRM (stall boxes). It never
+## touches HOLD or AUTO boxes, so holds are never skipped. Off by default.
+var cancel_advances := false
 ## When the 90-frame whisper timer starts (A-04 pending in the bible): &"on_show" (current
 ## Pass 7 §4) or &"after_typed". Read from text_defaults.csv WHISPER_TIMER_START.
 var whisper_timer_start: StringName = &"on_show"
@@ -115,7 +118,7 @@ func tick(act: Dictionary = {}) -> bool:
 				phase = Phase.CHOICE if _mode() == "choice" else Phase.WAIT
 				frames = 0
 		Phase.WAIT:
-			if act.get("confirm", false):
+			if act.get("confirm", false) or (cancel_advances and act.get("cancel", false)):
 				_next()
 		Phase.CHOICE:
 			if act.get("left", false) or act.get("up", false):

@@ -43,6 +43,11 @@ const GREY := Color(0.5, 0.5, 0.5)
 ## the locked 3-line dialogue layout; the bible and battle.md have no in-image
 ## 5-command y values (QC-014).
 const CMD_LINE_YS: Array[int] = [168, 176, 184, 192, 200]  # PLACEHOLDER
+const CMD_TEXT_X := 24
+## PLACEHOLDER: bible and UI docs give no x for the HP/DRAUGHT column and no gap (QC-024).
+## An 8 px (1 glyph) gap after a 12-char C2 spell row at CMD_TEXT_X (ends at 120).
+const HP_COL_X := 128
+const HP_COL_GAP := 8
 
 var model: BattleModel
 var cursor := 0
@@ -212,13 +217,165 @@ func tap_frame_rect() -> Rect2i:
 		return PARTY_TAP_FRAME
 	return Rect2i()
 
-## PLACEHOLDER cursor bounds until rev b art is imported: 1 px outside the tap frame
-## (QC-008 placement; the 2 px white outline stands in for the navy brackets).
+## Bracket bounds: the innermost arm pixels of the rev b cursor in frame 'rest' sit 1 px
+## outside the tap frame (QC-008; target_cursor.json anchor_rule).
 func target_highlight_rect() -> Rect2i:
 	var tap := tap_frame_rect()
 	if tap.size == Vector2i.ZERO:
 		return Rect2i()
 	return tap.grow(CURSOR_OUTSET)
+
+## QC-008 rev b cursor (assets/art/ui/target_cursor.png + .json): one 8x8 TL corner tile,
+## engine-flipped for TR (h), BL (v), BR (h+v). Tile origins per the json anchor_rule:
+## TL (fx-4, fy-4), TR (fx+fw-4, fy-4), BL (fx-4, fy+fh-4), BR (fx+fw-4, fy+fh-4).
+const CURSOR_SHEET := "res://assets/art/ui/target_cursor.png"
+const CURSOR_ANIM := "res://assets/art/ui/target_cursor.json"
+var _cursor_tex: Texture2D
+## Pre-flipped 8×8 ImageTextures generated at load (frame, corner). QC-027: a negative
+## source region samples outside the 16×8 strip (TR on 'out', BL/BR on every frame).
+var _cursor_frames: Dictionary = {}
+var _cursor_anim: Dictionary = {}
+var cursor_ticks := 0           # ticks since the current target frame appeared
+var _cursor_key := ""
+
+func cursor_anim() -> Dictionary:
+	if _cursor_anim.is_empty() and FileAccess.file_exists(CURSOR_ANIM):
+		_cursor_anim = JSON.parse_string(FileAccess.get_file_as_string(CURSOR_ANIM))
+	return _cursor_anim
+
+## Frame index (0 rest, 1 out) at `ticks` from the json targeting state (8/8 loop).
+func cursor_frame(ticks: int = -1) -> int:
+	var t := cursor_ticks if ticks < 0 else ticks
+	var st: Dictionary = cursor_anim().get("states", {}).get("targeting", {})
+	var frames: Array = st.get("frames", [0])
+	var ticks_l: Array = st.get("ticks", [1])
+	var total := 0
+	for k in ticks_l:
+		total += int(k)
+	var r := t % maxi(1, total)
+	for i in frames.size():
+		if r < int(ticks_l[i]):
+			return int(frames[i])
+		r -= int(ticks_l[i])
+	return int(frames[0])
+
+## [{corner, pos: Vector2i, flip_h, flip_v}] for the current tap frame, or [].
+func cursor_tiles() -> Array:
+	var f := tap_frame_rect()
+	if f.size == Vector2i.ZERO:
+		return []
+	var a := cursor_anim()
+	var tile := int(a.get("frame_size", [8, 8])[0])
+	var off := tile / 2   # innermost 'rest' arm pixel is at tile-4 = 3 -> 1 px outside
+	var corners: Dictionary = a.get("corners", {})
+	var pos := {
+		"tl": Vector2i(f.position.x - off, f.position.y - off),
+		"tr": Vector2i(f.end.x - off, f.position.y - off),
+		"bl": Vector2i(f.position.x - off, f.end.y - off),
+		"br": Vector2i(f.end.x - off, f.end.y - off),
+	}
+	var out := []
+	for c in ["tl", "tr", "bl", "br"]:
+		var fl: Dictionary = corners.get(c, {})
+		out.append({"corner": c, "pos": pos[c], "flip_h": bool(fl.get("flip_h", false)), "flip_v": bool(fl.get("flip_v", false))})
+	return out
+
+func _tick_cursor() -> void:
+	var f := tap_frame_rect()
+	var key := "" if f.size == Vector2i.ZERO else "%s:%d:%s" % [target_kind, target_index, str(f)]
+	if key != _cursor_key:
+		_cursor_key = key
+		cursor_ticks = 0
+	elif key != "":
+		cursor_ticks += 1
+
+## Dest rects for the four brackets: always a positive 8×8 at the tile origin (QC-027).
+func cursor_dest_rects() -> Dictionary:
+	var n := int(cursor_anim().get("frame_size", [8, 8])[0])
+	var out := {}
+	for t in cursor_tiles():
+		out[t.corner] = Rect2i(t.pos, Vector2i(n, n))
+	return out
+
+## Unflipped source region of the current (or given) animation frame in the 16×8 strip.
+## Always a positive, in-bounds 8×8. Flips live in the pre-flipped frames, not here.
+func cursor_src_rects(frame: int = -1) -> Dictionary:
+	var n := int(cursor_anim().get("frame_size", [8, 8])[0])
+	var f := cursor_frame() if frame < 0 else frame
+	var src := Rect2(n * f, 0, n, n)
+	var out := {}
+	for t in cursor_tiles():
+		out[t.corner] = src
+	return out
+
+## Build TR/BL/BR (and TL) tiles from the sheet at load. Art files are not modified.
+func _ensure_cursor_frames() -> void:
+	if not _cursor_frames.is_empty():
+		return
+	if _cursor_tex == null and ResourceLoader.exists(CURSOR_SHEET):
+		_cursor_tex = load(CURSOR_SHEET)
+	if _cursor_tex == null:
+		return
+	var sheet: Image = _cursor_tex.get_image()
+	if sheet == null:
+		var loaded := Image.new()
+		if loaded.load(CURSOR_SHEET) != OK:
+			return
+		sheet = loaded
+	if sheet.is_compressed():
+		sheet.decompress()
+	if sheet.get_format() != Image.FORMAT_RGBA8:
+		sheet.convert(Image.FORMAT_RGBA8)
+	var n := int(cursor_anim().get("frame_size", [8, 8])[0])
+	var frames := int(cursor_anim().get("frame_count", 2))
+	for f in frames:
+		var base := sheet.get_region(Rect2i(n * f, 0, n, n))
+		for c in ["tl", "tr", "bl", "br"]:
+			var im := base.duplicate()
+			if c == "tr" or c == "br":
+				im.flip_x()
+			if c == "bl" or c == "br":
+				im.flip_y()
+			_cursor_frames["%d:%s" % [f, c]] = ImageTexture.create_from_image(im)
+
+## The pre-flipped 8×8 Image actually drawn for this animation frame and corner.
+func cursor_frame_image(frame: int, corner: String) -> Image:
+	_ensure_cursor_frames()
+	var tex: ImageTexture = _cursor_frames.get("%d:%s" % [frame, corner], null)
+	return tex.get_image() if tex else null
+
+## Offscreen composite of the four brackets at their dest origins (256×224, transparent).
+## Headless-safe: built from the same pre-flipped frames _draw_cursor stamps. No viewport.
+func cursor_composite_image(frame: int = -1) -> Image:
+	_ensure_cursor_frames()
+	var img := Image.create(IntegerScaler.BASE.x, IntegerScaler.BASE.y, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var f := cursor_frame() if frame < 0 else frame
+	var dests := cursor_dest_rects()
+	for c in dests.keys():
+		var tile := cursor_frame_image(f, String(c))
+		if tile == null:
+			continue
+		if tile.get_format() != Image.FORMAT_RGBA8:
+			tile.convert(Image.FORMAT_RGBA8)
+		img.blit_rect(tile, Rect2i(Vector2i.ZERO, tile.get_size()), dests[c].position)
+	return img
+
+func _draw_cursor() -> void:
+	var tiles := cursor_tiles()
+	if tiles.is_empty():
+		return
+	_ensure_cursor_frames()
+	if _cursor_frames.is_empty():
+		return
+	var dests := cursor_dest_rects()
+	var f := cursor_frame()
+	for t in tiles:
+		var tex: Texture2D = _cursor_frames.get("%d:%s" % [f, t.corner], null)
+		if tex == null:
+			continue
+		# Positive dest, unflipped blit of a pre-flipped frame — stays inside the sheet.
+		draw_texture_rect(tex, Rect2(dests[t.corner]), false)
 
 func _on_image_tap(pos: Vector2i) -> void:
 	_image_tap = pos
@@ -372,6 +529,7 @@ func enemy_frame() -> int:
 func _physics_process(_d: float) -> void:
 	if model == null:
 		return
+	_tick_cursor()
 	_tick_edric()
 	if _done:
 		queue_redraw()
@@ -460,10 +618,8 @@ func _draw() -> void:
 		draw_texture_rect_region(_edric_tex, Rect2(pr), Rect2(Vector2(pr.size.x * edric_frame(), 0), Vector2(pr.size)))
 	else:
 		draw_rect(Rect2(pr), GREY)                 # gray-box fallback in the R3 frame
-	# QC-008: PLACEHOLDER outline at the bracket placement (rev b art is a later import).
-	var hl := target_highlight_rect()
-	if hl.size != Vector2i.ZERO:
-		draw_rect(Rect2(hl), Color.WHITE, false, 2.0)
+	# QC-008: rev b corner brackets, 1 px outside the tap frame.
+	_draw_cursor()
 	var pop := current_pop()
 	if pop != "":
 		var e: Dictionary = _queue[_qi]
@@ -491,13 +647,13 @@ func _draw() -> void:
 		return
 	for line in command_box_lines():
 		var col := Color.WHITE if line.enabled else GREY
-		DevFont.draw(self, Vector2i(24, line.y), String(line.text), col)
+		DevFont.draw(self, Vector2i(CMD_TEXT_X, line.y), String(line.text), col)
 		if line.cursor:
 			DevFont.draw(self, Vector2i(16, line.y), ">")
 	var who := hero if hero != "" else String(model.party.id)
 	var hp := "%s %d/%d" % [who, int(model.party.hp), int(model.party.max_hp)]
-	DevFont.draw(self, Vector2i(120, BoxLayout.LINE_TOPS[0]), hp)
-	DevFont.draw(self, Vector2i(120, BoxLayout.LINE_TOPS[1]), MenuFormat.item_row("DRAUGHT", model.draughts))
+	DevFont.draw(self, Vector2i(HP_COL_X, BoxLayout.LINE_TOPS[0]), hp)
+	DevFont.draw(self, Vector2i(HP_COL_X, BoxLayout.LINE_TOPS[1]), MenuFormat.item_row("DRAUGHT", model.draughts))
 
 func _living_target_indices() -> Array:
 	var out: Array = []
@@ -530,7 +686,7 @@ func _maybe_tutorial() -> void:
 	if phase != PHASE_COMMAND:
 		return
 	var ids := BattleTutorials.pending(String(model.formation), tutorial_flags, model.round_no,
-		int(model.party.hp), int(model.party.max_hp), model.tutorial_first_ko)
+		int(model.party.hp), int(model.party.max_hp), model.tutorial_first_ko, int(model.draughts))
 	if ids.is_empty():
 		return
 	if model.tutorial_first_ko and "ko" in ids:

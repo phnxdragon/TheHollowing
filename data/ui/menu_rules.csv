@@ -4,3 +4,6 @@ ITEM_COUNT_DIGITS,2,BIBLE,Pass11 §6 C2 menu text (decisions log hint L4315)
 ITEM_STACK_CAP,99,BIBLE,Pass11 §6 C2 (decisions log hint L4316) conflicts Pass9 16x9 see CC-07
 FIELD_ONLY_ITEMS_IN_BATTLE,greyed,BIBLE,Pass11 §6 C3 (decisions log hint L4317)
 RUN_BOSS_AND_SCRIPTED,greyed,BIBLE,Pass11 §6 C4 RUN% stays 0 (decisions log hint L4318)
+SHOP_STACK_CAP,9,BIBLE,Pass9 §2 16 kinds x 9 (hint L3313 L3886)
+SHOP_GELD_INSET,8,PLACEHOLDER,none
+SHOP_INPUT_LOCK_FRAMES,10,PLACEHOLDER,none
