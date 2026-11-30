@@ -286,6 +286,32 @@ func _tick_cursor() -> void:
 	elif key != "":
 		cursor_ticks += 1
 
+## Dest rects for the four brackets: always a positive 8×8 at the tile origin (QC-027).
+## Flips are applied to the source region, not the dest (negative dest size was drawing
+## TR/BL/BR 8 px outside the 12:10 position).
+func cursor_dest_rects() -> Dictionary:
+	var n := int(cursor_anim().get("frame_size", [8, 8])[0])
+	var out := {}
+	for t in cursor_tiles():
+		out[t.corner] = Rect2i(t.pos, Vector2i(n, n))
+	return out
+
+## Source regions matching _draw_cursor (negative size flips in place).
+func cursor_src_rects() -> Dictionary:
+	var n := int(cursor_anim().get("frame_size", [8, 8])[0])
+	var base := n * cursor_frame()
+	var out := {}
+	for t in cursor_tiles():
+		var src := Rect2(base, 0, n, n)
+		if t.flip_h:
+			src.position.x += n
+			src.size.x = -n
+		if t.flip_v:
+			src.position.y += n
+			src.size.y = -n
+		out[t.corner] = src
+	return out
+
 func _draw_cursor() -> void:
 	var tiles := cursor_tiles()
 	if tiles.is_empty():
@@ -294,18 +320,10 @@ func _draw_cursor() -> void:
 		_cursor_tex = load(CURSOR_SHEET)
 	if _cursor_tex == null:
 		return
-	var n := int(cursor_anim().get("frame_size", [8, 8])[0])
-	var src := Rect2(n * cursor_frame(), 0, n, n)
+	var dests := cursor_dest_rects()
+	var srcs := cursor_src_rects()
 	for t in tiles:
-		var p := Vector2(t.pos)
-		var size := Vector2(n, n)
-		if t.flip_h:
-			p.x += n
-			size.x = -n
-		if t.flip_v:
-			p.y += n
-			size.y = -n
-		draw_texture_rect_region(_cursor_tex, Rect2(p, size), src)
+		draw_texture_rect_region(_cursor_tex, Rect2(dests[t.corner]), srcs[t.corner])
 
 func _on_image_tap(pos: Vector2i) -> void:
 	_image_tap = pos
