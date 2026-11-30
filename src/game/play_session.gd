@@ -173,14 +173,14 @@ func _music_location() -> void:
 				var c := MusicCue.load_cue(want)
 				ga.play_cue(want, c.state_for({}, field_model.map.location))
 
-func _enter_field(resume_field_music := false) -> void:
+func _enter_field(resume_field_music := false, restart_music := true) -> void:
 	_confirm_latch = true
 	if field_view != null:
 		field_view.visible = true
 	_set_state(&"field")
 	if resume_field_music:
 		_resume_pre_fight_music()
-	else:
+	elif restart_music:
 		_music_location()
 
 func _resume_pre_fight_music() -> void:
@@ -509,7 +509,8 @@ func _on_text_done(choices: Dictionary) -> void:
 		_auto_flag = ""
 	if _pending_seen_flag != "":
 		event_flags[_pending_seen_flag] = 1
-	_enter_field()
+	# QC-017 / L4420: closing a box on the same map never restarts or hard-cuts the cue.
+	_enter_field(false, false)
 	talk_finished.emit(_talk_npc)
 	if _pending_formation != "":
 		var f := _pending_formation
