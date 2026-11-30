@@ -27,6 +27,12 @@ func _close_box(s: PlaySession) -> void:
 	s.text.model.phase = TextBoxModel.Phase.DONE
 	s._on_text_done({})
 
+## QC-030: after a box closes the menu is locked for SHOP_INPUT_LOCK_FRAMES.
+func _release_lock(s: PlaySession) -> void:
+	var n := int(MenuFormat.rule("SHOP_INPUT_LOCK_FRAMES"))
+	for _i in n:
+		s._tick_shop()
+
 func _key(s: PlaySession) -> String:
 	return String(s.text.model.current().get("key", ""))
 
@@ -37,6 +43,7 @@ func _open(s: PlaySession) -> void:
 	eq(_key(s), "CH1_STALL_01")
 	eq(s.text.model.full_text(), "DRAUGHTS and BITTERS.\nPilgrims bought the rest.")
 	_close_box(s)
+	_release_lock(s)
 	eq(s.state, &"shop")
 	eq(s.shop_phase, &"list")
 
@@ -126,6 +133,7 @@ func test_full_stack_9_says_pack_full_silent_stays_in_menu() -> void:
 	eq(s.geld, 50)
 	eq(s.shop_model.count_of("DRAUGHT"), 9)
 	_close_box(s)
+	_release_lock(s)
 	eq(s.state, &"shop")
 	# BITTERS still buys
 	eq(s.shop_confirm(1), ShopModel.Result.BOUGHT)

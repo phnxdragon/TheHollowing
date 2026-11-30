@@ -71,6 +71,7 @@ var shop_model: ShopModel
 var shop_view: ShopView
 var shop_phase := &""          # intro / list / reply / farewell
 var _shop_latch := false       # CONFIRM/CANCEL that closed a box must be released first
+var _shop_lock_left := 0       # QC-030 / SG-16: frames to ignore after a box closes (PLACEHOLDER)
 var _shop_select := -1
 
 func start(world_node: Node, touch_layer: Node = null, seed_value: int = 0, map_id: String = "") -> void:
@@ -994,6 +995,8 @@ func _shop_list() -> void:
 	shop_phase = &"list"
 	_shop_latch = true
 	_shop_select = -1
+	# QC-030 / SG-16: ignore input for N frames; a press must start after the box closed.
+	_shop_lock_left = int(MenuFormat.rule("SHOP_INPUT_LOCK_FRAMES"))
 	if shop_view != null:
 		shop_view.visible = true
 		# QC-029 / SG-15: in-frame GELD only when there is no touch bar.
@@ -1033,7 +1036,12 @@ func _on_shop_select(i: int) -> void:
 
 ## Q1 tap on a row: a non-highlighted selectable row moves the cursor, the highlighted row
 ## confirms. Empty rows 3-4 have no hit area.
+func shop_input_locked() -> bool:
+	return _shop_lock_left > 0 or (text != null and text.is_modal())
+
 func shop_tap(i: int) -> void:
+	if shop_input_locked():
+		return
 	if shop_model == null or not shop_model.selectable(i):
 		if touch and shop_model != null:
 			touch.column.set_highlight(shop_model.cursor)
@@ -1047,7 +1055,7 @@ func shop_tap(i: int) -> void:
 
 ## CONFIRM on row i. Ignored while any box is up (double-buy guard, R4).
 func shop_confirm(i: int) -> int:
-	if shop_model == null or shop_phase != &"list" or text.is_modal():
+	if shop_model == null or shop_phase != &"list" or shop_input_locked():
 		return ShopModel.Result.NONE
 	var res := shop_model.confirm(i)
 	match res:
@@ -1069,12 +1077,18 @@ func shop_confirm(i: int) -> int:
 
 ## LEAVE (row 5), footer BACK or CANCEL: farewell box, then the field.
 func shop_leave() -> void:
-	if shop_model == null or shop_phase != &"list" or text.is_modal():
+	if shop_model == null or shop_phase != &"list" or shop_input_locked():
 		return
 	_shop_box("farewell", ShopModel.reply_key(ShopModel.Result.LEAVE))
 
 func _tick_shop() -> void:
+	# Decrement the post-box lock even when GameInput is missing (unit tests).
+	if _shop_lock_left > 0:
+		_shop_select = -1
+		_shop_lock_left -= 1
+		return
 	if shop_model == null or text.is_modal():
+		_shop_select = -1
 		return
 	var gi := _gi()
 	if gi == null:
