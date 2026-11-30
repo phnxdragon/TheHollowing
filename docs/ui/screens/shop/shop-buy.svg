@@ -1,0 +1,472 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="2974.0" viewBox="0 0 1360 2974.0" data-units="pt" data-sheet="shop-buy" data-generator="docs/ui/tools/gen_shop.py">
+<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#e0484f" opacity="0.35"/><line x1="0" y1="0" x2="0" y2="6" stroke="#e0484f" stroke-width="2.5"/></pattern></defs>
+<rect x="0" y="0" width="1360" height="2974" rx="0" fill="#f3f1ea" stroke="none" stroke-width="1" />
+<text x="30" y="32" font-family="DejaVu Sans, Arial, sans-serif" font-size="19" fill="#222" text-anchor="start" font-weight="bold" >The Hollowing · Tamar stall · Buy menu (SG-07, M1-13)</text>
+<text x="30" y="54" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#222" text-anchor="start" font-weight="normal" >Lead device iPhone 15/16 (non-Pro), 852×393 pt, insets 59/59/0/21 pt, ×4. Same CC-01 column as battle. Bible md5 7a1ac844 (4417 lines). Stall copy is exact (Pass 7 §7, SG-07, 12:08 PT).</text>
+<text x="30" y="68" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#222" text-anchor="start" font-weight="normal" >Legend: red hatch = safe-area inset (nothing allowed) · green dashed = live safe area · navy = letterbox/pillarbox (region-tinted, Pass 11 §2) · blue = PRIMARY side-bar target · dashed white/yellow = SECONDARY in-image padded target</text>
+<text x="30" y="82" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#222" text-anchor="start" font-weight="normal" >Lilac dashed = locked 28×3 box (Pass 11 §4), no touch. No portrait: script is [STALL KEEPER · none · white]. Yellow = highlighted (Q1). Confirm = 2nd tap on the highlighted item.</text>
+<text x="30" y="96" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.8" fill="#222" text-anchor="start" font-weight="normal" >Row 5 is LEAVE (ruled). Qty = 1 per CONFIRM in M1, no stepper. Unaffordable and full-stack rows stay enabled. Post-buy boxes are modal (double-buy guard). CANCEL advances an open box, never a hold-box skip.</text>
+<text x="48" y="138" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >A  Intro box after talk (R4, modal). Dismiss opens the buy list</text>
+<g id="shop-buy-A" data-panel="A" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,0,21" data-fallback="0" data-k="4" data-hand="right" data-mode="modal" data-touch-ui="1" data-island="left" data-context="field" data-box-portrait="0" data-box-tag="STALL KEEPER" data-box-lines="DRAUGHTS and BITTERS.|Pilgrims bought the rest." transform="translate(48,152) scale(1)">
+<rect x="-12" y="-12" width="876" height="417" rx="66" fill="#1b1b1f" stroke="none" stroke-width="1" />
+<rect x="0" y="0" width="852" height="393" rx="55" fill="#0d0f14" stroke="none" stroke-width="1" data-region="screen"/>
+<rect data-region="inset-left" x="0" y="0" width="59" height="393" fill="url(#hatch)"/>
+<rect data-region="inset-right" x="793" y="0" width="59" height="393" fill="url(#hatch)"/>
+<rect data-region="inset-bottom" x="59" y="372" width="734" height="21" fill="url(#hatch)"/>
+<rect x="59" y="0" width="734" height="372" rx="0" fill="#151826" stroke="#2e8b57" stroke-width="1.5" data-region="safe" data-px="177,0,2202,1116" stroke-dasharray="5 3"/>
+<rect x="11" y="133.5" width="37.33" height="126" rx="18" fill="#000" stroke="#555" stroke-width="1" />
+<text x="29.66" y="198.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#bbb" text-anchor="middle" font-weight="normal" transform="rotate(-90 29.66 196.5)">DYNAMIC ISLAND</text>
+<rect x="316" y="384" width="220" height="5" rx="2.5" fill="#ddd" stroke="none" stroke-width="1" />
+<text x="426" y="381" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ddd" text-anchor="middle" font-weight="normal" >home indicator (approx.)</text>
+<text x="29.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
+<text x="29.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
+<text x="29.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
+<text x="822.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
+<text x="822.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
+<text x="822.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
+<text x="63" y="390" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#fff" text-anchor="start" font-weight="normal" >bottom inset 21 pt (63 px) · top inset 0 pt</text>
+<rect x="255.33" y="36.67" width="341.33" height="298.67" rx="0" fill="#5a5344" stroke="#fff" stroke-width="0.75" data-region="image" data-px="766,110,1024,896"/>
+<text x="258.33" y="44.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#fff" text-anchor="start" font-weight="normal" >256×224 ×4 = 1024×896 px · Tamar stall, field (PLACEHOLDER scene)</text>
+<rect x="362" y="207.33" width="64" height="32" rx="0" fill="#8a5a28" stroke="#c9a06a" stroke-width="0.6" data-region="prop-stall" data-game="80,128,48,24"/>
+<text x="394" y="225.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >STALL</text>
+<rect x="383.33" y="175.33" width="21.33" height="32" rx="0" fill="#c47a3a" stroke="#f0c090" stroke-width="0.6" data-region="sprite-keeper" data-game="96,104,16,24"/>
+<text x="394" y="181.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="4.5" fill="#fff" text-anchor="middle" font-weight="normal" >KEEP</text>
+<text x="258.33" y="52.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#ddd" text-anchor="start" font-weight="normal" >keeper 16×24 + stall: positions PLACEHOLDER</text>
+<rect data-region="no-touch-box" data-game="8,160,240,56" data-px="798,750,960,224" x="266" y="250" width="320" height="74.67" fill="#1c2a6a" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-prompt" data-game="232,208,8,8" data-px="1694,942,32,32" x="564.67" y="314" width="10.67" height="10.67" fill="#888" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<text x="277.67" y="256" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ffe9a8" text-anchor="start" font-weight="bold" >STALL KEEPER</text>
+<text x="276.67" y="270.67" font-family="DejaVu Sans Mono, monospace" font-size="8" fill="#fff" text-anchor="start" font-weight="normal" >DRAUGHTS and BITTERS.</text>
+<text x="276.67" y="282.67" font-family="DejaVu Sans Mono, monospace" font-size="8" fill="#fff" text-anchor="start" font-weight="normal" >Pilgrims bought the rest.</text>
+<text x="582" y="247" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ffd23f" text-anchor="end" font-weight="bold" >BOX UP: modal (R4) · CONFIRM or CANCEL advances · no portrait · field 28×3</text>
+<text x="157.17" y="12" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#9a9" text-anchor="middle" font-weight="bold" >OPPOSITE BAR</text>
+<rect data-region="hud-geld" data-px="177,12,565,102" x="59" y="4" width="188.33" height="34" rx="6" fill="#1c2838" stroke="#ffb347" stroke-width="1.2" stroke-dasharray="4 2"/>
+<text x="67" y="19.2" font-family="DejaVu Sans Mono, monospace" font-size="8" fill="#ffe9a8" xml:space="preserve">GELD</text>
+<text x="239.33" y="29.2" font-family="DejaVu Sans Mono, monospace" font-size="8" fill="#ffe9a8" text-anchor="end" xml:space="preserve">50</text>
+<text x="153.17" y="46" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#ffb347" text-anchor="middle" font-weight="normal" >GELD HUD, 8×8 font ×3, no hit area</text>
+<text x="157.17" y="210" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#ffd23f" text-anchor="middle" font-weight="bold" >after talk</text>
+<rect data-target="shop_draught" data-kind="primary" data-state="inert" data-min="56" data-px="1814,12,565,168" data-text="DRAUGHT   25G" data-font-n="4" data-glyph-px="1838,80" data-font-src="menu8x8@1x" data-font-filter="nearest" x="604.67" y="4" width="188.33" height="56" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="612.67" y="36.27" font-family="DejaVu Sans Mono, monospace" font-size="10.67" fill="#fff" textLength="138.67" lengthAdjust="spacingAndGlyphs" xml:space="preserve">DRAUGHT   25G</text>
+<text x="789" y="13" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#e6eeff" text-anchor="end" font-weight="normal" >188.33×56 pt · 8×8 font ×4 (10.67 pt glyph)</text>
+<text x="789" y="56" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="end" font-weight="normal" >inert: box up</text>
+<rect data-target="shop_bitters" data-kind="primary" data-state="inert" data-min="56" data-px="1814,204,565,168" data-text="BITTERS   20G" data-font-n="4" data-glyph-px="1838,272" data-font-src="menu8x8@1x" data-font-filter="nearest" x="604.67" y="68" width="188.33" height="56" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="612.67" y="100.27" font-family="DejaVu Sans Mono, monospace" font-size="10.67" fill="#fff" textLength="138.67" lengthAdjust="spacingAndGlyphs" xml:space="preserve">BITTERS   20G</text>
+<text x="789" y="77" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#e6eeff" text-anchor="end" font-weight="normal" >188.33×56 pt · 8×8 font ×4 (10.67 pt glyph)</text>
+<text x="789" y="120" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="end" font-weight="normal" >inert: box up</text>
+<rect data-target="shop_leave" data-kind="primary" data-state="inert" data-min="56" data-px="1814,780,565,168" data-text="LEAVE" data-font-n="4" data-glyph-px="1838,848" data-font-src="menu8x8@1x" data-font-filter="nearest" x="604.67" y="260" width="188.33" height="56" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="612.67" y="292.27" font-family="DejaVu Sans Mono, monospace" font-size="10.67" fill="#fff" textLength="53.33" lengthAdjust="spacingAndGlyphs" xml:space="preserve">LEAVE</text>
+<text x="789" y="269" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#e6eeff" text-anchor="end" font-weight="normal" >188.33×56 pt · 8×8 font ×4 (10.67 pt glyph)</text>
+<text x="789" y="312" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="end" font-weight="normal" >inert: box up</text>
+<rect data-target="foot_page_l" data-kind="primary" data-state="inert" data-min="44" data-px="1814,972,172,132" x="604.67" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="633.33" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_L</text>
+<text x="633.33" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="633.33" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · inert</text>
+<rect data-target="foot_page_r" data-kind="primary" data-state="inert" data-min="44" data-px="2010,972,172,132" x="670" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="698.67" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_R</text>
+<text x="698.67" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="698.67" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · inert</text>
+<rect data-target="foot_back" data-kind="primary" data-state="inert" data-min="44" data-px="2206,972,172,132" x="735.33" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="764" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >BACK</text>
+<text x="764" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="764" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · inert</text>
+<rect data-target="advance_any" data-kind="advance" data-state="enabled" data-min="0" data-px="177,0,2202,1116" x="59" y="0" width="734" height="372" fill="#ffd23f" fill-opacity="0.07" stroke="#ffd23f" stroke-width="1.2" stroke-dasharray="8 4"/>
+<text x="426" y="26" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#ffd23f" text-anchor="middle" font-weight="bold" >TAP ANYWHERE in the safe area = advance box (CONFIRM or CANCEL). Tap is consumed.</text>
+<text x="600.67" y="186" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#ffb347" text-anchor="middle" font-weight="normal" transform="rotate(-90 600.67 186)" dominant-baseline="middle">8 pt gap to image</text>
+</g>
+<text x="930" y="156" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >HIT AREAS: rect pt (x, y, w×h) · px</text>
+<text x="930" y="166.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >shop_draught: 604.67,4 188.33×56 pt · 565×168 px [inert]</text>
+<text x="930" y="177" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >shop_bitters: 604.67,68 188.33×56 pt · 565×168 px [inert]</text>
+<text x="930" y="187.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >shop_leave: 604.67,260 188.33×56 pt · 565×168 px [inert]</text>
+<text x="930" y="198" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_l: 604.67,324 57.33×44 pt · 172×132 px [inert]</text>
+<text x="930" y="208.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_r: 670,324 57.33×44 pt · 172×132 px [inert]</text>
+<text x="930" y="219" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_back: 735.33,324 57.33×44 pt · 172×132 px [inert]</text>
+<text x="930" y="229.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >advance_any: 59,0 734×372 pt · 2202×1116 px</text>
+<text x="930" y="240" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" ></text>
+<text x="930" y="250.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >COLUMN</text>
+<text x="930" y="261" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >rows x 604.67–793 pt, y 4–368 pt</text>
+<text x="930" y="271.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >5×56+4×8+8+44 = 364 pt; slack 8 pt</text>
+<text x="930" y="282" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >GELD HUD opposite bar, 188.33×34 pt, no hit</text>
+<text x="48" y="606" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >B  Buy list. Qty 1 per CONFIRM (M1, ruled). Purse 50 GELD (Pass 9 §1)</text>
+<g id="shop-buy-B" data-panel="B" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,0,21" data-fallback="0" data-k="4" data-hand="right" data-mode="list" data-touch-ui="1" data-island="left" data-context="field" data-box-portrait="0" data-box-tag="" data-box-lines="" transform="translate(48,620.0) scale(1)">
+<rect x="-12" y="-12" width="876" height="417" rx="66" fill="#1b1b1f" stroke="none" stroke-width="1" />
+<rect x="0" y="0" width="852" height="393" rx="55" fill="#0d0f14" stroke="none" stroke-width="1" data-region="screen"/>
+<rect data-region="inset-left" x="0" y="0" width="59" height="393" fill="url(#hatch)"/>
+<rect data-region="inset-right" x="793" y="0" width="59" height="393" fill="url(#hatch)"/>
+<rect data-region="inset-bottom" x="59" y="372" width="734" height="21" fill="url(#hatch)"/>
+<rect x="59" y="0" width="734" height="372" rx="0" fill="#151826" stroke="#2e8b57" stroke-width="1.5" data-region="safe" data-px="177,0,2202,1116" stroke-dasharray="5 3"/>
+<rect x="11" y="133.5" width="37.33" height="126" rx="18" fill="#000" stroke="#555" stroke-width="1" />
+<text x="29.66" y="198.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#bbb" text-anchor="middle" font-weight="normal" transform="rotate(-90 29.66 196.5)">DYNAMIC ISLAND</text>
+<rect x="316" y="384" width="220" height="5" rx="2.5" fill="#ddd" stroke="none" stroke-width="1" />
+<text x="426" y="381" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ddd" text-anchor="middle" font-weight="normal" >home indicator (approx.)</text>
+<text x="29.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
+<text x="29.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
+<text x="29.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
+<text x="822.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
+<text x="822.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
+<text x="822.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
+<text x="63" y="390" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#fff" text-anchor="start" font-weight="normal" >bottom inset 21 pt (63 px) · top inset 0 pt</text>
+<rect x="255.33" y="36.67" width="341.33" height="298.67" rx="0" fill="#5a5344" stroke="#fff" stroke-width="0.75" data-region="image" data-px="766,110,1024,896"/>
+<text x="258.33" y="44.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#fff" text-anchor="start" font-weight="normal" >256×224 ×4 = 1024×896 px · Tamar stall, field (PLACEHOLDER scene)</text>
+<rect x="362" y="207.33" width="64" height="32" rx="0" fill="#8a5a28" stroke="#c9a06a" stroke-width="0.6" data-region="prop-stall" data-game="80,128,48,24"/>
+<text x="394" y="225.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >STALL</text>
+<rect x="383.33" y="175.33" width="21.33" height="32" rx="0" fill="#c47a3a" stroke="#f0c090" stroke-width="0.6" data-region="sprite-keeper" data-game="96,104,16,24"/>
+<text x="394" y="181.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="4.5" fill="#fff" text-anchor="middle" font-weight="normal" >KEEP</text>
+<text x="258.33" y="52.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#ddd" text-anchor="start" font-weight="normal" >keeper 16×24 + stall: positions PLACEHOLDER</text>
+<rect data-region="no-touch-box" data-game="8,160,240,56" data-px="798,750,960,224" x="266" y="250" width="320" height="74.67" fill="#2b2b44" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-prompt" data-game="232,208,8,8" data-px="1694,942,32,32" x="564.67" y="314" width="10.67" height="10.67" fill="#888" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<text x="269" y="320.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#ccc" text-anchor="start" font-weight="normal" >TEXT BOX 8,160 240×56 (28×3) — NO TOUCH · no portrait (STALL KEEPER · none)</text>
+<text x="157.17" y="12" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#9a9" text-anchor="middle" font-weight="bold" >OPPOSITE BAR</text>
+<rect data-region="hud-geld" data-px="177,12,565,102" x="59" y="4" width="188.33" height="34" rx="6" fill="#1c2838" stroke="#ffb347" stroke-width="1.2" stroke-dasharray="4 2"/>
+<text x="67" y="19.2" font-family="DejaVu Sans Mono, monospace" font-size="8" fill="#ffe9a8" xml:space="preserve">GELD</text>
+<text x="239.33" y="29.2" font-family="DejaVu Sans Mono, monospace" font-size="8" fill="#ffe9a8" text-anchor="end" xml:space="preserve">50</text>
+<text x="153.17" y="46" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#ffb347" text-anchor="middle" font-weight="normal" >GELD HUD, 8×8 font ×3, no hit area</text>
+<text x="157.17" y="210" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#ffd23f" text-anchor="middle" font-weight="bold" >buy list</text>
+<rect data-target="shop_draught" data-kind="primary" data-state="highlighted" data-min="56" data-px="1814,12,565,168" data-text="DRAUGHT   25G" data-font-n="4" data-glyph-px="1838,80" data-font-src="menu8x8@1x" data-font-filter="nearest" x="604.67" y="4" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#ffd23f" stroke-width="3" opacity="1"/>
+<text x="612.67" y="36.27" font-family="DejaVu Sans Mono, monospace" font-size="10.67" fill="#fff" textLength="138.67" lengthAdjust="spacingAndGlyphs" xml:space="preserve">DRAUGHT   25G</text>
+<text x="789" y="13" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#e6eeff" text-anchor="end" font-weight="normal" >188.33×56 pt · 8×8 font ×4 (10.67 pt glyph)</text>
+<text x="789" y="56" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#ffd23f" text-anchor="end" font-weight="normal" >▶ highlighted</text>
+<rect data-target="shop_bitters" data-kind="primary" data-state="enabled" data-min="56" data-px="1814,204,565,168" data-text="BITTERS   20G" data-font-n="4" data-glyph-px="1838,272" data-font-src="menu8x8@1x" data-font-filter="nearest" x="604.67" y="68" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
+<text x="612.67" y="100.27" font-family="DejaVu Sans Mono, monospace" font-size="10.67" fill="#fff" textLength="138.67" lengthAdjust="spacingAndGlyphs" xml:space="preserve">BITTERS   20G</text>
+<text x="789" y="77" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#e6eeff" text-anchor="end" font-weight="normal" >188.33×56 pt · 8×8 font ×4 (10.67 pt glyph)</text>
+<rect data-target="shop_leave" data-kind="primary" data-state="enabled" data-min="56" data-px="1814,780,565,168" data-text="LEAVE" data-font-n="4" data-glyph-px="1838,848" data-font-src="menu8x8@1x" data-font-filter="nearest" x="604.67" y="260" width="188.33" height="56" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
+<text x="612.67" y="292.27" font-family="DejaVu Sans Mono, monospace" font-size="10.67" fill="#fff" textLength="53.33" lengthAdjust="spacingAndGlyphs" xml:space="preserve">LEAVE</text>
+<text x="789" y="269" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#e6eeff" text-anchor="end" font-weight="normal" >188.33×56 pt · 8×8 font ×4 (10.67 pt glyph)</text>
+<rect data-target="foot_page_l" data-kind="primary" data-state="disabled" data-min="44" data-px="1814,972,172,132" x="604.67" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="633.33" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_L</text>
+<text x="633.33" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="633.33" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · greyed</text>
+<rect data-target="foot_page_r" data-kind="primary" data-state="disabled" data-min="44" data-px="2010,972,172,132" x="670" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="698.67" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_R</text>
+<text x="698.67" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="698.67" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · greyed</text>
+<rect data-target="foot_back" data-kind="primary" data-state="enabled" data-min="44" data-px="2206,972,172,132" x="735.33" y="324" width="57.33" height="44" rx="6" fill="#2f6fdf" stroke="#cfe0ff" stroke-width="1" opacity="1"/>
+<text x="764" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >BACK</text>
+<text x="764" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="764" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px</text>
+<text x="600.67" y="186" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#ffb347" text-anchor="middle" font-weight="normal" transform="rotate(-90 600.67 186)" dominant-baseline="middle">8 pt gap to image</text>
+</g>
+<text x="930" y="624" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >HIT AREAS: rect pt (x, y, w×h) · px</text>
+<text x="930" y="634.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >shop_draught: 604.67,4 188.33×56 pt · 565×168 px [highlighted]</text>
+<text x="930" y="645" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >shop_bitters: 604.67,68 188.33×56 pt · 565×168 px</text>
+<text x="930" y="655.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >shop_leave: 604.67,260 188.33×56 pt · 565×168 px</text>
+<text x="930" y="666" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_l: 604.67,324 57.33×44 pt · 172×132 px [disabled]</text>
+<text x="930" y="676.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_r: 670,324 57.33×44 pt · 172×132 px [disabled]</text>
+<text x="930" y="687" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_back: 735.33,324 57.33×44 pt · 172×132 px</text>
+<text x="930" y="697.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" ></text>
+<text x="930" y="708" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >COLUMN</text>
+<text x="930" y="718.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >rows x 604.67–793 pt, y 4–368 pt</text>
+<text x="930" y="729" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >5×56+4×8+8+44 = 364 pt; slack 8 pt</text>
+<text x="930" y="739.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >GELD HUD opposite bar, 188.33×34 pt, no hit</text>
+<text x="48" y="1074" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >C  Can't afford: 0 G, CONFIRM on DRAUGHT. Box plays; stays in menu; row stays enabled; silent</text>
+<g id="shop-buy-C" data-panel="C" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,0,21" data-fallback="0" data-k="4" data-hand="right" data-mode="modal" data-touch-ui="1" data-island="left" data-context="field" data-box-portrait="0" data-box-tag="STALL KEEPER" data-box-lines="Geld first, sellsword." transform="translate(48,1088.0) scale(1)">
+<rect x="-12" y="-12" width="876" height="417" rx="66" fill="#1b1b1f" stroke="none" stroke-width="1" />
+<rect x="0" y="0" width="852" height="393" rx="55" fill="#0d0f14" stroke="none" stroke-width="1" data-region="screen"/>
+<rect data-region="inset-left" x="0" y="0" width="59" height="393" fill="url(#hatch)"/>
+<rect data-region="inset-right" x="793" y="0" width="59" height="393" fill="url(#hatch)"/>
+<rect data-region="inset-bottom" x="59" y="372" width="734" height="21" fill="url(#hatch)"/>
+<rect x="59" y="0" width="734" height="372" rx="0" fill="#151826" stroke="#2e8b57" stroke-width="1.5" data-region="safe" data-px="177,0,2202,1116" stroke-dasharray="5 3"/>
+<rect x="11" y="133.5" width="37.33" height="126" rx="18" fill="#000" stroke="#555" stroke-width="1" />
+<text x="29.66" y="198.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#bbb" text-anchor="middle" font-weight="normal" transform="rotate(-90 29.66 196.5)">DYNAMIC ISLAND</text>
+<rect x="316" y="384" width="220" height="5" rx="2.5" fill="#ddd" stroke="none" stroke-width="1" />
+<text x="426" y="381" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ddd" text-anchor="middle" font-weight="normal" >home indicator (approx.)</text>
+<text x="29.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
+<text x="29.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
+<text x="29.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
+<text x="822.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
+<text x="822.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
+<text x="822.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
+<text x="63" y="390" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#fff" text-anchor="start" font-weight="normal" >bottom inset 21 pt (63 px) · top inset 0 pt</text>
+<rect x="255.33" y="36.67" width="341.33" height="298.67" rx="0" fill="#5a5344" stroke="#fff" stroke-width="0.75" data-region="image" data-px="766,110,1024,896"/>
+<text x="258.33" y="44.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#fff" text-anchor="start" font-weight="normal" >256×224 ×4 = 1024×896 px · Tamar stall, field (PLACEHOLDER scene)</text>
+<rect x="362" y="207.33" width="64" height="32" rx="0" fill="#8a5a28" stroke="#c9a06a" stroke-width="0.6" data-region="prop-stall" data-game="80,128,48,24"/>
+<text x="394" y="225.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >STALL</text>
+<rect x="383.33" y="175.33" width="21.33" height="32" rx="0" fill="#c47a3a" stroke="#f0c090" stroke-width="0.6" data-region="sprite-keeper" data-game="96,104,16,24"/>
+<text x="394" y="181.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="4.5" fill="#fff" text-anchor="middle" font-weight="normal" >KEEP</text>
+<text x="258.33" y="52.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#ddd" text-anchor="start" font-weight="normal" >keeper 16×24 + stall: positions PLACEHOLDER</text>
+<rect data-region="no-touch-box" data-game="8,160,240,56" data-px="798,750,960,224" x="266" y="250" width="320" height="74.67" fill="#1c2a6a" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-prompt" data-game="232,208,8,8" data-px="1694,942,32,32" x="564.67" y="314" width="10.67" height="10.67" fill="#888" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<text x="277.67" y="256" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ffe9a8" text-anchor="start" font-weight="bold" >STALL KEEPER</text>
+<text x="276.67" y="270.67" font-family="DejaVu Sans Mono, monospace" font-size="8" fill="#fff" text-anchor="start" font-weight="normal" >Geld first, sellsword.</text>
+<text x="582" y="247" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ffd23f" text-anchor="end" font-weight="bold" >BOX UP: modal (R4) · CONFIRM or CANCEL advances · no portrait · field 28×3</text>
+<text x="157.17" y="12" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#9a9" text-anchor="middle" font-weight="bold" >OPPOSITE BAR</text>
+<rect data-region="hud-geld" data-px="177,12,565,102" x="59" y="4" width="188.33" height="34" rx="6" fill="#1c2838" stroke="#ffb347" stroke-width="1.2" stroke-dasharray="4 2"/>
+<text x="67" y="19.2" font-family="DejaVu Sans Mono, monospace" font-size="8" fill="#ffe9a8" xml:space="preserve">GELD</text>
+<text x="239.33" y="29.2" font-family="DejaVu Sans Mono, monospace" font-size="8" fill="#ffe9a8" text-anchor="end" xml:space="preserve">0</text>
+<text x="153.17" y="46" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#ffb347" text-anchor="middle" font-weight="normal" >GELD HUD, 8×8 font ×3, no hit area</text>
+<text x="157.17" y="210" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#ffd23f" text-anchor="middle" font-weight="bold" >insufficient G</text>
+<rect data-target="shop_draught" data-kind="primary" data-state="inert" data-min="56" data-px="1814,12,565,168" data-text="DRAUGHT   25G" data-font-n="4" data-glyph-px="1838,80" data-font-src="menu8x8@1x" data-font-filter="nearest" x="604.67" y="4" width="188.33" height="56" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="612.67" y="36.27" font-family="DejaVu Sans Mono, monospace" font-size="10.67" fill="#fff" textLength="138.67" lengthAdjust="spacingAndGlyphs" xml:space="preserve">DRAUGHT   25G</text>
+<text x="789" y="13" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#e6eeff" text-anchor="end" font-weight="normal" >188.33×56 pt · 8×8 font ×4 (10.67 pt glyph)</text>
+<text x="789" y="56" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="end" font-weight="normal" >inert: box up</text>
+<rect data-target="shop_bitters" data-kind="primary" data-state="inert" data-min="56" data-px="1814,204,565,168" data-text="BITTERS   20G" data-font-n="4" data-glyph-px="1838,272" data-font-src="menu8x8@1x" data-font-filter="nearest" x="604.67" y="68" width="188.33" height="56" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="612.67" y="100.27" font-family="DejaVu Sans Mono, monospace" font-size="10.67" fill="#fff" textLength="138.67" lengthAdjust="spacingAndGlyphs" xml:space="preserve">BITTERS   20G</text>
+<text x="789" y="77" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#e6eeff" text-anchor="end" font-weight="normal" >188.33×56 pt · 8×8 font ×4 (10.67 pt glyph)</text>
+<text x="789" y="120" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="end" font-weight="normal" >inert: box up</text>
+<rect data-target="shop_leave" data-kind="primary" data-state="inert" data-min="56" data-px="1814,780,565,168" data-text="LEAVE" data-font-n="4" data-glyph-px="1838,848" data-font-src="menu8x8@1x" data-font-filter="nearest" x="604.67" y="260" width="188.33" height="56" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="612.67" y="292.27" font-family="DejaVu Sans Mono, monospace" font-size="10.67" fill="#fff" textLength="53.33" lengthAdjust="spacingAndGlyphs" xml:space="preserve">LEAVE</text>
+<text x="789" y="269" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#e6eeff" text-anchor="end" font-weight="normal" >188.33×56 pt · 8×8 font ×4 (10.67 pt glyph)</text>
+<text x="789" y="312" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="end" font-weight="normal" >inert: box up</text>
+<rect data-target="foot_page_l" data-kind="primary" data-state="inert" data-min="44" data-px="1814,972,172,132" x="604.67" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="633.33" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_L</text>
+<text x="633.33" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="633.33" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · inert</text>
+<rect data-target="foot_page_r" data-kind="primary" data-state="inert" data-min="44" data-px="2010,972,172,132" x="670" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="698.67" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_R</text>
+<text x="698.67" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="698.67" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · inert</text>
+<rect data-target="foot_back" data-kind="primary" data-state="inert" data-min="44" data-px="2206,972,172,132" x="735.33" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="764" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >BACK</text>
+<text x="764" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="764" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · inert</text>
+<rect data-target="advance_any" data-kind="advance" data-state="enabled" data-min="0" data-px="177,0,2202,1116" x="59" y="0" width="734" height="372" fill="#ffd23f" fill-opacity="0.07" stroke="#ffd23f" stroke-width="1.2" stroke-dasharray="8 4"/>
+<text x="426" y="26" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#ffd23f" text-anchor="middle" font-weight="bold" >TAP ANYWHERE in the safe area = advance box (CONFIRM or CANCEL). Tap is consumed.</text>
+<text x="600.67" y="186" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#ffb347" text-anchor="middle" font-weight="normal" transform="rotate(-90 600.67 186)" dominant-baseline="middle">8 pt gap to image</text>
+</g>
+<text x="930" y="1092" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >HIT AREAS: rect pt (x, y, w×h) · px</text>
+<text x="930" y="1102.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >shop_draught: 604.67,4 188.33×56 pt · 565×168 px [inert]</text>
+<text x="930" y="1113" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >shop_bitters: 604.67,68 188.33×56 pt · 565×168 px [inert]</text>
+<text x="930" y="1123.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >shop_leave: 604.67,260 188.33×56 pt · 565×168 px [inert]</text>
+<text x="930" y="1134" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_l: 604.67,324 57.33×44 pt · 172×132 px [inert]</text>
+<text x="930" y="1144.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_r: 670,324 57.33×44 pt · 172×132 px [inert]</text>
+<text x="930" y="1155" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_back: 735.33,324 57.33×44 pt · 172×132 px [inert]</text>
+<text x="930" y="1165.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >advance_any: 59,0 734×372 pt · 2202×1116 px</text>
+<text x="930" y="1176" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" ></text>
+<text x="930" y="1186.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >COLUMN</text>
+<text x="930" y="1197" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >rows x 604.67–793 pt, y 4–368 pt</text>
+<text x="930" y="1207.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >5×56+4×8+8+44 = 364 pt; slack 8 pt</text>
+<text x="930" y="1218" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >GELD HUD opposite bar, 188.33×34 pt, no hit</text>
+<text x="48" y="1542" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >D  Purchase: 25 GELD left, qty 1 bought. Box "Good. Road's long.", then back to list</text>
+<g id="shop-buy-D" data-panel="D" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,0,21" data-fallback="0" data-k="4" data-hand="right" data-mode="modal" data-touch-ui="1" data-island="left" data-context="field" data-box-portrait="0" data-box-tag="STALL KEEPER" data-box-lines="Good. Road's long." transform="translate(48,1556.0) scale(1)">
+<rect x="-12" y="-12" width="876" height="417" rx="66" fill="#1b1b1f" stroke="none" stroke-width="1" />
+<rect x="0" y="0" width="852" height="393" rx="55" fill="#0d0f14" stroke="none" stroke-width="1" data-region="screen"/>
+<rect data-region="inset-left" x="0" y="0" width="59" height="393" fill="url(#hatch)"/>
+<rect data-region="inset-right" x="793" y="0" width="59" height="393" fill="url(#hatch)"/>
+<rect data-region="inset-bottom" x="59" y="372" width="734" height="21" fill="url(#hatch)"/>
+<rect x="59" y="0" width="734" height="372" rx="0" fill="#151826" stroke="#2e8b57" stroke-width="1.5" data-region="safe" data-px="177,0,2202,1116" stroke-dasharray="5 3"/>
+<rect x="11" y="133.5" width="37.33" height="126" rx="18" fill="#000" stroke="#555" stroke-width="1" />
+<text x="29.66" y="198.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#bbb" text-anchor="middle" font-weight="normal" transform="rotate(-90 29.66 196.5)">DYNAMIC ISLAND</text>
+<rect x="316" y="384" width="220" height="5" rx="2.5" fill="#ddd" stroke="none" stroke-width="1" />
+<text x="426" y="381" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ddd" text-anchor="middle" font-weight="normal" >home indicator (approx.)</text>
+<text x="29.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
+<text x="29.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
+<text x="29.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
+<text x="822.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
+<text x="822.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
+<text x="822.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
+<text x="63" y="390" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#fff" text-anchor="start" font-weight="normal" >bottom inset 21 pt (63 px) · top inset 0 pt</text>
+<rect x="255.33" y="36.67" width="341.33" height="298.67" rx="0" fill="#5a5344" stroke="#fff" stroke-width="0.75" data-region="image" data-px="766,110,1024,896"/>
+<text x="258.33" y="44.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#fff" text-anchor="start" font-weight="normal" >256×224 ×4 = 1024×896 px · Tamar stall, field (PLACEHOLDER scene)</text>
+<rect x="362" y="207.33" width="64" height="32" rx="0" fill="#8a5a28" stroke="#c9a06a" stroke-width="0.6" data-region="prop-stall" data-game="80,128,48,24"/>
+<text x="394" y="225.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >STALL</text>
+<rect x="383.33" y="175.33" width="21.33" height="32" rx="0" fill="#c47a3a" stroke="#f0c090" stroke-width="0.6" data-region="sprite-keeper" data-game="96,104,16,24"/>
+<text x="394" y="181.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="4.5" fill="#fff" text-anchor="middle" font-weight="normal" >KEEP</text>
+<text x="258.33" y="52.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#ddd" text-anchor="start" font-weight="normal" >keeper 16×24 + stall: positions PLACEHOLDER</text>
+<rect data-region="no-touch-box" data-game="8,160,240,56" data-px="798,750,960,224" x="266" y="250" width="320" height="74.67" fill="#1c2a6a" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-prompt" data-game="232,208,8,8" data-px="1694,942,32,32" x="564.67" y="314" width="10.67" height="10.67" fill="#888" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<text x="277.67" y="256" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ffe9a8" text-anchor="start" font-weight="bold" >STALL KEEPER</text>
+<text x="276.67" y="270.67" font-family="DejaVu Sans Mono, monospace" font-size="8" fill="#fff" text-anchor="start" font-weight="normal" >Good. Road's long.</text>
+<text x="582" y="247" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ffd23f" text-anchor="end" font-weight="bold" >BOX UP: modal (R4) · CONFIRM or CANCEL advances · no portrait · field 28×3</text>
+<text x="157.17" y="12" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#9a9" text-anchor="middle" font-weight="bold" >OPPOSITE BAR</text>
+<rect data-region="hud-geld" data-px="177,12,565,102" x="59" y="4" width="188.33" height="34" rx="6" fill="#1c2838" stroke="#ffb347" stroke-width="1.2" stroke-dasharray="4 2"/>
+<text x="67" y="19.2" font-family="DejaVu Sans Mono, monospace" font-size="8" fill="#ffe9a8" xml:space="preserve">GELD</text>
+<text x="239.33" y="29.2" font-family="DejaVu Sans Mono, monospace" font-size="8" fill="#ffe9a8" text-anchor="end" xml:space="preserve">25</text>
+<text x="153.17" y="46" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#ffb347" text-anchor="middle" font-weight="normal" >GELD HUD, 8×8 font ×3, no hit area</text>
+<text x="157.17" y="210" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#ffd23f" text-anchor="middle" font-weight="bold" >result</text>
+<rect data-target="shop_draught" data-kind="primary" data-state="inert" data-min="56" data-px="1814,12,565,168" data-text="DRAUGHT   25G" data-font-n="4" data-glyph-px="1838,80" data-font-src="menu8x8@1x" data-font-filter="nearest" x="604.67" y="4" width="188.33" height="56" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="612.67" y="36.27" font-family="DejaVu Sans Mono, monospace" font-size="10.67" fill="#fff" textLength="138.67" lengthAdjust="spacingAndGlyphs" xml:space="preserve">DRAUGHT   25G</text>
+<text x="789" y="13" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#e6eeff" text-anchor="end" font-weight="normal" >188.33×56 pt · 8×8 font ×4 (10.67 pt glyph)</text>
+<text x="789" y="56" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="end" font-weight="normal" >inert: box up</text>
+<rect data-target="shop_bitters" data-kind="primary" data-state="inert" data-min="56" data-px="1814,204,565,168" data-text="BITTERS   20G" data-font-n="4" data-glyph-px="1838,272" data-font-src="menu8x8@1x" data-font-filter="nearest" x="604.67" y="68" width="188.33" height="56" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="612.67" y="100.27" font-family="DejaVu Sans Mono, monospace" font-size="10.67" fill="#fff" textLength="138.67" lengthAdjust="spacingAndGlyphs" xml:space="preserve">BITTERS   20G</text>
+<text x="789" y="77" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#e6eeff" text-anchor="end" font-weight="normal" >188.33×56 pt · 8×8 font ×4 (10.67 pt glyph)</text>
+<text x="789" y="120" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="end" font-weight="normal" >inert: box up</text>
+<rect data-target="shop_leave" data-kind="primary" data-state="inert" data-min="56" data-px="1814,780,565,168" data-text="LEAVE" data-font-n="4" data-glyph-px="1838,848" data-font-src="menu8x8@1x" data-font-filter="nearest" x="604.67" y="260" width="188.33" height="56" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="612.67" y="292.27" font-family="DejaVu Sans Mono, monospace" font-size="10.67" fill="#fff" textLength="53.33" lengthAdjust="spacingAndGlyphs" xml:space="preserve">LEAVE</text>
+<text x="789" y="269" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#e6eeff" text-anchor="end" font-weight="normal" >188.33×56 pt · 8×8 font ×4 (10.67 pt glyph)</text>
+<text x="789" y="312" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="end" font-weight="normal" >inert: box up</text>
+<rect data-target="foot_page_l" data-kind="primary" data-state="inert" data-min="44" data-px="1814,972,172,132" x="604.67" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="633.33" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_L</text>
+<text x="633.33" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="633.33" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · inert</text>
+<rect data-target="foot_page_r" data-kind="primary" data-state="inert" data-min="44" data-px="2010,972,172,132" x="670" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="698.67" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_R</text>
+<text x="698.67" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="698.67" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · inert</text>
+<rect data-target="foot_back" data-kind="primary" data-state="inert" data-min="44" data-px="2206,972,172,132" x="735.33" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="764" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >BACK</text>
+<text x="764" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="764" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · inert</text>
+<rect data-target="advance_any" data-kind="advance" data-state="enabled" data-min="0" data-px="177,0,2202,1116" x="59" y="0" width="734" height="372" fill="#ffd23f" fill-opacity="0.07" stroke="#ffd23f" stroke-width="1.2" stroke-dasharray="8 4"/>
+<text x="426" y="26" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#ffd23f" text-anchor="middle" font-weight="bold" >TAP ANYWHERE in the safe area = advance box (CONFIRM or CANCEL). Tap is consumed.</text>
+<text x="600.67" y="186" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#ffb347" text-anchor="middle" font-weight="normal" transform="rotate(-90 600.67 186)" dominant-baseline="middle">8 pt gap to image</text>
+</g>
+<text x="930" y="1560" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >HIT AREAS: rect pt (x, y, w×h) · px</text>
+<text x="930" y="1570.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >shop_draught: 604.67,4 188.33×56 pt · 565×168 px [inert]</text>
+<text x="930" y="1581" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >shop_bitters: 604.67,68 188.33×56 pt · 565×168 px [inert]</text>
+<text x="930" y="1591.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >shop_leave: 604.67,260 188.33×56 pt · 565×168 px [inert]</text>
+<text x="930" y="1602" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_l: 604.67,324 57.33×44 pt · 172×132 px [inert]</text>
+<text x="930" y="1612.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_r: 670,324 57.33×44 pt · 172×132 px [inert]</text>
+<text x="930" y="1623" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_back: 735.33,324 57.33×44 pt · 172×132 px [inert]</text>
+<text x="930" y="1633.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >advance_any: 59,0 734×372 pt · 2202×1116 px</text>
+<text x="930" y="1644" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" ></text>
+<text x="930" y="1654.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >COLUMN</text>
+<text x="930" y="1665" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >rows x 604.67–793 pt, y 4–368 pt</text>
+<text x="930" y="1675.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >5×56+4×8+8+44 = 364 pt; slack 8 pt</text>
+<text x="930" y="1686" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >GELD HUD opposite bar, 188.33×34 pt, no hit</text>
+<text x="48" y="2010" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >E  Pack full: DRAUGHT already 9. Box "Your pack's full." (CH1_STALL_05); stays in menu; silent</text>
+<g id="shop-buy-E" data-panel="E" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,0,21" data-fallback="0" data-k="4" data-hand="right" data-mode="modal" data-touch-ui="1" data-island="left" data-context="field" data-box-portrait="0" data-box-tag="STALL KEEPER" data-box-lines="Your pack's full." transform="translate(48,2024.0) scale(1)">
+<rect x="-12" y="-12" width="876" height="417" rx="66" fill="#1b1b1f" stroke="none" stroke-width="1" />
+<rect x="0" y="0" width="852" height="393" rx="55" fill="#0d0f14" stroke="none" stroke-width="1" data-region="screen"/>
+<rect data-region="inset-left" x="0" y="0" width="59" height="393" fill="url(#hatch)"/>
+<rect data-region="inset-right" x="793" y="0" width="59" height="393" fill="url(#hatch)"/>
+<rect data-region="inset-bottom" x="59" y="372" width="734" height="21" fill="url(#hatch)"/>
+<rect x="59" y="0" width="734" height="372" rx="0" fill="#151826" stroke="#2e8b57" stroke-width="1.5" data-region="safe" data-px="177,0,2202,1116" stroke-dasharray="5 3"/>
+<rect x="11" y="133.5" width="37.33" height="126" rx="18" fill="#000" stroke="#555" stroke-width="1" />
+<text x="29.66" y="198.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#bbb" text-anchor="middle" font-weight="normal" transform="rotate(-90 29.66 196.5)">DYNAMIC ISLAND</text>
+<rect x="316" y="384" width="220" height="5" rx="2.5" fill="#ddd" stroke="none" stroke-width="1" />
+<text x="426" y="381" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ddd" text-anchor="middle" font-weight="normal" >home indicator (approx.)</text>
+<text x="29.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
+<text x="29.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
+<text x="29.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
+<text x="822.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
+<text x="822.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
+<text x="822.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
+<text x="63" y="390" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#fff" text-anchor="start" font-weight="normal" >bottom inset 21 pt (63 px) · top inset 0 pt</text>
+<rect x="255.33" y="36.67" width="341.33" height="298.67" rx="0" fill="#5a5344" stroke="#fff" stroke-width="0.75" data-region="image" data-px="766,110,1024,896"/>
+<text x="258.33" y="44.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#fff" text-anchor="start" font-weight="normal" >256×224 ×4 = 1024×896 px · Tamar stall, field (PLACEHOLDER scene)</text>
+<rect x="362" y="207.33" width="64" height="32" rx="0" fill="#8a5a28" stroke="#c9a06a" stroke-width="0.6" data-region="prop-stall" data-game="80,128,48,24"/>
+<text x="394" y="225.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >STALL</text>
+<rect x="383.33" y="175.33" width="21.33" height="32" rx="0" fill="#c47a3a" stroke="#f0c090" stroke-width="0.6" data-region="sprite-keeper" data-game="96,104,16,24"/>
+<text x="394" y="181.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="4.5" fill="#fff" text-anchor="middle" font-weight="normal" >KEEP</text>
+<text x="258.33" y="52.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#ddd" text-anchor="start" font-weight="normal" >keeper 16×24 + stall: positions PLACEHOLDER</text>
+<rect data-region="no-touch-box" data-game="8,160,240,56" data-px="798,750,960,224" x="266" y="250" width="320" height="74.67" fill="#1c2a6a" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-prompt" data-game="232,208,8,8" data-px="1694,942,32,32" x="564.67" y="314" width="10.67" height="10.67" fill="#888" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<text x="277.67" y="256" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ffe9a8" text-anchor="start" font-weight="bold" >STALL KEEPER</text>
+<text x="276.67" y="270.67" font-family="DejaVu Sans Mono, monospace" font-size="8" fill="#fff" text-anchor="start" font-weight="normal" >Your pack's full.</text>
+<text x="582" y="247" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ffd23f" text-anchor="end" font-weight="bold" >BOX UP: modal (R4) · CONFIRM or CANCEL advances · no portrait · field 28×3</text>
+<text x="157.17" y="12" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#9a9" text-anchor="middle" font-weight="bold" >OPPOSITE BAR</text>
+<rect data-region="hud-geld" data-px="177,12,565,102" x="59" y="4" width="188.33" height="34" rx="6" fill="#1c2838" stroke="#ffb347" stroke-width="1.2" stroke-dasharray="4 2"/>
+<text x="67" y="19.2" font-family="DejaVu Sans Mono, monospace" font-size="8" fill="#ffe9a8" xml:space="preserve">GELD</text>
+<text x="239.33" y="29.2" font-family="DejaVu Sans Mono, monospace" font-size="8" fill="#ffe9a8" text-anchor="end" xml:space="preserve">50</text>
+<text x="153.17" y="46" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#ffb347" text-anchor="middle" font-weight="normal" >GELD HUD, 8×8 font ×3, no hit area</text>
+<text x="157.17" y="210" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#ffd23f" text-anchor="middle" font-weight="bold" >pack full</text>
+<rect data-target="shop_draught" data-kind="primary" data-state="inert" data-min="56" data-px="1814,12,565,168" data-text="DRAUGHT   25G" data-font-n="4" data-glyph-px="1838,80" data-font-src="menu8x8@1x" data-font-filter="nearest" x="604.67" y="4" width="188.33" height="56" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="612.67" y="36.27" font-family="DejaVu Sans Mono, monospace" font-size="10.67" fill="#fff" textLength="138.67" lengthAdjust="spacingAndGlyphs" xml:space="preserve">DRAUGHT   25G</text>
+<text x="789" y="13" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#e6eeff" text-anchor="end" font-weight="normal" >188.33×56 pt · 8×8 font ×4 (10.67 pt glyph)</text>
+<text x="789" y="56" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="end" font-weight="normal" >inert: box up</text>
+<rect data-target="shop_bitters" data-kind="primary" data-state="inert" data-min="56" data-px="1814,204,565,168" data-text="BITTERS   20G" data-font-n="4" data-glyph-px="1838,272" data-font-src="menu8x8@1x" data-font-filter="nearest" x="604.67" y="68" width="188.33" height="56" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="612.67" y="100.27" font-family="DejaVu Sans Mono, monospace" font-size="10.67" fill="#fff" textLength="138.67" lengthAdjust="spacingAndGlyphs" xml:space="preserve">BITTERS   20G</text>
+<text x="789" y="77" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#e6eeff" text-anchor="end" font-weight="normal" >188.33×56 pt · 8×8 font ×4 (10.67 pt glyph)</text>
+<text x="789" y="120" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="end" font-weight="normal" >inert: box up</text>
+<rect data-target="shop_leave" data-kind="primary" data-state="inert" data-min="56" data-px="1814,780,565,168" data-text="LEAVE" data-font-n="4" data-glyph-px="1838,848" data-font-src="menu8x8@1x" data-font-filter="nearest" x="604.67" y="260" width="188.33" height="56" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="612.67" y="292.27" font-family="DejaVu Sans Mono, monospace" font-size="10.67" fill="#fff" textLength="53.33" lengthAdjust="spacingAndGlyphs" xml:space="preserve">LEAVE</text>
+<text x="789" y="269" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#e6eeff" text-anchor="end" font-weight="normal" >188.33×56 pt · 8×8 font ×4 (10.67 pt glyph)</text>
+<text x="789" y="312" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="end" font-weight="normal" >inert: box up</text>
+<rect data-target="foot_page_l" data-kind="primary" data-state="inert" data-min="44" data-px="1814,972,172,132" x="604.67" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="633.33" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_L</text>
+<text x="633.33" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="633.33" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · inert</text>
+<rect data-target="foot_page_r" data-kind="primary" data-state="inert" data-min="44" data-px="2010,972,172,132" x="670" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="698.67" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_R</text>
+<text x="698.67" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="698.67" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · inert</text>
+<rect data-target="foot_back" data-kind="primary" data-state="inert" data-min="44" data-px="2206,972,172,132" x="735.33" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="764" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >BACK</text>
+<text x="764" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="764" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · inert</text>
+<rect data-target="advance_any" data-kind="advance" data-state="enabled" data-min="0" data-px="177,0,2202,1116" x="59" y="0" width="734" height="372" fill="#ffd23f" fill-opacity="0.07" stroke="#ffd23f" stroke-width="1.2" stroke-dasharray="8 4"/>
+<text x="426" y="26" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#ffd23f" text-anchor="middle" font-weight="bold" >TAP ANYWHERE in the safe area = advance box (CONFIRM or CANCEL). Tap is consumed.</text>
+<text x="600.67" y="186" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#ffb347" text-anchor="middle" font-weight="normal" transform="rotate(-90 600.67 186)" dominant-baseline="middle">8 pt gap to image</text>
+</g>
+<text x="930" y="2028" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >HIT AREAS: rect pt (x, y, w×h) · px</text>
+<text x="930" y="2038.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >shop_draught: 604.67,4 188.33×56 pt · 565×168 px [inert]</text>
+<text x="930" y="2049" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >shop_bitters: 604.67,68 188.33×56 pt · 565×168 px [inert]</text>
+<text x="930" y="2059.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >shop_leave: 604.67,260 188.33×56 pt · 565×168 px [inert]</text>
+<text x="930" y="2070" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_l: 604.67,324 57.33×44 pt · 172×132 px [inert]</text>
+<text x="930" y="2080.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_r: 670,324 57.33×44 pt · 172×132 px [inert]</text>
+<text x="930" y="2091" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_back: 735.33,324 57.33×44 pt · 172×132 px [inert]</text>
+<text x="930" y="2101.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >advance_any: 59,0 734×372 pt · 2202×1116 px</text>
+<text x="930" y="2112" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" ></text>
+<text x="930" y="2122.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >COLUMN</text>
+<text x="930" y="2133" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >rows x 604.67–793 pt, y 4–368 pt</text>
+<text x="930" y="2143.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >5×56+4×8+8+44 = 364 pt; slack 8 pt</text>
+<text x="930" y="2154" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >GELD HUD opposite bar, 188.33×34 pt, no hit</text>
+<text x="48" y="2478" font-family="DejaVu Sans, Arial, sans-serif" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" >F  LEAVE / BACK: farewell box, then field. After dusk the tile is empty (locked)</text>
+<g id="shop-buy-F" data-panel="F" data-device="iphone15" data-platform="ios" data-dev-px="2556,1179" data-scale-pt="3" data-insets="59,59,0,21" data-fallback="0" data-k="4" data-hand="right" data-mode="modal" data-touch-ui="1" data-island="left" data-context="field" data-box-portrait="0" data-box-tag="STALL KEEPER" data-box-lines="Back before dusk.|I close at the bell." transform="translate(48,2492.0) scale(1)">
+<rect x="-12" y="-12" width="876" height="417" rx="66" fill="#1b1b1f" stroke="none" stroke-width="1" />
+<rect x="0" y="0" width="852" height="393" rx="55" fill="#0d0f14" stroke="none" stroke-width="1" data-region="screen"/>
+<rect data-region="inset-left" x="0" y="0" width="59" height="393" fill="url(#hatch)"/>
+<rect data-region="inset-right" x="793" y="0" width="59" height="393" fill="url(#hatch)"/>
+<rect data-region="inset-bottom" x="59" y="372" width="734" height="21" fill="url(#hatch)"/>
+<rect x="59" y="0" width="734" height="372" rx="0" fill="#151826" stroke="#2e8b57" stroke-width="1.5" data-region="safe" data-px="177,0,2202,1116" stroke-dasharray="5 3"/>
+<rect x="11" y="133.5" width="37.33" height="126" rx="18" fill="#000" stroke="#555" stroke-width="1" />
+<text x="29.66" y="198.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#bbb" text-anchor="middle" font-weight="normal" transform="rotate(-90 29.66 196.5)">DYNAMIC ISLAND</text>
+<rect x="316" y="384" width="220" height="5" rx="2.5" fill="#ddd" stroke="none" stroke-width="1" />
+<text x="426" y="381" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ddd" text-anchor="middle" font-weight="normal" >home indicator (approx.)</text>
+<text x="29.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
+<text x="29.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
+<text x="29.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
+<text x="822.5" y="40" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="bold" >INSET</text>
+<text x="822.5" y="50" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >59 pt</text>
+<text x="822.5" y="59" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#fff" text-anchor="middle" font-weight="normal" >177 px</text>
+<text x="63" y="390" font-family="DejaVu Sans, Arial, sans-serif" font-size="6.5" fill="#fff" text-anchor="start" font-weight="normal" >bottom inset 21 pt (63 px) · top inset 0 pt</text>
+<rect x="255.33" y="36.67" width="341.33" height="298.67" rx="0" fill="#5a5344" stroke="#fff" stroke-width="0.75" data-region="image" data-px="766,110,1024,896"/>
+<text x="258.33" y="44.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#fff" text-anchor="start" font-weight="normal" >256×224 ×4 = 1024×896 px · Tamar stall, field (PLACEHOLDER scene)</text>
+<rect x="362" y="207.33" width="64" height="32" rx="0" fill="#8a5a28" stroke="#c9a06a" stroke-width="0.6" data-region="prop-stall" data-game="80,128,48,24"/>
+<text x="394" y="225.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#fff" text-anchor="middle" font-weight="normal" >STALL</text>
+<rect x="383.33" y="175.33" width="21.33" height="32" rx="0" fill="#c47a3a" stroke="#f0c090" stroke-width="0.6" data-region="sprite-keeper" data-game="96,104,16,24"/>
+<text x="394" y="181.33" font-family="DejaVu Sans, Arial, sans-serif" font-size="4.5" fill="#fff" text-anchor="middle" font-weight="normal" >KEEP</text>
+<text x="258.33" y="52.67" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#ddd" text-anchor="start" font-weight="normal" >keeper 16×24 + stall: positions PLACEHOLDER</text>
+<rect data-region="no-touch-box" data-game="8,160,240,56" data-px="798,750,960,224" x="266" y="250" width="320" height="74.67" fill="#1c2a6a" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<rect data-region="no-touch-prompt" data-game="232,208,8,8" data-px="1694,942,32,32" x="564.67" y="314" width="10.67" height="10.67" fill="#888" stroke="#9aa0b5" stroke-width="0.6" stroke-dasharray="2 1.5" opacity="0.95"/>
+<text x="277.67" y="256" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ffe9a8" text-anchor="start" font-weight="bold" >STALL KEEPER</text>
+<text x="276.67" y="270.67" font-family="DejaVu Sans Mono, monospace" font-size="8" fill="#fff" text-anchor="start" font-weight="normal" >Back before dusk.</text>
+<text x="276.67" y="282.67" font-family="DejaVu Sans Mono, monospace" font-size="8" fill="#fff" text-anchor="start" font-weight="normal" >I close at the bell.</text>
+<text x="582" y="247" font-family="DejaVu Sans, Arial, sans-serif" font-size="6" fill="#ffd23f" text-anchor="end" font-weight="bold" >BOX UP: modal (R4) · CONFIRM or CANCEL advances · no portrait · field 28×3</text>
+<text x="157.17" y="12" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#9a9" text-anchor="middle" font-weight="bold" >OPPOSITE BAR</text>
+<rect data-region="hud-geld" data-px="177,12,565,102" x="59" y="4" width="188.33" height="34" rx="6" fill="#1c2838" stroke="#ffb347" stroke-width="1.2" stroke-dasharray="4 2"/>
+<text x="67" y="19.2" font-family="DejaVu Sans Mono, monospace" font-size="8" fill="#ffe9a8" xml:space="preserve">GELD</text>
+<text x="239.33" y="29.2" font-family="DejaVu Sans Mono, monospace" font-size="8" fill="#ffe9a8" text-anchor="end" xml:space="preserve">25</text>
+<text x="153.17" y="46" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#ffb347" text-anchor="middle" font-weight="normal" >GELD HUD, 8×8 font ×3, no hit area</text>
+<text x="157.17" y="210" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#ffd23f" text-anchor="middle" font-weight="bold" >farewell</text>
+<rect data-target="shop_draught" data-kind="primary" data-state="inert" data-min="56" data-px="1814,12,565,168" data-text="DRAUGHT   25G" data-font-n="4" data-glyph-px="1838,80" data-font-src="menu8x8@1x" data-font-filter="nearest" x="604.67" y="4" width="188.33" height="56" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="612.67" y="36.27" font-family="DejaVu Sans Mono, monospace" font-size="10.67" fill="#fff" textLength="138.67" lengthAdjust="spacingAndGlyphs" xml:space="preserve">DRAUGHT   25G</text>
+<text x="789" y="13" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#e6eeff" text-anchor="end" font-weight="normal" >188.33×56 pt · 8×8 font ×4 (10.67 pt glyph)</text>
+<text x="789" y="56" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="end" font-weight="normal" >inert: box up</text>
+<rect data-target="shop_bitters" data-kind="primary" data-state="inert" data-min="56" data-px="1814,204,565,168" data-text="BITTERS   20G" data-font-n="4" data-glyph-px="1838,272" data-font-src="menu8x8@1x" data-font-filter="nearest" x="604.67" y="68" width="188.33" height="56" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="612.67" y="100.27" font-family="DejaVu Sans Mono, monospace" font-size="10.67" fill="#fff" textLength="138.67" lengthAdjust="spacingAndGlyphs" xml:space="preserve">BITTERS   20G</text>
+<text x="789" y="77" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#e6eeff" text-anchor="end" font-weight="normal" >188.33×56 pt · 8×8 font ×4 (10.67 pt glyph)</text>
+<text x="789" y="120" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="end" font-weight="normal" >inert: box up</text>
+<rect data-target="shop_leave" data-kind="primary" data-state="inert" data-min="56" data-px="1814,780,565,168" data-text="LEAVE" data-font-n="4" data-glyph-px="1838,848" data-font-src="menu8x8@1x" data-font-filter="nearest" x="604.67" y="260" width="188.33" height="56" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="612.67" y="292.27" font-family="DejaVu Sans Mono, monospace" font-size="10.67" fill="#fff" textLength="53.33" lengthAdjust="spacingAndGlyphs" xml:space="preserve">LEAVE</text>
+<text x="789" y="269" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#e6eeff" text-anchor="end" font-weight="normal" >188.33×56 pt · 8×8 font ×4 (10.67 pt glyph)</text>
+<text x="789" y="312" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#eee" text-anchor="end" font-weight="normal" >inert: box up</text>
+<rect data-target="foot_page_l" data-kind="primary" data-state="inert" data-min="44" data-px="1814,972,172,132" x="604.67" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="633.33" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_L</text>
+<text x="633.33" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="633.33" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · inert</text>
+<rect data-target="foot_page_r" data-kind="primary" data-state="inert" data-min="44" data-px="2010,972,172,132" x="670" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="698.67" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >PAGE_R</text>
+<text x="698.67" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="698.67" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · inert</text>
+<rect data-target="foot_back" data-kind="primary" data-state="inert" data-min="44" data-px="2206,972,172,132" x="735.33" y="324" width="57.33" height="44" rx="6" fill="#6b6f7a" stroke="#cfe0ff" stroke-width="1" opacity="0.5"/>
+<text x="764" y="338" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.5" fill="#fff" text-anchor="middle" font-weight="bold" >BACK</text>
+<text x="764" y="348" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >57.33×44 pt</text>
+<text x="764" y="356" font-family="DejaVu Sans, Arial, sans-serif" font-size="5.5" fill="#e6eeff" text-anchor="middle" font-weight="normal" >172×132 px · inert</text>
+<rect data-target="advance_any" data-kind="advance" data-state="enabled" data-min="0" data-px="177,0,2202,1116" x="59" y="0" width="734" height="372" fill="#ffd23f" fill-opacity="0.07" stroke="#ffd23f" stroke-width="1.2" stroke-dasharray="8 4"/>
+<text x="426" y="26" font-family="DejaVu Sans, Arial, sans-serif" font-size="8" fill="#ffd23f" text-anchor="middle" font-weight="bold" >TAP ANYWHERE in the safe area = advance box (CONFIRM or CANCEL). Tap is consumed.</text>
+<text x="600.67" y="186" font-family="DejaVu Sans, Arial, sans-serif" font-size="5" fill="#ffb347" text-anchor="middle" font-weight="normal" transform="rotate(-90 600.67 186)" dominant-baseline="middle">8 pt gap to image</text>
+</g>
+<text x="930" y="2496" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >HIT AREAS: rect pt (x, y, w×h) · px</text>
+<text x="930" y="2506.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >shop_draught: 604.67,4 188.33×56 pt · 565×168 px [inert]</text>
+<text x="930" y="2517" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >shop_bitters: 604.67,68 188.33×56 pt · 565×168 px [inert]</text>
+<text x="930" y="2527.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >shop_leave: 604.67,260 188.33×56 pt · 565×168 px [inert]</text>
+<text x="930" y="2538" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_l: 604.67,324 57.33×44 pt · 172×132 px [inert]</text>
+<text x="930" y="2548.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_page_r: 670,324 57.33×44 pt · 172×132 px [inert]</text>
+<text x="930" y="2559" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >foot_back: 735.33,324 57.33×44 pt · 172×132 px [inert]</text>
+<text x="930" y="2569.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >advance_any: 59,0 734×372 pt · 2202×1116 px</text>
+<text x="930" y="2580" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" ></text>
+<text x="930" y="2590.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="8.6" fill="#222" text-anchor="start" font-weight="bold" >COLUMN</text>
+<text x="930" y="2601" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >rows x 604.67–793 pt, y 4–368 pt</text>
+<text x="930" y="2611.5" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >5×56+4×8+8+44 = 364 pt; slack 8 pt</text>
+<text x="930" y="2622" font-family="DejaVu Sans, Arial, sans-serif" font-size="7.6" fill="#222" text-anchor="start" font-weight="normal" >GELD HUD opposite bar, 188.33×34 pt, no hit</text>
+</svg>
