@@ -724,6 +724,11 @@ func _finish_soft_loss() -> void:
 func _drop_road_tutorials() -> void:
 	if battle_model != null and String(battle_model.formation) == "ROAD_TUTORIAL":
 		BattleTutorials.drop_unshown(event_flags)
+	_copy_battle_party_back()
+
+## QC-023 / bible §5 (L3849 suspend, L3873 party stats saved): the live party copy takes the
+## battle HP before any save-body sync, so a suspend in that window stores the real HP.
+func _copy_battle_party_back() -> void:
 	if party_hp >= 0 and battle_model != null:
 		party_hp = int(battle_model.party.hp)
 
@@ -760,6 +765,7 @@ func _on_battle_done(result: int) -> void:
 	last_result = result
 	if result == BattleModel.Result.WIN and battle_model != null and not _xp_awarded:
 		_xp_awarded = true
+		_copy_battle_party_back()   # QC-023: HP back before the XP sync writes the save body
 		award_xp(battle_model.formation_xp())
 	if result == BattleModel.Result.LOSE and battle_model != null and String(battle_model.formation) == "ROAD_TUTORIAL":
 		# Soft loss: no game-over screen, no M41. Messages are already shown
