@@ -61,6 +61,9 @@ func tick(act: Dictionary) -> Array:
 		if not n.is_empty() and npc_talkable(n, flags):
 			ev.append({"type": "talk", "npc": n})
 			return ev
+		if map.has_method("is_well") and map.is_well(facing_cell()):
+			ev.append({"type": "well"})
+			return ev
 	for d in [&"up", &"down", &"left", &"right"]:
 		if act.get(String(d), false):
 			facing = d

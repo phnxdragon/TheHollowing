@@ -37,6 +37,7 @@ func test_step_takes_walk_frames_and_trigger_fires_on_arrival() -> void:
 	var map := FieldMap.load_map("TAMAR_DEV")
 	var t: Dictionary = map.triggers[0]
 	var m := FieldModel.new(map)
+	m.flags["ch1_dusk"] = 1  # Warden trigger is dusk-only (Pass 7 §7)
 	m.cell = t.cell + Vector2i(0, 1)
 	var ev := m.tick({"up": true})
 	check(m.moving and m.cell == t.cell, "move started")
@@ -234,3 +235,16 @@ func test_tobin_sheet_is_imported_and_is_not_on_tamar_day() -> void:
 	check(not ("tobin" in pals), "Tobin is off the Tamar day street")
 	var txt := FileAccess.get_file_as_string("res://data/maps/tamar_dev.json")
 	check(not txt.contains("tobin") and not txt.contains("TOBIN"))
+
+
+func test_warden_trigger_is_dusk_gated_and_confirm_faces_well() -> void:
+	var map := FieldMap.load_map("TAMAR_DEV")
+	var m := FieldModel.new(map)
+	m.cell = Vector2i(9, 10)
+	m.facing = &"up"
+	check(map.is_well(m.facing_cell()), "facing the well from [9,10]")
+	check(map.trigger_at(Vector2i(9, 10), {}).is_empty(), "Warden trigger is inert by day")
+	var dusk: Dictionary = map.trigger_at(Vector2i(9, 10), {"ch1_dusk": 1})
+	eq(String(dusk.get("formation", "")), "WARDEN_FIGHT")
+	var ev: Array = m.tick({"confirm": true})
+	eq(ev[0].type, "well")

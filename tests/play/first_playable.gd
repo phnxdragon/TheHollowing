@@ -1,6 +1,7 @@
 ## Headless first-playable test (CI step `playtest`): boots the real game scene with autoloads and
 ## drives it only through abstract input actions (as a player would): walk to the well girl, talk
-## to the end, walk onto the dev Warden trigger, FIGHT (DRAUGHT when low) until the battle ends,
+## to the end, set dusk, walk onto the Warden trigger (pre-boxes, then the fight), FIGHT (DRAUGHT
+## when low) until the battle ends,
 ## press CONFIRM through the result screen (VICTORY -> XP/GELD, or the game-over menu: its
 ## first option), and check the input gate, the result words and that the game is back on the
 ## field. Prints PLAYTEST lines; exit 0 = pass.
@@ -110,10 +111,15 @@ func _physics_process(_d: float) -> void:
 					_tap_action(&"confirm")
 			elif talked:
 				_log("talk shown keys=%s" % [s.text.model.shown_keys])
+				s.event_flags["ch1_dusk"] = 1
 				step = "walk_to_trigger"
 		"walk_to_trigger":
 			var m := s.field_model
-			if s.state == &"battle":
+			if s.state == &"text":
+				_release_all()
+				if frame % 6 == 0:
+					_tap_action(&"confirm")
+			elif s.state == &"battle":
 				_release_all()
 				if expect == "lose":
 					s.battle_model.party.hp = 1

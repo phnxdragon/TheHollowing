@@ -209,7 +209,8 @@
     10
    ],
    "kind": "battle",
-   "formation": "WARDEN_FIGHT"
+   "formation": "WARDEN_FIGHT",
+   "need_flag": "ch1_dusk"
   }
  ]
 }
