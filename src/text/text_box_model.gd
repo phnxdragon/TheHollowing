@@ -19,6 +19,8 @@
 class_name TextBoxModel
 extends RefCounted
 
+signal box_shown(key: String)
+
 enum Phase { IDLE, CRAWL, WAIT, HOLD, AUTO, CHOICE, DONE }
 
 const RULES := "res://data/text/text_rules.csv"
@@ -179,7 +181,9 @@ func _next() -> void:
 		shown = 0
 		return
 	var r: Dictionary = rows[index]
-	shown_keys.append(String(r.get("key", "")))
+	var shown_key := String(r.get("key", ""))
+	shown_keys.append(shown_key)
+	box_shown.emit(shown_key)
 	frames = 0
 	_crawl_acc = 0
 	_whisper_timer = -1

@@ -68,9 +68,10 @@ func _notification(what: int) -> void:
 			get_tree().quit()
 
 func _write(id: String, kind: String, data: Dictionary) -> Error:
-	# SG-36: every writer always emits a gear key for each member and guest.
+	# SG-36 / SG-41: every writer always emits gear, tokens, and key_items.
 	var d := data.duplicate(true)
 	SaveState.ensure_written_gear(d)
+	SaveState.ensure_written_tokens_and_key_items(d)
 	# SG-28 / SG-31: never write a file our own validation rejects.
 	var verr := SaveState.validation_error(d)
 	if verr != "":

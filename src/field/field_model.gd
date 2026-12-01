@@ -64,6 +64,9 @@ func tick(act: Dictionary) -> Array:
 		if map.has_method("is_well") and map.is_well(facing_cell()):
 			ev.append({"type": "well"})
 			return ev
+		if map.has_method("is_shrine_face") and map.is_shrine_face(facing_cell()):
+			ev.append({"type": "shrine"})
+			return ev
 	for d in [&"up", &"down", &"left", &"right"]:
 		if act.get(String(d), false):
 			facing = d

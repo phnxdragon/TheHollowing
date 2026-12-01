@@ -1,0 +1,235 @@
+{
+ "schema": "hollowing.metatiles/0.2 (PROPOSAL, to agree with Code Lead)",
+ "tile_size": 8,
+ "metatile_size": 16,
+ "sheet_columns": 16,
+ "order": "tl,tr,bl,br tile indices (row-major, 16 per row)",
+ "palette": "palettes/shared/mist_gray_ramp.gpl",
+ "status": "Shared Mist tile patch, built once for M1-35 (night_road) and M1-12 (overworld Kesh Mist zones). M1-35 rev b, SL brief 13:35 PT + SL QA 2026-11-30 13:40 PT (rev a FAIL), bible md5 baf100d3 (Pass 7 \u00a77 Ch 1 loc 8). PROPOSAL, pending SL QA.",
+ "animations": {},
+ "sheet": "mist_patch.png",
+ "tile_count": 137,
+ "layer": "mixed: mist_fill_* / mist_track_* replace the ground (opaque); mist_edge_* go on a tile layer above the ground (index-0 colour key) over the un-misted neighbour",
+ "opaque": false,
+ "transparency": "index 0 = transparent hard cutout in mist_edge_* only (colour key, Pass 11 sec.3)",
+ "edge_naming": "mist_edge_<side>_<v> = clear ground on <side>, mist opposite (3 variants a-c per side); mist_edge_<corner>_<v> = outer corner, clear on both sides (2 variants); mist_edge_in_<corner>_<v> = inner/concave corner, clear only in that diagonal (2 variants). Irregular noise-pushed dither; noise is 0 on tile borders so variants mix freely along a side without seams. Pick variants by hash of map x,y.",
+ "palette_variants": {
+  "lit": {
+   "palette": "palettes/shared/mist_gray_ramp.gpl",
+   "use": "day / overworld (M1-12)"
+  },
+  "night_dim": {
+   "palette": "palettes/shared/mist_gray_ramp_dim.gpl",
+   "use": "night_road (M1-35): same tiles, same indices; every entry shows the ramp two steps darker (mist 4/5 checker reads as mist 2/3)",
+   "approved": "SL 2026-11-30 13:40 PT (bible baf100d3): palette variant only, no new tiles"
+  }
+ },
+ "fog_overlay": "tiles/mist/mist_fog.png (32x32, tileable) on the overlay layer at 50% alpha over every misted tile (Pass 11 sec.3); on night_road draw it with the dim palette too",
+ "multi_metatile_objects": {},
+ "metatiles": {
+  "mist_fill_a": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "mist_fill_b": [
+   5,
+   6,
+   7,
+   8
+  ],
+  "mist_fill_c": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "mist_fill_d": [
+   13,
+   14,
+   15,
+   16
+  ],
+  "mist_track_a": [
+   17,
+   18,
+   19,
+   20
+  ],
+  "mist_track_b": [
+   21,
+   22,
+   23,
+   24
+  ],
+  "mist_edge_w_a": [
+   25,
+   26,
+   27,
+   28
+  ],
+  "mist_edge_w_b": [
+   29,
+   30,
+   31,
+   32
+  ],
+  "mist_edge_w_c": [
+   33,
+   34,
+   35,
+   36
+  ],
+  "mist_edge_e_a": [
+   37,
+   38,
+   39,
+   40
+  ],
+  "mist_edge_e_b": [
+   41,
+   42,
+   43,
+   44
+  ],
+  "mist_edge_e_c": [
+   45,
+   46,
+   47,
+   48
+  ],
+  "mist_edge_n_a": [
+   49,
+   50,
+   51,
+   52
+  ],
+  "mist_edge_n_b": [
+   53,
+   54,
+   55,
+   56
+  ],
+  "mist_edge_n_c": [
+   57,
+   58,
+   59,
+   60
+  ],
+  "mist_edge_s_a": [
+   61,
+   62,
+   63,
+   64
+  ],
+  "mist_edge_s_b": [
+   65,
+   66,
+   67,
+   68
+  ],
+  "mist_edge_s_c": [
+   69,
+   70,
+   71,
+   72
+  ],
+  "mist_edge_nw_a": [
+   73,
+   74,
+   75,
+   76
+  ],
+  "mist_edge_nw_b": [
+   77,
+   78,
+   79,
+   80
+  ],
+  "mist_edge_ne_a": [
+   81,
+   82,
+   83,
+   84
+  ],
+  "mist_edge_ne_b": [
+   85,
+   86,
+   87,
+   88
+  ],
+  "mist_edge_sw_a": [
+   89,
+   90,
+   91,
+   92
+  ],
+  "mist_edge_sw_b": [
+   93,
+   94,
+   95,
+   96
+  ],
+  "mist_edge_se_a": [
+   97,
+   98,
+   99,
+   100
+  ],
+  "mist_edge_se_b": [
+   101,
+   102,
+   103,
+   104
+  ],
+  "mist_edge_in_nw_a": [
+   105,
+   106,
+   107,
+   108
+  ],
+  "mist_edge_in_nw_b": [
+   109,
+   110,
+   111,
+   112
+  ],
+  "mist_edge_in_ne_a": [
+   113,
+   114,
+   115,
+   116
+  ],
+  "mist_edge_in_ne_b": [
+   117,
+   118,
+   119,
+   120
+  ],
+  "mist_edge_in_sw_a": [
+   121,
+   122,
+   123,
+   124
+  ],
+  "mist_edge_in_sw_b": [
+   125,
+   126,
+   127,
+   128
+  ],
+  "mist_edge_in_se_a": [
+   129,
+   130,
+   131,
+   132
+  ],
+  "mist_edge_in_se_b": [
+   133,
+   134,
+   135,
+   136
+  ]
+ }
+}

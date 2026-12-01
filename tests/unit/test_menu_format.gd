@@ -28,3 +28,13 @@ func test_field_only_items_greyed_not_hidden() -> void:
 	eq(e[0].enabled, true)
 	eq(e[1].enabled, false, "C3: greyed")
 	eq(e[1].text, "BEDROLL : 1")
+
+func test_first_live_row() -> void:
+	# SG-39 (bible 12f9ee20 L4497): cursor opens on the first live row from the top.
+	eq(MenuFormat.first_live_row([true, false, true]), 0)
+	eq(MenuFormat.first_live_row([false, true, true]), 1)
+	eq(MenuFormat.first_live_row([false, false, true]), 2)
+	eq(MenuFormat.first_live_row([false, false, false]), 0)
+	eq(MenuFormat.first_live_row([]), 0)
+	eq(MenuFormat.first_live_row([{"enabled": false}, {"enabled": true}]), 1)
+

@@ -12,13 +12,20 @@ const EDRIC_ANIM := "res://assets/art/sprites/field/edric.anim.json"
 const NPC_DIR := "res://assets/art/sprites/field/"
 const PAL_DIR := "res://assets/art/palettes/sprites/"
 const KESH_DIR := "res://assets/art/palettes/kesh/"
-# Hash-locked palettes the dusk remap reads (INDEX / bible e81d8192). A miss
-# or mismatch is a hard error: never fall back to the day sheet (QC-053).
+# Hash-locked palettes FieldView reads (INDEX / bible 8dd1a6aa). A miss
+# or mismatch is a hard error: never fall back (QC-053). In a release build a
+# miss shows SYS_DATA_ERROR_01 instead of the map (L4495).
 const LOCKED_HEX := {
 	"res://assets/art/palettes/kesh/tamar_town.hex":
 		"ea08ae18ef233aa836a3edd86b3da1cf09938c46e918447e48d341145a64b37e",
 	"res://assets/art/palettes/kesh/tamar_town_dusk.hex":
 		"7b21484d9166c443ce40ae558db019c6c01a9d29a271ab4ea530fd04fe66d6af",
+	"res://assets/art/palettes/kesh/night_road.hex":
+		"f043d58d9c2a5fb3334b35c49f095167883078e1bca2e6e740a9459a5fcf196a",
+	"res://assets/art/palettes/shared/mist_gray_ramp.hex":
+		"296bf7b8e305b25148b4a986148bb46bad5e707bd89fc3476e96ce66355ccc87",
+	"res://assets/art/palettes/shared/mist_gray_ramp_dim.hex":
+		"013d4e7fe2c6665a1bce9057f40c45504cb7868b6d69f64b495fb5fdaec43196",
 }
 
 var model: FieldModel
@@ -31,14 +38,61 @@ var _sources := {}       # layer name -> {source, day, mist}
 var _anim := {}
 var _anim_tick := 0
 var mist := false
-var tile_palette_id := ""   # applied kesh palette (tamar_town or tamar_town_dusk)
+var tile_palette_id := ""   # applied kesh palette (tamar_town, tamar_town_dusk, night_road)
+var mist_layer: TileMapLayer
+var _fog: Node2D
+var _fog_tick := 0
+var _fog_off := 0
+var data_error := ""
+## Test hook: treat this view as a release build (SYS_DATA_ERROR_01, no assert).
+var treat_as_release := false
+var inject_locked_path := ""
+
+func is_release_build() -> bool:
+	return treat_as_release or not OS.is_debug_build()
+
+## Palettes this map actually opens. A miss/mismatch is SYS_DATA_ERROR_01 in release.
+func locked_paths_for_map() -> PackedStringArray:
+	var out := PackedStringArray()
+	var pal := tile_palette_id
+	if pal != "":
+		var kesh := KESH_DIR.path_join(pal + ".hex")
+		if LOCKED_HEX.has(kesh):
+			out.append(kesh)
+		var day_id := String(model.map.tile_palette) if model != null else ""
+		if day_id != "" and day_id != pal:
+			var src := KESH_DIR.path_join(day_id + ".hex")
+			if LOCKED_HEX.has(src):
+				out.append(src)
+	var mp := String(model.map.mist_palette) if model != null else ""
+	if mp != "":
+		var dim := "res://assets/art/palettes/shared/%s.hex" % mp
+		if LOCKED_HEX.has(dim):
+			out.append(dim)
+		var ramp := "res://assets/art/palettes/shared/mist_gray_ramp.hex"
+		if dim != ramp and LOCKED_HEX.has(ramp):
+			out.append(ramp)
+	return out
 
 func setup(m: FieldModel) -> void:
 	model = m
+	data_error = ""
 	# Dusk is a tamar_town_dusk palette swap of the same tiles and indices. No tint, no shader (L4490).
 	tile_palette_id = m.map.tile_palette_for(m.flags)
+	var paths := locked_paths_for_map()
+	if inject_locked_path != "":
+		paths.append(inject_locked_path)
+	for path in paths:
+		var err := palette_hex_error(path)
+		if err != "":
+			data_error = err
+			push_error(err)
+			if not is_release_build():
+				assert(false, err)
+			return
 	ground = _layer("Ground", m.map.ground_sheet, m.map.ground)
 	objects = _layer("Objects", m.map.objects_sheet, m.map.objects_for(m.flags))
+	_setup_mist()
 	for n in m.map.npcs:
 		var s := _make_npc_sprite(n)
 		s.name = String(n.id)
@@ -208,6 +262,53 @@ func _apply_npc_frame(s: Sprite2D, anim: Dictionary, facing: String, walking: bo
 	s.region_rect = Rect2(fi * fw, 0, fw, fh)
 	s.flip_h = bool(st.get("flip_h", false))
 
+func _setup_mist() -> void:
+	if model == null or model.map.mist.is_empty() or model.map.mist_sheet == "":
+		return
+	# Night uses the dim ramp (same indices, two steps darker). Do not go through the Kesh remap.
+	mist_layer = _layer("Mist", model.map.mist_sheet, model.map.mist)
+	var pal := String(model.map.mist_palette)
+	if pal != "" and pal != "mist_gray_ramp":
+		var src_hex := "res://assets/art/palettes/shared/mist_gray_ramp.hex"
+		var dst_hex := "res://assets/art/palettes/shared/%s.hex" % pal
+		var rec: Dictionary = _sources.get("Mist", {})
+		var day: Texture2D = rec.get("day", null)
+		if day != null:
+			var remapped := remap_hex_file(day, src_hex, dst_hex)
+			rec["day"] = remapped
+			rec["source"].texture = remapped
+			_sources["Mist"] = rec
+	_setup_fog()
+
+func _setup_fog() -> void:
+	if model == null or model.map.mist_fog == "":
+		return
+	var path := model.map.mist_fog
+	if not ResourceLoader.exists(path):
+		return
+	var tex: Texture2D = load(path)
+	var pal := String(model.map.mist_palette)
+	if pal != "" and pal != "mist_gray_ramp":
+		tex = remap_hex_file(tex, "res://assets/art/palettes/shared/mist_gray_ramp.hex",
+			"res://assets/art/palettes/shared/%s.hex" % pal)
+	var fog := Node2D.new()
+	fog.name = "MistFog"
+	fog.z_index = 1
+	fog.set_meta("tex", tex)
+	fog.set_script(preload("res://src/field/mist_fog_overlay.gd"))
+	# script sets tex/cores in setup below; if the script is missing we still add a stub.
+	add_child(fog)
+	_fog = fog
+	if fog.has_method("configure"):
+		var cores: Array = []
+		for y in model.map.size.y:
+			for x in model.map.size.x:
+				if model.map.is_mist_core(Vector2i(x, y)):
+					cores.append(Vector2i(x, y))
+		fog.call("configure", tex, cores)
+	_fog_tick = 0
+	_fog_off = 0
+
 func _layer(lname: String, meta_path: String, grid: Array) -> TileMapLayer:
 	var l := TileMapLayer.new()
 	l.name = lname
@@ -223,9 +324,14 @@ func _layer(lname: String, meta_path: String, grid: Array) -> TileMapLayer:
 	if FileAccess.file_exists(meta_path):
 		meta = JSON.parse_string(FileAccess.get_file_as_string(meta_path))
 		var dir := meta_path.get_base_dir()
-		day = load(dir.path_join(String(meta.sheet))) if ResourceLoader.exists(dir.path_join(String(meta.sheet))) else null
-		var mp := dir.path_join(String(meta.get("mist_sheet", "")))
-		mist_tex = load(mp) if meta.has("mist_sheet") and ResourceLoader.exists(mp) else null
+		var sheet_name := str(meta.get("sheet", ""))
+		var day_path := dir.path_join(sheet_name)
+		day = load(day_path) if sheet_name != "" and ResourceLoader.exists(day_path) else null
+		var mist_name = meta.get("mist_sheet", "")
+		if mist_name == null:
+			mist_name = ""
+		var mp := dir.path_join(str(mist_name))
+		mist_tex = load(mp) if str(mist_name) != "" and ResourceLoader.exists(mp) else null
 	if day == null:
 		day = _graybox_tex(Vector2i(16 * tile, tile))   # gray-box sheet: every tile gray
 		meta = {}
@@ -256,8 +362,8 @@ func _layer(lname: String, meta_path: String, grid: Array) -> TileMapLayer:
 			var ids: Array = mts.get(name, [0, 0, 0, 0])
 			for i in 4:
 				var tid := int(ids[i])
-				if lname == "Objects" and tid == 0:
-					continue                     # index 0 / tile 0 = empty on the object layer
+				if (lname == "Objects" or lname == "Mist") and tid == 0:
+					continue                     # index 0 / tile 0 = empty / colour key
 				l.set_cell(Vector2i(x * 2 + i % 2, y * 2 + i / 2), 0, Vector2i(tid % cols, tid / cols))
 	return l
 
@@ -268,6 +374,13 @@ func set_mist(on: bool) -> void:
 		_sources[k].source.texture = _sources[k].mist if on else _sources[k].day
 
 func _physics_process(_d: float) -> void:
+	if _fog != null and is_instance_valid(_fog):
+		_fog_tick += 1
+		# 1 px east every 16 frames (Pass 11 §3 / bible 8dd1a6aa).
+		if _fog_tick % 16 == 0:
+			_fog_off = (_fog_off + 1) % 32
+			if _fog.has_method("set_drift"):
+				_fog.call("set_drift", _fog_off)
 	_update()
 
 func _update() -> void:

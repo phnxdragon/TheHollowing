@@ -1,0 +1,171 @@
+{
+ "schema": "hollowing.metatiles/0.2 (PROPOSAL, to agree with Code Lead)",
+ "tile_size": 8,
+ "metatile_size": 16,
+ "sheet_columns": 16,
+ "order": "tl,tr,bl,br tile indices (row-major, 16 per row)",
+ "palette": "palettes/kesh/night_road.gpl",
+ "status": "M1-35 rev b, SL brief 13:35 PT + SL QA 2026-11-30 13:40 PT (rev a FAIL), bible md5 baf100d3 (Pass 7 \u00a77 Ch 1 loc 8). PROPOSAL, pending SL QA.",
+ "animations": {},
+ "layer": "ground",
+ "opaque": true,
+ "transparency": null,
+ "sheet": "night_road.png",
+ "tile_count": 96,
+ "mist_sheet": null,
+ "parity": {
+  "with": "tiles/caravan/caravan_road.png",
+  "tiles": 96,
+  "note": "tiles 0..95 and every caravan metatile name are index-identical to caravan_road (palette swap)"
+ },
+ "night_additions": [],
+ "night_dune_edge": "dune_s_*/dune_n_*/dune_e_* caravan tiles, plain palette swap (rev b; moonlit crests dropped per SL 13:40)",
+ "note": "Mist on this map uses the shared tiles/mist/mist_patch sheet, not a whole-map mist redraw.",
+ "multi_metatile_objects": {},
+ "metatiles": {
+  "sand_a": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "sand_b": [
+   4,
+   5,
+   6,
+   7
+  ],
+  "sand_c": [
+   8,
+   9,
+   10,
+   11
+  ],
+  "sand_d": [
+   12,
+   13,
+   14,
+   15
+  ],
+  "sand_e": [
+   16,
+   17,
+   18,
+   19
+  ],
+  "sand_f": [
+   20,
+   21,
+   22,
+   23
+  ],
+  "sand_shadow": [
+   24,
+   25,
+   26,
+   27
+  ],
+  "road_a": [
+   28,
+   29,
+   30,
+   31
+  ],
+  "road_b": [
+   32,
+   33,
+   34,
+   35
+  ],
+  "road_c": [
+   36,
+   37,
+   38,
+   39
+  ],
+  "road_d": [
+   40,
+   41,
+   42,
+   43
+  ],
+  "dune_fill_a": [
+   44,
+   45,
+   46,
+   47
+  ],
+  "dune_fill_b": [
+   48,
+   49,
+   50,
+   51
+  ],
+  "dune_n_a": [
+   52,
+   53,
+   54,
+   55
+  ],
+  "dune_n_b": [
+   56,
+   57,
+   58,
+   59
+  ],
+  "dune_s_a": [
+   60,
+   61,
+   62,
+   63
+  ],
+  "dune_s_b": [
+   64,
+   65,
+   66,
+   67
+  ],
+  "dune_w": [
+   68,
+   69,
+   70,
+   71
+  ],
+  "dune_e_a": [
+   72,
+   73,
+   74,
+   75
+  ],
+  "dune_e_b": [
+   76,
+   77,
+   78,
+   79
+  ],
+  "dune_nw": [
+   80,
+   81,
+   82,
+   83
+  ],
+  "dune_sw": [
+   84,
+   85,
+   86,
+   87
+  ],
+  "dune_ne": [
+   88,
+   89,
+   90,
+   91
+  ],
+  "dune_se": [
+   92,
+   93,
+   94,
+   95
+  ]
+ }
+}

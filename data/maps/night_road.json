@@ -1,0 +1,205 @@
+{
+  "id": "night_road",
+  "status": "BIBLE",
+  "source": "bible 8dd1a6aa Pass 7 \u00a77 loc 8; SL layout 13:45; art rev b",
+  "size": [
+    48,
+    14
+  ],
+  "tile_palette": "night_road",
+  "ground_sheet": "res://assets/art/tiles/night_road/night_road.metatiles.json",
+  "objects_sheet": "res://assets/art/tiles/night_road/night_road_objects.metatiles.json",
+  "mist_sheet": "res://assets/art/tiles/mist/mist_patch.metatiles.json",
+  "mist_palette": "mist_gray_ramp_dim",
+  "mist_fog": "res://assets/art/tiles/mist/mist_fog.png",
+  "mist_fog_json": "res://assets/art/tiles/mist/mist_fog.json",
+  "ground_legend": {
+    "a": "road_a",
+    "b": "road_b",
+    "c": "road_c",
+    "d": "road_d",
+    "f": "dune_fill_a",
+    "g": "dune_fill_b",
+    "n": "dune_n_a",
+    "o": "dune_n_b",
+    "s": "dune_s_a",
+    "t": "dune_s_b",
+    "e": "dune_e_a"
+  },
+  "objects_legend": {
+    ".": "",
+    "T": "shrine_tl",
+    "U": "shrine_tr",
+    "L": "shrine_bl",
+    "R": "shrine_br",
+    "s": "scrub_a",
+    "b": "scrub_b",
+    "c": "scrub_c",
+    "r": "rock_a",
+    "k": "rock_b",
+    "m": "rock_c",
+    "o": "stones"
+  },
+  "mist_legend": {
+    ".": "",
+    "0": "mist_edge_e_a",
+    "1": "mist_edge_e_b",
+    "2": "mist_edge_e_c",
+    "3": "mist_edge_n_a",
+    "4": "mist_edge_n_b",
+    "5": "mist_edge_n_c",
+    "6": "mist_edge_ne_a",
+    "7": "mist_edge_ne_b",
+    "8": "mist_edge_nw_a",
+    "9": "mist_edge_s_a",
+    "A": "mist_edge_s_b",
+    "B": "mist_edge_s_c",
+    "C": "mist_edge_se_b",
+    "D": "mist_edge_sw_a",
+    "E": "mist_edge_sw_b",
+    "F": "mist_edge_w_a",
+    "G": "mist_edge_w_b",
+    "H": "mist_fill_a",
+    "I": "mist_fill_b",
+    "J": "mist_fill_c",
+    "K": "mist_fill_d",
+    "L": "mist_track_a",
+    "M": "mist_track_b"
+  },
+  "solid_ground": [
+    "dune_fill_a",
+    "dune_fill_b",
+    "dune_n_a",
+    "dune_n_b",
+    "dune_s_a",
+    "dune_s_b",
+    "dune_w",
+    "dune_e_a",
+    "dune_e_b",
+    "dune_nw",
+    "dune_sw",
+    "dune_ne",
+    "dune_se"
+  ],
+  "solid_objects": [
+    "shrine_tl",
+    "shrine_tr",
+    "shrine_bl",
+    "shrine_br",
+    "rock_a",
+    "rock_b",
+    "rock_c",
+    "scrub_a",
+    "scrub_b",
+    "scrub_c",
+    "stones"
+  ],
+  "start": {
+    "cell": [
+      3,
+      8
+    ],
+    "facing": "left"
+  },
+  "npcs": [
+    {
+      "id": "TOBIN",
+      "cell": [
+        1,
+        8
+      ],
+      "facing": "right",
+      "after_flag": "ch1_contract_seen",
+      "after_facing": "left",
+      "beat": "",
+      "keys": [
+        "CH1_CONTRACT_03"
+      ],
+      "sprite": "tobin",
+      "palette": "tobin"
+    }
+  ],
+  "auto_scene": {
+    "beat": "ch1_contract_1",
+    "flag": "ch1_contract_seen"
+  },
+  "triggers": [
+    {
+      "id": "SHRINE_SCENE_A",
+      "column": 40,
+      "y0": 6,
+      "y1": 9,
+      "kind": "scene_shrine",
+      "beats": [
+        "ch1_shrine_scene_a_2",
+        "ch1_shrine_scene_a_3"
+      ],
+      "set_flag": "ch1_shrine_scene_a_done",
+      "note": "Edric faces north; M07 starts on the first shrine box; then first save."
+    }
+  ],
+  "exits": [
+    {
+      "id": "TO_CHAPTER_END",
+      "column": 47,
+      "y0": 6,
+      "y1": 9,
+      "to": "chapter_end",
+      "note": "PLACEHOLDER: x 47, y 6-9 stays solid in M1 until SL specs loc 9 / chapter_end (bible b90b0726 L4496). The exit is reserved; it does not open after the shrine."
+    }
+  ],
+  "blocked_cells": [
+    {"cell": [47, 6], "need_flag": "", "note": "PLACEHOLDER: east edge solid until loc 9 (bible b90b0726 L4496)"},
+    {"cell": [47, 7], "need_flag": "", "note": "PLACEHOLDER: east edge solid until loc 9 (bible b90b0726 L4496)"},
+    {"cell": [47, 8], "need_flag": "", "note": "PLACEHOLDER: east edge solid until loc 9 (bible b90b0726 L4496)"},
+    {"cell": [47, 9], "need_flag": "", "note": "PLACEHOLDER: east edge solid until loc 9 (bible b90b0726 L4496)"}
+  ],
+  "ground": [
+    "ffgfgffggggfgffgffgggfggffffgfgfgffgfgffgffggfgf",
+    "fgffgfgfgfgfggggffgfgffgfgfffffgffgffgffgfgfffgg",
+    "fgfggfggfgffggggffgffffgfggfggggggggfffgffgfgggg",
+    "gfffgggffggggggfgfffffgfgfggfggfgfggggggggggfgfg",
+    "fgffggggffffffggfgfffgffgfffggggfgfffgfffggfgfff",
+    "stststststststststststststststststststststststst",
+    "ebacdbddcbdcabcddccbddabbadcdddbadbbcccaddbaddca",
+    "ebaaaaddbaddccccdbcbacdaadccbcbcccbcdcdcbbaabbac",
+    "ebaddbabadbabcdbadcbccaabdcbbbdbabacccccbadbcccd",
+    "ecaabbdbbddbcacbacccddaddddcddabddbbacbbaaddabaa",
+    "nononononononononononononononononononononononono",
+    "fgfgfgfgfffgggfffgfgffgfgffggffgfffffgfggfggffff",
+    "fgffgffgfggfggfgfffgfgfgfffffggggffggfgggfffffgg",
+    "fffgggfgggfggfffffffggfggffffffggffgfgfggfgggffg"
+  ],
+  "objects": [
+    "................................................",
+    "................................................",
+    "...c................m..................k........",
+    "...........o.....................s............m.",
+    "................................................",
+    "..........................................TU....",
+    "..........................................LR....",
+    "................................................",
+    "................................................",
+    "................................................",
+    "................................................",
+    ".......................b.....................c..",
+    "........r...........................o...........",
+    "................................................"
+  ],
+  "mist": [
+    "................................................",
+    "................................................",
+    "................................................",
+    "................................................",
+    "................................................",
+    ".............854537.......834456................",
+    ".............FJHKK1.......GKKJH1................",
+    ".............FMLLM2.......GMLMM0................",
+    ".............GMLML0.......FLLML0................",
+    ".............FIKIK1.......GKHHI1................",
+    ".............E9AABC.......D9AAAC................",
+    "................................................",
+    "................................................",
+    "................................................"
+  ]
+}

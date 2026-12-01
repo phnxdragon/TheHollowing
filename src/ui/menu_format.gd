@@ -46,3 +46,14 @@ static func battle_item_entries(items: Array) -> Array:
 		out.append({"id": id, "text": item_row(String(DataTables.row("res://data/items/items.csv", id).name), int(it[1])),
 			"enabled": item_usable_in_battle(id)})
 	return out
+
+## SG-39 (bible 12f9ee20 L4497): every menu opens on the first live row from the top.
+## `enabled` is a list of bools, or of dictionaries with an "enabled" key.
+static func first_live_row(enabled: Array) -> int:
+	for i in enabled.size():
+		var v = enabled[i]
+		var live := bool(v.get("enabled", false)) if v is Dictionary else bool(v)
+		if live:
+			return i
+	return 0
+

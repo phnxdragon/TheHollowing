@@ -1,0 +1,13 @@
+GIMP Palette
+Name: Mist gray ramp DIM - night variant of mist_gray_ramp (M1-35 rev b) - PROPOSAL
+Columns: 16
+#
+  0   0   0	transparent
+ 24  24  24	mist 0 -> shows mist 0
+ 24  24  24	mist 1 -> shows mist 0
+ 24  24  24	mist 2 -> shows mist 0
+ 48  48  48	mist 3 -> shows mist 1
+ 72  72  72	mist 4 -> shows mist 2
+104 104 104	mist 5 -> shows mist 3
+136 136 136	mist 6 -> shows mist 4
+168 168 168	mist 7 -> shows mist 5

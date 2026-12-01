@@ -135,3 +135,19 @@ func test_soft_loss_refill_restores_the_shared_pool() -> void:
 	s._refill_party()
 	eq(s.mp_charges[0], 2)
 	s.free()
+
+
+func test_spell_menu_opens_on_first_live_row() -> void:
+	# SG-39: when earlier spell rows are greyed, the cursor opens on the first live row.
+	# STONE and BRACE share a pool in M1, so this uses the test hook.
+	var m := _road()
+	m.spell_entries_override = [
+		{"id": "STONE", "spell_level": 1, "element": "EARTH", "target": "enemy", "text": "STONE    0/2", "enabled": false},
+		{"id": "BRACE", "spell_level": 1, "element": "EARTH", "target": "self", "text": "BRACE    2/2", "enabled": true},
+	]
+	var bv := _view(m)
+	bv._confirm_command(1)  # SPELL
+	eq(bv.phase, BattleView.PHASE_SPELL)
+	eq(bv.spell_cursor, 1, "opens on the first live spell row, not 0")
+	# Forcing the cursor to 0 would fail this test.
+	bv.free()

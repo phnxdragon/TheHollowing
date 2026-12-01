@@ -11,8 +11,15 @@ import struct
 import sys
 from pathlib import Path
 
-WANT_PATH = "assets/art/palettes/kesh/tamar_town_dusk.hex"
-WANT_SHA = "7b21484d9166c443ce40ae558db019c6c01a9d29a271ab4ea530fd04fe66d6af"
+# Hash-locked palettes that must be packed at the INDEX sha256 (QC-053 / M1-35).
+LOCKED = [
+    ("assets/art/palettes/kesh/tamar_town_dusk.hex",
+     "7b21484d9166c443ce40ae558db019c6c01a9d29a271ab4ea530fd04fe66d6af"),
+    ("assets/art/palettes/kesh/night_road.hex",
+     "f043d58d9c2a5fb3334b35c49f095167883078e1bca2e6e740a9459a5fcf196a"),
+    ("assets/art/palettes/shared/mist_gray_ramp_dim.hex",
+     "013d4e7fe2c6665a1bce9057f40c45504cb7868b6d69f64b495fb5fdaec43196"),
+]
 MAGIC = b"GDPC"
 
 
@@ -111,18 +118,23 @@ def extract(pack_path: Path, rel: str) -> bytes:
 
 
 def check_one(pack_path: Path) -> int:
-    try:
-        data = extract(pack_path, WANT_PATH)
-    except Exception as e:
-        print("PCK_PALETTE path=%s file=%s FAIL %s" % (pack_path, WANT_PATH, e))
-        return 1
-    sha = hashlib.sha256(data).hexdigest()
-    ok = sha == WANT_SHA
-    print(
-        "PCK_PALETTE path=%s file=%s sha256=%s %s"
-        % (pack_path, WANT_PATH, sha, "OK" if ok else "FAIL want %s" % WANT_SHA)
-    )
-    return 0 if ok else 1
+    fail = 0
+    for rel, want in LOCKED:
+        try:
+            data = extract(pack_path, rel)
+        except Exception as e:
+            print("PCK_PALETTE path=%s file=%s FAIL %s" % (pack_path, rel, e))
+            fail = 1
+            continue
+        sha = hashlib.sha256(data).hexdigest()
+        ok = sha == want
+        print(
+            "PCK_PALETTE path=%s file=%s sha256=%s %s"
+            % (pack_path, rel, sha, "OK" if ok else "FAIL want %s" % want)
+        )
+        if not ok:
+            fail = 1
+    return fail
 
 
 def main(argv: list[str]) -> int:

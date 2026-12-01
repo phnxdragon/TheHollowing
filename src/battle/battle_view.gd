@@ -866,7 +866,7 @@ func _confirm_command(i: int) -> void:
 	var id := String(cmds[i].id)
 	if id == "SPELL":
 		phase = PHASE_SPELL
-		spell_cursor = 0
+		spell_cursor = MenuFormat.first_live_row(model.spell_entries())
 		pending_cmd = ""
 		_sync_touch()
 	elif id == "FIGHT":
@@ -963,5 +963,5 @@ func _play_command(id: String) -> void:
 	pending_cmd = ""
 	target_kind = ""
 	target_index = 0
-	cursor = 0
+	cursor = MenuFormat.first_live_row(model.commands())
 	_sync_touch()
