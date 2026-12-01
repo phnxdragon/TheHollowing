@@ -87,7 +87,7 @@ func start(world_node: Node, touch_layer: Node = null, seed_value: int = 0, map_
 	text.name = "Text"
 	world.add_child(text)
 	text.finished.connect(_on_text_done)
-	# M1-21a: no suspend state_provider. Shrine and checkpoint call capture_state directly.
+	# M1-21a: shrine and checkpoint call capture_state directly. No suspend.
 	_init_party()
 	_init_purse()
 	if map_id == "":
@@ -97,72 +97,8 @@ func start(world_node: Node, touch_layer: Node = null, seed_value: int = 0, map_
 		_enter_field()
 		_maybe_auto_scene()
 
-## Map to load after SUSPEND_FAIL_01. "" means the naming screen (normal boot).
-var _after_suspend_fail_map := "__none__"
-
 func _gs() -> Node:
 	return get_node_or_null("/root/GameSave")
-
-func _bind_state_provider() -> void:
-	var gs := _gs()
-	if gs:
-		gs.state_provider = capture_state
-
-## True when apply_state actually put us back in the saved screen.
-func _resume_applied(resume: Dictionary) -> bool:
-	if resume.get("_battle") is Dictionary:
-		return _is_live_battle()
-	if resume.get("_result") is Dictionary or String(resume.get("screen", "")) == "result":
-		return battle_view != null and _result_frames >= 0
-	if String(resume.get("screen", "")) == "text":
-		return text != null and text.model != null and text.model.active()
-	if String(resume.get("screen", "")) == "naming":
-		return state == &"naming"
-	return field_model != null and battle_model == null
-
-## QC-038: formation, map and text keys named by the suspend must exist in this build.
-func resume_targets_ok(data: Dictionary) -> bool:
-	var screen := String(data.get("screen", "field"))
-	var map_id := String(data.get("map", ""))
-	if screen != "naming" and map_id != "":
-		var maps: Dictionary = DataTables.table("res://data/maps/field_maps.csv")
-		if not maps.has(map_id):
-			return false
-		var file := String(maps[map_id].get("file", ""))
-		if file == "" or not FileAccess.file_exists(file):
-			return false
-	if data.get("_battle") is Dictionary:
-		var fid := String(data["_battle"].get("formation", ""))
-		if fid == "" or not DataTables.table(BattleModel.FORMATIONS).has(fid):
-			return false
-	if data.get("_result") is Dictionary:
-		var rid := String(data["_result"].get("formation", ""))
-		if rid != "" and not DataTables.table(BattleModel.FORMATIONS).has(rid):
-			return false
-	if data.get("_text") is Dictionary:
-		var strings: Dictionary = DataTables.table("res://data/text/strings_en.csv")
-		for k in data["_text"].get("keys", []):
-			if not strings.has(String(k)):
-				return false
-	return true
-
-## A failed resume must not keep any of the suspend body (QC-038).
-func _boot_fresh_after_suspend_fail(map_id: String) -> void:
-	var gs := _gs()
-	if gs:
-		gs.live = SaveState.empty()
-		if gs.has_method("bind_event_flags"):
-			event_flags = {}
-			gs.bind_event_flags(event_flags)
-	_init_party()
-	_init_purse()
-	_after_suspend_fail_map = map_id
-	_play_keys(["SUSPEND_FAIL_01"])
-
-func _exit_tree() -> void:
-	var gs := _gs()
-	if gs and gs.state_provider.is_valid() and gs.state_provider.get_object() == self:
-		gs.state_provider = Callable()
 
 func _starting_gear() -> Dictionary:
 	var t := "res://data/stats/start.csv"
@@ -172,8 +108,8 @@ func _starting_gear() -> Dictionary:
 		"helm": String(DataTables.row(t, "EDRIC_HELM").value),
 	}
 
-## Pass 11 §5 body for suspend / shrine / checkpoint. Facing is stored as an extra
-## key (the bible lists position and map, not facing); needed to resume a walk.
+## Pass 11 §5 body for a shrine slot or checkpoint. Facing is stored as an extra
+## key (the bible lists position and map, not facing).
 func capture_state() -> Dictionary:
 	if state == &"battle":
 		_copy_battle_party_back()
@@ -214,63 +150,13 @@ func capture_state() -> Dictionary:
 		"hp": party_hp,
 		"mp_charges": mp_charges.duplicate(),
 		"gear": gear,
+		"ko": party_hp <= 0,
 	}]
 	d["screen"] = String(state)
 	d["_rng"] = rng.export_parts()  # SG-22: four uint32s, exact through JSON
-	# QC-035: a mid-fight box still snapshots the live fight (result == NONE).
-	# QC-037: a finished battle is not live; snapshot the result screen, never
-	# write `_battle` after the fight has ended.
-	if _is_live_battle():
-		d["_battle"] = _capture_battle()
-		d["screen"] = "battle"
-	elif _is_result_screen():
-		d["_result"] = _capture_result()
-		d["screen"] = "result"
-	elif state == &"text" and text != null and text.model != null and text.model.active():
-		d["_text"] = _capture_text()
 	return d
 
-## SG-18: enough to reopen the same run at the box that was open.
-func _capture_text() -> Dictionary:
-	var keys: Array = []
-	for r in text.model.rows:
-		keys.append(String(r.get("key", "")))
-	return {
-		"keys": keys,
-		"index": int(text.model.index),
-		"shrine_open": _shrine_open,
-		"shrine_followup": _shrine_followup,
-		"auto_flag": _auto_flag,
-		"talk_npc": _talk_npc,
-		"pending_formation": _pending_formation,
-		"pending_seen_flag": _pending_seen_flag,
-		"pending_set_flag": _pending_set_flag,
-		"battle_tutorial": _battle_tutorial,
-		"tutorial_kind": _tutorial_kind,
-		"pending_first_quit": _pending_first_quit,
-	}
-
-func _capture_battle() -> Dictionary:
-	var foes: Array = []
-	for e in battle_model.enemies:
-		foes.append({
-			"slot": int(e.get("slot", 0)),
-			"hp": int(e.get("hp", 0)),
-			"glowing": bool(e.get("glowing", false)),
-			"asleep": int(e.get("asleep", 0)),
-		})
-	return {
-		"formation": String(battle_model.formation),
-		"round_no": int(battle_model.round_no),
-		"party_hp": int(battle_model.party.hp),
-		"mp_charges": battle_model.mp_charges.duplicate(),
-		"draughts": int(battle_model.draughts),
-		"brace_rounds": int(battle_model.brace_rounds),
-		"enemies": foes,
-	}
-
-## Restore a Pass 11 §5 body. Suspend is already deleted by GameSave.load_suspend
-## (cleared as soon as it's loaded; cannot be loaded twice).
+## Restore a Pass 11 §5 shrine or checkpoint body onto the field.
 func apply_state(data: Dictionary) -> void:
 	var d: Dictionary = data.duplicate(true)
 	var gs := _gs()
@@ -320,43 +206,6 @@ func apply_state(data: Dictionary) -> void:
 	# M1-21a: shrine slots and checkpoints restore the field. Suspend resume is M1-21b.
 	_music_resume("field", map_id)
 
-## SG-18: reopen the run at the box that was open, retyped from character 0.
-## Dismissed boxes are not shown; their effects already live in the saved body.
-## A hold counts as a box. Battles keep the round-start rule (not handled here).
-func _resume_text(snap: Dictionary) -> void:
-	_shrine_open = bool(snap.get("shrine_open", false))
-	_shrine_followup = String(snap.get("shrine_followup", ""))
-	_auto_flag = String(snap.get("auto_flag", ""))
-	_talk_npc = String(snap.get("talk_npc", ""))
-	_pending_formation = String(snap.get("pending_formation", ""))
-	_pending_seen_flag = String(snap.get("pending_seen_flag", ""))
-	_pending_set_flag = String(snap.get("pending_set_flag", ""))
-	_battle_tutorial = bool(snap.get("battle_tutorial", false))
-	_tutorial_kind = String(snap.get("tutorial_kind", ""))
-	_pending_first_quit = bool(snap.get("pending_first_quit", false))
-	var keys: Array = snap.get("keys", [])
-	if keys.is_empty():
-		return
-	var by := {}
-	for r in CsvTable.load_file("res://data/text/strings_en.csv").rows:
-		by[String(r["key"])] = r
-	var rows: Array = []
-	for k in keys:
-		if by.has(String(k)):
-			rows.append(by[String(k)])
-	if rows.is_empty():
-		return
-	var hero := "EDRIC"
-	var gs := get_node_or_null("/root/GameSave")
-	if gs and gs.has_method("hero_name"):
-		hero = gs.hero_name()
-	_set_state(&"text")
-	text.play(rows, hero)
-	var idx := clampi(int(snap.get("index", 0)), 0, rows.size() - 1)
-	for _i in idx:
-		text.model._next()
-	_raise_text()
-
 func _music_resume(screen: String, map_id: String) -> void:
 	var ga := get_node_or_null("/root/GameAudio")
 	if ga == null or not audio_on:
@@ -370,100 +219,6 @@ func _music_resume(screen: String, map_id: String) -> void:
 		kind = String(row.get("kind", ""))
 	if kind == "shrine" or kind == "save_point" or screen == "text" and _shrine_open:
 		ga.music_event("resume:shrine")
-
-func _resume_battle(snap: Dictionary) -> void:
-	_skip_pre_boss_checkpoint = true
-	_battle(String(snap.get("formation", "")))
-	_skip_pre_boss_checkpoint = false
-	if battle_model == null:
-		return
-	battle_model.round_no = int(snap.get("round_no", 0))
-	battle_model.party.hp = int(snap.get("party_hp", battle_model.party.hp))
-	party_hp = int(battle_model.party.hp)
-	if snap.get("mp_charges") is Array:
-		battle_model.mp_charges = snap.mp_charges.duplicate()
-		mp_charges = snap.mp_charges.duplicate()
-	battle_model.draughts = int(snap.get("draughts", battle_model.draughts))
-	battle_model.brace_rounds = int(snap.get("brace_rounds", 0))
-	var foes: Array = snap.get("enemies", [])
-	for f in foes:
-		for e in battle_model.enemies:
-			if int(e.get("slot", -1)) == int(f.get("slot", -2)):
-				e.hp = int(f.get("hp", e.hp))
-				e.glowing = bool(f.get("glowing", false))
-				e.asleep = int(f.get("asleep", 0))
-				break
-	if battle_view:
-		battle_view.setup(battle_model)
-		# Re-issue any pending battle box at the command prompt (QC-035 / 14:30).
-		if battle_view.has_method("_maybe_tutorial"):
-			battle_view._maybe_tutorial()
-
-func _is_live_battle() -> bool:
-	return battle_model != null and battle_model.result == BattleModel.Result.NONE
-
-func _is_result_screen() -> bool:
-	if battle_view == null:
-		return false
-	if _result_frames >= 0:
-		return true
-	if battle_model != null and battle_model.result != BattleModel.Result.NONE:
-		return true
-	return not battle_view.result_boxes.is_empty() or battle_view.result_menu_visible
-
-var _result_formation := ""
-
-func _capture_result() -> Dictionary:
-	var boxes: Array = []
-	if battle_view:
-		boxes = _plain_boxes(battle_view.result_boxes)
-	var formation := String(battle_model.formation) if battle_model != null else _result_formation
-	return {
-		"last_result": int(last_result),
-		"xp_awarded": _xp_awarded,
-		"formation": formation,
-		"result_box": int(battle_view.result_box) if battle_view else 0,
-		"result_boxes": boxes,
-		"result_choice": result_choice,
-	}
-
-func _plain_boxes(boxes: Array) -> Array:
-	var out: Array = []
-	for b in boxes:
-		var row: Array = []
-		for line in b:
-			row.append(String(line))
-		out.append(row)
-	return out
-
-func _resume_result(snap: Dictionary) -> void:
-	if field_view:
-		field_view.visible = false
-	last_result = int(snap.get("last_result", BattleModel.Result.WIN))
-	_xp_awarded = bool(snap.get("xp_awarded", last_result == BattleModel.Result.WIN))
-	result_choice = String(snap.get("result_choice", ""))
-	battle_view = BattleView.new()
-	battle_view.name = "Battle"
-	battle_view.touch = touch
-	world.add_child(battle_view)
-	_raise_text()
-	battle_view._done = true
-	var boxes: Array = snap.get("result_boxes", [])
-	battle_view.result_boxes = []
-	for b in boxes:
-		var row := PackedStringArray()
-		for line in b:
-			row.append(String(line))
-		battle_view.result_boxes.append(row)
-	battle_view.result_box = int(snap.get("result_box", 0))
-	result_boxes_seen = []
-	if battle_view.result_box >= 0 and battle_view.result_box < battle_view.result_boxes.size():
-		result_boxes_seen.append(battle_view.result_boxes[battle_view.result_box])
-	_result_formation = String(snap.get("formation", ""))
-	_set_state(&"battle")
-	_result_latch = true
-	_jingle_pending = true
-	_maybe_start_jingle()
 
 var _skip_pre_boss_checkpoint := false
 var _shrine_open := false
@@ -516,7 +271,6 @@ func _finish_shrine_save(choices: Dictionary) -> void:
 	var err := ERR_UNAVAILABLE
 	var gs := _gs()
 	# Flag is written when CH1_FIRST_QUIT_01 is dismissed, not before (QC-034 / 14:30).
-	# A mid-SAVE_DONE_01 suspend keeps this in the text snap so the box still follows.
 	_pending_first_quit = not _first_quit_shown and not _settings_first_quit_shown() and _is_mobile()
 	if gs and gs.has_method("write_manual"):
 		var body := capture_state()
@@ -1080,16 +834,6 @@ func _on_text_done(choices: Dictionary) -> void:
 	if _shrine_followup != "":
 		_on_shrine_followup()
 		return
-	if _after_suspend_fail_map != "__none__":
-		var mid := _after_suspend_fail_map
-		_after_suspend_fail_map = "__none__"
-		if mid == "":
-			_start_naming()
-		else:
-			_load_field(mid)
-			_enter_field()
-			_maybe_auto_scene()
-		return
 	if _auto_flag != "":
 		event_flags[_auto_flag] = 1
 		_auto_flag = ""
@@ -1447,10 +1191,9 @@ func _return_from_battle() -> void:
 	if battle_view != null:
 		battle_view.queue_free()
 		battle_view = null
-	# QC-037: a finished fight must not stay in battle_model, or a later field
-	# (or result-box) suspend reopens it and pays the rewards again.
+	# QC-037: a finished fight must not stay in battle_model, or a later
+	# field capture would still see it as live.
 	battle_model = null
-	_result_formation = ""
 	if result == BattleModel.Result.WIN and formation == "WARDEN_FIGHT":
 		var gs := _gs()
 		if gs and gs.has_method("on_boss_defeated"):
@@ -1497,21 +1240,59 @@ func _wipe_menu_default_cursor(keys: PackedStringArray) -> int:
 	var i := keys.find(WIPE_TITLE)
 	return i if i >= 0 else 0
 
-## Boot back to naming (the current start screen). The bible names the row
-## RETURN TO TITLE but does not define a title scene or whether files are kept;
-## device saves stay on disk.
+## SG-23 / SG-24: run the normal boot path as a completely fresh session.
+## Disk files are not read, written or deleted. M1 has no title scene, so this
+## ends at naming (even when a valid shrine slot exists; continue is M2).
 func _return_to_title() -> void:
 	if field_view != null:
 		field_view.queue_free()
 		field_view = null
 	field_model = null
 	battle_model = null
+	if naming_view != null and is_instance_valid(naming_view):
+		naming_view.queue_free()
+	naming_view = null
+	naming_model = null
+	last_result = -1
+	_xp_awarded = false
+	result_choice = ""
+	result_boxes_seen = []
+	_pending_formation = ""
+	_pending_set_flag = ""
+	_pending_lose_cell = Vector2i.ZERO
+	_pending_seen_flag = ""
+	_auto_flag = ""
+	_shrine_open = false
+	_skip_pre_boss_checkpoint = false
+	_soft_loss_done = false
+	_soft_loss_ready = false
+	_soft_loss_ko = false
+	_soft_loss_phase = &""
+	_battle_tutorial = false
+	_tutorial_queue = PackedStringArray()
+	_naming_confirming = false
+	_naming_prompt = false
+	_naming_readon = false
 	event_flags = {}
 	var gs := _gs()
-	if gs and gs.has_method("bind_event_flags"):
-		gs.bind_event_flags(event_flags)
+	if gs:
+		gs.live = SaveState.empty()
+		if gs.has_method("bind_event_flags"):
+			gs.bind_event_flags(event_flags)
 	_init_party()
 	_init_purse()
+	var clock := get_node_or_null("/root/GameClock")
+	if clock:
+		clock.frame = 0
+	var new_seed := int(Time.get_unix_time_from_system()) ^ Time.get_ticks_usec()
+	var gr := get_node_or_null("/root/GameRng")
+	if gr:
+		if new_seed == int(gr.seed_value):
+			new_seed += 1
+		gr.new_run(new_seed)
+		rng.seed_with(int(gr.seed_value), 0x46_50)
+	else:
+		rng.seed_with(new_seed, 0x46_50)
 	_start_naming()
 
 func _wipe_choice_enabled(key: String) -> bool:

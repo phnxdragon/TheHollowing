@@ -58,3 +58,47 @@ static func missing_keys(body: Dictionary) -> PackedStringArray:
 		if not body.has(k):
 			out.append(k)
 	return out
+
+## QC-042 / bible 5e95399e: a slot or checkpoint fails if its position is off
+## its map, its bag holds an unknown item id, or any HP is outside 1..max
+## (0 is allowed only for a KO'd party member). Empty string means valid.
+static func validation_error(body: Dictionary) -> String:
+	var map_id := String(body.get("map", ""))
+	var maps: Dictionary = DataTables.table("res://data/maps/field_maps.csv")
+	var pos = body.get("position", [])
+	if map_id == "" or not maps.has(map_id):
+		return "off map"
+	var file := String(maps[map_id].get("file", ""))
+	if file == "" or not FileAccess.file_exists(file):
+		return "off map"
+	if not (pos is Array) or pos.size() < 2:
+		return "off map"
+	var fmap := FieldMap.load_map(map_id)
+	if not fmap.in_bounds(Vector2i(int(pos[0]), int(pos[1]))):
+		return "off map"
+	var catalog: Dictionary = DataTables.table("res://data/items/items.csv")
+	var bag = body.get("items", [])
+	if bag is Array:
+		for e in bag:
+			if not (e is Array) or e.is_empty():
+				return "unknown item"
+			var iid := String(e[0])
+			if iid != "" and not catalog.has(iid):
+				return "unknown item"
+	var party = body.get("party", [])
+	if party is Array:
+		for m in party:
+			if not (m is Dictionary):
+				continue
+			var hp := int(m.get("hp", 0))
+			var mx := PartyStats.max_hp(m)
+			var kod := bool(m.get("ko", false))
+			var st := String(m.get("status", "")).to_upper().replace("'", "")
+			if st == "KO" or st == "KOD":
+				kod = true
+			if hp == 0 and kod:
+				continue
+			if hp < 1 or hp > mx:
+				return "bad hp"
+	return ""
+

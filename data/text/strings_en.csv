@@ -88,4 +88,4 @@ CH1_END_01,ch1_end,ch1_end_1,SYSTEM,0,white,any,normal,default,END OF CHAPTER 1\
 CH1_END_02,ch1_end,ch1_end_1,SYSTEM,0,white,any,choice,default,Save before going on?\nYES / NO,BIBLE,Pass7 §7 (hint L1413-1415)
 SYS_WIPE_WAKE_AT_CHECKPOINT,ui,ui_wipe,,0,white,any,label,default,WAKE AT CHECKPOINT,BIBLE,Pass11 §5 (hint L3838)
 SYS_WIPE_LOAD_SAVE,ui,ui_wipe,,0,white,any,label,default,LOAD SAVE,BIBLE,Pass11 §5 (hint L3838)
-SYS_WIPE_RETURN_TO_TITLE,ui,ui_wipe,,0,white,any,label,default,RETURN TO TITLE,PLACEHOLDER,none
+SYS_WIPE_RETURN_TO_TITLE,ui,ui_wipe,SYSTEM,0,white,any,label,default,RETURN TO TITLE,BIBLE,bible 5abca4c2 SG-23 L3880

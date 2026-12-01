@@ -526,13 +526,21 @@ func labels() -> PackedStringArray:
 	return out
 
 func _sync_touch() -> void:
-	if touch and touch.has_method("set_items"):
-		var hl := cursor
-		if phase == PHASE_SPELL:
-			hl = spell_cursor
-		elif phase == PHASE_TARGET:
-			hl = target_index
-		touch.set_items(labels(), hl)
+	if touch == null or not touch.has_method("set_items"):
+		return
+	# QC-043: once game-over is up, the wipe rows own the sidebar. The per-frame
+	# edric tick must not redraw battle commands (CALL) over them.
+	if result_menu_visible:
+		touch.set_items(result_menu, result_cursor)
+		return
+	if _done or not result_boxes.is_empty() or not result_menu.is_empty():
+		return
+	var hl := cursor
+	if phase == PHASE_SPELL:
+		hl = spell_cursor
+	elif phase == PHASE_TARGET:
+		hl = target_index
+	touch.set_items(labels(), hl)
 
 func warden_state() -> String:
 	if _show > 0 and _qi < _queue.size():

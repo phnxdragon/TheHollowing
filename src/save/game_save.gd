@@ -110,6 +110,10 @@ func read(id: String) -> Dictionary:
 	var missing := SaveState.missing_keys(m.data)
 	if not missing.is_empty():
 		return {"ok": false, "error": "missing keys %s" % [missing], "header": m.header, "data": {}}
+	# QC-042: validate the whole body before any caller applies it (SG-19).
+	var verr := SaveState.validation_error(m.data)
+	if verr != "":
+		return {"ok": false, "error": verr, "header": m.header, "data": m.data}
 	return {"ok": true, "error": "", "header": m.header, "data": m.data}
 
 # --- manual slots ------------------------------------------------------------------

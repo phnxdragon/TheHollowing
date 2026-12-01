@@ -24,7 +24,8 @@ func _state(hp: int = 69) -> Dictionary:
 	d.hero_name = "EDRIC"
 	d.party = [{"id": "EDRIC", "hp": hp, "level": 3}]
 	d.hunger = 2
-	d.map = "tamar"
+	d.map = "TAMAR_DEV"
+	d.position = [7, 12]
 	return d
 
 func test_roundtrip_checksum_and_ints() -> void:
