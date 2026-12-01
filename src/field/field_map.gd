@@ -13,7 +13,7 @@ var solid_objects := {}
 var start_cell := Vector2i.ZERO
 var start_facing := &"down"
 var npcs: Array = []          # {id, cell: Vector2i, facing, beat, sprite, palette, shop}
-var triggers: Array = []      # {id, cell, cells, kind, formation, beats, set_flag}
+var triggers: Array = []      # {id, cell, cells, kind, formation, beats, set_flag, need_flag}
 var exits: Array = []         # {id, cell, cells, to, need_flag}
 var auto_scene := {}          # {beat, flag} or empty
 var ground_sheet := ""
@@ -58,7 +58,7 @@ static func load_map(map_id: String) -> FieldMap:
 		m.triggers.append({"id": String(t.id), "cell": cells[0] if cells else Vector2i.ZERO, "cells": cells,
 			"kind": String(t.kind), "formation": String(t.get("formation", "")),
 			"beats": beats, "repeat_beats": repeat_beats, "seen_flag": String(t.get("seen_flag", "")),
-			"set_flag": String(t.get("set_flag", ""))})
+			"set_flag": String(t.get("set_flag", "")), "need_flag": String(t.get("need_flag", ""))})
 	for e in d.get("exits", []):
 		var cells: Array = _cells_of(e)
 		var arrival := Vector2i(-1, -1)
@@ -139,11 +139,20 @@ func trigger_at(c: Vector2i, flags: Dictionary = {}) -> Dictionary:
 	for t in triggers:
 		if not _has_cell(t.get("cells", [t.cell]), c):
 			continue
+		var need := String(t.get("need_flag", ""))
+		if need != "" and int(flags.get(need, 0)) == 0:
+			continue
 		var spent := String(t.get("set_flag", ""))
 		if spent != "" and int(flags.get(spent, 0)) != 0:
 			continue
 		return t
 	return {}
+
+func object_at(c: Vector2i) -> String:
+	return String(objects[c.y][c.x]) if in_bounds(c) else ""
+
+func is_well(c: Vector2i) -> bool:
+	return object_at(c).begins_with("well_")
 
 func exit_at(c: Vector2i, flags: Dictionary = {}) -> Dictionary:
 	for e in exits:
