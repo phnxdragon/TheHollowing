@@ -1,6 +1,8 @@
 extends TestCase
-## SG-41 (bible 12f9ee20 L4498 / L3916): tokens and key_items on every writer,
-## TAMAR TOKEN granted when its box shows, malformed lists are SG-19 bad files.
+## SG-41 (bible 12f9ee20 L4498 / L3916), QC-056 (bible f26dc89d L4500),
+## QC-057, and SG-42 (bible f26dc89d L4501): tokens and key_items on every
+## writer, TAMAR TOKEN granted when its box shows, malformed lists are SG-19
+## bad files. A well-formed tokenless post-shrine slot loads as-is.
 
 const ROOT := "user://test_tmp/sg41_tokens"
 const CHARGE_TABLE := "res://data/magic/magic_rules.csv"
@@ -113,6 +115,29 @@ func test_tamar_charge_comes_from_placeholder_row() -> void:
 	eq(e["socket"], null)
 	check(SaveState.is_tamar_token(e))
 	eq(SaveState.validation_error(_body_with_tokens([e])), "")
+
+
+func test_tamar_charge_follows_datatables_row() -> void:
+	# Pins the DataTables read of TAMAR_TOKEN_START_CHARGE. Changing the
+	# PLACEHOLDER row must change tamar_start_charge and the grant entry.
+	# Hard-coding 0 survives the status-only test, but fails this one.
+	var path := ProjectSettings.globalize_path(CHARGE_TABLE)
+	var original := FileAccess.get_file_as_string(path)
+	var patched := original.replace("TAMAR_TOKEN_START_CHARGE,0,", "TAMAR_TOKEN_START_CHARGE,4,")
+	check(patched != original, "CSV row was 0 so it can be stubbed")
+	var wf := FileAccess.open(path, FileAccess.WRITE)
+	wf.store_string(patched)
+	wf.close()
+	DataTables.clear_cache()
+	var looked := SaveState.tamar_start_charge()
+	var granted := int(SaveState.tamar_token_entry().get("charge", -1))
+	var rf := FileAccess.open(path, FileAccess.WRITE)
+	rf.store_string(original)
+	rf.close()
+	DataTables.clear_cache()
+	eq(looked, 4, "tamar_start_charge follows the DataTables row")
+	eq(granted, 4, "grant entry uses the DataTables charge")
+	eq(SaveState.tamar_start_charge(), 0, "CSV restored")
 
 func _body_with_tokens(tokens, key_items = []) -> Dictionary:
 	var d := _valid_body()
@@ -266,6 +291,34 @@ func test_malformed_key_items_are_bad_files() -> void:
 		check(not r.get("ok", true), c[0])
 		eq(String(r.get("error", "")), "bad key_items", c[0])
 		i += 1
+	_restore()
+
+
+func test_m1_non_empty_key_items_is_bad_file() -> void:
+	# bible f26dc89d L4500 (unchanged from c76491c4): in M1, a well-typed
+	# non-empty list is still a bad file; [] still loads. Writers refuse it.
+	_install()
+	var empty := _body_with_tokens([], [])
+	eq(SaveState.validation_error(empty), "")
+	_plant("slot_002", empty)
+	var r_ok: Dictionary = _gs().read("slot_002")
+	check(r_ok.get("ok", false), "empty key_items still loads")
+	eq(r_ok.data["key_items"], [])
+	eq(_gs().write_manual("slot_ok", empty), OK, "writer accepts []")
+	var body := _body_with_tokens([], ["SEAL"])
+	eq(SaveState.validation_error(body), "bad key_items", "well-typed id is still unknown")
+	eq(_gs().write_manual("slot_001", body), ERR_INVALID_DATA, "writer refuses one id")
+	_plant("slot_001", body)
+	var r: Dictionary = _gs().read("slot_001")
+	check(not r.get("ok", true), "non-empty key_items must not load")
+	eq(String(r.get("error", "")), "bad key_items")
+	var two := _body_with_tokens([], ["SEAL", "CISTERN_KEY"])
+	eq(SaveState.validation_error(two), "bad key_items", "two ids")
+	eq(_gs().write_manual("slot_003", two), ERR_INVALID_DATA, "writer refuses two ids")
+	_plant("slot_003", two)
+	var r2: Dictionary = _gs().read("slot_003")
+	check(not r2.get("ok", true), "two key_items must not load")
+	eq(String(r2.get("error", "")), "bad key_items")
 	_restore()
 
 func test_tamar_token_is_granted_when_its_box_shows_before_shrine_write() -> void:
@@ -462,6 +515,79 @@ func test_old_save_without_fields_is_skipped_at_sg26_boot() -> void:
 	eq(_gs().list_slots(), PackedStringArray(["slot_001", "slot_002"]), "bad pre-fix slot stays on disk")
 	_free(pair2)
 	_restore()
+
+func test_non_string_token_fields_are_bad_files() -> void:
+	# QC-057 / bible 12f9ee20 L4498: a non-string field is an SG-19 bad file
+	# and must not throw a script error that lets the slot load as good.
+	# The seven element cases are int, float, bool, null, array, object,
+	# and a non-string element on a second entry.
+	_install()
+	var cases: Array = [
+		["element-int", "element", 7],
+		["element-float", "element", 3.5],
+		["element-bool", "element", true],
+		["element-null", "element", null],
+		["element-array", "element", ["fire"]],
+		["element-object", "element", {"id": "fire"}],
+		["tier-bool", "tier", true],
+		["charge-null", "charge", null],
+		["charge-bool", "charge", false],
+		["cracked-string", "cracked", "true"],
+		["gray-array", "gray", []],
+		["socket-bool", "socket", true],
+	]
+	var i := 0
+	for c in cases:
+		var tok := _tamar()
+		tok[String(c[1])] = c[2]
+		var body := _body_with_tokens([tok], [])
+		eq(SaveState.validation_error(body), "bad tokens", c[0])
+		_plant("slot_%03d" % (i + 1), body)
+		var r: Dictionary = _gs().read("slot_%03d" % (i + 1))
+		check(not r.get("ok", true), c[0])
+		eq(String(r.get("error", "")), "bad tokens", c[0])
+		i += 1
+	var second := _tamar()
+	second["element"] = 7
+	var body2 := _body_with_tokens([_tamar(), second], [])
+	eq(SaveState.validation_error(body2), "bad tokens", "element-int-second")
+	_plant("slot_099", body2)
+	var r2: Dictionary = _gs().read("slot_099")
+	check(not r2.get("ok", true), "element-int-second")
+	eq(String(r2.get("error", "")), "bad tokens", "element-int-second")
+	_restore()
+
+
+func test_sg42_tokenless_post_shrine_slot_loads_as_is() -> void:
+	# bible f26dc89d L4501: a well-formed post-shrine slot with tokens []
+	# loads as-is. No SG-19, no repair, no re-grant. SG-19 never checks
+	# story state against inventory.
+	_install()
+	var body := _body_with_tokens([], [])
+	body["map"] = "night_road"
+	body["position"] = [40, 8]
+	body["facing"] = "up"
+	body["event_flags"] = {
+		"ch1_warden_won": 1,
+		"ch1_dusk": 1,
+		"ch1_shrine_scene_a_done": 1,
+		"ch1_first_save_seen": 1,
+	}
+	eq(SaveState.validation_error(body), "", "tokenless post-shrine is well-formed")
+	eq(_gs().write_manual("slot_001", body), OK)
+	var r: Dictionary = _gs().read("slot_001")
+	check(r.get("ok", false), r.get("error", ""))
+	eq(r.data["tokens"], [])
+	eq(r.data["key_items"], [])
+	var pair := _cold_boot()
+	var s: PlaySession = pair[1]
+	eq(s.state, &"field")
+	eq(_gs().live.get("tokens", ["x"]), [])
+	s._load_newest_shrine_save()
+	eq(_gs().live.get("tokens", ["x"]), [], "LOAD SAVE does not re-grant")
+	_free(pair)
+	_restore()
+
 
 func test_call_stays_greyed_in_m1() -> void:
 	# JP: nothing reads the token in M1; CALL greying is unchanged.

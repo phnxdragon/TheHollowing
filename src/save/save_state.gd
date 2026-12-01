@@ -112,6 +112,7 @@ static func validation_error(body: Dictionary) -> String:
 	if party_n > 0 and not any_alive:
 		return "bad hp"
 	# SG-41: missing or malformed tokens / key_items is an SG-19 bad file. No substitution.
+	# bible f26dc89d L4500: in M1 a non-empty key_items list is also a bad file.
 	var terr := _tokens_error(body.get("tokens", null))
 	if terr != "":
 		return terr
@@ -148,7 +149,9 @@ static func tamar_token_entry() -> Dictionary:
 	}
 
 static func is_tamar_token(e: Dictionary) -> bool:
-	if String(e.get("element", "")).to_lower() != "fire":
+	if typeof(e.get("element", null)) != TYPE_STRING:
+		return false
+	if String(e["element"]).to_lower() != "fire":
 		return false
 	if not _is_int(e.get("tier", null)) or int(e["tier"]) != 2:
 		return false
@@ -186,8 +189,13 @@ static func _tokens_error(tokens) -> String:
 		for k in ["element", "tier", "charge", "cracked", "gray", "socket"]:
 			if not e.has(k):
 				return "bad tokens"
-		var el := String(e.get("element", "")).to_lower()
-		if el == "" or not known.has(el) or String(e.get("element", "")) != el:
+		# QC-057 / bible 12f9ee20 L4498: typeof every field before any
+		# String() or other coercion, so a non-string value is an SG-19
+		# bad file and cannot abort the loader into a false "ok".
+		if typeof(e.get("element", null)) != TYPE_STRING:
+			return "bad tokens"
+		var el := String(e["element"]).to_lower()
+		if el == "" or not known.has(el) or String(e["element"]) != el:
 			return "bad tokens"
 		if not _is_int(e.get("tier", null)):
 			return "bad tokens"
@@ -207,9 +215,11 @@ static func _tokens_error(tokens) -> String:
 static func _key_items_error(items) -> String:
 	if not (items is Array):
 		return "bad key_items"
-	for e in items:
-		if typeof(e) != TYPE_STRING or String(e) == "":
-			return "bad key_items"
+	# bible f26dc89d L4500 (unchanged from c76491c4): in M1, key_items must
+	# be exactly []. A non-empty list is an SG-19 bad file, because an id
+	# with no catalog is unknown. Lifted when the catalog lands in M2.
+	if not items.is_empty():
+		return "bad key_items"
 	return ""
 
 ## SG-36: every writer always emits a gear key for each party member and a
