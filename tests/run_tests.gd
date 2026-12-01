@@ -2,8 +2,16 @@
 ## each test is a method named test_* returning nothing; use check()/eq().
 extends SceneTree
 
+const SUITE_SAVES := "user://test_tmp/unit_suite"
+
+func _isolate_saves() -> void:
+	var gs := root.get_node_or_null("/root/GameSave")
+	if gs and gs.has_method("isolate_backend"):
+		gs.isolate_backend(SUITE_SAVES)
+
 func _initialize() -> void:
 	await process_frame   # root is in the tree from here on (audio players need it)
+	_isolate_saves()
 	var failed := 0
 	var passed := 0
 	for f in DirAccess.get_files_at("res://tests/unit"):
@@ -20,7 +28,9 @@ func _initialize() -> void:
 			if not name.begins_with("test_"):
 				continue
 			suite.failures = []
+			_isolate_saves()
 			suite.call(name)
+			_isolate_saves()
 			if suite.failures.is_empty():
 				passed += 1
 			else:

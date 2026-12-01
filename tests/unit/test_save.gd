@@ -93,9 +93,7 @@ func test_suspend_deleted_on_load() -> void:
 	var r: Dictionary = gs.load_suspend()
 	check(r.ok)
 	eq(r.data.party[0].hp, 40)
-	check(gs.has_suspend(), "kept until resume succeeds")
-	gs.consume_suspend()
-	check(not gs.has_suspend(), "gone after a successful resume")
+	check(not gs.has_suspend(), "gone once loaded")
 	check(not gs.load_suspend().ok, "can't load twice")
 	gs.free()
 

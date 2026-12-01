@@ -20,6 +20,17 @@ step() { # name, cmd...
 }
 G() { "$GODOT" --headless --path . "$@"; }
 
+# Isolated user:// per boot/playtest step so a shrine slot written by one
+# process cannot redirect another process's SG-26 boot (or a leftover from
+# a previous run on this machine).
+with_clean_user() {
+  local key="$1"; shift
+  local dir="${TMPDIR:-/tmp}/hollowing-ci-user/${key}"
+  rm -rf "$dir"
+  mkdir -p "$dir"
+  XDG_DATA_HOME="$dir" "$@"
+}
+
 v="$("$GODOT" --headless --version 2>/dev/null | tail -1)"
 echo "== engine $v"
 [ "$v" = "$PIN" ] || { echo "   FAIL engine is not pinned $PIN"; exit 1; }
@@ -51,19 +62,19 @@ step art_hash_lock tools/check_art_hashes.sh
 # Music: loop import matches each cue.json; stems stay sample-aligned across 3 loops (M1-22/23).
 step audio_cue_import bash -c 'rg -v "^#" assets/audio/import_manifest.md5 | md5sum -c --quiet || exit 1; for c in assets/audio/music/*/*.cue.json assets/audio/sfx/*.sfx.json; do python3 tools/audio/apply_cue_import.py "$c" --check || exit 1; done'
 step audio_sync tools/audio/sync_test.sh "$GODOT"
-step boot_check G --quit-after 400 -- --boot-check
+step boot_check with_clean_user boot_check G --quit-after 400 -- --boot-check
 rg -q '^BOOT_CHECK' "$LOG/boot_check.log" || { echo "   FAIL boot check did not report"; fail=1; }
 # First playable (M1-11/17): boot -> walk to the NPC -> talk -> Warden trigger -> battle -> field.
-step playtest_win G --fixed-fps 60 res://tests/play/first_playable.tscn -- expect=win
+step playtest_win with_clean_user playtest_win G --fixed-fps 60 res://tests/play/first_playable.tscn -- expect=win
 rg -q 'PLAYTEST .* PASS' "$LOG/playtest_win.log" || { echo "   FAIL playtest_win did not pass"; fail=1; }
-step playtest_lose G --fixed-fps 60 res://tests/play/first_playable.tscn -- expect=lose
+step playtest_lose with_clean_user playtest_lose G --fixed-fps 60 res://tests/play/first_playable.tscn -- expect=lose
 rg -q 'PLAYTEST .* PASS' "$LOG/playtest_lose.log" || { echo "   FAIL playtest_lose did not pass"; fail=1; }
 # M1-32 caravan road: naming -> road -> fight 1 -> Tamar west gate.
-step playtest_road G --fixed-fps 60 res://tests/play/caravan_road.tscn --
+step playtest_road with_clean_user playtest_road G --fixed-fps 60 res://tests/play/caravan_road.tscn --
 rg -q 'PLAYTEST .* PASS' "$LOG/playtest_road.log" || { echo "   FAIL playtest_road did not pass"; fail=1; }
 # QC-011: text box is visible on naming YES/NO, the opener, and one tutorial box.
 # xvfb + opengl3: --headless cannot read a viewport texture.
-step text_boxes_visible tools/check_text_boxes_visible.sh "$GODOT"
+step text_boxes_visible with_clean_user text_boxes_visible tools/check_text_boxes_visible.sh "$GODOT"
 rg -q 'PLAYTEST TEXT_BOX_VISIBLE PASS' "$LOG/text_boxes_visible.log" || { echo "   FAIL text boxes were not visible"; fail=1; }
 mkdir -p exports && touch exports/.gdignore   # keep Godot from importing export output
 rm -rf exports/windows && mkdir -p exports/windows
@@ -76,7 +87,7 @@ step export_web G --export-release "Web" exports/web/index.html
 if [ -f exports/web/index.pck ] && [ -f exports/web/index.wasm ]; then
   echo "EXPORT web $(du -sb exports/web | cut -f1) bytes (pck $(stat -c %s exports/web/index.pck), wasm $(stat -c %s exports/web/index.wasm))"
 else echo "   FAIL no web export"; fail=1; fi
-step web_pck_boot "$GODOT" --headless --main-pack exports/web/index.pck --quit-after 400 -- --boot-check
+step web_pck_boot with_clean_user web_pck_boot "$GODOT" --headless --main-pack exports/web/index.pck --quit-after 400 -- --boot-check
 rg -q '^BOOT_CHECK' "$LOG/web_pck_boot.log" || { echo "   FAIL web pck boot check did not report"; fail=1; }
 # Any script error anywhere fails the run (Godot can exit 0 on some of them).
 if rg -l 'SCRIPT ERROR|Parse Error' "$LOG"/*.log >/dev/null 2>&1; then echo "== FAIL: script errors in $(rg -l 'SCRIPT ERROR|Parse Error' "$LOG"/*.log | tr '\n' ' ')"; fail=1; fi

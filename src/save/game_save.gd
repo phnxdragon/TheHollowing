@@ -40,6 +40,25 @@ func _ready() -> void:
 	settings = SettingsStore.shared()
 	get_tree().auto_accept_quit = false
 
+## Point this autoload at a throwaway user:// root and wipe it first. Used by the
+## unit runner, CI playtests and --boot-check so a leftover shrine slot cannot
+## redirect someone else's boot (SG-26).
+func isolate_backend(root: String) -> void:
+	_wipe_user_dir(root)
+	backend = LocalSaveBackend.new(root.path_join("saves"), root.path_join("local"))
+	settings = SettingsStore.new(root.path_join("local/settings.json")).load_or_default()
+	state_provider = Callable()
+	live = {}
+
+static func _wipe_user_dir(dir: String) -> void:
+	if not DirAccess.dir_exists_absolute(dir):
+		return
+	for f in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(f))
+	for d in DirAccess.get_directories_at(dir):
+		_wipe_user_dir(dir.path_join(d))
+	DirAccess.remove_absolute(dir)
+
 func _notification(what: int) -> void:
 	# The `when` guard binds the whole comma-list, so PAUSED must be its own
 	# branch. FOCUS_OUT is mobile-only (desktop focus loss is just alt-tab).
@@ -145,29 +164,12 @@ func write_suspend() -> Error:
 func has_suspend() -> bool:
 	return backend.exists("suspend")
 
-## Read a leftover suspend. A valid file stays on disk until consume_suspend()
-## after a successful resume (QC-035 / 14:30). A future-format file is kept
-## (SG-20) and is never discarded or rewritten here. Other bad forms are
-## discarded (SG-19); the caller shows SUSPEND_FAIL_01.
+## Load and delete in one step: the suspend can never be loaded twice.
+## M1-21a does not call this (SG-25 / SG-26 step 1 is skipped).
 func load_suspend() -> Dictionary:
-	if not backend.exists("suspend"):
-		return {"ok": false, "error": "missing", "header": {}, "data": {}}
 	var r := read("suspend")
-	if r.ok:
-		return r
-	if String(r.get("error", "")) == "future format":
-		r["discarded"] = false
-		r["kept"] = true
-		return r
 	backend.remove("suspend")
-	r["discarded"] = true
 	return r
-
-## Delete the suspend after a successful resume. Replacing it via write_suspend
-## also overwrites whatever was left (including a kept future-format file).
-func consume_suspend() -> void:
-	if backend.exists("suspend"):
-		backend.remove("suspend")
 
 # --- checkpoint --------------------------------------------------------------------
 ## Rule lookup: returns {"allowed": bool, "location": String}. Bosses not in the table

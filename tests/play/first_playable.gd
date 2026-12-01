@@ -33,6 +33,9 @@ func _ready() -> void:
 			expect = a.trim_prefix("expect=")
 		elif a.begins_with("max_frames="):
 			max_frames = int(a.trim_prefix("max_frames="))
+	var gs := get_node_or_null("/root/GameSave")
+	if gs and gs.has_method("isolate_backend"):
+		gs.isolate_backend("user://test_tmp/play_first_playable")
 	boot = load("res://src/core/boot.tscn").instantiate()
 	boot.force_map = "TAMAR_DEV"    # existing Tamar playtests skip naming and the road
 	add_child(boot)

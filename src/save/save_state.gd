@@ -85,20 +85,22 @@ static func validation_error(body: Dictionary) -> String:
 			var iid := String(e[0])
 			if iid != "" and not catalog.has(iid):
 				return "unknown item"
+	# SG-28: HP 0 is the KO state (no separate flag). HP < 0 or > max fails.
+	# A party in which every member is at HP 0 is a bad file; if at least one
+	# member has HP >= 1, the file is valid and the HP 0 members stay KO'd.
 	var party = body.get("party", [])
-	if party is Array:
+	if party is Array and not party.is_empty():
+		var any_alive := false
 		for m in party:
 			if not (m is Dictionary):
 				continue
 			var hp := int(m.get("hp", 0))
 			var mx := PartyStats.max_hp(m)
-			var kod := bool(m.get("ko", false))
-			var st := String(m.get("status", "")).to_upper().replace("'", "")
-			if st == "KO" or st == "KOD":
-				kod = true
-			if hp == 0 and kod:
-				continue
-			if hp < 1 or hp > mx:
+			if hp < 0 or hp > mx:
 				return "bad hp"
+			if hp >= 1:
+				any_alive = true
+		if not any_alive:
+			return "bad hp"
 	return ""
 

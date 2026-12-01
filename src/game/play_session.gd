@@ -74,6 +74,10 @@ var _shop_latch := false       # CONFIRM/CANCEL that closed a box must be releas
 var _shop_lock_left := 0       # QC-030 / SG-16: frames to ignore after a box closes (PLACEHOLDER)
 var _shop_select := -1
 
+## When true, start() skips the SG-26 boot order (used by --map=, force_map, and
+## --boot-check) and just loads map_id, or names if map_id is empty.
+var skip_boot_order := false
+
 func start(world_node: Node, touch_layer: Node = null, seed_value: int = 0, map_id: String = "") -> void:
 	world = world_node
 	touch = touch_layer
@@ -90,12 +94,50 @@ func start(world_node: Node, touch_layer: Node = null, seed_value: int = 0, map_
 	# M1-21a: shrine and checkpoint call capture_state directly. No suspend.
 	_init_party()
 	_init_purse()
-	if map_id == "":
-		_start_naming()
-	else:
-		_load_field(map_id)
-		_enter_field()
-		_maybe_auto_scene()
+	if map_id != "" or skip_boot_order:
+		# --map= / force_map / --boot-check: do not consult shrine slots or suspend.
+		if map_id == "":
+			_start_naming()
+		else:
+			_load_field(map_id)
+			_enter_field()
+			_maybe_auto_scene()
+		return
+	_boot_m1()
+
+## SG-26 (bible b36d70c9): M1 boot order for every cold boot and RETURN TO TITLE,
+## until the M2 title screen exists. On M1-21a, step 1 is skipped entirely.
+func _boot_m1() -> void:
+	if _try_resume_suspend():
+		return
+	if _try_load_newest_shrine():
+		return
+	_start_naming()
+
+## Step 1 is skipped entirely on M1-21a (SG-25 / SG-26 vs SG-25): do not read,
+## resume, show SUSPEND_FAIL_01, or delete any suspend file. The file stays
+## untouched (bytes and mtime) and boot falls through to step 2.
+## M1-21b hook: a valid suspend resumes and returns true; a bad file shows
+## SUSPEND_FAIL_01 and then falls through (return false), without deleting a
+## future-format file. Do not call load_suspend here on M1-21a: that API
+## deletes the file.
+func _try_resume_suspend() -> bool:
+	return false
+
+## Step 2. Load the newest *valid* shrine slot (SG-19 / QC-042) at the shrine,
+## with no picker and no box. newest_manual_slot already skips bad and v99 files.
+func _try_load_newest_shrine() -> bool:
+	var gs := _gs()
+	if gs == null or not gs.has_method("newest_manual_slot"):
+		return false
+	var id := String(gs.newest_manual_slot())
+	if id == "":
+		return false
+	var r: Dictionary = gs.load_manual(id)
+	if not r.get("ok", false):
+		return false
+	apply_state(r.data)
+	return true
 
 func _gs() -> Node:
 	return get_node_or_null("/root/GameSave")
@@ -150,7 +192,6 @@ func capture_state() -> Dictionary:
 		"hp": party_hp,
 		"mp_charges": mp_charges.duplicate(),
 		"gear": gear,
-		"ko": party_hp <= 0,
 	}]
 	d["screen"] = String(state)
 	d["_rng"] = rng.export_parts()  # SG-22: four uint32s, exact through JSON
@@ -1043,13 +1084,20 @@ func _sync_party_save() -> void:
 		return
 	if gs.live.is_empty():
 		gs.live = SaveState.empty()
-	gs.live["party"] = [{
+	var rest: Array = []
+	if gs.live.get("party") is Array:
+		for i in range(1, gs.live.party.size()):
+			rest.append(gs.live.party[i])
+	var head := {
 		"id": "EDRIC",
 		"level": party_level,
 		"xp": party_xp,
 		"hp": party_hp,
 		"mp_charges": mp_charges.duplicate(),
-	}]
+	}
+	var pty: Array = [head]
+	pty.append_array(rest)
+	gs.live["party"] = pty
 
 func _on_battle_done(result: int) -> void:
 	last_result = result
@@ -1240,9 +1288,27 @@ func _wipe_menu_default_cursor(keys: PackedStringArray) -> int:
 	var i := keys.find(WIPE_TITLE)
 	return i if i >= 0 else 0
 
-## SG-23 / SG-24: run the normal boot path as a completely fresh session.
-## Disk files are not read, written or deleted. M1 has no title scene, so this
-## ends at naming (even when a valid shrine slot exists; continue is M2).
+## SG-27: in test mode (GameRng.fixed_seed / --seed=) the fixed seed carries
+## into the run started by RETURN TO TITLE. Outside test mode the seed is fresh.
+func _reseed_for_new_run() -> void:
+	var gr := get_node_or_null("/root/GameRng")
+	if gr and bool(gr.fixed_seed):
+		gr.new_run(int(gr.seed_value))
+		rng.seed_with(int(gr.seed_value), 0x46_50)
+		return
+	var new_seed := int(Time.get_unix_time_from_system()) ^ Time.get_ticks_usec()
+	if gr:
+		if new_seed == int(gr.seed_value):
+			new_seed += 1
+		gr.new_run(new_seed)
+		rng.seed_with(int(gr.seed_value), 0x46_50)
+	else:
+		rng.seed_with(new_seed, 0x46_50)
+
+## SG-23 / SG-24 / SG-26: a completely fresh session, then the same boot
+## order as a cold boot. Disk files are not written or deleted. Under SG-21,
+## row 3 only appears when there is no valid slot, so this still ends at
+## naming in practice.
 func _return_to_title() -> void:
 	if field_view != null:
 		field_view.queue_free()
@@ -1284,16 +1350,9 @@ func _return_to_title() -> void:
 	var clock := get_node_or_null("/root/GameClock")
 	if clock:
 		clock.frame = 0
-	var new_seed := int(Time.get_unix_time_from_system()) ^ Time.get_ticks_usec()
-	var gr := get_node_or_null("/root/GameRng")
-	if gr:
-		if new_seed == int(gr.seed_value):
-			new_seed += 1
-		gr.new_run(new_seed)
-		rng.seed_with(int(gr.seed_value), 0x46_50)
-	else:
-		rng.seed_with(new_seed, 0x46_50)
-	_start_naming()
+	_reseed_for_new_run()
+	# SG-26: after the fresh session, run the same boot order as a cold boot.
+	_boot_m1()
 
 func _wipe_choice_enabled(key: String) -> bool:
 	var gs := _gs()

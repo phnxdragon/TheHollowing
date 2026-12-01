@@ -1,5 +1,5 @@
 extends TestCase
-## M1-21a: shrine slots, pre-boss checkpoint, wipe/WAKE, SG-21..SG-25, QC-042, QC-043.
+## M1-21a: shrine slots, pre-boss checkpoint, wipe/WAKE, SG-21..SG-26, QC-042, QC-043.
 ## No suspend resume (SG-25: an existing suspend file is ignored). Uses a throwaway
 ## GameSave backend under user://test_tmp.
 
@@ -452,6 +452,17 @@ func test_sg20_future_checkpoint_greys_wake_and_stays() -> void:
 
 
 
+
+func _cold_boot() -> Array:
+	var tree := Engine.get_main_loop() as SceneTree
+	var world := Node2D.new()
+	tree.root.add_child(world)
+	var s := PlaySession.new()
+	world.add_child(s)
+	s.audio_on = false
+	s.start(world, null, 7, "")
+	return [world, s]
+
 func _rewrite_body(id: String, data: Dictionary) -> void:
 	var gs := _gs()
 	var r: Dictionary = gs.read(id)
@@ -470,6 +481,16 @@ func _save_shrine(s: PlaySession) -> void:
 		s.text.model.phase = TextBoxModel.Phase.DONE
 		s._on_text_done({})
 
+## TG-06: nanosecond mtime so a same-bytes rewrite in the same second is caught.
+func _file_mtime(path: String) -> String:
+	var abs := ProjectSettings.globalize_path(path)
+	var out: Array = []
+	if OS.execute("stat", PackedStringArray(["-c", "%Y.%N", abs]), out, true) == 0 and not out.is_empty():
+		var s := String(out[0]).strip_edges()
+		if s != "":
+			return s
+	return str(FileAccess.get_modified_time(path))
+
 func _device_file_bytes() -> Dictionary:
 	var out := {}
 	_collect_file_bytes(ROOT, "", out)
@@ -479,8 +500,12 @@ func _collect_file_bytes(dir: String, rel: String, out: Dictionary) -> void:
 	if not DirAccess.dir_exists_absolute(dir):
 		return
 	for f in DirAccess.get_files_at(dir):
+		var path := dir.path_join(f)
 		var key := rel.path_join(f) if rel != "" else f
-		out[key] = FileAccess.get_file_as_bytes(dir.path_join(f))
+		out[key] = {
+			"bytes": FileAccess.get_file_as_bytes(path),
+			"mtime": _file_mtime(path),
+		}
 	for d in DirAccess.get_directories_at(dir):
 		var sub := rel.path_join(d) if rel != "" else d
 		_collect_file_bytes(dir.path_join(d), sub, out)
@@ -492,7 +517,25 @@ func _assert_device_files_identical(before: Dictionary, after: Dictionary, why: 
 	ak.sort()
 	eq(ak, bk, "%s: same files on disk" % why)
 	for k in bk:
-		eq((after[k] as PackedByteArray).hex_encode(), (before[k] as PackedByteArray).hex_encode(), "%s: %s is byte-identical" % [why, k])
+		var a: Dictionary = after[k]
+		var b: Dictionary = before[k]
+		eq((a["bytes"] as PackedByteArray).hex_encode(), (b["bytes"] as PackedByteArray).hex_encode(), "%s: %s is byte-identical" % [why, k])
+		eq(String(a.get("mtime", "")), String(b.get("mtime", "")), "%s: %s mtime unchanged" % [why, k])
+
+func _plant_suspend(gs: Node) -> String:
+	var body := SaveState.empty()
+	body["hero_name"] = "TAMAR"
+	body["map"] = "TAMAR_DEV"
+	body["position"] = [7, 12]
+	body["facing"] = "up"
+	body["chapter"] = 1
+	body["geld"] = 1
+	body["party"] = [{
+		"id": "EDRIC", "level": 3, "xp": 75, "hp": 69, "mp_charges": [2],
+	}]
+	var hdr := SaveCodec.make_header("suspend", body, 1, "dev", 0)
+	eq(gs.backend.write("suspend", SaveCodec.encode(hdr, body)), OK)
+	return String(gs.backend.path_of("suspend"))
 
 func test_sg21_return_to_title_when_both_greyed() -> void:
 	_install()
@@ -569,35 +612,32 @@ func test_sg23_return_to_title_text_and_files_untouched() -> void:
 	_free(pair)
 	_restore()
 
-## M1-21a boot always starts at naming, even when a valid shrine slot exists
-## (no title/continue scene; that's M2). RETURN TO TITLE does the same, and
-## still does not rewrite those files.
-func test_sg23_return_to_title_with_valid_slot_still_names() -> void:
+## SG-21: with a valid slot, row 3 does not appear. Direct RETURN TO TITLE
+## still follows SG-26 and reloads that slot at the shrine; files stay byte-identical.
+func test_sg26_return_to_title_with_valid_slot_reloads_it() -> void:
 	_install()
 	var pair := _session("TAMAR_DEV")
 	var s: PlaySession = pair[1]
-	s.open_shrine_save()
-	s.text.model.choice_cursor = 0
-	s.text.model._pick()
-	s._on_text_done(s.text.model.choices)
-	if s.state == &"text":
-		s.text.model.phase = TextBoxModel.Phase.DONE
-		s._on_text_done({})
-	if s.state == &"text":
-		s.text.model.phase = TextBoxModel.Phase.DONE
-		s._on_text_done({})
+	s.field_model.cell = Vector2i(7, 12)
+	s.field_model.facing = &"up"
+	s.geld = 333
+	_save_shrine(s)
 	s._write_pre_boss_checkpoint("WARDEN")
 	var gs := _gs()
 	eq(String(gs.newest_manual_slot()), "slot_001")
 	check(gs.has_checkpoint())
-	# With a valid slot, row 3 does not appear (LOAD SAVE is live). The boot
-	# path itself is still naming on this branch.
 	check(s._wipe_choice_enabled(PlaySession.WIPE_LOAD))
 	eq(s._wipe_menu_keys(), PackedStringArray([PlaySession.WIPE_WAKE, PlaySession.WIPE_LOAD]))
+	_plant_suspend(gs)
 	var before := _device_file_bytes()
 	s._return_to_title()
-	eq(_key(s), "CH1_NAMING_01", "M1-21a boot path names even when a valid slot exists")
-	_assert_device_files_identical(before, _device_file_bytes(), "SG-23 valid-slot files untouched")
+	eq(s.state, &"field", "SG-26: a valid slot is reloaded, not naming")
+	eq(String(s.field_model.map.id), "TAMAR_DEV")
+	eq(s.field_model.cell, Vector2i(7, 12))
+	eq(String(s.field_model.facing), "up")
+	eq(s.geld, 333)
+	check(s.text == null or s.text.model == null or not s.text.model.active(), "no picker or box")
+	_assert_device_files_identical(before, _device_file_bytes(), "SG-26 valid-slot files and suspend untouched")
 	eq(String(gs.newest_manual_slot()), "slot_001")
 	check(gs.has_checkpoint())
 	_free(pair)
@@ -740,7 +780,8 @@ func test_qc042_unknown_item_slot_fails() -> void:
 	_free(pair)
 	_restore()
 
-## QC-042: HP outside 1..max fails (0 without KO, over max, negative).
+## QC-042 / SG-28: HP above max or below 0 fails. A single-member 0/max
+## party is also invalid (every member at HP 0).
 func test_qc042_bad_hp_slot_fails() -> void:
 	_install()
 	var pair := _session("TAMAR_DEV")
@@ -753,7 +794,7 @@ func test_qc042_bad_hp_slot_fails() -> void:
 	for hp in [0, mx + 1, -1]:
 		var body: Dictionary = r.data.duplicate(true)
 		body.party[0].hp = hp
-		body.party[0].ko = false
+		body.party[0].erase("ko")
 		eq(gs.backend.write("slot_001", SaveCodec.encode(r.header, body)), OK)
 		var bad: Dictionary = gs.read("slot_001")
 		check(not bad.ok, "hp %d must fail" % hp)
@@ -763,8 +804,8 @@ func test_qc042_bad_hp_slot_fails() -> void:
 	_free(pair)
 	_restore()
 
-## QC-042: HP 0 is allowed only when that party member is KO'd.
-func test_qc042_hp_zero_kod_allowed() -> void:
+## SG-28: a single-member 0/69 slot is a bad file under SG-19: kept and skipped.
+func test_sg28_single_member_hp0_slot_kept_and_skipped() -> void:
 	_install()
 	var pair := _session("TAMAR_DEV")
 	var s: PlaySession = pair[1]
@@ -772,18 +813,53 @@ func test_qc042_hp_zero_kod_allowed() -> void:
 	var gs := _gs()
 	var r: Dictionary = gs.read("slot_001")
 	check(r.ok, r.get("error", ""))
+	eq(PartyStats.max_hp(r.data.party[0]), 69)
 	var body: Dictionary = r.data.duplicate(true)
 	body.party[0].hp = 0
-	body.party[0].ko = true
-	eq(gs.backend.write("slot_001", SaveCodec.encode(r.header, body)), OK)
-	var ok: Dictionary = gs.read("slot_001")
-	check(ok.ok, ok.get("error", "HP 0 + KO must be valid"))
-	eq(String(gs.newest_manual_slot()), "slot_001")
-	body.party[0].ko = false
+	body.party[0].erase("ko")
 	eq(gs.backend.write("slot_001", SaveCodec.encode(r.header, body)), OK)
 	var bad: Dictionary = gs.read("slot_001")
 	check(not bad.ok)
 	eq(String(bad.get("error", "")), "bad hp")
+	eq(gs.list_slots(), PackedStringArray(["slot_001"]), "slot is kept")
+	eq(String(gs.newest_manual_slot()), "", "all-HP-0 slot is skipped")
+	check(not s._wipe_choice_enabled(PlaySession.WIPE_LOAD), "LOAD SAVE is greyed")
+	_free(pair)
+	_restore()
+
+## SG-28: a mixed party (one member at HP 0, one at HP >= 1) is valid, and
+## the KO'd member loads still KO'd.
+func test_sg28_mixed_party_loads_ko_kept() -> void:
+	_install()
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	s.field_model.cell = Vector2i(7, 12)
+	s.field_model.facing = &"up"
+	s.geld = 333
+	_save_shrine(s)
+	var gs := _gs()
+	var r: Dictionary = gs.read("slot_001")
+	check(r.ok, r.get("error", ""))
+	var body: Dictionary = r.data.duplicate(true)
+	var edric: Dictionary = body.party[0].duplicate(true)
+	edric["hp"] = 51
+	edric.erase("ko")
+	var nell := {
+		"id": "NELL", "level": 3, "xp": 75, "hp": 0, "mp_charges": [2],
+	}
+	body["party"] = [edric, nell]
+	eq(gs.backend.write("slot_001", SaveCodec.encode(r.header, body)), OK)
+	var ok: Dictionary = gs.read("slot_001")
+	check(ok.ok, ok.get("error", "mixed party must be valid"))
+	eq(String(gs.newest_manual_slot()), "slot_001")
+	s._load_newest_shrine_save()
+	eq(s.party_hp, 51)
+	eq(s.geld, 333)
+	var live: Array = gs.live.get("party", [])
+	eq(live.size(), 2, "both members are kept")
+	eq(int(live[0].hp), 51)
+	eq(int(live[1].hp), 0, "KO'd member stays at HP 0")
+	eq(String(live[1].id), "NELL")
 	_free(pair)
 	_restore()
 
@@ -854,7 +930,10 @@ func test_sg24_return_to_title_is_a_fresh_session() -> void:
 	_install()
 	var pair := _session("TAMAR_DEV")
 	var s: PlaySession = pair[1]
+	# A kept-invalid file so there is something on disk, but no *valid* slot
+	# (SG-21: this is when RETURN TO TITLE appears; boot order ends at naming).
 	_save_shrine(s)
+	_corrupt("slot_001")
 	s.geld = 123
 	s.event_flags["ch1_first_save_seen"] = 1
 	s.party_hp = 10
@@ -867,13 +946,13 @@ func test_sg24_return_to_title_is_a_fresh_session() -> void:
 	var start_geld := DataTables.int_of("res://data/stats/start.csv", "START_GELD")
 	s._return_to_title()
 	eq(int(clock.frame), 0, "playtime resets to 0")
+	eq(_key(s), "CH1_NAMING_01")
 	var after_state := s.capture_state()
 	eq(int(after_state.get("playtime_frames", -1)), 0)
 	check(s.rng.export_parts() != old_rng, "RNG is re-seeded as a new run")
 	eq(s.geld, start_geld)
 	eq(s.party_hp, s.party_max_hp)
 	eq(s.event_flags, {})
-	eq(_key(s), "CH1_NAMING_01")
 	_assert_device_files_identical(before, _device_file_bytes(), "SG-24 files untouched")
 	_free(pair)
 	_restore()
@@ -889,12 +968,13 @@ func test_sg25_existing_suspend_is_ignored() -> void:
 	body["position"] = [7, 12]
 	body["chapter"] = 1
 	body["party"] = [{
-		"id": "EDRIC", "level": 3, "xp": 75, "hp": 69, "mp_charges": [2], "ko": false,
+		"id": "EDRIC", "level": 3, "xp": 75, "hp": 69, "mp_charges": [2],
 	}]
 	var hdr := SaveCodec.make_header("suspend", body, 1, "dev", 0)
 	eq(gs.backend.write("suspend", SaveCodec.encode(hdr, body)), OK)
 	var path := String(gs.backend.path_of("suspend"))
 	var before := FileAccess.get_file_as_bytes(path)
+	var before_mtime := _file_mtime(path)
 	check(not before.is_empty())
 	# Boot path (no map): naming, no SUSPEND_FAIL_01.
 	var tree := Engine.get_main_loop() as SceneTree
@@ -909,12 +989,159 @@ func test_sg25_existing_suspend_is_ignored() -> void:
 	eq(s.party_hp, s.party_max_hp)
 	check(gs.backend.exists("suspend"))
 	eq(FileAccess.get_file_as_bytes(path).hex_encode(), before.hex_encode(), "suspend stays byte-identical")
+	eq(_file_mtime(path), before_mtime, "suspend mtime unchanged")
 	s.free()
 	world.free()
 	# A field start also leaves it untouched.
 	var pair := _session("TAMAR_DEV")
 	eq(FileAccess.get_file_as_bytes(path).hex_encode(), before.hex_encode())
+	eq(_file_mtime(path), before_mtime, "suspend mtime unchanged after field start")
 	check(_key(pair[1]) != "SUSPEND_FAIL_01")
 	_free(pair)
 	_restore()
 
+## SG-26: a cold boot with a valid shrine slot loads it at the shrine (state,
+## facing, RNG stream), with no picker and no box.
+func test_sg26_cold_boot_loads_newest_valid_slot_at_shrine() -> void:
+	_install()
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	s.field_model.cell = Vector2i(7, 12)
+	s.field_model.facing = &"up"
+	s.geld = 333
+	s.party_hp = 51
+	for i in 13:
+		s.rng.next_u32()
+	_save_shrine(s)
+	var gs := _gs()
+	var saved: Dictionary = gs.load_manual("slot_001")
+	check(saved.ok, saved.get("error", ""))
+	var control := Pcg32.new()
+	control.import_parts(saved.data["_rng"])
+	var expected: Array = []
+	for i in 32:
+		expected.append(control.next_u32())
+	var facing := String(saved.data.get("facing", ""))
+	eq(facing, "up")
+	eq(int(saved.data.get("geld", 0)), 333)
+	_plant_suspend(gs)
+	_free(pair)
+	var before := _device_file_bytes()
+	var pair2 := _cold_boot()
+	var s2: PlaySession = pair2[1]
+	eq(s2.state, &"field")
+	eq(String(s2.field_model.map.id), "TAMAR_DEV")
+	eq(s2.field_model.cell, Vector2i(7, 12))
+	eq(String(s2.field_model.facing), "up")
+	eq(s2.geld, 333)
+	eq(s2.party_hp, 51)
+	check(s2.text == null or s2.text.model == null or not s2.text.model.active(), "no picker or box")
+	var got: Array = []
+	for i in 32:
+		got.append(s2.rng.next_u32())
+	eq(got, expected, "cold boot continues the saved RNG stream")
+	_assert_device_files_identical(before, _device_file_bytes(), "SG-26 leftover suspend and slots untouched")
+	_free(pair2)
+	_restore()
+
+## SG-26: with only bad or v99 slots, a cold boot goes to naming and every
+## device file stays byte-identical.
+func test_sg26_cold_boot_bad_or_v99_slots_name_and_files_stay() -> void:
+	_install()
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	_save_shrine(s)
+	s.field_model.cell = Vector2i(8, 13)
+	_save_shrine(s)
+	_corrupt("slot_001")
+	_rewrite_future("slot_002")
+	eq(String(_gs().newest_manual_slot()), "")
+	eq(_gs().list_slots(), PackedStringArray(["slot_001", "slot_002"]))
+	_free(pair)
+	var before := _device_file_bytes()
+	var pair2 := _cold_boot()
+	eq(_key(pair2[1]), "CH1_NAMING_01")
+	check(pair2[1].field_model == null)
+	_assert_device_files_identical(before, _device_file_bytes(), "SG-26 bad/v99 files untouched")
+	eq(_gs().list_slots(), PackedStringArray(["slot_001", "slot_002"]))
+	_free(pair2)
+	_restore()
+
+## SG-26: with no slots, a cold boot goes to naming.
+func test_sg26_cold_boot_no_slots_goes_to_naming() -> void:
+	_install()
+	eq(_gs().list_slots(), PackedStringArray([]))
+	var pair := _cold_boot()
+	eq(_key(pair[1]), "CH1_NAMING_01")
+	check(pair[1].field_model == null)
+	_free(pair)
+	_restore()
+
+## SG-26 / SG-21: RETURN TO TITLE, when no valid slot exists, still ends at naming.
+func test_sg26_return_to_title_names_when_no_valid_slot() -> void:
+	_install()
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	s._skip_pre_boss_checkpoint = true
+	s._battle("WARDEN_FIGHT")
+	s._on_battle_done(BattleModel.Result.LOSE)
+	s.result_choice = PlaySession.WIPE_TITLE
+	s._return_from_battle()
+	eq(_key(s), "CH1_NAMING_01")
+	check(s.field_model == null)
+	_free(pair)
+	_restore()
+
+
+## SG-27: in test mode the fixed seed carries into a RETURN TO TITLE run.
+func test_sg27_test_mode_seed_carries_on_return_to_title() -> void:
+	_install()
+	var tree := Engine.get_main_loop() as SceneTree
+	var gr: Node = tree.root.get_node_or_null("/root/GameRng")
+	var old_fixed := bool(gr.fixed_seed)
+	var old_seed := int(gr.seed_value)
+	gr.fixed_seed = true
+	gr.new_run(4242)
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	# No valid slot, so boot order ends at naming and the reseed is visible.
+	_save_shrine(s)
+	_corrupt("slot_001")
+	for i in 9:
+		s.rng.next_u32()
+	s._return_to_title()
+	eq(_key(s), "CH1_NAMING_01")
+	eq(int(gr.seed_value), 4242, "fixed test seed is kept")
+	check(bool(gr.fixed_seed))
+	var control := Pcg32.new()
+	control.seed_with(4242, 0x46_50)
+	eq(s.rng.export_parts(), control.export_parts(), "session stream starts from the fixed seed")
+	gr.fixed_seed = old_fixed
+	gr.new_run(old_seed)
+	_free(pair)
+	_restore()
+
+## SG-27: outside test mode, RETURN TO TITLE takes a fresh seed.
+func test_sg27_outside_test_mode_seed_is_fresh() -> void:
+	_install()
+	var tree := Engine.get_main_loop() as SceneTree
+	var gr: Node = tree.root.get_node_or_null("/root/GameRng")
+	var old_fixed := bool(gr.fixed_seed)
+	var old_seed := int(gr.seed_value)
+	gr.fixed_seed = false
+	gr.new_run(1111)
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	_save_shrine(s)
+	_corrupt("slot_001")
+	s._return_to_title()
+	eq(_key(s), "CH1_NAMING_01")
+	check(int(gr.seed_value) != 1111, "outside test mode the seed is fresh")
+	check(not bool(gr.fixed_seed))
+	var control := Pcg32.new()
+	control.seed_with(1111, 0x46_50)
+	check(s.rng.export_parts() != control.export_parts(), "session stream is not the old seed")
+	gr.fixed_seed = old_fixed
+	gr.new_run(old_seed)
+	_free(pair)
+	_restore()

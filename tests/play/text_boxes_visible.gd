@@ -20,6 +20,9 @@ func _ready() -> void:
 	if DisplayServer.get_name() == "headless":
 		_done(false, "needs xvfb+opengl3, not --headless (dummy renderer has no viewport texture)")
 		return
+	var gs := get_node_or_null("/root/GameSave")
+	if gs and gs.has_method("isolate_backend"):
+		gs.isolate_backend("user://test_tmp/play_text_boxes")
 	boot = load("res://src/core/boot.tscn").instantiate()
 	add_child(boot)
 
