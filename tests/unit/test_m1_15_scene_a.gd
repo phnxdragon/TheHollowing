@@ -421,9 +421,9 @@ func _hex_rows(path: String) -> PackedStringArray:
 	return out
 
 
-func test_warden_is_inert_after_win_and_checkpoint_keeps_ch1_warden_won() -> void:
-	# bible eaca6645 / 02:03–02:06: once per save lineage. Flag is on live before
-	# the post-fight checkpoint write. [9,10] then awards no fight, XP, geld, or write.
+func test_warden_is_inert_after_win_and_checkpoint_is_cleared() -> void:
+	# bible e81d8192: once per save lineage. Flag is set on live, then CC-03
+	# clears the checkpoint. [9,10] awards no fight, XP, geld, or write.
 	# Stay-on-Tamar interim: control returns at dusk, south exit stays solid.
 	_install()
 	var pair := _session("TAMAR_DEV")
@@ -437,20 +437,14 @@ func test_warden_is_inert_after_win_and_checkpoint_keeps_ch1_warden_won() -> voi
 	s.last_result = BattleModel.Result.WIN
 	s._return_from_battle()
 	eq(int(s.event_flags.get(PlaySession.WARDEN_WON_FLAG, 0)), 1, "flag is set on live at once")
-	var ck: Dictionary = _gs().load_checkpoint()
-	check(ck.ok, ck.get("error", ""))
-	eq(int(ck.data.event_flags.get(PlaySession.WARDEN_WON_FLAG, 0)), 1, "post-fight checkpoint has ch1_warden_won")
+	check(not _gs().has_checkpoint(), "CC-03: no post-fight checkpoint")
 	_advance_all_text(s, 8)
 	eq(s.state, &"field")
 	eq(s.field_model.map.id, "TAMAR_DEV")
 	check(s.field_model.map.blocked(Vector2i(7, 13), s.event_flags), "south exit stays solid")
 	var xp := s.party_xp
 	var geld := s.geld
-	var path := String(_gs().backend.path_of("checkpoint"))
-	var before := FileAccess.get_file_as_bytes(path)
-	var mtime := FileAccess.get_modified_time(path)
 	check(s.field_model.map.trigger_at(Vector2i(9, 10), s.event_flags).is_empty(), "[9,10] is inert after the win")
-	# Step onto [9,10], off, and back.
 	s.field_model.cell = Vector2i(8, 10)
 	s.field_model.moving = false
 	var ev1 := _walk_onto(s.field_model, Vector2i(9, 10))
@@ -468,8 +462,7 @@ func test_warden_is_inert_after_win_and_checkpoint_keeps_ch1_warden_won() -> voi
 	check(s.battle_model == null)
 	eq(s.party_xp, xp, "XP unchanged")
 	eq(s.geld, geld, "geld unchanged")
-	eq(FileAccess.get_file_as_bytes(path), before, "checkpoint bytes unchanged")
-	eq(FileAccess.get_modified_time(path), mtime, "checkpoint mtime unchanged")
+	check(not _gs().has_checkpoint(), "stepping [9,10] does not write a checkpoint")
 	_free(pair)
 	_restore()
 
@@ -501,4 +494,55 @@ func test_warden_loss_does_not_set_won_and_still_retries() -> void:
 	eq(retry, PackedStringArray(["CH1_WARDEN_PRE_03"]), "retry: PRECENTOR only")
 	eq(s.state, &"battle")
 	_free(pair)
+	_restore()
+
+
+func test_dusk_hex_is_present_and_hash_locked() -> void:
+	# QC-053: a missing or hash-mismatched lock must not silently fall back.
+	var dusk := "res://assets/art/palettes/kesh/tamar_town_dusk.hex"
+	var day := "res://assets/art/palettes/kesh/tamar_town.hex"
+	eq(FieldView.palette_hex_error(dusk), "")
+	eq(FieldView.palette_hex_error(day), "")
+	eq(FileAccess.get_sha256(dusk), FieldView.LOCKED_HEX[dusk])
+	check(FieldView.palette_hex_error("res://assets/art/palettes/kesh/does_not_exist.hex") != "", "missing file is an error")
+	check(FieldView.palette_hex_error(day) == "" and FileAccess.get_sha256(day) != FieldView.LOCKED_HEX[dusk], "day hex must not satisfy the dusk lock")
+
+
+func test_warden_won_survives_suspend_and_keeps_tile_inert() -> void:
+	# bible e81d8192: the flag reaches disk through a normal save (suspend at
+	# field idle). After a suspend and resume, [9,10] stays inert.
+	_install()
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	s.event_flags["ch1_dusk"] = 1
+	s.event_flags["ch1_dusk_scene_a_seen"] = 1
+	s._load_field("TAMAR_DEV", Vector2i(8, 11), "up")
+	s._enter_field()
+	s._skip_pre_boss_checkpoint = true
+	s._battle("WARDEN_FIGHT")
+	s.last_result = BattleModel.Result.WIN
+	s._return_from_battle()
+	_advance_all_text(s, 8)
+	eq(int(s.event_flags.get(PlaySession.WARDEN_WON_FLAG, 0)), 1)
+	check(not _gs().has_checkpoint())
+	var gs := _gs()
+	gs.state_provider = func(): return s.capture_state()
+	eq(gs.write_suspend(), OK)
+	var sus: Dictionary = gs.read("suspend")
+	check(sus.get("ok", false), sus.get("error", ""))
+	eq(int(sus.data.event_flags.get(PlaySession.WARDEN_WON_FLAG, 0)), 1, "suspend carries ch1_warden_won")
+	# Resume into a fresh session, as a field-idle suspend load would.
+	_free(pair)
+	var pair2 := _session("TAMAR_DEV")
+	var s2: PlaySession = pair2[1]
+	s2.apply_state(sus.data)
+	eq(int(s2.event_flags.get(PlaySession.WARDEN_WON_FLAG, 0)), 1)
+	check(s2.field_model.map.trigger_at(Vector2i(9, 10), s2.event_flags).is_empty(), "[9,10] inert after suspend resume")
+	s2.field_model.cell = Vector2i(8, 10)
+	s2.field_model.moving = false
+	for e in _walk_onto(s2.field_model, Vector2i(9, 10)):
+		check(e.type != "trigger")
+	eq(s2.state, &"field")
+	check(s2.battle_model == null)
+	_free(pair2)
 	_restore()

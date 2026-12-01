@@ -108,10 +108,9 @@ func test_pre_boss_checkpoint_written_before_warden() -> void:
 	_free(pair)
 	_restore()
 
-func test_warden_win_writes_checkpoint_with_ch1_warden_won() -> void:
-	# SL 02:03 / 02:06 (bible eaca6645): a Warden win does not clear the snapshot
-	# (CC-03 would). It sets ch1_warden_won on live, then writes the post-fight
-	# checkpoint so the flag is in the file.
+func test_warden_win_clears_checkpoint() -> void:
+	# bible e81d8192: L4492 does not amend CC-03. Set ch1_warden_won on live,
+	# then clear the Warden checkpoint. A later wipe offers LOAD SAVE only.
 	_install()
 	var pair := _session("TAMAR_DEV")
 	var s: PlaySession = pair[1]
@@ -120,11 +119,9 @@ func test_warden_win_writes_checkpoint_with_ch1_warden_won() -> void:
 	check(gs.has_checkpoint())
 	s.last_result = BattleModel.Result.WIN
 	s._return_from_battle()
-	check(gs.has_checkpoint(), "post-fight checkpoint is kept")
-	var r: Dictionary = gs.load_checkpoint()
-	check(r.ok, r.get("error", ""))
-	eq(int(r.data.event_flags.get(PlaySession.WARDEN_WON_FLAG, 0)), 1)
 	eq(int(s.event_flags.get(PlaySession.WARDEN_WON_FLAG, 0)), 1)
+	check(not gs.has_checkpoint(), "CC-03: cleared when the Warden falls")
+	check(not ("SYS_WIPE_WAKE_AT_CHECKPOINT" in gs.wipe_options()), "WAKE is not offered after the win")
 	_free(pair)
 	_restore()
 

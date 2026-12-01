@@ -284,6 +284,10 @@ func _physics_process(_d: float) -> void:
 					_done(false, "victory boxes " + str(s.result_boxes_seen))
 				elif expect == "win" and int(s.event_flags.get("ch1_warden_down", 0)) == 0:
 					_done(false, "Orrin flag ch1_warden_down not set")
+				elif expect == "win" and int(s.event_flags.get("ch1_warden_won", 0)) == 0:
+					_done(false, "ch1_warden_won not set")
+				elif expect == "win" and _has_checkpoint():
+					_done(false, "checkpoint still present after the win (CC-03)")
 				elif expect == "lose" and s.result_choice != "SYS_WIPE_WAKE_AT_CHECKPOINT":
 					_done(false, "game over choice " + s.result_choice)
 				elif expect == "lose" and not _playtime_restored_from_checkpoint():
@@ -294,6 +298,10 @@ func _physics_process(_d: float) -> void:
 					_done(true, "%s, %s played, back on the field cell=%s" % [expect, cue, s.field_model.cell])
 				else:
 					_done(false, "battle result %d jingle %s (expected %s, %s)" % [result, s.jingle_played, expect, cue])
+
+func _has_checkpoint() -> bool:
+	var gs := get_node_or_null("/root/GameSave")
+	return gs != null and gs.has_method("has_checkpoint") and bool(gs.has_checkpoint())
 
 ## QC-046: WAKE must restore the checkpoint playtime, not restart from launch.
 func _playtime_restored_from_checkpoint() -> bool:

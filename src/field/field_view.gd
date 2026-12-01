@@ -12,6 +12,14 @@ const EDRIC_ANIM := "res://assets/art/sprites/field/edric.anim.json"
 const NPC_DIR := "res://assets/art/sprites/field/"
 const PAL_DIR := "res://assets/art/palettes/sprites/"
 const KESH_DIR := "res://assets/art/palettes/kesh/"
+# Hash-locked palettes the dusk remap reads (INDEX / bible e81d8192). A miss
+# or mismatch is a hard error: never fall back to the day sheet (QC-053).
+const LOCKED_HEX := {
+	"res://assets/art/palettes/kesh/tamar_town.hex":
+		"ea08ae18ef233aa836a3edd86b3da1cf09938c46e918447e48d341145a64b37e",
+	"res://assets/art/palettes/kesh/tamar_town_dusk.hex":
+		"7b21484d9166c443ce40ae558db019c6c01a9d29a271ab4ea530fd04fe66d6af",
+}
 
 var model: FieldModel
 var ground: TileMapLayer
@@ -115,13 +123,32 @@ static func remap_palette(tex: Texture2D, sprite_id: String, palette: String) ->
 				img.set_pixel(x, y, Color8((v >> 16) & 0xFF, (v >> 8) & 0xFF, v & 0xFF, 255))
 	return ImageTexture.create_from_image(img)
 
-## Remap a sheet from one .hex palette to another (same index order). Identity if missing or equal.
+## Missing or hash-mismatched hash-locked palette. Empty string if the file is good.
+static func palette_hex_error(path: String) -> String:
+	if path == "":
+		return "palette path is empty"
+	if not FileAccess.file_exists(path):
+		return "missing hash-locked palette: %s" % path
+	if LOCKED_HEX.has(path):
+		var got := FileAccess.get_sha256(path)
+		var want: String = LOCKED_HEX[path]
+		if got != want:
+			return "palette hash mismatch: %s got %s want %s" % [path, got, want]
+	return ""
+
+## Remap a sheet from one .hex palette to another (same index order).
 ## No modulate or shader: this is a per-pixel swap onto an ImageTexture (Pass 11 / L4490).
+## QC-053: a missing or hash-mismatched file is a hard error, not a silent day fallback.
 static func remap_hex_file(tex: Texture2D, src_path: String, dst_path: String) -> Texture2D:
 	if tex == null or src_path == "" or dst_path == "" or src_path == dst_path:
 		return tex
-	if not FileAccess.file_exists(src_path) or not FileAccess.file_exists(dst_path):
-		return tex
+	var err := palette_hex_error(src_path)
+	if err == "":
+		err = palette_hex_error(dst_path)
+	if err != "":
+		push_error(err)
+		assert(false, err)
+		return ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
 	var src := _hex_colors(src_path)
 	var dst := _hex_colors(dst_path)
 	if src.size() == 0 or src.size() != dst.size() or src == dst:

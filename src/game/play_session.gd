@@ -1435,12 +1435,15 @@ func _return_from_battle() -> void:
 	# field capture would still see it as live.
 	battle_model = null
 	if result == BattleModel.Result.WIN and formation == "WARDEN_FIGHT":
-		# bible eaca6645 / 02:03–02:06: set ch1_warden_won on live, then write the
-		# post-fight checkpoint so the file and live state match. Do not delete
-		# the snapshot (on_boss_defeated would). A loss does not set the flag.
+		# bible e81d8192: set ch1_warden_won on live, then CC-03 clears the
+		# Warden checkpoint. L4492 does not amend CC-03. Do not write a
+		# post-fight checkpoint. A loss does not set the flag. The flag
+		# reaches disk through normal saves (field-idle suspend, shrine).
 		event_flags[WARDEN_WON_FLAG] = 1
 		_pending_set_flag = ""
-		_write_post_warden_checkpoint()
+		var gs := _gs()
+		if gs and gs.has_method("on_boss_defeated"):
+			gs.on_boss_defeated("WARDEN")
 	elif result == BattleModel.Result.WIN and _pending_set_flag != "":
 		event_flags[_pending_set_flag] = 1
 	_pending_set_flag = ""
@@ -1591,15 +1594,6 @@ func _enter_tamar_dusk() -> void:
 	_load_field("TAMAR_DEV", Vector2i(7, 12), "up")
 	_enter_field()
 	_maybe_auto_scene()
-
-func _write_post_warden_checkpoint() -> void:
-	var gs := _gs()
-	if gs == null or not gs.has_method("write_checkpoint"):
-		return
-	var body := capture_state()
-	body["screen"] = "field"
-	body.erase("_battle")
-	gs.write_checkpoint("WARDEN", body)
 
 ## After the Warden falls: CH1_WARDEN_AFTER_01, then Orrin appears at [12,9]
 ## facing left (stand-only, no walk-in) for CH1_SCENE_A_AFTER_01 / 02.
