@@ -308,7 +308,7 @@ func test_wake_retry_skips_auto_scene_and_spawns_at_8_11() -> void:
 
 func test_warden_win_plays_after_boxes_and_orrin_appears() -> void:
 	# bible 9c8512f8: after boxes, Orrin at [12,9] facing left, stand-only.
-	# night_road fade is PLACEHOLDER until M1-35; stay on Tamar if the map is missing.
+	# SL 00:12 / bible 8dd1a6aa: then fade to night_road [3,8] facing west.
 	_install()
 	var pair := _session("TAMAR_DEV")
 	var s: PlaySession = pair[1]
@@ -316,7 +316,6 @@ func test_warden_win_plays_after_boxes_and_orrin_appears() -> void:
 	s.event_flags["ch1_dusk_scene_a_seen"] = 1
 	s._load_field("TAMAR_DEV", Vector2i(8, 11), "up")
 	s._enter_field()
-	s._skip_pre_boss_checkpoint = true
 	s._battle("WARDEN_FIGHT")
 	s.last_result = BattleModel.Result.WIN
 	s._return_from_battle()
@@ -331,9 +330,13 @@ func test_warden_win_plays_after_boxes_and_orrin_appears() -> void:
 	_advance_box(s)
 	eq(_key(s), "CH1_SCENE_A_AFTER_02")
 	_advance_box(s)
-	# M1-35 night_road is not in this build: stay on Tamar dusk (PLACEHOLDER).
-	eq(s.field_model.map.id, "TAMAR_DEV")
-	eq(s.state, &"field")
+	eq(s.state, &"fade")
+	for i in range(PlaySession.NIGHT_ROAD_FADE_FRAMES * 2 + 4):
+		s._physics_process(0.0)
+	eq(s.field_model.map.id, "night_road")
+	eq(s.field_model.cell, Vector2i(3, 8))
+	eq(String(s.field_model.facing), "left")
+	eq(_key(s), "CH1_CONTRACT_01")
 	_free(pair)
 	_restore()
 
@@ -393,7 +396,7 @@ func _assert_same_atlas(a: TileMapLayer, b: TileMapLayer) -> void:
 
 func test_kesh_budget_is_at_most_48_and_rose_is_the_new_wall_color() -> void:
 	# SL 01:40 / 02:06: 16 entries in tamar_town order; wall slot is dusty rose
-	# (160,112,120); Kesh total 43/48 including night_road (not in this build).
+	# (160,112,120); Kesh total 43/48 including night_road rev b.
 	var day := _hex_rows("res://assets/art/palettes/kesh/tamar_town.hex")
 	var dusk := _hex_rows("res://assets/art/palettes/kesh/tamar_town_dusk.hex")
 	eq(dusk.size(), 16)
@@ -402,14 +405,11 @@ func test_kesh_budget_is_at_most_48_and_rose_is_the_new_wall_color() -> void:
 	eq(dusk[8], "a07078", "wall/sand-light slot is dusty rose 160,112,120")
 	check(not ("a07078" in day), "rose is new versus tamar_town")
 	var kesh := {}
-	for pal in ["tamar_town", "cistern", "tamar_well_dusk", "tamar_town_dusk"]:
+	for pal in ["tamar_town", "cistern", "tamar_well_dusk", "tamar_town_dusk", "night_road"]:
 		for h in _hex_rows("res://assets/art/palettes/kesh/%s.hex" % pal):
 			if h != "000000":
 				kesh[h] = true
-	check(kesh.size() <= 48, "Kesh unique %d" % kesh.size())
-	# Official locked budget is 43/48 (INDEX / L4491). Repo files alone are under that;
-	# night_road is not imported on this branch. The one new color is the rose.
-	check(kesh.size() <= 43 or kesh.size() <= 48)
+	eq(kesh.size(), 43, "Kesh unique %d, want 43/48" % kesh.size())
 
 
 func _hex_rows(path: String) -> PackedStringArray:
@@ -432,18 +432,25 @@ func test_warden_is_inert_after_win_and_checkpoint_is_cleared() -> void:
 	s.event_flags["ch1_dusk_scene_a_seen"] = 1
 	s._load_field("TAMAR_DEV", Vector2i(8, 11), "up")
 	s._enter_field()
-	s._skip_pre_boss_checkpoint = true
+	# QC pass 26 note 2: create the pre-boss checkpoint so the clear is actually tested.
 	s._battle("WARDEN_FIGHT")
+	check(_gs().has_checkpoint(), "pre-boss checkpoint exists before the win")
 	s.last_result = BattleModel.Result.WIN
 	s._return_from_battle()
 	eq(int(s.event_flags.get(PlaySession.WARDEN_WON_FLAG, 0)), 1, "flag is set on live at once")
 	check(not _gs().has_checkpoint(), "CC-03: no post-fight checkpoint")
 	_advance_all_text(s, 8)
-	eq(s.state, &"field")
-	eq(s.field_model.map.id, "TAMAR_DEV")
-	check(s.field_model.map.blocked(Vector2i(7, 13), s.event_flags), "south exit stays solid")
+	for i in range(PlaySession.NIGHT_ROAD_FADE_FRAMES * 2 + 4):
+		s._physics_process(0.0)
+	eq(s.field_model.map.id, "night_road")
+	eq(s.field_model.cell, Vector2i(3, 8))
 	var xp := s.party_xp
 	var geld := s.geld
+	var tamar := FieldMap.load_map("TAMAR_DEV")
+	check(tamar.trigger_at(Vector2i(9, 10), s.event_flags).is_empty(), "[9,10] is inert after the win")
+	s._load_field("TAMAR_DEV", Vector2i(8, 10), "right")
+	s._enter_field(false, false)
+	check(s.field_model.map.blocked(Vector2i(7, 13), s.event_flags), "south exit stays solid")
 	check(s.field_model.map.trigger_at(Vector2i(9, 10), s.event_flags).is_empty(), "[9,10] is inert after the win")
 	s.field_model.cell = Vector2i(8, 10)
 	s.field_model.moving = false
@@ -518,11 +525,14 @@ func test_warden_won_survives_suspend_and_keeps_tile_inert() -> void:
 	s.event_flags["ch1_dusk_scene_a_seen"] = 1
 	s._load_field("TAMAR_DEV", Vector2i(8, 11), "up")
 	s._enter_field()
-	s._skip_pre_boss_checkpoint = true
+	# QC pass 26 note 2: create the pre-boss checkpoint so the clear is actually tested.
 	s._battle("WARDEN_FIGHT")
+	check(_gs().has_checkpoint(), "pre-boss checkpoint exists before the win")
 	s.last_result = BattleModel.Result.WIN
 	s._return_from_battle()
 	_advance_all_text(s, 8)
+	for i in range(PlaySession.NIGHT_ROAD_FADE_FRAMES * 2 + 4):
+		s._physics_process(0.0)
 	eq(int(s.event_flags.get(PlaySession.WARDEN_WON_FLAG, 0)), 1)
 	check(not _gs().has_checkpoint())
 	var gs := _gs()
@@ -537,6 +547,10 @@ func test_warden_won_survives_suspend_and_keeps_tile_inert() -> void:
 	var s2: PlaySession = pair2[1]
 	s2.apply_state(sus.data)
 	eq(int(s2.event_flags.get(PlaySession.WARDEN_WON_FLAG, 0)), 1)
+	s2._load_field("TAMAR_DEV", Vector2i(8, 10), "right")
+	s2._enter_field(false, false)
+	s2.event_flags[PlaySession.WARDEN_WON_FLAG] = 1
+	s2.field_model.flags = s2.event_flags
 	check(s2.field_model.map.trigger_at(Vector2i(9, 10), s2.event_flags).is_empty(), "[9,10] inert after suspend resume")
 	s2.field_model.cell = Vector2i(8, 10)
 	s2.field_model.moving = false

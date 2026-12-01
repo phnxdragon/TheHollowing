@@ -121,6 +121,16 @@ func enter_map(map_id: String, flags: Dictionary = {}) -> String:
 			stop()
 		last_placement = "TAMAR_DUSK_SILENCE"
 		return "silence"
+	# Bible 8dd1a6aa Pass 7 §7: no music on the night road until the first shrine
+	# box starts M07 (scene_header:ch1_shrine_scene_a). After the trigger is
+	# spent, a shrine load / re-entry starts M07 at bar 1.
+	if map_id == "night_road":
+		if int(flags.get("ch1_shrine_scene_a_done", 0)) == 0:
+			if player != null and player.playing:
+				stop()
+			last_placement = "NIGHT_ROAD_SILENCE"
+			return "silence"
+		return music_event("scene_header:ch1_shrine_scene_a")
 	# L4360 / L4398: once fight 1 is won, M10 owns the caravan road. ROAD_ENTRY (M01 bar 3)
 	# must not fire on a re-entry (return from Tamar, suspend resume).
 	if map_id == "caravan_road" and int(flags.get("ch1_fight1_done", 0)) != 0:

@@ -11,7 +11,7 @@ step() { # name, cmd...
   local name="$1"; shift
   printf '== %s\n' "$name"
   if "$@" >"$LOG/$name.log" 2>&1; then
-    rg -N '^(TESTS|DATA|TEXT|ART|PLACEHOLDER|BOOT|EXPORT|LAYOUT|CUE|AUDIO_SYNC|CSV_IMPORT|CLEAN_IMPORT|ART_HASH|PLAYTEST|PCK_PALETTE)' "$LOG/$name.log" || true
+    rg -N '^(TESTS|DATA|TEXT|ART|PLACEHOLDER|BOOT|EXPORT|LAYOUT|CUE|AUDIO_SYNC|CSV_IMPORT|CLEAN_IMPORT|ART_HASH|PLAYTEST|PCK_PALETTE|SHRINE_LINEAGE_CHECK)' "$LOG/$name.log" || true
     echo "   PASS"
   else
     rg -N 'ERROR|FAIL|error|Error' "$LOG/$name.log" | head -40
@@ -98,14 +98,17 @@ if [ -f exports/web/index.pck ]; then
     echo "   pck has no DEV_WARDEN string"
   fi
 fi
-# QC-053: tamar_town_dusk.hex must be in the web pck and the Windows exe at the INDEX sha256.
+# QC-053 / M1-35: hash-locked hex palettes must be in the web pck and the Windows exe at the INDEX sha256.
 step pck_palette python3 tools/check_pck_palette.py exports/web/index.pck exports/windows/Hollowing.exe
 okn=$(rg -c 'PCK_PALETTE .* OK$' "$LOG/pck_palette.log" || true)
-if [ "$okn" != 2 ]; then echo "   FAIL pck palette expected 2 OK, got ${okn:-0}"; fail=1; fi
+if [ "$okn" != 6 ]; then echo "   FAIL pck palette expected 6 OK, got ${okn:-0}"; fail=1; fi
 # Render the dusk wall slot from the exported web pck (the Windows exe is not
 # runnable on this Linux CI host). Looks for dusty rose (160,112,120).
 step pck_palette_render with_clean_user pck_palette_render "$GODOT" --headless --main-pack exports/web/index.pck --quit-after 120 -- --dusk-palette-check
 rg -q 'PCK_PALETTE_RENDER OK' "$LOG/pck_palette_render.log" || { echo "   FAIL dusk palette render from web pck"; fail=1; }
+# M1-35: shrine save writes ch1_warden_won, a reboot from the slot keeps the flag, [9,10] stays inert.
+step shrine_lineage with_clean_user shrine_lineage "$GODOT" --headless --main-pack exports/web/index.pck --quit-after 600 -- --shrine-lineage-check
+rg -q 'SHRINE_LINEAGE_CHECK OK' "$LOG/shrine_lineage.log" || { echo "   FAIL shrine lineage check from web pck"; fail=1; }
 # Any script error anywhere fails the run (Godot can exit 0 on some of them).
 if rg -l 'SCRIPT ERROR|Parse Error' "$LOG"/*.log >/dev/null 2>&1; then echo "== FAIL: script errors in $(rg -l 'SCRIPT ERROR|Parse Error' "$LOG"/*.log | tr '\n' ' ')"; fail=1; fi
 echo "== iOS export: BLOCKED (M0-07, M0-07b) — skipped"

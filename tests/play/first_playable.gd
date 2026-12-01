@@ -4,9 +4,9 @@
 ## -> Precentor cistern-job boxes (PLACEHOLDER dusk fade until M1-14) -> Scene A dusk lines ->
 ## walk onto [9,10] (Warden pre-boxes, then the fight), FIGHT (DRAUGHT when low) until the
 ## battle ends, press CONFIRM through the result screen (VICTORY -> XP/GELD, or the game-over
-## menu: its first option). On a win, also confirm the post-fight boxes, then check the input
-## gate, the result words and that the game is back on the field. Prints PLAYTEST lines; exit 0
-## = pass.
+## menu: its first option). On a win, also confirm the post-fight boxes, fade to night_road
+## [3,8] west, play the contract, walk to the shrine trigger, first-save to SAVE_DONE_01,
+## and confirm ch1_warden_won is on the slot. Prints PLAYTEST lines; exit 0 = pass.
 ## Args after "--": seed=<int> (battle RNG stream), max_frames=<int>, expect=win|lose.
 ## expect=lose is a test-only rig: at Warden battle start only, Edric is set to 1 HP with no
 ## DRAUGHTs, so the LOSE path (M41, then back to the field) runs through the same game code.
@@ -269,35 +269,116 @@ func _physics_process(_d: float) -> void:
 		"warden_battle":
 			_fight_step("after_warden", expect == "lose")
 		"after_warden":
-			# Win path: hymn / Orrin / hero boxes, then PLACEHOLDER night_road stay on Tamar.
+			# Win path: hymn / Orrin / hero boxes, then fade to night_road [3,8] west.
+			if expect == "lose":
+				if s.state == &"text":
+					_advance_text()
+					return
+				if s.state == &"field" and s.field_view.visible:
+					var gate := PlaySession.ms_to_frames(BattleModel.r("GAME_OVER_INPUT_AFTER_MS"))
+					_log("result input opened at frame %d of the result screen (gate %d), advanced at %d, boxes=%s choice=%s cell=%s flags=%s" % [s.result_input_open_frame, gate, s.result_advance_frame, s.result_boxes_seen, s.result_choice, s.field_model.cell, s.event_flags])
+					if s.result_input_open_frame != gate or s.result_advance_frame < gate:
+						_done(false, "result input gate")
+					elif s.result_choice != "SYS_WIPE_WAKE_AT_CHECKPOINT":
+						_done(false, "game over choice " + s.result_choice)
+					elif not _playtime_restored_from_checkpoint():
+						_done(false, "QC-046 playtime not restored from checkpoint")
+					elif s.field_model.cell != Vector2i(8, 11):
+						_done(false, "WAKE cell %s (expected (8, 11))" % s.field_model.cell)
+					elif result == BattleModel.Result.LOSE and s.jingle_played == "M41":
+						_done(true, "lose, M41 played, back on the field cell=%s" % s.field_model.cell)
+					else:
+						_done(false, "battle result %d jingle %s (expected lose, M41)" % [result, s.jingle_played])
+				return
 			if s.state == &"text":
 				_advance_text()
+				if s.field_model != null and s.field_model.map != null and s.field_model.map.id == "night_road":
+					if not _win_gates():
+						return
+					step = "night_contract"
 				return
-			if s.state == &"field" and s.field_view.visible:
-				var want := BattleModel.Result.LOSE if expect == "lose" else BattleModel.Result.WIN
-				var cue := "M41" if expect == "lose" else "M40"
-				var gate := PlaySession.ms_to_frames(BattleModel.r("VICTORY_INPUT_AFTER_MS" if expect == "win" else "GAME_OVER_INPUT_AFTER_MS"))
-				_log("result input opened at frame %d of the result screen (gate %d), advanced at %d, boxes=%s choice=%s cell=%s flags=%s" % [s.result_input_open_frame, gate, s.result_advance_frame, s.result_boxes_seen, s.result_choice, s.field_model.cell, s.event_flags])
-				if s.result_input_open_frame != gate or s.result_advance_frame < gate:
-					_done(false, "result input gate")
-				elif expect == "win" and str(s.result_boxes_seen) != str([PackedStringArray(["VICTORY"]), PackedStringArray(["135 XP", "90 GELD"])]):
-					_done(false, "victory boxes " + str(s.result_boxes_seen))
-				elif expect == "win" and int(s.event_flags.get("ch1_warden_down", 0)) == 0:
-					_done(false, "Orrin flag ch1_warden_down not set")
-				elif expect == "win" and int(s.event_flags.get("ch1_warden_won", 0)) == 0:
-					_done(false, "ch1_warden_won not set")
-				elif expect == "win" and _has_checkpoint():
-					_done(false, "checkpoint still present after the win (CC-03)")
-				elif expect == "lose" and s.result_choice != "SYS_WIPE_WAKE_AT_CHECKPOINT":
-					_done(false, "game over choice " + s.result_choice)
-				elif expect == "lose" and not _playtime_restored_from_checkpoint():
-					_done(false, "QC-046 playtime not restored from checkpoint")
-				elif expect == "lose" and s.field_model.cell != Vector2i(8, 11):
-					_done(false, "WAKE cell %s (expected (8, 11))" % s.field_model.cell)
-				elif result == want and s.jingle_played == cue:
-					_done(true, "%s, %s played, back on the field cell=%s" % [expect, cue, s.field_model.cell])
+			if s.state == &"fade" or s._story_fade_phase != &"":
+				return
+			if s.state == &"field" and s.field_model != null and s.field_model.map.id == "night_road":
+				if not _win_gates():
+					return
+				step = "night_contract"
+		"night_contract":
+			if s.state == &"text":
+				_advance_text()
+			elif s.state == &"field":
+				_log("contract done, walking to shrine column [40,8] cell=%s" % s.field_model.cell)
+				step = "walk_shrine"
+		"walk_shrine":
+			if s.state == &"text":
+				_release_all()
+				_advance_text()
+			elif s.state == &"field":
+				if _walk_to(Vector2i(40, 8)):
+					_log("at shrine trigger cell=%s" % s.field_model.cell)
+					step = "shrine_scene"
+		"shrine_scene":
+			if s.state == &"text":
+				var mode := String(s.text.model.current().get("mode", ""))
+				var key := String(s.text.model.current().get("key", ""))
+				if mode == "choice" or key == "CH1_FIRST_SAVE_01":
+					step = "shrine_save"
+					return
+				_advance_text()
+			elif s.state == &"field":
+				if s.field_model.cell == Vector2i(40, 8) and int(s.event_flags.get("ch1_shrine_scene_a_done", 0)) == 0:
+					return
+				_done(false, "shrine scene did not open at %s flags=%s" % [s.field_model.cell, s.event_flags])
+		"shrine_save":
+			if s.state == &"text":
+				var mode := String(s.text.model.current().get("mode", ""))
+				var key := String(s.text.model.current().get("key", ""))
+				if mode == "choice" or key == "CH1_FIRST_SAVE_01":
+					if s.text.model.choice_cursor != 0:
+						s.text.model.choice_cursor = 0
+					if frame % 6 == 0:
+						_tap_action(&"confirm")
 				else:
-					_done(false, "battle result %d jingle %s (expected %s, %s)" % [result, s.jingle_played, expect, cue])
+					_advance_text()
+					if key == "SAVE_DONE_01":
+						_log("SAVE_DONE_01")
+			elif s.state == &"field":
+				var gs2 := get_node_or_null("/root/GameSave")
+				var slot := String(gs2.newest_manual_slot()) if gs2 and gs2.has_method("newest_manual_slot") else ""
+				var won := 0
+				if slot != "" and gs2.has_method("read"):
+					var r: Dictionary = gs2.read(slot)
+					if r.get("ok", false) and r.get("data", {}) is Dictionary:
+						won = int(r.data.get("event_flags", {}).get("ch1_warden_won", 0))
+				if slot == "" or won != 1:
+					_done(false, "shrine slot missing flag slot=%s won=%s" % [slot, won])
+				elif _has_checkpoint():
+					_done(false, "checkpoint still present after shrine save")
+				else:
+					_done(true, "win, M40, night_road shrine save slot=%s cell=%s flags=%s" % [slot, s.field_model.cell, s.event_flags])
+
+func _win_gates() -> bool:
+	var gate := PlaySession.ms_to_frames(BattleModel.r("VICTORY_INPUT_AFTER_MS"))
+	_log("result input opened at frame %d of the result screen (gate %d), advanced at %d, boxes=%s choice=%s cell=%s map=%s flags=%s" % [s.result_input_open_frame, gate, s.result_advance_frame, s.result_boxes_seen, s.result_choice, s.field_model.cell, s.field_model.map.id, s.event_flags])
+	if s.result_input_open_frame != gate or s.result_advance_frame < gate:
+		_done(false, "result input gate")
+		return false
+	if str(s.result_boxes_seen) != str([PackedStringArray(["VICTORY"]), PackedStringArray(["135 XP", "90 GELD"])]):
+		_done(false, "victory boxes " + str(s.result_boxes_seen))
+		return false
+	if int(s.event_flags.get("ch1_warden_down", 0)) == 0:
+		_done(false, "Orrin flag ch1_warden_down not set")
+		return false
+	if int(s.event_flags.get("ch1_warden_won", 0)) == 0:
+		_done(false, "ch1_warden_won not set")
+		return false
+	if _has_checkpoint():
+		_done(false, "checkpoint still present after the win (CC-03)")
+		return false
+	if result != BattleModel.Result.WIN or s.jingle_played != "M40":
+		_done(false, "battle result %d jingle %s (expected win, M40)" % [result, s.jingle_played])
+		return false
+	return true
 
 func _has_checkpoint() -> bool:
 	var gs := get_node_or_null("/root/GameSave")

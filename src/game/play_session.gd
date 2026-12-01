@@ -78,6 +78,20 @@ var _shop_select := -1
 ## --boot-check) and just loads map_id, or names if map_id is empty.
 var skip_boot_order := false
 
+## PLACEHOLDER: SL 00:12 requires a fade to night_road; the bible gives no frame count.
+## Uses the same 30-frame screen fade as SOFT_LOSS_FADE_* until SL sets a value.
+const NIGHT_ROAD_FADE_FRAMES := 30  # PLACEHOLDER
+var _story_fade_phase := &""     # out / hold / in
+var _story_fade_left := 0
+var _pending_shrine_save := false
+var _whisper_gap_left := 0
+var _data_error_open := false
+var data_error_quit := false
+## Test hook: do not call get_tree().quit() on SYS_DATA_ERROR_01.
+var suppress_quit := false
+## Test hook: FieldView treats the next load as a release build and checks this locked path.
+var inject_locked_path := ""
+
 func start(world_node: Node, touch_layer: Node = null, seed_value: int = 0, map_id: String = "") -> void:
 	world = world_node
 	touch = touch_layer
@@ -633,7 +647,15 @@ func _load_field(map_id: String, arrival: Vector2i = Vector2i(-1, -1), facing: S
 	field_view.name = "Field"
 	world.add_child(field_view)
 	_raise_text()
+	if inject_locked_path != "":
+		field_view.treat_as_release = true
+		field_view.inject_locked_path = inject_locked_path
 	field_view.setup(field_model)
+	if field_view.data_error != "" and field_view.is_release_build():
+		field_view.visible = false
+		_data_error_open = true
+		_play_keys(["SYS_DATA_ERROR_01"])
+		return
 	var gs := get_node_or_null("/root/GameSave")
 	if gs and gs.get("live") is Dictionary and not gs.live.is_empty():
 		gs.live["map"] = map_id
@@ -687,6 +709,11 @@ func _resume_pre_fight_music() -> void:
 	resumed_sample = ga.last_entry_sample
 
 func _physics_process(_d: float) -> void:
+	if _whisper_gap_left > 0:
+		_whisper_gap_left -= 1
+	if _story_fade_phase != &"":
+		_tick_story_fade()
+		return
 	if _soft_loss_phase != &"":
 		_tick_soft_loss_fade()
 		return
@@ -725,12 +752,23 @@ func _physics_process(_d: float) -> void:
 			"well":
 				open_well()
 				return
+			"shrine":
+				if int(event_flags.get("ch1_shrine_scene_a_done", 0)) != 0:
+					open_shrine_save()
+				return
 			"trigger":
 				_on_trigger(e.trigger)
 				return
+			"step":
+				_maybe_whisper(e.cell)
 			"exit":
 				var ex: Dictionary = e.exit
-				_load_field(String(ex.to), ex.get("arrival", Vector2i(-1, -1)), String(ex.get("facing", "")))
+				var dest := String(ex.to)
+				var table: Dictionary = DataTables.table("res://data/maps/field_maps.csv")
+				if not table.has(dest):
+					# PLACEHOLDER: loc 9 / chapter_end is not a field map in M1-35.
+					return
+				_load_field(dest, ex.get("arrival", Vector2i(-1, -1)), String(ex.get("facing", "")))
 				_enter_field()
 				_maybe_auto_scene()
 				return
@@ -918,6 +956,13 @@ func _on_trigger(t: Dictionary) -> void:
 	if not beats.is_empty():
 		if formation != "":
 			_pending_formation = formation
+		if String(t.get("kind", "")) == "scene_shrine" or String(t.get("id", "")) == "SHRINE_SCENE_A":
+			_pending_shrine_save = true
+			if field_model != null:
+				field_model.facing = &"up"
+			var ga := get_node_or_null("/root/GameAudio")
+			if ga and audio_on:
+				ga.music_event("scene_header:ch1_shrine_scene_a")
 		_play_beats(beats)
 		return
 	if t.kind == "shrine" or t.kind == "save":
@@ -1035,6 +1080,12 @@ func _on_text_done(choices: Dictionary) -> void:
 			touch.naming_confirm = false
 		_play_keys(["CH1_NAMING_03", "CH1_NAMING_04"])
 		return
+	if _data_error_open:
+		_data_error_open = false
+		data_error_quit = true
+		if not suppress_quit:
+			get_tree().quit()
+		return
 	if _shrine_open:
 		_finish_shrine_save(choices)
 		return
@@ -1052,6 +1103,14 @@ func _on_text_done(choices: Dictionary) -> void:
 		_auto_flag = ""
 	if _pending_seen_flag != "":
 		event_flags[_pending_seen_flag] = 1
+	# Non-battle triggers write set_flag when the boxes close (shrine scene A).
+	if _pending_set_flag != "" and _pending_formation == "":
+		event_flags[_pending_set_flag] = 1
+		_pending_set_flag = ""
+	if _pending_shrine_save:
+		_pending_shrine_save = false
+		open_shrine_save()
+		return
 	# PLACEHOLDER until M1-14: finishing the Precentor's cistern-job box
 	# fades out and loads Tamar at dusk with ch1_dusk set (bible 9c8512f8).
 	# This is a story bridge, not a dev trigger (SL 00:12).
@@ -1617,17 +1676,100 @@ func _advance_warden_after() -> void:
 	_warden_after = ""
 	_try_enter_night_road()
 
-## PLACEHOLDER until M1-16 / M1-35: "Go. Don't look back." fades to night_road
-## contract-break load at [3,8] facing west (bible 9c8512f8, SL 00:12).
-## If the map is not in the build yet, stay on Tamar dusk.
+## "Go. Don't look back." fades to night_road [3,8] facing west (SL 00:12 / bible 8dd1a6aa).
+## Fade length is PLACEHOLDER (NIGHT_ROAD_FADE_FRAMES) until SL sets a count.
 func _try_enter_night_road() -> void:
 	var table: Dictionary = DataTables.table("res://data/maps/field_maps.csv")
 	if not table.has("night_road"):
 		_enter_field(false, false)
 		return
-	_load_field("night_road", Vector2i(3, 8), "west")
-	_enter_field()
-	_maybe_auto_scene()
+	_story_fade_phase = &"out"
+	_story_fade_left = NIGHT_ROAD_FADE_FRAMES
+	_set_state(&"fade")
+	_ensure_screen_fade()
+	_align_screen_fade()
+	_ensure_screen_fade().alpha = 0.0
+
+func _align_screen_fade() -> void:
+	if _screen_fade == null or not is_instance_valid(_screen_fade):
+		return
+	# Keep the 256x224 fade rect on the visible screen while the field scrolls.
+	if field_view != null and is_instance_valid(field_view):
+		_screen_fade.position = Vector2(-field_view.position.x, -field_view.position.y)
+	else:
+		_screen_fade.position = Vector2.ZERO
+
+func _tick_story_fade() -> void:
+	_align_screen_fade()
+	var frames := NIGHT_ROAD_FADE_FRAMES
+	if _story_fade_phase == &"out":
+		_story_fade_left -= 1
+		_ensure_screen_fade().alpha = 1.0 - float(maxi(_story_fade_left, 0)) / float(frames)
+		if _story_fade_left > 0:
+			return
+		_load_field("night_road", Vector2i(3, 8), "left")
+		if _data_error_open:
+			_story_fade_phase = &""
+			_clear_screen_fade()
+			return
+		_enter_field()
+		_story_fade_phase = &"in"
+		_story_fade_left = frames
+		_ensure_screen_fade().alpha = 1.0
+		return
+	if _story_fade_phase == &"in":
+		_story_fade_left -= 1
+		_ensure_screen_fade().alpha = float(maxi(_story_fade_left, 0)) / float(frames)
+		if _story_fade_left > 0:
+			return
+		_story_fade_phase = &""
+		_clear_screen_fade()
+		_maybe_auto_scene()
+		return
+	_story_fade_phase = &""
+
+func _maybe_whisper(cell: Vector2i) -> void:
+	if field_model == null or field_model.map == null:
+		return
+	if not field_model.map.is_mist_core(cell):
+		return
+	if _whisper_gap_left > 0:
+		return
+	var den := DataTables.int_of("res://data/text/text_rules.csv", "WHISPER_STEP_DEN")
+	if den <= 0 or rng.next_below(den) != 0:
+		return
+	var rows: Array = []
+	for r in CsvTable.load_file("res://data/text/whispers_en.csv").rows:
+		if String(r.get("region", "")) == "KESH":
+			rows.append(r)
+	if rows.is_empty():
+		return
+	var pick: Dictionary = rows[rng.next_below(rows.size())]
+	_whisper_gap_left = DataTables.int_of("res://data/text/text_rules.csv", "WHISPER_MIN_GAP_FRAMES")
+	_play_whisper(pick)
+
+func _play_whisper(row: Dictionary) -> void:
+	var rec := {
+		"key": String(row.get("key", "")),
+		"scene": "",
+		"beat": "",
+		"speaker": "",
+		"portrait": "0",
+		"border": "broken",
+		"input": "any",
+		"mode": "auto",
+		"speed": "default",
+		"text": String(row.get("text", "")),
+	}
+	_set_state(&"text")
+	var hero := "EDRIC"
+	var gs := get_node_or_null("/root/GameSave")
+	if gs and gs.has_method("hero_name"):
+		hero = gs.hero_name()
+	text.play([rec], hero)
+	var ga := get_node_or_null("/root/GameAudio")
+	if ga and audio_on and ga.has_method("whisper_shown"):
+		ga.whisper_shown()
 
 func _wake_at_checkpoint() -> void:
 	var gs := _gs()

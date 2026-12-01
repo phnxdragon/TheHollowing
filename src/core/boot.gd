@@ -23,6 +23,9 @@ func _ready() -> void:
 	if "--dusk-palette-check" in args:
 		_run_dusk_palette_check()
 		return
+	if "--shrine-lineage-check" in args:
+		_run_shrine_lineage_check()
+		return
 	for a in args:
 		if a.begins_with("--boot-report="):
 			_report = a.trim_prefix("--boot-report=")
@@ -128,6 +131,87 @@ func _run_dusk_palette_check() -> void:
 	var ok := err == "" and pal_id == "tamar_town_dusk" and rose > 0 and sha == want
 	print("PCK_PALETTE_RENDER %s palette_id=%s sha=%s rose_pixels=%d err=%s" % ["OK" if ok else "FAIL", pal_id, sha, rose, err])
 	get_tree().quit(0 if ok else 1)
+
+## Exported-pck check (M1-35): save at the shrine with ch1_warden_won set, reboot
+## from that slot, confirm the flag is on disk and [9,10] stays inert.
+func _run_shrine_lineage_check() -> void:
+	var gs := get_node_or_null("/root/GameSave")
+	if gs and gs.has_method("isolate_backend"):
+		gs.isolate_backend("user://test_tmp/shrine_lineage")
+	var world := Node2D.new()
+	add_child(world)
+	var s := PlaySession.new()
+	s.audio_on = false
+	s.suppress_quit = true
+	world.add_child(s)
+	s.start(world, null, 7, "night_road")
+	s.event_flags["ch1_warden_won"] = 1
+	s.event_flags["ch1_dusk"] = 1
+	s.event_flags["ch1_warden_down"] = 1
+	_close_all_text(s)
+	# Fire the shrine column as if Edric stepped onto x 40.
+	var trig := {}
+	if s.field_model != null:
+		trig = s.field_model.map.trigger_at(Vector2i(40, 8), s.event_flags)
+	if trig.is_empty():
+		print("SHRINE_LINEAGE_CHECK FAIL no shrine trigger")
+		get_tree().quit(1)
+		return
+	s._on_trigger(trig)
+	_close_all_text(s)
+	if s.text != null and s.text.model != null and s.text.is_modal():
+		# First-save YES.
+		if s.text.model.has_method("_pick"):
+			s.text.model.choice_cursor = 0
+			s.text.model._pick()
+		s._on_text_done(s.text.model.choices)
+	_close_all_text(s)
+	var slot := ""
+	var flags := {}
+	if gs and gs.has_method("newest_manual_slot"):
+		slot = String(gs.newest_manual_slot())
+		if slot != "":
+			var r: Dictionary = gs.read(slot) if gs.has_method("read") else gs.load_manual(slot)
+			var data: Dictionary = r.get("data", {})
+			if data.is_empty() and r.get("ok", false):
+				data = r.get("data", {})
+			flags = data.get("event_flags", {}) if data.get("event_flags") is Dictionary else {}
+	var won := int(flags.get("ch1_warden_won", 0))
+	if slot == "" or won != 1:
+		print("SHRINE_LINEAGE_CHECK FAIL slot=%s won=%s flags=%s" % [slot, won, flags])
+		get_tree().quit(1)
+		return
+	# Reboot from the slot (SG-26 step 2).
+	s.queue_free()
+	s = PlaySession.new()
+	s.audio_on = false
+	s.suppress_quit = true
+	world.add_child(s)
+	s.start(world, null, 7, "")
+	var boot_won := int(s.event_flags.get("ch1_warden_won", 0))
+	var map_id := s.field_model.map.id if s.field_model else ""
+	# Inert [9,10] after the shrine load, including if we return to Tamar dusk.
+	s._load_field("TAMAR_DEV", Vector2i(8, 10), "right")
+	s.event_flags["ch1_dusk"] = 1
+	s.event_flags["ch1_warden_won"] = 1
+	s.event_flags["ch1_warden_down"] = 1
+	if s.field_model:
+		s.field_model.flags = s.event_flags
+	var inert: Dictionary = s.field_model.map.trigger_at(Vector2i(9, 10), s.event_flags) if s.field_model else {"missing": 1}
+	var ok := boot_won == 1 and inert.is_empty()
+	print("SHRINE_LINEAGE_CHECK %s slot=%s boot_won=%d map=%s inert=%s" % [
+		"OK" if ok else "FAIL", slot, boot_won, map_id, inert.is_empty()])
+	get_tree().quit(0 if ok else 1)
+
+func _close_all_text(s: PlaySession, limit: int = 32) -> void:
+	var n := 0
+	while n < limit and s.text != null and s.text.model != null and s.text.is_modal():
+		var mode := String(s.text.model.current().get("mode", ""))
+		if mode == "choice":
+			break
+		s.text.model.phase = TextBoxModel.Phase.DONE
+		s._on_text_done({})
+		n += 1
 
 ## Dev demos (not gameplay): `--demo=text:<scene>[,<scene>...]` plays strings_en scenes in the
 ## text box; `--demo=naming` shows the naming grid.
