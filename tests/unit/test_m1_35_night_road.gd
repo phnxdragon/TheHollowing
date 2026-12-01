@@ -369,3 +369,27 @@ func test_whispers_fire_only_on_mist_cores() -> void:
 	eq(s.state, &"field")
 	_free(pair)
 	_restore()
+
+func test_m1_35_table_sources_follow_schema() -> void:
+	# data_schema: BIBLE rows need an Lnnn cite; PLACEHOLDER source is only
+	# "none" or "Pass12-PROPOSED Lnnn". L1416 is the night_road map brief;
+	# L4495 is the SYS_DATA_ERROR_01 ruling (bible 8dd1a6aa).
+	var maps := CsvTable.load_file("res://data/maps/field_maps.csv")
+	var map_errs := DataValidator.validate_table(maps, Schemas.TABLES["res://data/maps/field_maps.csv"])
+	eq(map_errs.size(), 0, ",".join(map_errs))
+	var row: Dictionary = DataTables.row("res://data/maps/field_maps.csv", "night_road")
+	eq(String(row.status), "BIBLE")
+	var bible_re := RegEx.new()
+	eq(bible_re.compile(Schemas.BIBLE_SOURCE_RE), OK)
+	check(bible_re.search(String(row.source)) != null, "night_road source needs Lnnn: %s" % row.source)
+	check("L1416" in String(row.source))
+
+	var strings := CsvTable.load_file("res://data/text/strings_en.csv")
+	var str_errs := DataValidator.validate_table(strings, Schemas.TABLES["res://data/text/strings_en.csv"])
+	eq(str_errs.size(), 0, ",".join(str_errs))
+	var err: Dictionary = DataTables.row("res://data/text/strings_en.csv", "SYS_DATA_ERROR_01")
+	eq(String(err.status), "PLACEHOLDER")
+	eq(String(err.source), "Pass12-PROPOSED L4495")
+	var ph_re := RegEx.new()
+	eq(ph_re.compile(Schemas.PLACEHOLDER_SOURCE_RE), OK)
+	check(ph_re.search(String(err.source)) != null, "SYS_DATA_ERROR_01 source %s" % err.source)
