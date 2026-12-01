@@ -338,6 +338,100 @@ func _write_pre_boss_checkpoint(boss_id: String) -> void:
 	body["screen"] = "field"
 	gs.write_checkpoint(boss_id, body)
 
+const HEAL_RULES := "res://data/maps/heal_rules.csv"
+const WELL_FIRST_FLAG := "ch1_well_drunk"
+const WARDEN_PRE_02_FLAG := "ch1_warden_pre_02_seen"
+
+func _heal_rule(id: String) -> int:
+	return DataTables.int_of(HEAL_RULES, id, "value")
+
+func _chapter() -> int:
+	var gs := _gs()
+	var c := int(gs.live.get("chapter", 0)) if gs and gs.live is Dictionary else 0
+	return c if c > 0 else 1
+
+func _lead_id() -> String:
+	var gs := _gs()
+	if gs and gs.live is Dictionary and gs.live.get("party") is Array and not gs.live.party.is_empty() and gs.live.party[0] is Dictionary:
+		return String(gs.live.party[0].get("id", "EDRIC"))
+	return "EDRIC"
+
+func _refill_charges(into: Array, lv: int) -> Array:
+	var out: Array = into.duplicate()
+	for i in out.size():
+		out[i] = PartyStats.charges(lv, i + 1)
+	return out
+
+## Pass 7 §7 / A-01: the Tamar well fully restores Edric's HP and spell charges
+## by day in Ch 1 (the whole party is Edric alone). Guest and other members
+## are not healed. Gone at dusk. Status is not cured; cost is 0.
+func open_well() -> void:
+	if _heal_rule("WELL_HEAL_DAY_ONLY") != 0 and int(event_flags.get("ch1_dusk", 0)) != 0:
+		return
+	if _chapter() > _heal_rule("WELL_HEAL_CHAPTER"):
+		return
+	var gs := _gs()
+	if gs and gs.live.get("party") is Array:
+		for m in gs.live.party:
+			if not (m is Dictionary) or String(m.get("id", "")) != "EDRIC":
+				continue
+			if _heal_rule("WELL_HEAL_HP_FULL") != 0:
+				m.hp = PartyStats.max_hp(m)
+			if _heal_rule("WELL_HEAL_CHARGES_FULL") != 0 and m.get("mp_charges") is Array:
+				m.mp_charges = _refill_charges(m.mp_charges, int(m.get("level", party_level)))
+	if _lead_id() == "EDRIC":
+		if _heal_rule("WELL_HEAL_HP_FULL") != 0:
+			party_hp = party_max_hp
+		if _heal_rule("WELL_HEAL_CHARGES_FULL") != 0:
+			var lv := party_level if party_level > 0 else BattleModel.r("WARDEN_PARTY_LEVEL")
+			mp_charges = _refill_charges(mp_charges, lv)
+	_sync_party_save()
+	# WELL_HEAL_CURES_STATUS and WELL_HEAL_COST are data-driven and currently 0.
+	if int(event_flags.get(WELL_FIRST_FLAG, 0)) == 0:
+		event_flags[WELL_FIRST_FLAG] = 1
+		_play_keys(["CH1_WELL_01", "CH1_WELL_02"])
+	else:
+		_play_keys(["CH1_WELL_02"])
+
+## Walk-up at dusk: GIRL (only if Edric is below the floor; HP rises as it closes),
+## then the checkpoint write from live (SG-32), SYSTEM once per game, PRECENTOR,
+## then the fight.
+var _warden_pre := ""
+
+func _start_warden_sequence() -> void:
+	_warden_pre = "girl"
+	_advance_warden_pre()
+
+func _advance_warden_pre() -> void:
+	if _warden_pre == "girl":
+		if GameSave.checkpoint_topup_needed("WARDEN", capture_state()):
+			_warden_pre = "after_girl"
+			_play_keys(["CH1_WARDEN_PRE_01"])
+			return
+		_warden_pre = "write"
+	if _warden_pre == "after_girl":
+		# SG-32: apply the Edric-only top-up to live, then write from live.
+		_warden_pre = "write"
+	if _warden_pre == "write":
+		_write_pre_boss_checkpoint("WARDEN")
+		_warden_pre = "system"
+	if _warden_pre == "system":
+		if int(event_flags.get(WARDEN_PRE_02_FLAG, 0)) == 0:
+			event_flags[WARDEN_PRE_02_FLAG] = 1
+			_warden_pre = "precentor"
+			_play_keys(["CH1_WARDEN_PRE_02"])
+			return
+		_warden_pre = "precentor"
+	if _warden_pre == "precentor":
+		_warden_pre = "battle"
+		_play_keys(["CH1_WARDEN_PRE_03"])
+		return
+	if _warden_pre == "battle":
+		_warden_pre = ""
+		_skip_pre_boss_checkpoint = true
+		_battle("WARDEN_FIGHT")
+		_skip_pre_boss_checkpoint = false
+
 func open_shrine_save() -> void:
 	_shrine_open = true
 	var ga := get_node_or_null("/root/GameAudio")
@@ -614,6 +708,9 @@ func _physics_process(_d: float) -> void:
 			"talk":
 				_talk(e.npc)
 				return
+			"well":
+				open_well()
+				return
 			"trigger":
 				_on_trigger(e.trigger)
 				return
@@ -809,6 +906,9 @@ func _on_trigger(t: Dictionary) -> void:
 	if t.kind == "shrine" or t.kind == "save":
 		open_shrine_save()
 		return
+	if formation == "WARDEN_FIGHT":
+		_start_warden_sequence()
+		return
 	if t.kind == "battle" or formation != "":
 		_battle(formation)
 
@@ -923,6 +1023,9 @@ func _on_text_done(choices: Dictionary) -> void:
 		return
 	if _shrine_followup != "":
 		_on_shrine_followup()
+		return
+	if _warden_pre != "":
+		_advance_warden_pre()
 		return
 	if _auto_flag != "":
 		event_flags[_auto_flag] = 1
