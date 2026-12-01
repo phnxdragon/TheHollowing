@@ -1,3 +1,4 @@
 id,file,location,status,source
 TAMAR_DEV,res://data/maps/tamar_dev.json,tamar,PLACEHOLDER,none
 caravan_road,res://data/maps/caravan_road.json,caravan_road,PLACEHOLDER,none
+night_road,res://data/maps/night_road.json,night_road,BIBLE,bible 8dd1a6aa Pass7 loc 8

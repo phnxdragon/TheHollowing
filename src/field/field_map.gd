@@ -22,6 +22,10 @@ var objects_sheet := ""
 var location := ""
 var tile_palette := ""       # kesh id, e.g. tamar_town
 var dusk_tile_palette := ""  # tamar_town_dusk; swapped at dusk load, same tiles/indices
+var mist: Array = []         # [y][x] mist metatile name ("" = none). Fill/track = core.
+var mist_sheet := ""
+var mist_palette := ""       # e.g. mist_gray_ramp_dim
+var mist_fog := ""
 
 static func load_map(map_id: String) -> FieldMap:
 	var row := DataTables.row("res://data/maps/field_maps.csv", map_id)
@@ -34,8 +38,13 @@ static func load_map(map_id: String) -> FieldMap:
 	m.objects_sheet = String(d.objects_sheet)
 	m.tile_palette = String(d.get("tile_palette", ""))
 	m.dusk_tile_palette = String(d.get("dusk_tile_palette", ""))
+	m.mist_sheet = String(d.get("mist_sheet", ""))
+	m.mist_palette = String(d.get("mist_palette", ""))
+	m.mist_fog = String(d.get("mist_fog", ""))
 	m.ground = _grid(d.ground, d.ground_legend, m.size)
 	m.objects = _grid(d.objects, d.objects_legend, m.size)
+	if d.has("mist"):
+		m.mist = _grid(d.mist, d.get("mist_legend", {}), m.size)
 	for n in d.solid_ground:
 		m.solid_ground[String(n)] = true
 	for n in d.solid_objects:
@@ -48,6 +57,7 @@ static func load_map(map_id: String) -> FieldMap:
 			keys.append(String(k))
 		m.npcs.append({"id": String(n.id), "cell": Vector2i(int(n.cell[0]), int(n.cell[1])),
 			"facing": StringName(n.facing), "dusk_facing": String(n.get("dusk_facing", "")),
+			"after_flag": String(n.get("after_flag", "")), "after_facing": String(n.get("after_facing", "")),
 			"beat": String(n.beat), "sprite": String(n.sprite),
 			"palette": String(n.get("palette", n.sprite)), "keys": keys,
 			"need_flag": String(n.get("need_flag", "")),
@@ -153,6 +163,11 @@ func npc_present(n: Dictionary, flags: Dictionary = {}) -> bool:
 
 ## Facing for the current flags. At dusk, WELL_GIRL uses dusk_facing (right).
 func npc_facing(n: Dictionary, flags: Dictionary = {}) -> String:
+	var after_flag := String(n.get("after_flag", ""))
+	if after_flag != "" and int(flags.get(after_flag, 0)) != 0:
+		var af := String(n.get("after_facing", ""))
+		if af != "":
+			return af
 	if int(flags.get("ch1_dusk", 0)) != 0:
 		var dusk := String(n.get("dusk_facing", ""))
 		if dusk != "":
@@ -225,6 +240,22 @@ func _has_cell(cells: Array, c: Vector2i) -> bool:
 		if x == c:
 			return true
 	return false
+
+func mist_at(c: Vector2i) -> String:
+	if mist.is_empty() or not in_bounds(c):
+		return ""
+	return String(mist[c.y][c.x])
+
+## Full Mist cells (fill / track). Edge cells are visual only (bible 8dd1a6aa / 13:45).
+func is_mist_core(c: Vector2i) -> bool:
+	var n := mist_at(c)
+	return n.begins_with("mist_fill") or n.begins_with("mist_track")
+
+## Front face of the 2x2 shrine (shrine_bl / shrine_br). CONFIRM from an adjacent
+## cell facing this tile opens the later save prompt (SL 13:45).
+func is_shrine_face(c: Vector2i) -> bool:
+	var n := object_at(c)
+	return n == "shrine_bl" or n == "shrine_br"
 
 func trigger_at(c: Vector2i, flags: Dictionary = {}) -> Dictionary:
 	for t in triggers:
