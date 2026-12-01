@@ -225,6 +225,15 @@ func test_dusk_talk_is_silent_and_step_starts_warden() -> void:
 	eq(m.cell, Vector2i(9, 10))
 
 
+func _fade_alpha(s: PlaySession) -> float:
+	if s._screen_fade == null or not is_instance_valid(s._screen_fade):
+		return -1.0
+	return float(s._screen_fade.alpha)
+
+func _tick_story(s: PlaySession, n: int) -> void:
+	for i in n:
+		s._tick_story_fade()
+
 func test_cistern_job_fade_sets_dusk_and_plays_scene_a() -> void:
 	# PLACEHOLDER until M1-14 (bible 9c8512f8 / SL 00:12).
 	_install()
@@ -249,10 +258,24 @@ func test_cistern_job_fade_sets_dusk_and_plays_scene_a() -> void:
 		"CH1_CISTERN_JOB_01", "CH1_CISTERN_JOB_02", "CH1_CISTERN_JOB_03",
 		"CH1_CISTERN_JOB_04", "CH1_CISTERN_JOB_05", "CH1_CISTERN_JOB_06",
 	]))
-	eq(int(s.event_flags.get("ch1_dusk", 0)), 1, "cistern-job fade sets ch1_dusk")
+	# QC-055 (bible e18f9603 L4499): 30f out, dusk load + ch1_dusk at black, 30f in.
+	eq(s.state, &"fade")
+	eq(int(s.event_flags.get("ch1_dusk", 0)), 0, "flag is not set before the dusk load")
+	_tick_story(s, 29)
+	eq(int(s.event_flags.get("ch1_dusk", 0)), 0)
+	check(s.field_model.cell != Vector2i(7, 12) or s._story_fade_phase == &"out", "dusk is not loaded before frame 30")
+	eq(s._story_fade_phase, &"out")
+	_tick_story(s, 1)
+	eq(_fade_alpha(s), 1.0, "screen is black at frame 30")
+	eq(int(s.event_flags.get("ch1_dusk", 0)), 1, "cistern-job fade sets ch1_dusk at the load")
 	eq(s.field_model.cell, Vector2i(7, 12), "dusk spawn [7,12]")
 	eq(String(s.field_model.facing), "up")
-	eq(s.state, &"text", "auto scene plays on dusk load")
+	eq(s._story_fade_phase, &"in")
+	_tick_story(s, 29)
+	eq(s._story_fade_phase, &"in")
+	_tick_story(s, 1)
+	eq(s._story_fade_phase, &"")
+	eq(s.state, &"text", "auto scene plays after the fade-in")
 	var dusk_keys := _advance_all_text(s, 8)
 	eq(dusk_keys, PackedStringArray([
 		"CH1_SCENE_A_DUSK_01", "CH1_SCENE_A_DUSK_02", "CH1_SCENE_A_DUSK_03", "CH1_SCENE_A_DUSK_04",
@@ -274,7 +297,8 @@ func test_wake_retry_skips_auto_scene_and_spawns_at_8_11() -> void:
 	s.event_flags["ch1_dusk_scene_a_seen"] = 1
 	s.party_hp = 20
 	s._enter_tamar_dusk()
-	# Flag already seen: no auto scene.
+	# Same 30f/30f fade as the cistern-job path (QC-055). Flag already seen: no auto scene.
+	_tick_story(s, 60)
 	eq(s.state, &"field")
 	eq(s.field_model.cell, Vector2i(7, 12))
 	# Walk-up: first visit still has GIRL/SYSTEM/PRECENTOR when HP is below the floor.
@@ -559,4 +583,44 @@ func test_warden_won_survives_suspend_and_keeps_tile_inert() -> void:
 	eq(s2.state, &"field")
 	check(s2.battle_model == null)
 	_free(pair2)
+	_restore()
+
+
+func test_cistern_job_fade_is_black_at_30_and_dusk_loads_then() -> void:
+	# QC-055 / bible e18f9603 L4499. The expected 30 is locked here, not taken from
+	# the constant, so a hard cut or a shortened fade fails.
+	_install()
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	s.field_model.cell = Vector2i(11, 10)
+	s.field_model.facing = &"up"
+	var ev: Array = s.field_model.tick({"confirm": true})
+	s._talk(ev[0].npc)
+	var n := 0
+	while s.state == &"text" and n < 8:
+		_advance_box(s)
+		n += 1
+	eq(s.state, &"fade")
+	var start_cell: Vector2i = s.field_model.cell
+	eq(_fade_alpha(s), 0.0)
+	for i in 29:
+		s._tick_story_fade()
+		eq(int(s.event_flags.get("ch1_dusk", 0)), 0, "not dusk at tick %d" % (i + 1))
+		eq(s.field_model.cell, start_cell, "dusk map not loaded at tick %d" % (i + 1))
+		check(_fade_alpha(s) < 1.0, "not yet black at tick %d" % (i + 1))
+	s._tick_story_fade()
+	eq(_fade_alpha(s), 1.0, "screen is black at frame 30")
+	eq(int(s.event_flags.get("ch1_dusk", 0)), 1)
+	eq(s.field_model.cell, Vector2i(7, 12))
+	eq(s.field_model.map.tile_palette_for(s.event_flags), "tamar_town_dusk")
+	eq(s._story_fade_phase, &"in")
+	eq(_fade_alpha(s), 1.0, "still black at the start of the fade-in")
+	for i in 29:
+		s._tick_story_fade()
+		eq(s._story_fade_phase, &"in", "fade-in still running at tick %d" % (i + 1))
+		check(_fade_alpha(s) > 0.0, "fade-in not finished at tick %d" % (i + 1))
+	s._tick_story_fade()
+	eq(s._story_fade_phase, &"")
+	eq(_fade_alpha(s), -1.0, "fade rect is gone after 30 fade-in frames")
+	_free(pair)
 	_restore()

@@ -138,7 +138,13 @@ func _set_charge(spell_level: int, n: int) -> void:
 		mp_charges[i] = n
 
 ## Edric's known innate spells at his current level (M1: STONE and BRACE at Lv 1).
+## Test hook (SG-39): when set, spell_entries() returns this list so tests can
+## grey earlier rows without changing the live shared charge pool.
+var spell_entries_override: Array = []
+
 func spell_entries() -> Array:
+	if not spell_entries_override.is_empty():
+		return spell_entries_override
 	var out := []
 	for row in DataTables.table("res://data/magic/spells.csv").values():
 		if String(row.owner) != String(party.id):

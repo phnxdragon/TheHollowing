@@ -31,7 +31,7 @@ static func empty() -> Dictionary:
 		"items": [],            # [[item_id, count]] (16 kinds x 9)
 		"gear_bag": [],         # [gear_id] (24)
 		"key_items": [],        # [key_id]
-		"tokens": tokens,       # [{id, element, tier, charge, cracked, gray}] (<= 12)
+		"tokens": tokens,       # [{element, tier, charge, cracked, gray, socket}] (<= 12, SG-41 / L3916)
 		"companions": [],       # [{id, level, xp}]
 		"hunger": 0,
 		"geld": 0,              # cap 999,999 (L3789)
@@ -111,6 +111,105 @@ static func validation_error(body: Dictionary) -> String:
 			return gerr
 	if party_n > 0 and not any_alive:
 		return "bad hp"
+	# SG-41: missing or malformed tokens / key_items is an SG-19 bad file. No substitution.
+	var terr := _tokens_error(body.get("tokens", null))
+	if terr != "":
+		return terr
+	var kerr := _key_items_error(body.get("key_items", null))
+	if kerr != "":
+		return kerr
+	return ""
+
+## SG-41 / L4498: every writer always emits `tokens` and `key_items`.
+## Missing keys become []. Present values (including a malformed list) are
+## kept exactly; validation_error rejects a bad body and the write is refused.
+static func ensure_written_tokens_and_key_items(body: Dictionary) -> void:
+	if not body.has("tokens"):
+		body["tokens"] = []
+	if not body.has("key_items"):
+		body["key_items"] = []
+
+## TAMAR TOKEN as ruled at L4498. Charge comes from the PLACEHOLDER data row;
+## never a hard-coded number.
+const TAMAR_START_CHARGE_TABLE := "res://data/magic/magic_rules.csv"
+const TAMAR_START_CHARGE_ID := "TAMAR_TOKEN_START_CHARGE"
+
+static func tamar_start_charge() -> int:
+	return DataTables.int_of(TAMAR_START_CHARGE_TABLE, TAMAR_START_CHARGE_ID)
+
+static func tamar_token_entry() -> Dictionary:
+	return {
+		"element": "fire",
+		"tier": 2,
+		"charge": tamar_start_charge(),
+		"cracked": true,
+		"gray": false,
+		"socket": null,
+	}
+
+static func is_tamar_token(e: Dictionary) -> bool:
+	if String(e.get("element", "")).to_lower() != "fire":
+		return false
+	if not _is_int(e.get("tier", null)) or int(e["tier"]) != 2:
+		return false
+	if typeof(e.get("cracked", null)) != TYPE_BOOL or not e["cracked"]:
+		return false
+	if typeof(e.get("gray", null)) != TYPE_BOOL or e["gray"]:
+		return false
+	if e.get("socket", "missing") != null:
+		return false
+	if not _is_int(e.get("charge", null)) or int(e["charge"]) != tamar_start_charge():
+		return false
+	return true
+
+static func known_token_elements() -> Dictionary:
+	var out := {}
+	for id in DataTables.table("res://data/magic/token_list_names.csv"):
+		var el := String(DataTables.row("res://data/magic/token_list_names.csv", id).get("element", "")).to_lower()
+		if el != "":
+			out[el] = true
+	return out
+
+static func _is_int(v) -> bool:
+	return typeof(v) == TYPE_INT or (typeof(v) == TYPE_FLOAT and is_equal_approx(v, roundf(v)) and absf(v) < 9.0e15)
+
+static func _tokens_error(tokens) -> String:
+	if not (tokens is Array):
+		return "bad tokens"
+	if tokens.size() > TOKENS:
+		return "bad tokens"
+	var known: Dictionary = known_token_elements()
+	var roster: Dictionary = DataTables.table("res://data/stats/characters.csv")
+	for e in tokens:
+		if not (e is Dictionary):
+			return "bad tokens"
+		for k in ["element", "tier", "charge", "cracked", "gray", "socket"]:
+			if not e.has(k):
+				return "bad tokens"
+		var el := String(e.get("element", "")).to_lower()
+		if el == "" or not known.has(el) or String(e.get("element", "")) != el:
+			return "bad tokens"
+		if not _is_int(e.get("tier", null)):
+			return "bad tokens"
+		var tier := int(e["tier"])
+		if tier < 0 or tier > 5:
+			return "bad tokens"
+		if not _is_int(e.get("charge", null)) or int(e["charge"]) < 0:
+			return "bad tokens"
+		if typeof(e.get("cracked", null)) != TYPE_BOOL or typeof(e.get("gray", null)) != TYPE_BOOL:
+			return "bad tokens"
+		var sock = e.get("socket", "missing")
+		if sock != null:
+			if typeof(sock) != TYPE_STRING or String(sock) == "" or not roster.has(String(sock)):
+				return "bad tokens"
+	return ""
+
+static func _key_items_error(items) -> String:
+	if not (items is Array):
+		return "bad key_items"
+	for e in items:
+		if typeof(e) != TYPE_STRING or String(e) == "":
+			return "bad key_items"
 	return ""
 
 ## SG-36: every writer always emits a gear key for each party member and a

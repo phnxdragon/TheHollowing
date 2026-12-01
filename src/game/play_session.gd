@@ -85,6 +85,10 @@ const NIGHT_ROAD_FADE_FRAMES := 30
 const MAP_FADE_IN_FRAMES := 30
 var _story_fade_phase := &""     # out / hold / in
 var _story_fade_left := 0
+var _story_fade_map := ""
+var _story_fade_arrival := Vector2i(-1, -1)
+var _story_fade_facing := ""
+var _story_fade_flag := ""
 var _pending_shrine_save := false
 var _whisper_gap_left := 0
 var _data_error_open := false
@@ -107,6 +111,7 @@ func start(world_node: Node, touch_layer: Node = null, seed_value: int = 0, map_
 	text.name = "Text"
 	world.add_child(text)
 	text.finished.connect(_on_text_done)
+	text.box_shown.connect(_on_box_shown)
 	# M1-21a: shrine and checkpoint call capture_state directly. No suspend.
 	_init_party()
 	_init_purse()
@@ -1007,6 +1012,26 @@ func _play_next_tutorial() -> void:
 		return
 	_finish_battle_tutorial()
 
+## SG-41: TAMAR TOKEN enters live state when CH1_SCENE_A_SHRINE_09 shows, before the first shrine write.
+func _on_box_shown(key: String) -> void:
+	if key == "CH1_SCENE_A_SHRINE_09":
+		_grant_tamar_token()
+
+func _grant_tamar_token() -> void:
+	var gs := _gs()
+	if gs == null:
+		return
+	if gs.live.is_empty():
+		gs.live = SaveState.empty()
+	var tokens = gs.live.get("tokens", [])
+	if not (tokens is Array):
+		tokens = []
+	for e in tokens:
+		if e is Dictionary and SaveState.is_tamar_token(e):
+			return
+	tokens.append(SaveState.tamar_token_entry())
+	gs.live["tokens"] = tokens
+
 func _play_keys(keys: Array) -> void:
 	var want := {}
 	for k in keys:
@@ -1114,8 +1139,8 @@ func _on_text_done(choices: Dictionary) -> void:
 		open_shrine_save()
 		return
 	# PLACEHOLDER until M1-14: finishing the Precentor's cistern-job box
-	# fades out and loads Tamar at dusk with ch1_dusk set (bible 9c8512f8).
-	# This is a story bridge, not a dev trigger (SL 00:12).
+	# fades out 30f and loads Tamar at dusk with ch1_dusk set, then fades in 30f
+	# (bible e18f9603 L4499 / L1291 / SG-40). Story bridge, not a dev trigger.
 	if String(_talk_npc) == "PRECENTOR" and int(event_flags.get("ch1_dusk", 0)) == 0:
 		_enter_tamar_dusk()
 		talk_finished.emit(_talk_npc)
@@ -1662,14 +1687,13 @@ func _load_newest_shrine_save() -> void:
 ## saved cell, which is the step before the trigger when we have move_from.
 
 ## PLACEHOLDER until M1-14: the climb-out after the cistern last room sets ch1_dusk.
-## Until then, finishing the Precentor's cistern-job box loads Tamar at dusk.
-## bible 9c8512f8. Spawn [7,12] facing up. No music until M31.
+## Until then, finishing the Precentor's cistern-job box uses the same 30f fade-out
+## / 30f fade-in as "Go. Don't look back." (bible e18f9603 L4499, L1291, SG-40).
+## Spawn [7,12] facing up. ch1_dusk is set when the dusk map loads, at black.
+## No music until M31.
 func _enter_tamar_dusk() -> void:
-	event_flags["ch1_dusk"] = 1
 	_talk_npc = ""
-	_load_field("TAMAR_DEV", Vector2i(7, 12), "up")
-	_enter_field()
-	_maybe_auto_scene()
+	_start_story_fade("TAMAR_DEV", Vector2i(7, 12), "up", "ch1_dusk")
 
 ## After the Warden falls: CH1_WARDEN_AFTER_01, then Orrin appears at [12,9]
 ## facing left (stand-only, no walk-in) for CH1_SCENE_A_AFTER_01 / 02.
@@ -1695,11 +1719,19 @@ func _advance_warden_after() -> void:
 
 ## "Go. Don't look back." fades out 30 frames to black, then loads night_road [3,8]
 ## facing west (bible 12f9ee20 L4496; SL 00:12). The arrival fade-in is 30 f (SG-40, L4497).
+## The cistern-job dusk bridge reuses this same fade (bible e18f9603 L4499).
 func _try_enter_night_road() -> void:
 	var table: Dictionary = DataTables.table("res://data/maps/field_maps.csv")
 	if not table.has("night_road"):
 		_enter_field(false, false)
 		return
+	_start_story_fade("night_road", Vector2i(3, 8), "left")
+
+func _start_story_fade(map_id: String, arrival: Vector2i, facing: String, flag: String = "") -> void:
+	_story_fade_map = map_id
+	_story_fade_arrival = arrival
+	_story_fade_facing = facing
+	_story_fade_flag = flag
 	_story_fade_phase = &"out"
 	_story_fade_left = NIGHT_ROAD_FADE_FRAMES
 	_set_state(&"fade")
@@ -1723,7 +1755,10 @@ func _tick_story_fade() -> void:
 		_ensure_screen_fade().alpha = 1.0 - float(maxi(_story_fade_left, 0)) / float(NIGHT_ROAD_FADE_FRAMES)
 		if _story_fade_left > 0:
 			return
-		_load_field("night_road", Vector2i(3, 8), "left")
+		# Load the destination only once the screen is black (QC-055 / SG-40).
+		if _story_fade_flag != "":
+			event_flags[_story_fade_flag] = 1
+		_load_field(_story_fade_map, _story_fade_arrival, _story_fade_facing)
 		if _data_error_open:
 			_story_fade_phase = &""
 			_clear_screen_fade()

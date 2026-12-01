@@ -241,6 +241,9 @@ func _physics_process(_d: float) -> void:
 		"dusk_scene":
 			if s.state == &"text":
 				_advance_text()
+			elif s.state == &"fade" or s._story_fade_phase != &"":
+				# QC-055: wait out the 30f fade-in; Scene A starts after it.
+				return
 			elif s.state == &"field":
 				if int(s.event_flags.get("ch1_dusk_scene_a_seen", 0)) == 0:
 					_done(false, "Scene A dusk flag not set")

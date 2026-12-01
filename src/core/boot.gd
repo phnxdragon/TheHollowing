@@ -168,6 +168,8 @@ func _run_shrine_lineage_check() -> void:
 	_close_all_text(s)
 	var slot := ""
 	var flags := {}
+	var tokens = null
+	var key_items = null
 	if gs and gs.has_method("newest_manual_slot"):
 		slot = String(gs.newest_manual_slot())
 		if slot != "":
@@ -176,9 +178,20 @@ func _run_shrine_lineage_check() -> void:
 			if data.is_empty() and r.get("ok", false):
 				data = r.get("data", {})
 			flags = data.get("event_flags", {}) if data.get("event_flags") is Dictionary else {}
+			tokens = data.get("tokens", null)
+			key_items = data.get("key_items", null)
 	var won := int(flags.get("ch1_warden_won", 0))
-	if slot == "" or won != 1:
-		print("SHRINE_LINEAGE_CHECK FAIL slot=%s won=%s flags=%s" % [slot, won, flags])
+	var has_tamar := false
+	if tokens is Array:
+		for e in tokens:
+			if e is Dictionary and SaveState.is_tamar_token(e):
+				has_tamar = true
+				break
+	var keys_empty := false
+	if key_items is Array:
+		keys_empty = (key_items as Array).is_empty()
+	if slot == "" or won != 1 or not has_tamar or not keys_empty:
+		print("SHRINE_LINEAGE_CHECK FAIL slot=%s won=%s tamar=%s key_items=%s flags=%s" % [slot, won, has_tamar, key_items, flags])
 		get_tree().quit(1)
 		return
 	var east_after_save := _night_road_east_solid(s)
@@ -201,8 +214,8 @@ func _run_shrine_lineage_check() -> void:
 		s.field_model.flags = s.event_flags
 	var inert: Dictionary = s.field_model.map.trigger_at(Vector2i(9, 10), s.event_flags) if s.field_model else {"missing": 1}
 	var ok := boot_won == 1 and inert.is_empty() and east_after_save and east_after_boot
-	print("SHRINE_LINEAGE_CHECK %s slot=%s boot_won=%d map=%s inert=%s east_solid_save=%s east_solid_boot=%s" % [
-		"OK" if ok else "FAIL", slot, boot_won, map_id, inert.is_empty(), east_after_save, east_after_boot])
+	print("SHRINE_LINEAGE_CHECK %s slot=%s boot_won=%d map=%s inert=%s east_solid_save=%s east_solid_boot=%s tamar=%s key_items_empty=%s" % [
+		"OK" if ok else "FAIL", slot, boot_won, map_id, inert.is_empty(), east_after_save, east_after_boot, has_tamar, keys_empty])
 	get_tree().quit(0 if ok else 1)
 
 func _night_road_east_solid(s: PlaySession) -> bool:
@@ -221,7 +234,14 @@ func _close_all_text(s: PlaySession, limit: int = 32) -> void:
 		var mode := String(s.text.model.current().get("mode", ""))
 		if mode == "choice":
 			break
-		s.text.model.phase = TextBoxModel.Phase.DONE
+		# Walk remaining boxes so box_shown fires (SG-41 TAMAR TOKEN grant).
+		var m: TextBoxModel = s.text.model
+		var steps := 0
+		while m.active() and String(m.current().get("mode", "")) != "choice" and steps < 64:
+			m._next()
+			steps += 1
+		if m.phase != TextBoxModel.Phase.DONE:
+			m.phase = TextBoxModel.Phase.DONE
 		s._on_text_done({})
 		n += 1
 

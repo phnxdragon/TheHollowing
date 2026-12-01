@@ -9,9 +9,10 @@ const STATUS_VALUES := ["BIBLE", "PLACEHOLDER"]
 ## BIBLE source must cite a line: "L123" or "Pass8 L2848" etc.
 const BIBLE_SOURCE_RE := "(^|\\s)L\\d+"
 ## Decisions-log cite: "bible <8- or 32-hex md5> Lnnn" (QC pass 27; bible 12f9ee20 L4497).
-const BIBLE_CITE_SOURCE_RE := "^bible [0-9a-f]{8}([0-9a-f]{24})? L[0-9]+$"
+## QC-054: \\A...\\z, because Godot RegEx (PCRE2) lets $ match before a final newline.
+const BIBLE_CITE_SOURCE_RE := "\\Abible [0-9a-f]{8}([0-9a-f]{24})? L[0-9]+\\z"
 ## PLACEHOLDER source: "none", "Pass12-PROPOSED L123", or BIBLE_CITE_SOURCE_RE.
-const PLACEHOLDER_SOURCE_RE := "^(none|Pass12-PROPOSED L\\d+(-\\d+)?|bible [0-9a-f]{8}([0-9a-f]{24})? L[0-9]+)$"
+const PLACEHOLDER_SOURCE_RE := "\\A(none|Pass12-PROPOSED L\\d+(-\\d+)?|bible [0-9a-f]{8}([0-9a-f]{24})? L[0-9]+)\\z"
 
 const TABLES := {
 	"res://data/audio/music_state_flags.csv": {"key": "id", "required": ["id", "cue", "location", "flag", "status", "source"]},

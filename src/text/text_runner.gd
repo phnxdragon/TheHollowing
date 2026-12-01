@@ -5,6 +5,7 @@ class_name TextRunner
 extends Node
 
 signal finished(choices: Dictionary)
+signal box_shown(key: String)
 
 var model: TextBoxModel
 var view: TextBoxView
@@ -25,6 +26,7 @@ func play(rows: Array, hero: String) -> void:
 	var kind := func() -> StringName: return gi.input_kind if gi else &"press"
 	model = TextBoxModel.new(rows, hero, kind, gi.confirm_glyph() if gi else "A")
 	view.model = model
+	model.box_shown.connect(func(k: String) -> void: box_shown.emit(k))
 	model.start()
 
 func is_modal() -> bool:
