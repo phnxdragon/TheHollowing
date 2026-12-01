@@ -67,6 +67,21 @@ func _advance_text() -> void:
 	if s != null and s.state == &"text" and frame % 6 == 0:
 		_tap_action(&"confirm")
 
+## Walk one tile at a time. Do not change the held direction mid-step, and
+## stop holding when the current tile is the target so we cannot overshoot.
+func _walk_to(to: Vector2i) -> bool:
+	var m := s.field_model
+	# cell is set to the destination at the start of a step. Release as soon as
+	# it matches so the landing tick cannot chain another step and overshoot.
+	if m.cell == to:
+		_release_all()
+		return not m.moving
+	_hold(&"right", m.cell.x < to.x)
+	_hold(&"left", m.cell.x > to.x)
+	_hold(&"down", m.cell.x == to.x and m.cell.y < to.y)
+	_hold(&"up", m.cell.x == to.x and m.cell.y > to.y)
+	return false
+
 func _done(ok: bool, why: String) -> void:
 	_release_all()
 	_log(("PASS " if ok else "FAIL ") + why)
@@ -203,16 +218,10 @@ func _physics_process(_d: float) -> void:
 				_done(false, "Tamar arrival map=%s cell=%s facing=%s (expected TAMAR_DEV (2, 6) right)" % [arrived.map.id, arrived.cell, arrived.facing])
 		"walk_to_precentor":
 			# [12,9] facing left talks to the Precentor at [11,9]. Around the townswoman at [11,7].
-			var m := s.field_model
 			if s.state == &"text":
 				_release_all()
 				_advance_text()
-			elif m.cell.x < 12:
-				_hold(&"down", false); _hold(&"left", false); _hold(&"right", true)
-			elif m.cell.y < 9:
-				_hold(&"right", false); _hold(&"down", true)
-			elif not m.moving and m.cell == Vector2i(12, 9):
-				_release_all()
+			elif _walk_to(Vector2i(12, 9)):
 				step = "face_precentor"
 		"face_precentor":
 			if s.field_model.facing == &"left":
@@ -242,7 +251,6 @@ func _physics_process(_d: float) -> void:
 				_log("Scene A dusk done, walking to [9,10]")
 				step = "walk_to_warden"
 		"walk_to_warden":
-			var m := s.field_model
 			if s.state == &"text":
 				_release_all()
 				_advance_text()
@@ -253,10 +261,11 @@ func _physics_process(_d: float) -> void:
 					s.battle_model.draughts = 0
 				_log("Warden battle start formation=%s enemy=%s hp=%d party_hp=%d" % [s.battle_model.formation, s.battle_model.enemy.id, s.battle_model.enemy.hp, s.battle_model.party.hp])
 				step = "warden_battle"
-			elif m.cell.y > 10:
-				_hold(&"right", false); _hold(&"up", true)
+			elif s.field_model.cell.y > 10:
+				# Up the N-S street first. x-first along y=12 hits the jars at [9,11].
+				_walk_to(Vector2i(7, 10))
 			else:
-				_hold(&"up", false); _hold(&"right", m.cell.x < 9 or m.moving)
+				_walk_to(Vector2i(9, 10))
 		"warden_battle":
 			_fight_step("after_warden", expect == "lose")
 		"after_warden":
