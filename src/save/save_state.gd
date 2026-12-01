@@ -86,29 +86,40 @@ static func validation_error(body: Dictionary) -> String:
 			var iid := String(e[0])
 			if iid != "" and not catalog.has(iid):
 				return "unknown item"
-	# SG-28: HP 0 is the KO state (no separate flag). HP < 0 or > max fails.
-	# A party (plus the SG-29 guest slot, if occupied) in which every member is
-	# at HP 0 is a bad file; if at least one member has HP >= 1, the file is
-	# valid and the HP 0 members stay KO'd.
-	var members: Array = []
+	# SG-28 / SG-31: HP 0 is the KO state. The guest never counts as the party.
+	# A file in which every *party* member is at HP 0 fails even if the guest
+	# is alive. HP < 0 or > max fails. QC-049: unknown ids fail cleanly
+	# (no SCRIPT ERROR from a missing characters.csv row).
+	var roster: Dictionary = DataTables.table("res://data/stats/characters.csv")
 	var party = body.get("party", [])
+	var any_alive := false
+	var party_n := 0
 	if party is Array:
-		members.append_array(party)
-	var guest = body.get("guest", {})
-	if guest is Dictionary and String(guest.get("id", "")) != "":
-		members.append(guest)
-	if not members.is_empty():
-		var any_alive := false
-		for m in members:
+		for m in party:
 			if not (m is Dictionary):
 				continue
-			var hp := int(m.get("hp", 0))
-			var mx := PartyStats.max_hp(m)
-			if hp < 0 or hp > mx:
-				return "bad hp"
-			if hp >= 1:
+			var err := _member_hp_error(m, roster)
+			if err != "":
+				return err
+			party_n += 1
+			if int(m.get("hp", 0)) >= 1:
 				any_alive = true
-		if not any_alive:
-			return "bad hp"
+	var guest = body.get("guest", {})
+	if guest is Dictionary and String(guest.get("id", "")) != "":
+		var gerr := _member_hp_error(guest, roster)
+		if gerr != "":
+			return gerr
+	if party_n > 0 and not any_alive:
+		return "bad hp"
+	return ""
+
+static func _member_hp_error(m: Dictionary, roster: Dictionary) -> String:
+	var cid := String(m.get("id", ""))
+	if cid == "" or not roster.has(cid):
+		return "unknown character"
+	var hp := int(m.get("hp", 0))
+	var mx := PartyStats.max_hp(m)
+	if hp < 0 or hp > mx:
+		return "bad hp"
 	return ""
 

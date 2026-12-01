@@ -203,14 +203,17 @@ func capture_state() -> Dictionary:
 			var pg = gs.live.party[0].get("gear", {})
 			if pg is Dictionary and not pg.is_empty():
 				gear = pg.duplicate(true)
-		lead["id"] = String(lead.get("id", "EDRIC"))
-		if lead["id"] == "" or lead["id"] == "EDRIC":
-			lead["id"] = "EDRIC"
-			lead["level"] = party_level
-			lead["xp"] = party_xp
-			lead["hp"] = party_hp
-			lead["mp_charges"] = mp_charges.duplicate()
-			lead["gear"] = gear
+		# QC-048: never rewrite a non-EDRIC lead's id. Session stats belong to
+		# whoever is in slot 0.
+		var lead_id := String(lead.get("id", "EDRIC"))
+		if lead_id == "":
+			lead_id = "EDRIC"
+		lead["id"] = lead_id
+		lead["level"] = party_level
+		lead["xp"] = party_xp
+		lead["hp"] = party_hp
+		lead["mp_charges"] = mp_charges.duplicate()
+		lead["gear"] = gear
 		pty[0] = lead
 	d["party"] = pty
 	# SG-29: always write the guest slot, in order after the party; {} when empty.
@@ -308,9 +311,9 @@ func _music_resume(screen: String, map_id: String) -> void:
 var _skip_pre_boss_checkpoint := false
 var _shrine_open := false
 
-## A-01 / Pass 11 §5: write the Ch 1 Warden checkpoint at the well, just before
-## the fight. Top-up mutates the snapshot (and live HP) inside write_checkpoint /
-## apply_checkpoint_topup. The GIRL / SYSTEM boxes are M1-29.
+## A-01 / SG-32: top up Edric on the live state first, then write the
+## checkpoint from that live state so the file equals live. Other members
+## and the guest are not touched. The GIRL / SYSTEM boxes are M1-29.
 func _write_pre_boss_checkpoint(boss_id: String) -> void:
 	var gs := _gs()
 	if gs == null or not gs.has_method("write_checkpoint"):
@@ -319,8 +322,14 @@ func _write_pre_boss_checkpoint(boss_id: String) -> void:
 	if field_model != null and field_model.move_from != field_model.cell:
 		body["position"] = [field_model.move_from.x, field_model.move_from.y]
 	GameSave.apply_checkpoint_topup(boss_id, body)
-	if body.get("party") is Array and not body.party.is_empty():
-		party_hp = int(body.party[0].hp)
+	if gs and body.get("party") is Array:
+		var topped: Array = []
+		for mem in body.party:
+			if mem is Dictionary:
+				topped.append((mem as Dictionary).duplicate(true))
+		gs.live["party"] = topped
+		if not topped.is_empty() and String(topped[0].get("id", "")) == "EDRIC":
+			party_hp = int(topped[0].hp)
 		_sync_party_save()
 	var pos = body.get("position", [])
 	var facing := String(body.get("facing", ""))
@@ -1129,16 +1138,21 @@ func _sync_party_save() -> void:
 	if gs.live.is_empty():
 		gs.live = SaveState.empty()
 	var rest: Array = []
-	if gs.live.get("party") is Array:
+	var head := {}
+	if gs.live.get("party") is Array and not gs.live.party.is_empty() and gs.live.party[0] is Dictionary:
+		head = (gs.live.party[0] as Dictionary).duplicate(true)
 		for i in range(1, gs.live.party.size()):
 			rest.append(gs.live.party[i])
-	var head := {
-		"id": "EDRIC",
-		"level": party_level,
-		"xp": party_xp,
-		"hp": party_hp,
-		"mp_charges": mp_charges.duplicate(),
-	}
+	var lead_id := String(head.get("id", "EDRIC"))
+	if lead_id == "":
+		lead_id = "EDRIC"
+	# QC-048: keep the loaded lead id (and any other keys). Only the live
+	# session fields are refreshed.
+	head["id"] = lead_id
+	head["level"] = party_level
+	head["xp"] = party_xp
+	head["hp"] = party_hp
+	head["mp_charges"] = mp_charges.duplicate()
 	var pty: Array = [head]
 	pty.append_array(rest)
 	gs.live["party"] = pty

@@ -68,6 +68,10 @@ func _notification(what: int) -> void:
 			get_tree().quit()
 
 func _write(id: String, kind: String, data: Dictionary) -> Error:
+	# SG-28 / SG-31: never write a file our own validation rejects.
+	var verr := SaveState.validation_error(data)
+	if verr != "":
+		return ERR_INVALID_DATA
 	# 13:50 PT: the header counter is global per device; each write takes max+1.
 	var counter := _max_existing_counter() + 1
 	var hdr := SaveCodec.make_header(kind, data, counter, String(settings.get_value("device_id")))
@@ -185,15 +189,17 @@ static func checkpoint_rule(boss_id: String, table: CsvTable = null) -> Dictiona
 func write_checkpoint(boss_id: String, data: Dictionary) -> Error:
 	if not checkpoint_rule(boss_id).allowed:
 		return ERR_UNAUTHORIZED
+	# SG-32: the caller applies the A-01 top-up to live state first and passes
+	# that snapshot; this write must not mutate a second copy.
 	var d := data.duplicate(true)
-	apply_checkpoint_topup(boss_id, d)
 	d["_checkpoint_boss"] = boss_id
 	return _write("checkpoint", "checkpoint", d)
 
-## Pass 11 §5 A-01: before the Ch 1 Warden checkpoint is written, every party member's HP is
-## raised to (max*pct+99)/100 if below it. HP only, never lowered. From Ch 2 on (D-24) nothing
+## Pass 11 §5 A-01 / SG-32: before the Ch 1 Warden checkpoint is written, Edric's
+## HP is raised to (max*pct+99)/100 if below it. HP only, never lowered. Other
+## party members and the guest are not touched. From Ch 2 on (D-24) nothing
 ## changes: gated by heal_rules.csv CHECKPOINT_TOPUP_LAST_CHAPTER and checkpoints.csv topup_pct.
-## Returns true when any HP was raised (the GIRL box shows only then, Pass 7 §7 §6).
+## Returns true when Edric's HP was raised (the GIRL box shows only then, Pass 7 §7 §6).
 static func apply_checkpoint_topup(boss_id: String, body: Dictionary) -> bool:
 	var pct := 0
 	for r in CsvTable.load_file(CHECKPOINT_TABLE).rows:
@@ -204,6 +210,10 @@ static func apply_checkpoint_topup(boss_id: String, body: Dictionary) -> bool:
 		return false
 	var raised := false
 	for m in body.get("party", []):
+		if not (m is Dictionary):
+			continue
+		if String(m.get("id", "")) != "EDRIC":
+			continue
 		var f := PartyStats.hp_floor(PartyStats.max_hp(m), pct)
 		if int(m.hp) < f:
 			m.hp = f

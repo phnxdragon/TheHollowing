@@ -68,22 +68,70 @@ func import_parts(p: Array) -> void:
 		_state = int(p[0])
 		_inc = int(p[1])
 
-## SG-30: load lossless 32-bit parts or a decimal string. A legacy single
-## 64-bit JSON number may continue inexactly; no migration is required.
+## SG-30 / QC-050: load lossless 32-bit parts or a decimal string. A string is
+## "state,inc" (two unsigned 64-bit decimals) or four uint32 parts. Values
+## above 2^63 are parsed without saturating a signed int64, and both the
+## state and the stream (_inc) are set. A legacy single JSON number may
+## continue inexactly; no migration is required.
 func import_saved(v) -> void:
 	if v is Array:
 		import_parts(v)
 		return
 	if v is String:
 		var s := String(v).strip_edges()
-		if s.contains(","):
-			var parts: Array = []
-			for b in s.split(","):
-				parts.append(int(b))
-			import_parts(parts)
+		var bits := s.split(",")
+		if bits.size() == 4:
+			import_parts([int(bits[0]), int(bits[1]), int(bits[2]), int(bits[3])])
 			return
-		_state = int(s)
+		if bits.size() == 2:
+			var st: Array = parse_u64_dec(bits[0])
+			var inc: Array = parse_u64_dec(bits[1])
+			_state = (int(st[0]) << 32) | (int(st[1]) & MASK32)
+			_inc = (int(inc[0]) << 32) | (int(inc[1]) & MASK32)
+			return
+		var one: Array = parse_u64_dec(s)
+		_state = (int(one[0]) << 32) | (int(one[1]) & MASK32)
 		return
 	if v is int or v is float:
+		# Legacy single number: inexact above 2^53.
 		_state = int(v)
+
+## Unsigned 64-bit decimal -> [hi32, lo32], no signed-int64 overflow.
+static func parse_u64_dec(s: String) -> Array:
+	var hi := 0
+	var lo := 0
+	for i in s.length():
+		var ch := s.unicode_at(i)
+		if ch < 48 or ch > 57:
+			continue
+		var d := ch - 48
+		var lo10: int = (lo & MASK32) * 10
+		var carry := int(_lsr(lo10, 32))
+		lo = int(lo10) & MASK32
+		hi = int((hi & MASK32) * 10 + carry)
+		lo += d
+		if lo > MASK32:
+			hi += 1
+			lo = int(lo) & MASK32
+		hi = int(hi) & MASK32
+	return [hi, lo]
+
+## [hi32, lo32] -> unsigned 64-bit decimal, no signed-int64 overflow.
+static func format_u64_dec(hi: int, lo: int) -> String:
+	hi = int(hi) & MASK32
+	lo = int(lo) & MASK32
+	if hi == 0 and lo == 0:
+		return "0"
+	var digits := PackedStringArray()
+	while hi != 0 or lo != 0:
+		var q_hi := int(hi / 10)
+		var r_hi: int = hi - q_hi * 10
+		var lo_ext: int = r_hi * (MASK32 + 1) + (lo & MASK32)
+		var q_lo := int(lo_ext / 10)
+		var r: int = lo_ext - q_lo * 10
+		hi = q_hi
+		lo = q_lo
+		digits.append(str(r))
+	digits.reverse()
+	return "".join(digits)
 

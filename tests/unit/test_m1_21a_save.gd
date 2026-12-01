@@ -1299,11 +1299,11 @@ func test_sg29_guest_slot_roundtrips() -> void:
 	var sefa_lv := 3
 	var sefa_hp := PartyStats.stat("SEFA", sefa_lv, "hp")
 	body["guest"] = {"id": "SEFA", "level": sefa_lv, "xp": 0, "hp": sefa_hp, "mp_charges": [2]}
-	body.party[0].hp = 0
+	body.party[0].hp = 51
 	eq(gs.backend.write("slot_001", SaveCodec.encode(r.header, body)), OK)
-	check(gs.read("slot_001").ok, "EDRIC KO + living guest is valid")
+	check(gs.read("slot_001").ok, "living party + guest is valid")
 	s._load_newest_shrine_save()
-	eq(s.party_hp, 0)
+	eq(s.party_hp, 51)
 	var g: Dictionary = gs.live.get("guest", {})
 	eq(String(g.get("id", "")), "SEFA")
 	eq(int(g.get("hp", -1)), sefa_hp)
@@ -1313,7 +1313,7 @@ func test_sg29_guest_slot_roundtrips() -> void:
 	eq(String(again.data.guest.get("id", "")), "SEFA")
 	eq(int(again.data.guest.get("hp", -1)), sefa_hp)
 	eq(again.data.party.size(), 1)
-	eq(int(again.data.party[0].hp), 0)
+	eq(int(again.data.party[0].hp), 51)
 	_free(pair)
 	_restore()
 
@@ -1341,19 +1341,19 @@ func test_sg28_no_save_path_writes_an_invalid_file() -> void:
 	gs.state_provider = func(): return s.capture_state()
 	eq(gs.write_suspend(), OK)
 	_assert_written_valid(gs, "suspend", "suspend mixed KO")
-	# Lead KO, living guest, no other members.
+	# Living lead + guest is valid and must still write.
 	gs.live["party"] = [{
-		"id": "EDRIC", "level": s.party_level, "xp": s.party_xp, "hp": 0,
+		"id": "EDRIC", "level": s.party_level, "xp": s.party_xp, "hp": 51,
 		"mp_charges": s.mp_charges.duplicate(),
 	}]
 	gs.live["guest"] = sefa.duplicate()
-	s.party_hp = 0
+	s.party_hp = 51
 	_save_shrine(s)
-	_assert_written_valid(gs, "slot_002", "shrine KO lead + guest")
+	_assert_written_valid(gs, "slot_002", "shrine living lead + guest")
 	s._write_pre_boss_checkpoint("WARDEN")
-	_assert_written_valid(gs, "checkpoint", "checkpoint KO lead + guest")
+	_assert_written_valid(gs, "checkpoint", "checkpoint living lead + guest")
 	eq(gs.write_suspend(), OK)
-	_assert_written_valid(gs, "suspend", "suspend KO lead + guest")
+	_assert_written_valid(gs, "suspend", "suspend living lead + guest")
 	_free(pair)
 	_restore()
 
@@ -1423,4 +1423,228 @@ func test_sg30_legacy_single_number_rng_still_loads() -> void:
 	eq(pair2[1].state, &"field", "SG-26 boot loads a legacy-RNG slot")
 	eq(pair2[1].geld, 333)
 	_free(pair2)
+	_restore()
+
+func _nell_edric_party() -> Array:
+	return [
+		{"id": "NELL", "level": 3, "xp": 75, "hp": 20, "mp_charges": [2]},
+		{"id": "EDRIC", "level": 3, "xp": 75, "hp": 64, "mp_charges": [2]},
+	]
+
+func _sefa_guest() -> Dictionary:
+	return {"id": "SEFA", "level": 3, "xp": 0, "hp": PartyStats.stat("SEFA", 3, "hp"), "mp_charges": [2]}
+
+func _set_live_party(s: PlaySession, members: Array, guest: Dictionary = {}) -> void:
+	var gs := _gs()
+	var pty: Array = []
+	for m in members:
+		pty.append((m as Dictionary).duplicate(true))
+	gs.live["party"] = pty
+	gs.live["guest"] = guest.duplicate(true)
+	var lead: Dictionary = pty[0]
+	s.party_level = int(lead.get("level", s.party_level))
+	s.party_xp = int(lead.get("xp", s.party_xp))
+	s.party_hp = int(lead.get("hp", s.party_hp))
+	s.party_max_hp = PartyStats.stat(String(lead.id), s.party_level, "hp")
+	if lead.get("mp_charges") is Array:
+		s.mp_charges = lead.mp_charges.duplicate()
+
+func _party_ids_hp(pty) -> Array:
+	var out: Array = []
+	if pty is Array:
+		for m in pty:
+			if m is Dictionary:
+				out.append([String(m.get("id", "")), int(m.get("hp", -1))])
+	return out
+
+## QC-048: a [NELL 20, EDRIC 64] file keeps those ids, HP and order through
+## load, shrine / checkpoint / suspend writes, and relaunch. The lead is not
+## rewritten as EDRIC.
+func test_qc048_non_edric_lead_roundtrips() -> void:
+	_install()
+	var want := _nell_edric_party()
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	s.field_model.cell = Vector2i(7, 12)
+	s.field_model.facing = &"up"
+	_save_shrine(s)
+	var gs := _gs()
+	var r: Dictionary = gs.read("slot_001")
+	check(r.ok, r.get("error", ""))
+	var body: Dictionary = r.data.duplicate(true)
+	body["party"] = want.duplicate(true)
+	body["guest"] = {}
+	eq(gs.backend.write("slot_001", SaveCodec.encode(r.header, body)), OK)
+	s._load_newest_shrine_save()
+	eq(_party_ids_hp(gs.live.party), [[ "NELL", 20 ], [ "EDRIC", 64 ]], "load keeps NELL as lead")
+	eq(String(gs.live.party[0].id), "NELL")
+	eq(s.party_hp, 20)
+	_save_shrine(s)
+	var shrine: Dictionary = gs.read("slot_002")
+	check(shrine.ok, shrine.get("error", "shrine write of NELL-lead must pass SG-28"))
+	eq(_party_ids_hp(shrine.data.party), [[ "NELL", 20 ], [ "EDRIC", 64 ]])
+	s._write_pre_boss_checkpoint("WARDEN")
+	var ck: Dictionary = gs.load_checkpoint()
+	check(ck.ok, ck.get("error", ""))
+	eq(_party_ids_hp(ck.data.party), [[ "NELL", 20 ], [ "EDRIC", 64 ]], "checkpoint keeps NELL lead; EDRIC already above the floor")
+	gs.state_provider = func(): return s.capture_state()
+	eq(gs.write_suspend(), OK)
+	var sus: Dictionary = gs.read("suspend")
+	check(sus.ok, sus.get("error", ""))
+	eq(_party_ids_hp(sus.data.party), [[ "NELL", 20 ], [ "EDRIC", 64 ]])
+	_free(pair)
+	var pair2 := _cold_boot()
+	eq(_party_ids_hp(_gs().live.party), [[ "NELL", 20 ], [ "EDRIC", 64 ]], "relaunch keeps NELL lead")
+	eq(pair2[1].party_hp, 20)
+	_free(pair2)
+	_restore()
+
+func test_qc048_non_edric_lead_with_guest() -> void:
+	_install()
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	s.field_model.cell = Vector2i(7, 12)
+	_save_shrine(s)
+	var gs := _gs()
+	var r: Dictionary = gs.read("slot_001")
+	var body: Dictionary = r.data.duplicate(true)
+	body["party"] = _nell_edric_party()
+	body["guest"] = _sefa_guest()
+	eq(gs.backend.write("slot_001", SaveCodec.encode(r.header, body)), OK)
+	s._load_newest_shrine_save()
+	eq(_party_ids_hp(gs.live.party), [[ "NELL", 20 ], [ "EDRIC", 64 ]])
+	eq(String(gs.live.guest.get("id", "")), "SEFA")
+	_save_shrine(s)
+	var again: Dictionary = gs.read("slot_002")
+	check(again.ok, again.get("error", ""))
+	eq(_party_ids_hp(again.data.party), [[ "NELL", 20 ], [ "EDRIC", 64 ]])
+	eq(String(again.data.guest.get("id", "")), "SEFA")
+	_free(pair)
+	_restore()
+
+## QC-049: an unknown party or guest id fails validation with no SCRIPT ERROR
+## (we never look up a missing characters.csv row) and the file is skipped.
+func test_qc049_unknown_character_id_is_skipped_cleanly() -> void:
+	_install()
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	_save_shrine(s)
+	var gs := _gs()
+	var r: Dictionary = gs.read("slot_001")
+	check(r.ok, r.get("error", ""))
+	var body: Dictionary = r.data.duplicate(true)
+	body.party[0].id = "NO_SUCH_HERO"
+	eq(gs.backend.write("slot_001", SaveCodec.encode(r.header, body)), OK)
+	eq(SaveState.validation_error(body), "unknown character")
+	var bad: Dictionary = gs.read("slot_001")
+	check(not bad.ok)
+	eq(String(bad.get("error", "")), "unknown character")
+	eq(gs.list_slots(), PackedStringArray(["slot_001"]))
+	eq(String(gs.newest_manual_slot()), "", "unknown id is skipped")
+	# Guest id is checked the same way; a living party keeps the file in the
+	# "unknown character" bucket, not a script error.
+	var body2: Dictionary = r.data.duplicate(true)
+	body2["guest"] = {"id": "ORRIN", "level": 30, "xp": 0, "hp": 1, "mp_charges": [2]}
+	eq(SaveState.validation_error(body2), "unknown character")
+	_free(pair)
+	_restore()
+
+## QC-050: a string RNG value above 2^63 parses losslessly and sets both the
+## state and the stream half. The continued stream matches.
+func test_qc050_string_rng_above_2_pow_63_is_lossless() -> void:
+	var rng := Pcg32.new()
+	# Bit 63 set on both halves (unsigned values > 2^63).
+	rng.import_parts([0x80000000, 0x01234567, 0x80000000, 0x89ABCDEF])
+	var state_s := Pcg32.format_u64_dec(0x80000000, 0x01234567)
+	var inc_s := Pcg32.format_u64_dec(0x80000000, 0x89ABCDEF)
+	check(state_s.begins_with("92"), "decimal is above 2^63")
+	var got_state: Array = Pcg32.parse_u64_dec(state_s)
+	eq(got_state, [0x80000000, 0x01234567])
+	eq(Pcg32.parse_u64_dec(inc_s), [0x80000000, 0x89ABCDEF])
+	# Max unsigned 64-bit.
+	eq(Pcg32.parse_u64_dec("18446744073709551615"), [0xFFFFFFFF, 0xFFFFFFFF])
+	eq(Pcg32.format_u64_dec(0xFFFFFFFF, 0xFFFFFFFF), "18446744073709551615")
+	var loaded := Pcg32.new()
+	loaded.import_saved("%s,%s" % [state_s, inc_s])
+	eq(loaded.export_parts(), rng.export_parts())
+	eq(loaded.get_state(), rng.get_state())
+	for i in 32:
+		eq(loaded.next_u32(), rng.next_u32(), "draw %d" % i)
+	# Four uint32 parts in a string also set both halves.
+	var loaded4 := Pcg32.new()
+	loaded4.import_saved("2147483648,19088743,2147483648,2309737967")
+	var expect4 := Pcg32.new()
+	expect4.import_parts([0x80000000, 0x01234567, 0x80000000, 0x89ABCDEF])
+	eq(loaded4.export_parts(), expect4.export_parts())
+
+## SG-31: a file where every party member is at HP 0 is rejected even if the
+## guest is alive. Writers refuse to produce such a file.
+func test_sg31_all_party_ko_with_live_guest_is_rejected() -> void:
+	_install()
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	s.field_model.cell = Vector2i(7, 12)
+	_save_shrine(s)
+	var gs := _gs()
+	var r: Dictionary = gs.read("slot_001")
+	check(r.ok, r.get("error", ""))
+	var body: Dictionary = r.data.duplicate(true)
+	body.party[0].hp = 0
+	body["guest"] = _sefa_guest()
+	eq(SaveState.validation_error(body), "bad hp", "guest does not count as the party")
+	eq(gs.backend.write("slot_001", SaveCodec.encode(r.header, body)), OK)
+	var bad: Dictionary = gs.read("slot_001")
+	check(not bad.ok)
+	eq(String(bad.get("error", "")), "bad hp")
+	eq(String(gs.newest_manual_slot()), "", "all-party-KO file is skipped")
+	# Writers must not emit such a file (write-then-validate / refuse).
+	_set_live_party(s, [{
+		"id": "EDRIC", "level": 3, "xp": 75, "hp": 0, "mp_charges": s.mp_charges.duplicate(),
+	}], _sefa_guest())
+	s.party_hp = 0
+	eq(gs.write_manual("slot_002", s.capture_state()), ERR_INVALID_DATA)
+	check(not gs.backend.exists("slot_002"), "shrine writer refuses all-party-KO + guest")
+	eq(gs.write_checkpoint("WARDEN", s.capture_state()), ERR_INVALID_DATA)
+	check(not gs.has_checkpoint() or not gs.load_checkpoint().ok)
+	gs.state_provider = func(): return s.capture_state()
+	eq(gs.write_suspend(), ERR_INVALID_DATA)
+	check(not gs.backend.exists("suspend") or not gs.read("suspend").ok)
+	_free(pair)
+	_restore()
+
+## SG-32: A-01 tops up EDRIC only, on live state first, then the checkpoint
+## is written from live so the file matches. NELL stays at 20; a KO'd Edric
+## goes 0 to 42.
+func test_sg32_warden_checkpoint_tops_edric_only_and_matches_live() -> void:
+	_install()
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	s.field_model.cell = Vector2i(9, 10)
+	s.field_model.move_from = Vector2i(9, 11)
+	s.field_model.facing = &"up"
+	_set_live_party(s, [
+		{"id": "EDRIC", "level": 3, "xp": 75, "hp": 0, "mp_charges": s.mp_charges.duplicate()},
+		{"id": "NELL", "level": 3, "xp": 75, "hp": 20, "mp_charges": [2]},
+	])
+	s._write_pre_boss_checkpoint("WARDEN")
+	var gs := _gs()
+	var floor_hp := PartyStats.hp_floor(PartyStats.stat("EDRIC", 3, "hp"), 60)
+	eq(floor_hp, 42)
+	eq(_party_ids_hp(gs.live.party), [[ "EDRIC", 42 ], [ "NELL", 20 ]], "live: Edric topped, NELL unchanged")
+	eq(s.party_hp, 42)
+	var ck: Dictionary = gs.load_checkpoint()
+	check(ck.ok, ck.get("error", ""))
+	eq(_party_ids_hp(ck.data.party), [[ "EDRIC", 42 ], [ "NELL", 20 ]], "file matches live")
+	# Field-for-field: the checkpoint body equals a fresh capture of live,
+	# aside from the checkpoint stamp and the pre-trigger cell.
+	var live_body: Dictionary = s.capture_state()
+	for k in live_body.keys():
+		if String(k).begins_with("_"):
+			continue
+		if k == "position" or k == "screen" or k == "facing":
+			continue
+		eq(ck.data.get(k), live_body.get(k), "checkpoint %s matches live" % k)
+	eq(int(ck.data.position[0]), 9)
+	eq(int(ck.data.position[1]), 11)
+	_free(pair)
 	_restore()
