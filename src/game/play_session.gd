@@ -78,9 +78,11 @@ var _shop_select := -1
 ## --boot-check) and just loads map_id, or names if map_id is empty.
 var skip_boot_order := false
 
-## PLACEHOLDER: SL 00:12 requires a fade to night_road; the bible gives no frame count.
-## Uses the same 30-frame screen fade as SOFT_LOSS_FADE_* until SL sets a value.
-const NIGHT_ROAD_FADE_FRAMES := 30  # PLACEHOLDER
+## Fade after "Go. Don't look back." is locked at 30 frames (0.5 s) out to black,
+## then the night_road load (bible 12f9ee20 L4496).
+const NIGHT_ROAD_FADE_FRAMES := 30
+## SG-40 (bible 12f9ee20 L4497): every map load after a fade-out fades in over 30 f.
+const MAP_FADE_IN_FRAMES := 30
 var _story_fade_phase := &""     # out / hold / in
 var _story_fade_left := 0
 var _pending_shrine_save := false
@@ -1458,14 +1460,8 @@ func _process_result() -> void:
 		result_boxes_seen.append(battle_view.result_boxes[battle_view.result_box])
 		return
 	if not win:
-		var keys := _wipe_menu_keys()
-		if keys.is_empty():
+		if not _confirm_wipe_at_cursor():
 			return
-		var idx := clampi(battle_view.result_cursor, 0, keys.size() - 1)
-		var key := String(keys[idx])
-		if not _wipe_choice_enabled(key):
-			return  # 13:20 PT: LOAD SAVE is greyed and inert when there is no shrine save
-		result_choice = key
 	_advance_result()
 
 ## Advance off the result screen: fade the jingle (data ms), then return. M1 bug: both
@@ -1524,8 +1520,8 @@ func _return_from_battle() -> void:
 		_start_warden_after()
 	battle_finished.emit(result)
 
-## SG-21 (14:30): when WAKE and LOAD SAVE are both greyed, row 3 RETURN TO TITLE
-## appears, live, and is highlighted by default.
+## SG-21 / SG-39 (bible 12f9ee20 L4497): row 3 RETURN TO TITLE appears when WAKE
+## and LOAD SAVE are both greyed. The cursor opens on the first live row.
 const WIPE_WAKE := "SYS_WIPE_WAKE_AT_CHECKPOINT"
 const WIPE_LOAD := "SYS_WIPE_LOAD_SAVE"
 const WIPE_TITLE := "SYS_WIPE_RETURN_TO_TITLE"
@@ -1544,8 +1540,10 @@ func _wipe_menu_labels(keys: PackedStringArray) -> PackedStringArray:
 	return out
 
 func _wipe_menu_default_cursor(keys: PackedStringArray) -> int:
-	var i := keys.find(WIPE_TITLE)
-	return i if i >= 0 else 0
+	var enabled: Array = []
+	for k in keys:
+		enabled.append(_wipe_choice_enabled(k))
+	return MenuFormat.first_live_row(enabled)
 
 ## SG-27: in test mode (GameRng.fixed_seed / --seed=) the fixed seed carries
 ## into the run started by RETURN TO TITLE. Outside test mode the seed is fresh.
@@ -1613,6 +1611,25 @@ func _return_to_title() -> void:
 	# SG-26: after the fresh session, run the same boot order as a cold boot.
 	_boot_m1()
 
+## Returns false if the highlighted row is greyed (sfx only) or the menu is empty.
+func _confirm_wipe_at_cursor() -> bool:
+	var keys := _wipe_menu_keys()
+	if keys.is_empty() or battle_view == null:
+		return false
+	var idx := clampi(battle_view.result_cursor, 0, keys.size() - 1)
+	var key := String(keys[idx])
+	if not _wipe_choice_enabled(key):
+		# SG-39: greyed rows can be selected; confirm plays sfx_error and does nothing.
+		_play_menu_error_sfx()
+		return false
+	result_choice = key
+	return true
+
+func _play_menu_error_sfx() -> void:
+	var ga := get_node_or_null("/root/GameAudio")
+	if ga and ga.has_method("play_sfx"):
+		ga.play_sfx("SFX_ERROR")
+
 func _wipe_choice_enabled(key: String) -> bool:
 	var gs := _gs()
 	if gs == null:
@@ -1676,8 +1693,8 @@ func _advance_warden_after() -> void:
 	_warden_after = ""
 	_try_enter_night_road()
 
-## "Go. Don't look back." fades to night_road [3,8] facing west (SL 00:12 / bible 8dd1a6aa).
-## Fade length is PLACEHOLDER (NIGHT_ROAD_FADE_FRAMES) until SL sets a count.
+## "Go. Don't look back." fades out 30 frames to black, then loads night_road [3,8]
+## facing west (bible 12f9ee20 L4496; SL 00:12). The arrival fade-in is 30 f (SG-40, L4497).
 func _try_enter_night_road() -> void:
 	var table: Dictionary = DataTables.table("res://data/maps/field_maps.csv")
 	if not table.has("night_road"):
@@ -1701,10 +1718,9 @@ func _align_screen_fade() -> void:
 
 func _tick_story_fade() -> void:
 	_align_screen_fade()
-	var frames := NIGHT_ROAD_FADE_FRAMES
 	if _story_fade_phase == &"out":
 		_story_fade_left -= 1
-		_ensure_screen_fade().alpha = 1.0 - float(maxi(_story_fade_left, 0)) / float(frames)
+		_ensure_screen_fade().alpha = 1.0 - float(maxi(_story_fade_left, 0)) / float(NIGHT_ROAD_FADE_FRAMES)
 		if _story_fade_left > 0:
 			return
 		_load_field("night_road", Vector2i(3, 8), "left")
@@ -1714,12 +1730,12 @@ func _tick_story_fade() -> void:
 			return
 		_enter_field()
 		_story_fade_phase = &"in"
-		_story_fade_left = frames
+		_story_fade_left = MAP_FADE_IN_FRAMES
 		_ensure_screen_fade().alpha = 1.0
 		return
 	if _story_fade_phase == &"in":
 		_story_fade_left -= 1
-		_ensure_screen_fade().alpha = float(maxi(_story_fade_left, 0)) / float(frames)
+		_ensure_screen_fade().alpha = float(maxi(_story_fade_left, 0)) / float(MAP_FADE_IN_FRAMES)
 		if _story_fade_left > 0:
 			return
 		_story_fade_phase = &""

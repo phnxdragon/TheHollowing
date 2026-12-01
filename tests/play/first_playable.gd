@@ -367,8 +367,18 @@ func _physics_process(_d: float) -> void:
 					_done(false, "shrine slot missing flag slot=%s won=%s" % [slot, won])
 				elif _has_checkpoint():
 					_done(false, "checkpoint still present after shrine save")
+				elif not _east_edge_solid():
+					_done(false, "east exit opened after shrine save cell=%s flags=%s" % [s.field_model.cell, s.event_flags])
 				else:
 					_done(true, "win, M40, night_road shrine save slot=%s cell=%s flags=%s" % [slot, s.field_model.cell, s.event_flags])
+
+func _east_edge_solid() -> bool:
+	if s == null or s.field_model == null:
+		return false
+	for y in range(6, 10):
+		if not s.field_model.map.blocked(Vector2i(47, y), s.event_flags):
+			return false
+	return true
 
 func _box_key() -> String:
 	if s == null or s.text == null or s.text.model == null:

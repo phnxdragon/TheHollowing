@@ -145,9 +145,14 @@
       "y0": 6,
       "y1": 9,
       "to": "chapter_end",
-      "need_flag": "ch1_shrine_scene_a_done",
-      "note": "PLACEHOLDER: loc 9 / chapter_end is not a field map in M1-35. Exit is gated on the shrine trigger; the destination is not implemented."
+      "note": "PLACEHOLDER: x 47, y 6-9 stays solid in M1 until SL specs loc 9 / chapter_end (bible b90b0726 L4496). The exit is reserved; it does not open after the shrine."
     }
+  ],
+  "blocked_cells": [
+    {"cell": [47, 6], "need_flag": "", "note": "PLACEHOLDER: east edge solid until loc 9 (bible b90b0726 L4496)"},
+    {"cell": [47, 7], "need_flag": "", "note": "PLACEHOLDER: east edge solid until loc 9 (bible b90b0726 L4496)"},
+    {"cell": [47, 8], "need_flag": "", "note": "PLACEHOLDER: east edge solid until loc 9 (bible b90b0726 L4496)"},
+    {"cell": [47, 9], "need_flag": "", "note": "PLACEHOLDER: east edge solid until loc 9 (bible b90b0726 L4496)"}
   ],
   "ground": [
     "ffgfgffggggfgffgffgggfggffffgfgfgffgfgffgffggfgf",

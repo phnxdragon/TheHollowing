@@ -181,6 +181,7 @@ func _run_shrine_lineage_check() -> void:
 		print("SHRINE_LINEAGE_CHECK FAIL slot=%s won=%s flags=%s" % [slot, won, flags])
 		get_tree().quit(1)
 		return
+	var east_after_save := _night_road_east_solid(s)
 	# Reboot from the slot (SG-26 step 2).
 	s.queue_free()
 	s = PlaySession.new()
@@ -190,6 +191,7 @@ func _run_shrine_lineage_check() -> void:
 	s.start(world, null, 7, "")
 	var boot_won := int(s.event_flags.get("ch1_warden_won", 0))
 	var map_id := s.field_model.map.id if s.field_model else ""
+	var east_after_boot := _night_road_east_solid(s)
 	# Inert [9,10] after the shrine load, including if we return to Tamar dusk.
 	s._load_field("TAMAR_DEV", Vector2i(8, 10), "right")
 	s.event_flags["ch1_dusk"] = 1
@@ -198,10 +200,20 @@ func _run_shrine_lineage_check() -> void:
 	if s.field_model:
 		s.field_model.flags = s.event_flags
 	var inert: Dictionary = s.field_model.map.trigger_at(Vector2i(9, 10), s.event_flags) if s.field_model else {"missing": 1}
-	var ok := boot_won == 1 and inert.is_empty()
-	print("SHRINE_LINEAGE_CHECK %s slot=%s boot_won=%d map=%s inert=%s" % [
-		"OK" if ok else "FAIL", slot, boot_won, map_id, inert.is_empty()])
+	var ok := boot_won == 1 and inert.is_empty() and east_after_save and east_after_boot
+	print("SHRINE_LINEAGE_CHECK %s slot=%s boot_won=%d map=%s inert=%s east_solid_save=%s east_solid_boot=%s" % [
+		"OK" if ok else "FAIL", slot, boot_won, map_id, inert.is_empty(), east_after_save, east_after_boot])
 	get_tree().quit(0 if ok else 1)
+
+func _night_road_east_solid(s: PlaySession) -> bool:
+	if s == null or s.field_model == null or s.field_model.map == null:
+		return false
+	if s.field_model.map.id != "night_road":
+		return false
+	for y in range(6, 10):
+		if not s.field_model.map.blocked(Vector2i(47, y), s.event_flags):
+			return false
+	return true
 
 func _close_all_text(s: PlaySession, limit: int = 32) -> void:
 	var n := 0

@@ -29,7 +29,7 @@ static func validate_table(t: CsvTable, schema: Dictionary) -> PackedStringArray
 		elif st == "BIBLE" and bible_re.search(src) == null:
 			errs.append("%s: BIBLE row needs a bible line ref in source, got '%s'" % [where, src])
 		elif st == "PLACEHOLDER" and ph_re.search(src) == null:
-			errs.append("%s: PLACEHOLDER source must be 'none' or 'Pass12-PROPOSED Lnnn', got '%s'" % [where, src])
+			errs.append("%s: PLACEHOLDER source must be 'none', 'Pass12-PROPOSED Lnnn', or 'bible <8-hex> Lnnn', got '%s'" % [where, src])
 		for col in t.header:
 			if col != "source" and not col in schema.get("may_be_blank", []) and String(r[col]).strip_edges() == "" and col in schema["required"]:
 				errs.append("%s: required '%s' is blank (no silent defaults)" % [where, col])

@@ -141,12 +141,13 @@ func test_night_road_layout_shrine_mist_and_spawn() -> void:
 	eq(String(trig.get("id", "")), "SHRINE_SCENE_A")
 	eq(String(trig.get("kind", "")), "scene_shrine")
 	check(m.trigger_at(Vector2i(40, 8), {"ch1_shrine_scene_a_done": 1}).is_empty())
-	var ex := m.exit_at(Vector2i(47, 8), {})
-	check(ex.is_empty(), "east exit stays closed until the shrine trigger is spent")
-	var open_ex := m.exit_at(Vector2i(47, 8), {"ch1_shrine_scene_a_done": 1})
-	eq(String(open_ex.get("to", "")), "chapter_end")
+	# East edge stays solid in M1, even after the shrine (bible b90b0726 L4496).
+	for y in range(6, 10):
+		check(m.blocked(Vector2i(47, y), {}), "east edge solid before the shrine y=%d" % y)
+		check(m.blocked(Vector2i(47, y), {"ch1_shrine_scene_a_done": 1}), "east edge solid after the shrine y=%d" % y)
 
 func test_fade_from_tamar_lands_on_night_road_west() -> void:
+	eq(PlaySession.NIGHT_ROAD_FADE_FRAMES, 30, "fade is locked at 30 f (bible b90b0726 L4496)")
 	_install()
 	var pair := _session("TAMAR_DEV")
 	var s: PlaySession = pair[1]
@@ -315,6 +316,7 @@ func test_sg21_after_win_with_no_save_shows_return_to_title() -> void:
 	eq(keys2, PackedStringArray([PlaySession.WIPE_WAKE, PlaySession.WIPE_LOAD]))
 	check(s._wipe_choice_enabled(PlaySession.WIPE_LOAD))
 	check(not s._wipe_choice_enabled(PlaySession.WIPE_WAKE))
+	eq(s._wipe_menu_default_cursor(keys2), 1, "after a shrine save the cursor opens on LOAD SAVE")
 	_free(pair)
 	_restore()
 
@@ -371,9 +373,9 @@ func test_whispers_fire_only_on_mist_cores() -> void:
 	_restore()
 
 func test_m1_35_table_sources_follow_schema() -> void:
-	# data_schema: BIBLE rows need an Lnnn cite; PLACEHOLDER source is only
-	# "none" or "Pass12-PROPOSED Lnnn". L1416 is the night_road map brief;
-	# L4495 is the SYS_DATA_ERROR_01 ruling (bible 8dd1a6aa).
+	# BIBLE rows need an Lnnn cite. PLACEHOLDER source is "none",
+	# "Pass12-PROPOSED Lnnn", or "bible <8-hex> Lnnn" (bible b90b0726 L4496).
+	# L1416 is the night_road map brief. SYS_DATA_ERROR_01 cites 8dd1a6aa L4495.
 	var maps := CsvTable.load_file("res://data/maps/field_maps.csv")
 	var map_errs := DataValidator.validate_table(maps, Schemas.TABLES["res://data/maps/field_maps.csv"])
 	eq(map_errs.size(), 0, ",".join(map_errs))
@@ -389,10 +391,13 @@ func test_m1_35_table_sources_follow_schema() -> void:
 	eq(str_errs.size(), 0, ",".join(str_errs))
 	var err: Dictionary = DataTables.row("res://data/text/strings_en.csv", "SYS_DATA_ERROR_01")
 	eq(String(err.status), "PLACEHOLDER")
-	eq(String(err.source), "Pass12-PROPOSED L4495")
-	var ph_re := RegEx.new()
-	eq(ph_re.compile(Schemas.PLACEHOLDER_SOURCE_RE), OK)
-	check(ph_re.search(String(err.source)) != null, "SYS_DATA_ERROR_01 source %s" % err.source)
+	eq(String(err.source), "bible 8dd1a6aa L4495")
+	var cite_re := RegEx.new()
+	eq(cite_re.compile(Schemas.BIBLE_CITE_SOURCE_RE), OK)
+	check(cite_re.search(String(err.source)) != null, "SYS_DATA_ERROR_01 source %s" % err.source)
+	# That row must not use Pass12-PROPOSED, a bare Lnnn, or free text.
+	for bad in ["Pass12-PROPOSED L4495", "L4495", "bible 8dd1a6aa L4495 (note)"]:
+		check(cite_re.search(bad) == null, "rejected on SYS_DATA_ERROR_01: %s" % bad)
 
 func test_stepping_onto_the_shrine_column_opens_the_first_shrine_box() -> void:
 	# Playtest contract: landing on x 40 must leave CH1_SCENE_A_SHRINE_01 up
@@ -425,5 +430,181 @@ func test_stepping_onto_the_shrine_column_opens_the_first_shrine_box() -> void:
 	eq(_key(s), "CH1_SCENE_A_SHRINE_01")
 	eq(int(s.event_flags.get("ch1_shrine_scene_a_done", 0)), 0, "flag is set when the boxes close, not on landing")
 	eq(int(s.event_flags.get("ch1_first_save_seen", 0)), 0)
+	_free(pair)
+	_restore()
+
+
+func _east_edge_solid(s: PlaySession) -> bool:
+	if s.field_model == null:
+		return false
+	for y in range(6, 10):
+		if not s.field_model.map.blocked(Vector2i(47, y), s.event_flags):
+			return false
+	return true
+
+
+func test_east_exit_stays_solid_after_shrine_save_and_boot() -> void:
+	# PLACEHOLDER until loc 9 (bible b90b0726 L4496): the x 47 edge stays
+	# solid after the shrine trigger, after the first save, and after a slot boot.
+	_install()
+	var pair := _session("night_road")
+	var s: PlaySession = pair[1]
+	_advance_all(s)
+	s.event_flags[PlaySession.WARDEN_WON_FLAG] = 1
+	s.event_flags["ch1_dusk"] = 1
+	s.field_model.flags = s.event_flags
+	check(_east_edge_solid(s), "solid before the shrine")
+	s.field_model.cell = Vector2i(40, 8)
+	s.field_model.facing = &"up"
+	s._on_trigger(s.field_model.map.trigger_at(Vector2i(40, 8), s.event_flags))
+	_advance_all(s, 16)
+	s.text.model.choice_cursor = 0
+	s.text.model._pick()
+	s._on_text_done(s.text.model.choices)
+	_advance_box(s)
+	eq(s.state, &"field")
+	eq(int(s.event_flags.get("ch1_shrine_scene_a_done", 0)), 1)
+	check(_east_edge_solid(s), "solid after the shrine save")
+	s.field_model.cell = Vector2i(46, 8)
+	s.field_model.facing = &"right"
+	s.field_model.moving = false
+	s.field_model.move_frame = 0
+	s.field_model.flags = s.event_flags
+	var ev: Array = s.field_model.tick({"right": true})
+	var kinds := PackedStringArray()
+	for e in ev:
+		kinds.append(String(e.get("type", "")))
+	check("bump" in kinds, "stepping east at x 46 bumps, ev=%s" % ev)
+	check(not ("exit" in kinds), "exit must not fire")
+	eq(s.field_model.cell, Vector2i(46, 8))
+	_free(pair)
+	# Boot from slot_001.
+	var tree := Engine.get_main_loop() as SceneTree
+	var world := Node2D.new()
+	tree.root.add_child(world)
+	var s2 := PlaySession.new()
+	world.add_child(s2)
+	s2.audio_on = false
+	s2.suppress_quit = true
+	s2.start(world, null, 7, "")
+	eq(s2.field_model.map.id, "night_road")
+	eq(int(s2.event_flags.get("ch1_shrine_scene_a_done", 0)), 1)
+	check(_east_edge_solid(s2), "solid after a boot from the shrine slot")
+	s2.field_model.cell = Vector2i(46, 8)
+	s2.field_model.facing = &"right"
+	s2.field_model.moving = false
+	s2.field_model.move_frame = 0
+	s2.field_model.flags = s2.event_flags
+	ev = s2.field_model.tick({"right": true})
+	kinds = PackedStringArray()
+	for e in ev:
+		kinds.append(String(e.get("type", "")))
+	check("bump" in kinds, "boot walk bumps, ev=%s" % ev)
+	eq(s2.field_model.cell, Vector2i(46, 8))
+	s2.free()
+	world.free()
+	_restore()
+
+
+func _map_id(s: PlaySession) -> String:
+	if s.field_model == null or s.field_model.map == null:
+		return ""
+	return String(s.field_model.map.id)
+
+
+func _fade_alpha(s: PlaySession) -> float:
+	if s._screen_fade == null or not is_instance_valid(s._screen_fade):
+		return -1.0
+	return float(s._screen_fade.alpha)
+
+
+func test_go_dont_look_back_fade_out_is_black_at_30() -> void:
+	# Real fade path (bible 12f9ee20 L4496). The expected 30 is locked in this
+	# test, not taken from the constant, so shortening or skipping the fade fails.
+	_install()
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	s.event_flags["ch1_dusk"] = 1
+	s.event_flags["ch1_dusk_scene_a_seen"] = 1
+	s.event_flags[PlaySession.WARDEN_WON_FLAG] = 1
+	s._try_enter_night_road()
+	eq(s.state, &"fade")
+	eq(_map_id(s), "TAMAR_DEV")
+	eq(_fade_alpha(s), 0.0)
+	for i in range(29):
+		s._tick_story_fade()
+		check(_map_id(s) != "night_road", "night_road must not load before frame 30 (tick %d)" % (i + 1))
+		check(_fade_alpha(s) < 1.0, "not yet black at tick %d alpha=%s" % [i + 1, _fade_alpha(s)])
+	s._tick_story_fade()
+	eq(_fade_alpha(s), 1.0, "screen is black at frame 30")
+	eq(_map_id(s), "night_road")
+	eq(s.field_model.cell, Vector2i(3, 8))
+	eq(String(s.field_model.facing), "left")
+	_free(pair)
+	_restore()
+
+
+func test_night_road_arrival_fades_in_over_30_frames() -> void:
+	# SG-40 (bible 12f9ee20 L4497): fade-in is locked at 30 f and tested where used.
+	_install()
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	s.event_flags["ch1_dusk"] = 1
+	s.event_flags["ch1_dusk_scene_a_seen"] = 1
+	s.event_flags[PlaySession.WARDEN_WON_FLAG] = 1
+	s._try_enter_night_road()
+	for i in range(30):
+		s._tick_story_fade()
+	eq(_map_id(s), "night_road")
+	eq(s._story_fade_phase, &"in")
+	eq(_fade_alpha(s), 1.0, "still black at the start of the fade-in")
+	for i in range(29):
+		s._tick_story_fade()
+		eq(s._story_fade_phase, &"in", "fade-in still running at tick %d" % (i + 1))
+		check(_fade_alpha(s) > 0.0, "fade-in not finished at tick %d" % (i + 1))
+	s._tick_story_fade()
+	eq(s._story_fade_phase, &"")
+	eq(_fade_alpha(s), -1.0, "fade rect is gone after 30 fade-in frames")
+	_free(pair)
+	_restore()
+
+
+func test_wipe_cursor_opens_on_load_save_after_shrine_and_greyed_confirm_is_error_only() -> void:
+	# SG-39 (bible 12f9ee20 L4497).
+	_install()
+	var pair := _session("night_road")
+	var s: PlaySession = pair[1]
+	s.audio_on = true
+	_advance_all(s)
+	s.event_flags[PlaySession.WARDEN_WON_FLAG] = 1
+	s.event_flags["ch1_dusk"] = 1
+	s.field_model.flags = s.event_flags
+	s.field_model.cell = Vector2i(40, 8)
+	s._on_trigger(s.field_model.map.trigger_at(Vector2i(40, 8), s.event_flags))
+	_advance_all(s, 16)
+	s.text.model.choice_cursor = 0
+	s.text.model._pick()
+	s._on_text_done(s.text.model.choices)
+	_advance_box(s)
+	check(_gs().newest_manual_slot() != "")
+	s._skip_pre_boss_checkpoint = true
+	s._battle("WARDEN_FIGHT")
+	s._on_battle_done(BattleModel.Result.LOSE)
+	var keys := s._wipe_menu_keys()
+	eq(keys, PackedStringArray([PlaySession.WIPE_WAKE, PlaySession.WIPE_LOAD]))
+	eq(s.battle_view.result_cursor, 1, "opens on LOAD SAVE")
+	eq(s._wipe_menu_default_cursor(keys), 1)
+	var ga := (Engine.get_main_loop() as SceneTree).root.get_node_or_null("/root/GameAudio")
+	if ga:
+		ga.last_sfx = ""
+	s.battle_view.result_cursor = 0
+	var before_slot := String(_gs().newest_manual_slot())
+	check(not s._confirm_wipe_at_cursor(), "greyed confirm is refused")
+	if ga:
+		eq(String(ga.last_sfx), "SFX_ERROR")
+	eq(String(s.result_choice), "", "greyed confirm does not pick a wipe choice")
+	eq(String(_gs().newest_manual_slot()), before_slot, "no save is loaded")
+	check(s.battle_view != null, "still on the wipe menu")
+	eq(s.battle_view.result_cursor, 0, "cursor stays on the greyed row")
 	_free(pair)
 	_restore()
