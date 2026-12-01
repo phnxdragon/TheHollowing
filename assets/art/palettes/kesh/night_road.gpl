@@ -1,0 +1,18 @@
+GIMP Palette
+Name: Night road (Kesh, M1-35) - PROPOSAL, bible baf100d3
+Columns: 16
+#
+  0   0   0	transparent
+ 24  24  40	outline / darkest (cool) NEW
+ 40  32  64	deep shadow / rut / crack NEW
+ 48  72 112	scrub dark (= tamar_town deep water)
+ 88 112 128	scrub lit NEW
+ 72  64  72	fallen slab underside / rubble shade (= cistern stone deep); rev b, replaces the amber core
+ 64  64  88	sand shadow (= cistern arch recess)
+ 88  72 120	night sand, blue-violet (= tamar_well_dusk deep violet)
+112 104 152	sand light NEW
+152 160 200	cool highlight (sand crest, shrine cap lit edge) NEW
+144  96  64	AMBER dim - shrine niche ONLY (= tamar_town wood)
+ 56  56  72	shrine stone dark NEW
+ 96  96 120	shrine stone mid NEW
+136 136 160	shrine stone light NEW

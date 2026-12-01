@@ -1,0 +1,135 @@
+{
+ "schema": "hollowing.metatiles/0.2 (PROPOSAL, to agree with Code Lead)",
+ "tile_size": 8,
+ "metatile_size": 16,
+ "sheet_columns": 16,
+ "order": "tl,tr,bl,br tile indices (row-major, 16 per row)",
+ "palette": "palettes/kesh/night_road.gpl",
+ "status": "M1-35 rev b, SL brief 13:35 PT + SL QA 2026-11-30 13:40 PT (rev a FAIL), bible md5 baf100d3 (Pass 7 \u00a77 Ch 1 loc 8). PROPOSAL, pending SL QA.",
+ "animations": {},
+ "layer": "objects",
+ "opaque": false,
+ "transparency": "index 0 = transparent hard cutout (colour key, not translucency; Pass 11 sec.3)",
+ "sheet": "night_road_objects.png",
+ "tile_count": 59,
+ "parity": {
+  "with": "tiles/caravan/caravan_road_objects.png",
+  "tiles": 33,
+  "note": "tiles 0..32 (wagon, scrub_a/b, rock_a/b) index-identical to the caravan objects; the wagon is kept only for ID parity and is NOT placed on night_road"
+ },
+ "night_additions": [
+  "scrub_c",
+  "rock_c",
+  "stones",
+  "shrine_tl",
+  "shrine_tr",
+  "shrine_bl",
+  "shrine_br"
+ ],
+ "multi_metatile_objects": {
+  "wagon": "2x2 (_tl,_tr,_bl,_br) - parity only",
+  "shrine": "2x2 (_tl,_tr,_bl,_br) at map [42,5]-[43,6]; front face = shrine_bl/_br (save / CONFIRM target per brief)"
+ },
+ "warm_colour_rule": {
+  "amber_indices": [
+   10
+  ],
+  "tiles_using_amber": [
+   48,
+   50
+  ],
+  "rule": "dim amber (index 10) only, only in shrine niche tiles; no bright core (SL 13:40). Index 5 is cool."
+ },
+ "metatiles": {
+  "wagon_tl": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "wagon_tr": [
+   5,
+   6,
+   7,
+   8
+  ],
+  "wagon_bl": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "wagon_br": [
+   13,
+   14,
+   15,
+   16
+  ],
+  "scrub_a": [
+   17,
+   18,
+   19,
+   20
+  ],
+  "scrub_b": [
+   21,
+   22,
+   23,
+   24
+  ],
+  "rock_a": [
+   25,
+   26,
+   27,
+   28
+  ],
+  "rock_b": [
+   29,
+   30,
+   31,
+   32
+  ],
+  "scrub_c": [
+   33,
+   34,
+   35,
+   36
+  ],
+  "rock_c": [
+   37,
+   38,
+   39,
+   40
+  ],
+  "stones": [
+   41,
+   42,
+   43,
+   44
+  ],
+  "shrine_tl": [
+   45,
+   46,
+   47,
+   48
+  ],
+  "shrine_tr": [
+   49,
+   0,
+   50,
+   51
+  ],
+  "shrine_bl": [
+   47,
+   52,
+   53,
+   54
+  ],
+  "shrine_br": [
+   55,
+   56,
+   57,
+   58
+  ]
+ }
+}
