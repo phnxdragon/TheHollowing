@@ -1,0 +1,91 @@
+{
+ "schema": "hollowing.anim/0.1 (PROPOSAL, to agree with Code Lead)",
+ "sheet": "orrin.png",
+ "palette": "palettes/sprites/orrin_field.gpl",
+ "status": "M1-15 Orrin field sprite, PROPOSAL pending SL QA. Bible md5 6c9824f0 (SL request cited f2f7d47b); Tamar M1 map, dusk, after the Warden: ORRIN at [12,9] facing left.",
+ "frame_size": [
+  16,
+  24
+ ],
+ "frame_count": 9,
+ "layout": "horizontal strip, frame i at x = 16*i",
+ "frame_names": [
+  "down_step_a",
+  "down_stand",
+  "down_step_b",
+  "up_step_a",
+  "up_stand",
+  "up_step_b",
+  "left_step_a",
+  "left_stand",
+  "left_step_b"
+ ],
+ "states": {
+  "idle_down": {
+   "frames": [
+    1
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true
+  },
+  "idle_up": {
+   "frames": [
+    4
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true
+  },
+  "idle_left": {
+   "frames": [
+    7
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true
+  },
+  "idle_right": {
+   "frames": [
+    7
+   ],
+   "ticks": [
+    1
+   ],
+   "loop": true,
+   "flip_h": true
+  }
+ },
+ "pivot": [
+  8,
+  23
+ ],
+ "placements": [
+  {
+   "map": "TAMAR (M1, ch1_dusk)",
+   "cell": [
+    12,
+    9
+   ],
+   "facing": "left",
+   "state": "idle_left",
+   "when": "after the Warden falls, for 'Leave it. He's not / worth a bell.'"
+  }
+ ],
+ "scene_sprite_palettes": {
+  "map": "Tamar dusk (ch1_dusk)",
+  "count": 4,
+  "cap": 8,
+  "palettes": [
+   "edric_field",
+   "precentor",
+   "child (girl = sheet default)",
+   "orrin_field"
+  ],
+  "note": "Per the SL request: 4 of the 8 sprite palettes allowed per scene (Pass 11)."
+ },
+ "notes": "Right facing is a runtime horizontal flip of left (Pass 11 L4370; same as Edric, Precentor, child). Stand only (SL: stand-only is enough). Walk slots are copies of the stand of that facing so the strip matches the other NPC sheets; a walk is not authored. Based on the Precentor sprite's frame, grid and proportions; cowl pushed back, iron robe and colours from Orrin portrait rev b (SL PASS 11:14 PT 2026-11-26)."
+}
