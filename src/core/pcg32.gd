@@ -67,3 +67,23 @@ func import_parts(p: Array) -> void:
 		# legacy two-int form (may already be rounded)
 		_state = int(p[0])
 		_inc = int(p[1])
+
+## SG-30: load lossless 32-bit parts or a decimal string. A legacy single
+## 64-bit JSON number may continue inexactly; no migration is required.
+func import_saved(v) -> void:
+	if v is Array:
+		import_parts(v)
+		return
+	if v is String:
+		var s := String(v).strip_edges()
+		if s.contains(","):
+			var parts: Array = []
+			for b in s.split(","):
+				parts.append(int(b))
+			import_parts(parts)
+			return
+		_state = int(s)
+		return
+	if v is int or v is float:
+		_state = int(v)
+

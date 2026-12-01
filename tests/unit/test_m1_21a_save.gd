@@ -485,7 +485,7 @@ func _save_shrine(s: PlaySession) -> void:
 func _file_mtime(path: String) -> String:
 	var abs := ProjectSettings.globalize_path(path)
 	var out: Array = []
-	if OS.execute("stat", PackedStringArray(["-c", "%Y.%N", abs]), out, true) == 0 and not out.is_empty():
+	if OS.execute("stat", PackedStringArray(["-c", "%.9Y", abs]), out, true) == 0 and not out.is_empty():
 		var s := String(out[0]).strip_edges()
 		if s != "":
 			return s
@@ -1144,4 +1144,283 @@ func test_sg27_outside_test_mode_seed_is_fresh() -> void:
 	gr.fixed_seed = old_fixed
 	gr.new_run(old_seed)
 	_free(pair)
+	_restore()
+
+## QC-046: every load path restores playtime. A slot saved at 1790 frames,
+## loaded, then re-saved 120 frames later records 1910 (L3890).
+func test_qc046_shrine_load_and_resave_keeps_playtime() -> void:
+	_install()
+	var clock: Node = (Engine.get_main_loop() as SceneTree).root.get_node_or_null("/root/GameClock")
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	s.field_model.cell = Vector2i(7, 12)
+	s.field_model.facing = &"up"
+	clock.frame = 1790
+	_save_shrine(s)
+	var gs := _gs()
+	var saved: Dictionary = gs.load_manual("slot_001")
+	check(saved.ok, saved.get("error", ""))
+	eq(int(saved.data.get("playtime_frames", -1)), 1790)
+	eq(int(saved.header.get("playtime_frames", -1)), 1790)
+	_free(pair)
+	clock.frame = 3
+	var pair2 := _cold_boot()
+	var s2: PlaySession = pair2[1]
+	eq(s2.state, &"field")
+	eq(int(clock.frame), 1790, "SG-26 boot restores the slot playtime")
+	clock.frame = 1910
+	_save_shrine(s2)
+	var again: Dictionary = gs.load_manual("slot_002")
+	check(again.ok, again.get("error", ""))
+	eq(int(again.data.get("playtime_frames", -1)), 1910, "resave 120 frames later records 1910")
+	eq(int(again.header.get("playtime_frames", -1)), 1910)
+	_free(pair2)
+	_restore()
+
+func test_qc046_checkpoint_wake_restores_playtime() -> void:
+	_install()
+	var clock: Node = (Engine.get_main_loop() as SceneTree).root.get_node_or_null("/root/GameClock")
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	clock.frame = 1790
+	s._write_pre_boss_checkpoint("WARDEN")
+	var gs := _gs()
+	var ck: Dictionary = gs.load_checkpoint()
+	check(ck.ok, ck.get("error", ""))
+	eq(int(ck.data.get("playtime_frames", -1)), 1790)
+	clock.frame = 12
+	s._wake_at_checkpoint()
+	eq(int(clock.frame), 1790, "WAKE restores checkpoint playtime")
+	clock.frame = 1910
+	s._write_pre_boss_checkpoint("WARDEN")
+	var ck2: Dictionary = gs.load_checkpoint()
+	eq(int(ck2.data.get("playtime_frames", -1)), 1910)
+	_free(pair)
+	_restore()
+
+func test_qc046_return_to_title_playtime_zero_unless_slot_loads() -> void:
+	_install()
+	var clock: Node = (Engine.get_main_loop() as SceneTree).root.get_node_or_null("/root/GameClock")
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	_save_shrine(s)
+	_corrupt("slot_001")
+	clock.frame = 1790
+	s._return_to_title()
+	eq(_key(s), "CH1_NAMING_01")
+	eq(int(clock.frame), 0, "SG-24: no valid slot, playtime stays 0")
+	# A valid slot after RETURN TO TITLE takes that slot's playtime, not 0.
+	var pair2 := _session("TAMAR_DEV")
+	var s2: PlaySession = pair2[1]
+	s2.field_model.cell = Vector2i(7, 12)
+	clock.frame = 1790
+	_save_shrine(s2)
+	clock.frame = 50
+	s2._return_to_title()
+	eq(s2.state, &"field")
+	eq(int(clock.frame), 1790, "SG-24 then SG-26: loaded slot restores its playtime")
+	_free(pair2)
+	_free(pair)
+	_restore()
+
+## QC-047 / SG-29: a valid file with EDRIC at HP 0 and NELL at 20 loads both,
+## NELL alive. The next shrine save passes SG-28 and a relaunch loads it,
+## not the older slot.
+func test_qc047_full_party_roundtrip_and_relaunch() -> void:
+	_install()
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	s.field_model.cell = Vector2i(7, 12)
+	s.field_model.facing = &"up"
+	s.geld = 80
+	_save_shrine(s)
+	s.geld = 333
+	_save_shrine(s)
+	var gs := _gs()
+	eq(gs.list_slots(), PackedStringArray(["slot_001", "slot_002"]))
+	var r: Dictionary = gs.read("slot_002")
+	check(r.ok, r.get("error", ""))
+	var body: Dictionary = r.data.duplicate(true)
+	var edric: Dictionary = body.party[0].duplicate(true)
+	edric["hp"] = 0
+	var nell := {"id": "NELL", "level": 3, "xp": 75, "hp": 20, "mp_charges": [2]}
+	body["party"] = [edric, nell]
+	body["guest"] = {}
+	eq(gs.backend.write("slot_002", SaveCodec.encode(r.header, body)), OK)
+	s._load_newest_shrine_save()
+	eq(s.party_hp, 0)
+	eq(s.geld, 333)
+	var live: Array = gs.live.get("party", [])
+	eq(live.size(), 2)
+	eq(String(live[0].id), "EDRIC")
+	eq(int(live[0].hp), 0)
+	eq(String(live[1].id), "NELL")
+	eq(int(live[1].hp), 20, "NELL loads alive")
+	_save_shrine(s)
+	eq(gs.list_slots(), PackedStringArray(["slot_001", "slot_002", "slot_003"]))
+	var written: Dictionary = gs.read("slot_003")
+	check(written.ok, written.get("error", "next shrine save must pass SG-28"))
+	eq(SaveState.validation_error(written.data), "")
+	eq(written.data.party.size(), 2)
+	eq(int(written.data.party[0].hp), 0)
+	eq(int(written.data.party[1].hp), 20)
+	eq(String(gs.newest_manual_slot()), "slot_003")
+	# The older slot is still the living solo Edric at 80 geld.
+	var older: Dictionary = gs.read("slot_001")
+	check(older.ok)
+	eq(older.data.party.size(), 1)
+	eq(int(older.data.get("geld", 0)), 80)
+	_free(pair)
+	var pair2 := _cold_boot()
+	var s2: PlaySession = pair2[1]
+	eq(s2.state, &"field")
+	eq(s2.geld, 333, "relaunch loads the new mixed slot, not the older one")
+	eq(s2.party_hp, 0)
+	var live2: Array = gs.live.get("party", [])
+	eq(live2.size(), 2)
+	eq(int(live2[1].hp), 20)
+	eq(String(live2[1].id), "NELL")
+	_free(pair2)
+	_restore()
+
+## SG-29: the guest slot is saved and loaded, in order, including when empty.
+func test_sg29_guest_slot_roundtrips() -> void:
+	_install()
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	s.field_model.cell = Vector2i(7, 12)
+	_save_shrine(s)
+	var gs := _gs()
+	var r: Dictionary = gs.read("slot_001")
+	check(r.ok, r.get("error", ""))
+	check(r.data.has("guest"), "new saves always write the guest slot")
+	eq(r.data.guest, {})
+	var body: Dictionary = r.data.duplicate(true)
+	var sefa_lv := 3
+	var sefa_hp := PartyStats.stat("SEFA", sefa_lv, "hp")
+	body["guest"] = {"id": "SEFA", "level": sefa_lv, "xp": 0, "hp": sefa_hp, "mp_charges": [2]}
+	body.party[0].hp = 0
+	eq(gs.backend.write("slot_001", SaveCodec.encode(r.header, body)), OK)
+	check(gs.read("slot_001").ok, "EDRIC KO + living guest is valid")
+	s._load_newest_shrine_save()
+	eq(s.party_hp, 0)
+	var g: Dictionary = gs.live.get("guest", {})
+	eq(String(g.get("id", "")), "SEFA")
+	eq(int(g.get("hp", -1)), sefa_hp)
+	_save_shrine(s)
+	var again: Dictionary = gs.read("slot_002")
+	check(again.ok, again.get("error", ""))
+	eq(String(again.data.guest.get("id", "")), "SEFA")
+	eq(int(again.data.guest.get("hp", -1)), sefa_hp)
+	eq(again.data.party.size(), 1)
+	eq(int(again.data.party[0].hp), 0)
+	_free(pair)
+	_restore()
+
+## SG-28 / SG-29: no save path writes a file our own validation rejects,
+## including a member KO'd at save time and a mixed KO party.
+func test_sg28_no_save_path_writes_an_invalid_file() -> void:
+	_install()
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	s.field_model.cell = Vector2i(7, 12)
+	var gs := _gs()
+	var nell := {"id": "NELL", "level": 3, "xp": 75, "hp": 20, "mp_charges": [2]}
+	var sefa := {"id": "SEFA", "level": 3, "xp": 0, "hp": PartyStats.stat("SEFA", 3, "hp"), "mp_charges": [2]}
+	# Mixed party, lead KO'd, empty guest.
+	s.party_hp = 0
+	gs.live["party"] = [{
+		"id": "EDRIC", "level": s.party_level, "xp": s.party_xp, "hp": 0,
+		"mp_charges": s.mp_charges.duplicate(),
+	}, nell.duplicate()]
+	gs.live["guest"] = {}
+	_save_shrine(s)
+	_assert_written_valid(gs, "slot_001", "shrine mixed KO")
+	s._write_pre_boss_checkpoint("WARDEN")
+	_assert_written_valid(gs, "checkpoint", "checkpoint mixed KO")
+	gs.state_provider = func(): return s.capture_state()
+	eq(gs.write_suspend(), OK)
+	_assert_written_valid(gs, "suspend", "suspend mixed KO")
+	# Lead KO, living guest, no other members.
+	gs.live["party"] = [{
+		"id": "EDRIC", "level": s.party_level, "xp": s.party_xp, "hp": 0,
+		"mp_charges": s.mp_charges.duplicate(),
+	}]
+	gs.live["guest"] = sefa.duplicate()
+	s.party_hp = 0
+	_save_shrine(s)
+	_assert_written_valid(gs, "slot_002", "shrine KO lead + guest")
+	s._write_pre_boss_checkpoint("WARDEN")
+	_assert_written_valid(gs, "checkpoint", "checkpoint KO lead + guest")
+	eq(gs.write_suspend(), OK)
+	_assert_written_valid(gs, "suspend", "suspend KO lead + guest")
+	_free(pair)
+	_restore()
+
+func _assert_written_valid(gs: Node, id: String, why: String) -> void:
+	check(gs.backend.exists(id), "%s: file exists" % why)
+	var r: Dictionary = gs.read(id)
+	check(r.ok, "%s: %s" % [why, r.get("error", "read failed")])
+	eq(SaveState.validation_error(r.data), "", "%s: SG-28 accepts the file we wrote" % why)
+
+## TG-06: %.9Y is nanosecond mtime, so a same-bytes rewrite is detected.
+func test_tg06_mtime_detects_same_bytes_rewrite() -> void:
+	_install()
+	var gs := _gs()
+	var path := _plant_suspend(gs)
+	var before_mtime := _file_mtime(path)
+	check("." in before_mtime, "mtime has a fractional second (%.9Y)")
+	var bytes := FileAccess.get_file_as_bytes(path)
+	# A same-bytes rewrite must move nanosecond mtime; retry briefly if the
+	# filesystem stamps both writes with the same value.
+	var after_mtime := before_mtime
+	for i in 20:
+		var f := FileAccess.open(path, FileAccess.WRITE)
+		f.store_buffer(bytes)
+		f.close()
+		after_mtime = _file_mtime(path)
+		if after_mtime != before_mtime:
+			break
+		OS.delay_msec(1)
+	check(after_mtime != before_mtime, "same-bytes rewrite changes %.9Y mtime")
+	eq(FileAccess.get_file_as_bytes(path).hex_encode(), bytes.hex_encode())
+	var snap_a := {"f": {"bytes": bytes, "mtime": before_mtime}}
+	var snap_b := {"f": {"bytes": FileAccess.get_file_as_bytes(path), "mtime": after_mtime}}
+	# The helper itself must report the mtime change (do not use eq, which fails the test).
+	check(String(snap_a["f"]["mtime"]) != String(snap_b["f"]["mtime"]))
+	_restore()
+
+## SG-30: a legacy slot whose RNG is one 64-bit JSON number still loads if
+## the rest of the file is valid. Continuation may be inexact.
+func test_sg30_legacy_single_number_rng_still_loads() -> void:
+	_install()
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	s.field_model.cell = Vector2i(7, 12)
+	s.field_model.facing = &"up"
+	s.geld = 333
+	_save_shrine(s)
+	var gs := _gs()
+	var r: Dictionary = gs.read("slot_001")
+	check(r.ok, r.get("error", ""))
+	var body: Dictionary = r.data.duplicate(true)
+	# Legacy dev-build shape: one number, not parts. 2^53+1 is already past
+	# exact JSON-float range, so continuation may be inexact.
+	body["_rng"] = 9007199254740993
+	eq(gs.backend.write("slot_001", SaveCodec.encode(r.header, body)), OK)
+	var loaded: Dictionary = gs.read("slot_001")
+	check(loaded.ok, loaded.get("error", "legacy RNG slot must still load"))
+	eq(SaveState.validation_error(loaded.data), "")
+	s._load_newest_shrine_save()
+	eq(s.state, &"field")
+	eq(String(s.field_model.map.id), "TAMAR_DEV")
+	eq(s.field_model.cell, Vector2i(7, 12))
+	eq(s.geld, 333)
+	# The session accepted the value (int or rounded float) without rejecting the file.
+	check(s.rng != null)
+	_free(pair)
+	var pair2 := _cold_boot()
+	eq(pair2[1].state, &"field", "SG-26 boot loads a legacy-RNG slot")
+	eq(pair2[1].geld, 333)
+	_free(pair2)
 	_restore()

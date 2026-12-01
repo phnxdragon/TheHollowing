@@ -181,20 +181,46 @@ func capture_state() -> Dictionary:
 		d["position"] = [field_model.cell.x, field_model.cell.y]
 		d["facing"] = String(field_model.facing)
 	var gear: Dictionary = _starting_gear()
-	if gs and gs.live is Dictionary and gs.live.get("party") is Array and not gs.live.party.is_empty():
-		var pg = gs.live.party[0].get("gear", {})
-		if pg is Dictionary and not pg.is_empty():
-			gear = pg.duplicate(true)
-	d["party"] = [{
-		"id": "EDRIC",
-		"level": party_level,
-		"xp": party_xp,
-		"hp": party_hp,
-		"mp_charges": mp_charges.duplicate(),
-		"gear": gear,
-	}]
+	var pty: Array = []
+	if gs and gs.live is Dictionary and gs.live.get("party") is Array:
+		for m in gs.live.party:
+			if m is Dictionary:
+				pty.append((m as Dictionary).duplicate(true))
+	if pty.is_empty():
+		pty = [{
+			"id": "EDRIC",
+			"level": party_level,
+			"xp": party_xp,
+			"hp": party_hp,
+			"mp_charges": mp_charges.duplicate(),
+			"gear": gear,
+		}]
+	else:
+		var lead: Dictionary = pty[0]
+		if lead.get("gear") is Dictionary and not lead.gear.is_empty():
+			gear = lead.gear.duplicate(true)
+		elif gs and gs.live is Dictionary and gs.live.get("party") is Array and not gs.live.party.is_empty():
+			var pg = gs.live.party[0].get("gear", {})
+			if pg is Dictionary and not pg.is_empty():
+				gear = pg.duplicate(true)
+		lead["id"] = String(lead.get("id", "EDRIC"))
+		if lead["id"] == "" or lead["id"] == "EDRIC":
+			lead["id"] = "EDRIC"
+			lead["level"] = party_level
+			lead["xp"] = party_xp
+			lead["hp"] = party_hp
+			lead["mp_charges"] = mp_charges.duplicate()
+			lead["gear"] = gear
+		pty[0] = lead
+	d["party"] = pty
+	# SG-29: always write the guest slot, in order after the party; {} when empty.
+	var guest := {}
+	if gs and gs.live is Dictionary and gs.live.get("guest") is Dictionary:
+		guest = (gs.live.guest as Dictionary).duplicate(true)
+	d["guest"] = guest
 	d["screen"] = String(state)
-	d["_rng"] = rng.export_parts()  # SG-22: four uint32s, exact through JSON
+	# SG-22 / SG-30: four uint32 parts, lossless through JSON. Never one JSON number.
+	d["_rng"] = rng.export_parts()
 	return d
 
 ## Restore a Pass 11 §5 shrine or checkpoint body onto the field.
@@ -213,6 +239,10 @@ func apply_state(data: Dictionary) -> void:
 			gs.bind_event_flags(event_flags)
 		if d.get("hero_name", "") != "" and gs.has_method("set_hero_name"):
 			gs.set_hero_name(String(d.hero_name))
+	# QC-046: every load path (shrine, checkpoint, SG-26 boot) restores playtime.
+	var clock := get_node_or_null("/root/GameClock")
+	if clock:
+		clock.frame = int(d.get("playtime_frames", 0))
 	geld = int(d.get("geld", 0))
 	items = d.get("items", []).duplicate(true) if d.get("items") is Array else []
 	_sync_purse_save()
@@ -223,16 +253,30 @@ func apply_state(data: Dictionary) -> void:
 		var m: Dictionary = pty[0]
 		party_level = int(m.get("level", BattleModel.r("WARDEN_PARTY_LEVEL")))
 		party_xp = int(m.get("xp", PartyStats.starting_xp()))
-		party_max_hp = PartyStats.stat("EDRIC", party_level, "hp")
+		var lead_id := String(m.get("id", "EDRIC"))
+		if lead_id == "":
+			lead_id = "EDRIC"
+		party_max_hp = PartyStats.stat(lead_id, party_level, "hp")
 		party_hp = int(m.get("hp", party_max_hp))
 		mp_charges = m.get("mp_charges", []).duplicate() if m.get("mp_charges") is Array else []
 		if mp_charges.is_empty():
 			_init_party()
 			party_hp = int(m.get("hp", party_hp))
+		# Re-copy the full party (and later the guest) so _sync_party_save
+		# keeps members 2+ after writing Edric's live stats into [0].
+		if gs:
+			var kept: Array = []
+			for mem in pty:
+				if mem is Dictionary:
+					kept.append((mem as Dictionary).duplicate(true))
+			gs.live["party"] = kept
 		_sync_party_save()
-	var rng_st = d.get("_rng", [])
-	if rng_st is Array and rng_st.size() >= 2:
-		rng.import_parts(rng_st)
+	if gs:
+		var guest = d.get("guest", {})
+		gs.live["guest"] = (guest as Dictionary).duplicate(true) if guest is Dictionary else {}
+	# SG-30: parts (lossless) or a string; a legacy single number may be inexact.
+	if d.has("_rng"):
+		rng.import_saved(d.get("_rng"))
 	var screen := String(d.get("screen", "field"))
 	var map_id := String(d.get("map", ""))
 	if screen == "naming" or (map_id == "" and not d.has("_battle")):

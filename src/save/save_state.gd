@@ -27,6 +27,7 @@ static func empty() -> Dictionary:
 	return {
 		"hero_name": "",
 		"party": [],            # [{id, level, xp, hp, mp_charges:[6], gear:{weapon,armor,helm,charm,token}}]
+		"guest": {},            # SG-29: 5th slot, one guest or empty; not in REQUIRED_KEYS (old files omit it)
 		"items": [],            # [[item_id, count]] (16 kinds x 9)
 		"gear_bag": [],         # [gear_id] (24)
 		"key_items": [],        # [key_id]
@@ -86,12 +87,19 @@ static func validation_error(body: Dictionary) -> String:
 			if iid != "" and not catalog.has(iid):
 				return "unknown item"
 	# SG-28: HP 0 is the KO state (no separate flag). HP < 0 or > max fails.
-	# A party in which every member is at HP 0 is a bad file; if at least one
-	# member has HP >= 1, the file is valid and the HP 0 members stay KO'd.
+	# A party (plus the SG-29 guest slot, if occupied) in which every member is
+	# at HP 0 is a bad file; if at least one member has HP >= 1, the file is
+	# valid and the HP 0 members stay KO'd.
+	var members: Array = []
 	var party = body.get("party", [])
-	if party is Array and not party.is_empty():
+	if party is Array:
+		members.append_array(party)
+	var guest = body.get("guest", {})
+	if guest is Dictionary and String(guest.get("id", "")) != "":
+		members.append(guest)
+	if not members.is_empty():
 		var any_alive := false
-		for m in party:
+		for m in members:
 			if not (m is Dictionary):
 				continue
 			var hp := int(m.get("hp", 0))
