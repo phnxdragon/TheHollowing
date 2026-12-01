@@ -180,7 +180,10 @@ func capture_state() -> Dictionary:
 		d["map"] = field_model.map.id
 		d["position"] = [field_model.cell.x, field_model.cell.y]
 		d["facing"] = String(field_model.facing)
-	var gear: Dictionary = _starting_gear()
+	# QC-051: capture the loaded/live party exactly. _starting_gear() is only
+	# for new-game initialization (empty party, or a fresh head in _sync_party_save).
+	# If a member's gear key exists, keep it (including {}). If the key is
+	# absent, leave it absent — never fill in Edric's starting gear.
 	var pty: Array = []
 	if gs and gs.live is Dictionary and gs.live.get("party") is Array:
 		for m in gs.live.party:
@@ -193,18 +196,12 @@ func capture_state() -> Dictionary:
 			"xp": party_xp,
 			"hp": party_hp,
 			"mp_charges": mp_charges.duplicate(),
-			"gear": gear,
+			"gear": _starting_gear(),
 		}]
 	else:
 		var lead: Dictionary = pty[0]
-		if lead.get("gear") is Dictionary and not lead.gear.is_empty():
-			gear = lead.gear.duplicate(true)
-		elif gs and gs.live is Dictionary and gs.live.get("party") is Array and not gs.live.party.is_empty():
-			var pg = gs.live.party[0].get("gear", {})
-			if pg is Dictionary and not pg.is_empty():
-				gear = pg.duplicate(true)
 		# QC-048: never rewrite a non-EDRIC lead's id. Session stats belong to
-		# whoever is in slot 0.
+		# whoever is in slot 0. Do not touch gear here.
 		var lead_id := String(lead.get("id", "EDRIC"))
 		if lead_id == "":
 			lead_id = "EDRIC"
@@ -213,7 +210,6 @@ func capture_state() -> Dictionary:
 		lead["xp"] = party_xp
 		lead["hp"] = party_hp
 		lead["mp_charges"] = mp_charges.duplicate()
-		lead["gear"] = gear
 		pty[0] = lead
 	d["party"] = pty
 	# SG-29: always write the guest slot, in order after the party; {} when empty.
@@ -1143,6 +1139,9 @@ func _sync_party_save() -> void:
 		head = (gs.live.party[0] as Dictionary).duplicate(true)
 		for i in range(1, gs.live.party.size()):
 			rest.append(gs.live.party[i])
+	else:
+		# New-game initialization only: starting gear belongs here, not in capture_state.
+		head["gear"] = _starting_gear()
 	var lead_id := String(head.get("id", "EDRIC"))
 	if lead_id == "":
 		lead_id = "EDRIC"

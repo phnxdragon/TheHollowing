@@ -1648,3 +1648,79 @@ func test_sg32_warden_checkpoint_tops_edric_only_and_matches_live() -> void:
 	eq(int(ck.data.position[1]), 11)
 	_free(pair)
 	_restore()
+
+func _starting_gear_ids() -> Dictionary:
+	return {"weapon": "IRONSWD", "armor": "LEATHER", "helm": "HOOD"}
+
+func _assert_not_starting_gear(g) -> void:
+	if g is Dictionary:
+		check(g != _starting_gear_ids(), "must not write Edric starting gear (LEATHER/HOOD/IRONSWD)")
+
+## QC-051 helper: plant a slot, load it, shrine-save, relaunch. Party and guest
+## must stay exactly as loaded (gear {} stays {}, a missing gear key stays missing).
+func _qc051_roundtrip(party: Array, guest: Dictionary) -> void:
+	_install()
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	s.field_model.cell = Vector2i(7, 12)
+	s.field_model.facing = &"up"
+	_save_shrine(s)
+	var gs := _gs()
+	var r: Dictionary = gs.read("slot_001")
+	check(r.ok, r.get("error", ""))
+	var body: Dictionary = r.data.duplicate(true)
+	var planted: Array = []
+	for m in party:
+		planted.append((m as Dictionary).duplicate(true))
+	body["party"] = planted
+	body["guest"] = guest.duplicate(true)
+	eq(gs.backend.write("slot_001", SaveCodec.encode(r.header, body)), OK)
+	s._load_newest_shrine_save()
+	var loaded_party: Array = gs.live.party.duplicate(true)
+	var loaded_guest: Dictionary = (gs.live.guest as Dictionary).duplicate(true) if gs.live.get("guest") is Dictionary else {}
+	eq(_party_ids_hp(loaded_party), _party_ids_hp(planted))
+	_save_shrine(s)
+	var written: Dictionary = gs.read("slot_002")
+	check(written.ok, written.get("error", "shrine save after QC-051 load must be valid"))
+	eq(written.data.party, loaded_party, "shrine save keeps exact party (including gear)")
+	eq(written.data.guest, loaded_guest, "shrine save keeps exact guest")
+	_free(pair)
+	var pair2 := _cold_boot()
+	eq(_gs().live.party, loaded_party, "relaunch keeps exact party")
+	eq(_gs().live.get("guest", {}), loaded_guest, "relaunch keeps exact guest")
+	_free(pair2)
+	_restore()
+
+## QC-051: a non-Edric lead with gear {} must not be rewritten with starting gear.
+func test_qc051_empty_gear_dict_roundtrips() -> void:
+	var nell := {"id": "NELL", "level": 3, "xp": 75, "hp": 20, "mp_charges": [2], "gear": {}}
+	var edric := {"id": "EDRIC", "level": 3, "xp": 75, "hp": 64, "mp_charges": [2], "gear": {}}
+	var guest := _sefa_guest()
+	guest["gear"] = {}
+	_qc051_roundtrip([nell, edric], guest)
+
+## QC-051: a non-Edric lead with no gear key stays without that key (not IRONSWD/LEATHER/HOOD).
+func test_qc051_missing_gear_key_roundtrips() -> void:
+	var nell := {"id": "NELL", "level": 3, "xp": 75, "hp": 20, "mp_charges": [2]}
+	var edric := {"id": "EDRIC", "level": 3, "xp": 75, "hp": 64, "mp_charges": [2]}
+	check(not nell.has("gear"))
+	var guest := {"id": "SEFA", "level": 3, "xp": 0, "hp": PartyStats.stat("SEFA", 3, "hp"), "mp_charges": [2]}
+	check(not guest.has("gear"))
+	_qc051_roundtrip([nell, edric], guest)
+
+## QC-051: real (non-starting) gear on a non-Edric lead and a guest round-trips exactly.
+func test_qc051_real_gear_and_guest_roundtrips() -> void:
+	var nell := {
+		"id": "NELL", "level": 3, "xp": 75, "hp": 20, "mp_charges": [2],
+		"gear": {"weapon": "IRONSWD"},
+	}
+	var edric := {
+		"id": "EDRIC", "level": 3, "xp": 75, "hp": 64, "mp_charges": [2],
+		"gear": {"armor": "LEATHER"},
+	}
+	var guest := {
+		"id": "SEFA", "level": 3, "xp": 0, "hp": PartyStats.stat("SEFA", 3, "hp"),
+		"mp_charges": [2], "gear": {"helm": "HOOD"},
+	}
+	_assert_not_starting_gear(nell.gear)
+	_qc051_roundtrip([nell, edric], guest)
