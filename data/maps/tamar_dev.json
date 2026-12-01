@@ -1,6 +1,6 @@
 {
  "id": "TAMAR_DEV",
- "status": "PLACEHOLDER: dev layout of Tamar for the first playable (layout, collision, NPC and trigger positions are not bible values; Ch 1 Tamar map spec pending from the SL)",
+ "status": "M1 Tamar layout (TAMAR_DEV geometry adopted, SL 2026-12-01 00:10, bible 9c8512f8). Dusk tile palette tamar_town_dusk is PLACEHOLDER: dusk uses the day palette until Pixel Art lands the swap (SL 00:16, does not block the M1-15 QC gate).",
  "size": [
   16,
   14
@@ -131,7 +131,9 @@
    "facing": "left",
    "beat": "ch1_tamar_2",
    "sprite": "child",
-   "palette": "child_girl"
+   "palette": "child_girl",
+   "dusk_facing": "right",
+   "silent_flag": "ch1_dusk"
   },
   {
    "id": "PRECENTOR",
@@ -142,7 +144,8 @@
    "facing": "left",
    "beat": "ch1_cistern_job_1",
    "sprite": "precentor",
-   "palette": "precentor"
+   "palette": "precentor",
+   "silent_flag": "ch1_dusk"
   },
   {
    "id": "STALL_KEEPER",
@@ -154,7 +157,8 @@
    "beat": "",
    "shop": "TAMAR_STALL",
    "sprite": "townsman",
-   "palette": "townsman_stall_keeper"
+   "palette": "townsman_stall_keeper",
+   "gone_flag": "ch1_dusk"
   },
   {
    "id": "OLD_MAN",
@@ -165,7 +169,8 @@
    "facing": "down",
    "beat": "ch1_tamar_3",
    "sprite": "townsman",
-   "palette": "townsman_old_man"
+   "palette": "townsman_old_man",
+   "gone_flag": "ch1_dusk"
   },
   {
    "id": "TOWNSWOMAN",
@@ -176,7 +181,8 @@
    "facing": "left",
    "beat": "ch1_tamar_4",
    "sprite": "townswoman",
-   "palette": "townswoman"
+   "palette": "townswoman",
+   "gone_flag": "ch1_dusk"
   },
   {
    "id": "CHILD",
@@ -187,7 +193,8 @@
    "facing": "down",
    "beat": "ch1_tamar_6",
    "sprite": "child",
-   "palette": "child_child"
+   "palette": "child_child",
+   "gone_flag": "ch1_dusk"
   },
   {
    "id": "TALLY_GUARD",
@@ -198,18 +205,45 @@
    "facing": "down",
    "beat": "ch1_tamar_5",
    "sprite": "tally",
-   "palette": "tally_guard"
+   "palette": "tally_guard",
+   "gone_flag": "ch1_dusk"
+  },
+  {
+   "id": "ORRIN",
+   "cell": [
+    12,
+    9
+   ],
+   "facing": "left",
+   "beat": "",
+   "sprite": "orrin",
+   "palette": "orrin_field",
+   "appear_flag": "ch1_warden_down"
   }
  ],
  "triggers": [
   {
-   "id": "DEV_WARDEN",
+   "id": "WARDEN",
    "cell": [
     9,
     10
    ],
    "kind": "battle",
    "formation": "WARDEN_FIGHT",
+   "need_flag": "ch1_dusk"
+  }
+ ],
+ "auto_scene": {
+  "beat": "ch1_dusk_scene_a_2",
+  "flag": "ch1_dusk_scene_a_seen",
+  "need_flag": "ch1_dusk"
+ },
+ "blocked_cells": [
+  {
+   "cell": [
+    7,
+    13
+   ],
    "need_flag": "ch1_dusk"
   }
  ]

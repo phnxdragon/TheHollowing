@@ -26,7 +26,8 @@ var mist := false
 func setup(m: FieldModel) -> void:
 	model = m
 	ground = _layer("Ground", m.map.ground_sheet, m.map.ground)
-	objects = _layer("Objects", m.map.objects_sheet, m.map.objects)
+	# PLACEHOLDER (bible 9c8512f8 / 00:16): dusk uses the day tile palette until tamar_town_dusk lands. No tint.
+	objects = _layer("Objects", m.map.objects_sheet, m.map.objects_for(m.flags))
 	for n in m.map.npcs:
 		var s := _make_npc_sprite(n)
 		s.name = String(n.id)
@@ -34,6 +35,8 @@ func setup(m: FieldModel) -> void:
 		s.visible = m.map.npc_present(n, m.flags)
 		add_child(s)
 		npc_nodes[n.id] = s
+		if _npc_anim.has(String(n.id)):
+			_apply_npc_frame(s, _npc_anim[String(n.id)].anim, m.map.npc_facing(n, m.flags), false, 0)
 	edric = Sprite2D.new()
 	edric.name = "Edric"
 	edric.centered = false
@@ -221,7 +224,7 @@ func _update() -> void:
 			continue
 		var rec: Dictionary = _npc_anim[id]
 		rec.ticks = int(rec.ticks) + 1
-		_apply_npc_frame(npc_nodes[id], rec.anim, String(n.get("facing", rec.facing)), false, int(rec.ticks))
+		_apply_npc_frame(npc_nodes[id], rec.anim, model.map.npc_facing(n, model.flags), false, int(rec.ticks))
 
 func _update_edric() -> void:
 	if _anim.is_empty():

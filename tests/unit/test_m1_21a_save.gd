@@ -99,8 +99,9 @@ func test_pre_boss_checkpoint_written_before_warden() -> void:
 	check(gs.has_checkpoint(), "checkpoint is not deleted on load")
 	eq(int(r.data.party[0].hp), s.party_hp)
 	check(int(r.data.party[0].hp) >= floor_hp)
-	eq(int(r.data.position[0]), 9)
-	eq(int(r.data.position[1]), 11, "saved on the step before the trigger")
+	eq(int(r.data.position[0]), 8)
+	eq(int(r.data.position[1]), 11, "WAKE spawn [8,11] (bible 9c8512f8)")
+	eq(String(r.data.facing), "up")
 	eq(String(r.data.map), "TAMAR_DEV")
 	# Second load still works.
 	eq(int(gs.load_checkpoint().data.party[0].hp), int(r.data.party[0].hp))
@@ -134,7 +135,8 @@ func test_wake_at_checkpoint_restores_topped_field() -> void:
 	s.result_choice = "SYS_WIPE_WAKE_AT_CHECKPOINT"
 	s._return_from_battle()
 	eq(s.state, &"field")
-	eq(s.field_model.cell, Vector2i(9, 11))
+	eq(s.field_model.cell, Vector2i(8, 11), "WAKE at [8,11] facing up (bible 9c8512f8)")
+	eq(String(s.field_model.facing), "up")
 	check(s.party_hp >= PartyStats.hp_floor(s.party_max_hp, 60))
 	check(_gs().has_checkpoint(), "wake does not consume the checkpoint")
 	_free(pair)
@@ -1644,8 +1646,9 @@ func test_sg32_warden_checkpoint_tops_edric_only_and_matches_live() -> void:
 		if k == "position" or k == "screen" or k == "facing":
 			continue
 		eq(ck.data.get(k), live_body.get(k), "checkpoint %s matches live" % k)
-	eq(int(ck.data.position[0]), 9)
-	eq(int(ck.data.position[1]), 11)
+	eq(int(ck.data.position[0]), 8)
+	eq(int(ck.data.position[1]), 11, "WAKE spawn [8,11] (bible 9c8512f8)")
+	eq(String(ck.data.facing), "up")
 	_free(pair)
 	_restore()
 

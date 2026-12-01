@@ -334,6 +334,10 @@ func _write_pre_boss_checkpoint(boss_id: String) -> void:
 		body["position"] = pos
 	if facing != "":
 		body["facing"] = facing
+	if boss_id == "WARDEN":
+		# bible 9c8512f8: a retry after WAKE spawns at [8,11] facing up.
+		body["position"] = [8, 11]
+		body["facing"] = "up"
 	body.erase("_battle")
 	body["screen"] = "field"
 	gs.write_checkpoint(boss_id, body)
@@ -341,6 +345,8 @@ func _write_pre_boss_checkpoint(boss_id: String) -> void:
 const HEAL_RULES := "res://data/maps/heal_rules.csv"
 const WELL_FIRST_FLAG := "ch1_well_drunk"
 const WARDEN_PRE_02_FLAG := "ch1_warden_pre_02_seen"
+const WARDEN_DOWN_FLAG := "ch1_warden_down"
+const DUSK_SCENE_FLAG := "ch1_dusk_scene_a_seen"
 
 func _heal_rule(id: String) -> int:
 	return DataTables.int_of(HEAL_RULES, id, "value")
@@ -397,6 +403,7 @@ func open_well() -> void:
 ## then the checkpoint write from live (SG-32), SYSTEM once per game, PRECENTOR,
 ## then the fight.
 var _warden_pre := ""
+var _warden_after := ""
 
 func _start_warden_sequence() -> void:
 	_warden_pre = "girl"
@@ -651,6 +658,7 @@ func _music_location() -> void:
 		var op: String = ga.enter_map(field_model.map.id, event_flags)
 		if op == "none":
 			ga.play_location(field_model.map.location, {})
+		# "silence" (Tamar dusk): do not start M16.
 		# QC-016 / L4420: after_battle return music applies only on the map the
 		# battle started on. Entering Tamar always plays M16.
 		if (last_result == BattleModel.Result.WIN and battle_model != null and ga.cue != null
@@ -889,6 +897,9 @@ func _maybe_auto_scene() -> void:
 	var a: Dictionary = field_model.map.auto_scene
 	if a.is_empty():
 		return
+	var need := String(a.get("need_flag", ""))
+	if need != "" and int(event_flags.get(need, 0)) == 0:
+		return
 	var flag := String(a.get("flag", ""))
 	if flag != "" and int(event_flags.get(flag, 0)) != 0:
 		return
@@ -1032,11 +1043,21 @@ func _on_text_done(choices: Dictionary) -> void:
 	if _warden_pre != "":
 		_advance_warden_pre()
 		return
+	if _warden_after != "":
+		_advance_warden_after()
+		return
 	if _auto_flag != "":
 		event_flags[_auto_flag] = 1
 		_auto_flag = ""
 	if _pending_seen_flag != "":
 		event_flags[_pending_seen_flag] = 1
+	# PLACEHOLDER until M1-14: finishing the Precentor's cistern-job box
+	# fades out and loads Tamar at dusk with ch1_dusk set (bible 9c8512f8).
+	# This is a story bridge, not a dev trigger (SL 00:12).
+	if String(_talk_npc) == "PRECENTOR" and int(event_flags.get("ch1_dusk", 0)) == 0:
+		_enter_tamar_dusk()
+		talk_finished.emit(_talk_npc)
+		return
 	# QC-017 / L4420: closing a box on the same map never restarts or hard-cuts the cue.
 	_enter_field(false, false)
 	talk_finished.emit(_talk_npc)
@@ -1433,6 +1454,8 @@ func _return_from_battle() -> void:
 		battle_finished.emit(result)
 		return
 	_enter_field()
+	if result == BattleModel.Result.WIN and formation == "WARDEN_FIGHT":
+		_start_warden_after()
 	battle_finished.emit(result)
 
 ## SG-21 (14:30): when WAKE and LOAD SAVE are both greyed, row 3 RETURN TO TITLE
@@ -1554,6 +1577,51 @@ func _load_newest_shrine_save() -> void:
 
 ## Restore the pre-boss snapshot (not deleted on wake). The player is placed at the
 ## saved cell, which is the step before the trigger when we have move_from.
+
+## PLACEHOLDER until M1-14: the climb-out after the cistern last room sets ch1_dusk.
+## Until then, finishing the Precentor's cistern-job box loads Tamar at dusk.
+## bible 9c8512f8. Spawn [7,12] facing up. No music until M31.
+func _enter_tamar_dusk() -> void:
+	event_flags["ch1_dusk"] = 1
+	_talk_npc = ""
+	_load_field("TAMAR_DEV", Vector2i(7, 12), "up")
+	_enter_field()
+	_maybe_auto_scene()
+
+## After the Warden falls: CH1_WARDEN_AFTER_01, then Orrin appears at [12,9]
+## facing left (stand-only, no walk-in) for CH1_SCENE_A_AFTER_01 / 02.
+func _start_warden_after() -> void:
+	_warden_after = "hymn"
+	_play_keys(["CH1_WARDEN_AFTER_01"])
+
+func _advance_warden_after() -> void:
+	if _warden_after == "hymn":
+		# Appear for the ORRIN line; no walk cycle (bible 9c8512f8 / 00:15).
+		event_flags[WARDEN_DOWN_FLAG] = 1
+		if field_view != null:
+			field_view._update()
+		_warden_after = "orrin"
+		_play_keys(["CH1_SCENE_A_AFTER_01"])
+		return
+	if _warden_after == "orrin":
+		_warden_after = "hero"
+		_play_keys(["CH1_SCENE_A_AFTER_02"])
+		return
+	_warden_after = ""
+	_try_enter_night_road()
+
+## PLACEHOLDER until M1-16 / M1-35: "Go. Don't look back." fades to night_road
+## contract-break load at [3,8] facing west (bible 9c8512f8, SL 00:12).
+## If the map is not in the build yet, stay on Tamar dusk.
+func _try_enter_night_road() -> void:
+	var table: Dictionary = DataTables.table("res://data/maps/field_maps.csv")
+	if not table.has("night_road"):
+		_enter_field(false, false)
+		return
+	_load_field("night_road", Vector2i(3, 8), "west")
+	_enter_field()
+	_maybe_auto_scene()
+
 func _wake_at_checkpoint() -> void:
 	var gs := _gs()
 	if gs == null or not gs.has_method("load_checkpoint"):

@@ -15,7 +15,8 @@ var start_facing := &"down"
 var npcs: Array = []          # {id, cell: Vector2i, facing, beat, sprite, palette, shop}
 var triggers: Array = []      # {id, cell, cells, kind, formation, beats, set_flag, need_flag}
 var exits: Array = []         # {id, cell, cells, to, need_flag}
-var auto_scene := {}          # {beat, flag} or empty
+var auto_scene := {}          # {beat, flag, need_flag} or empty
+var blocked_cells: Array = []  # {cell: Vector2i, need_flag} dusk-solid cells (bible 9c8512f8)
 var ground_sheet := ""
 var objects_sheet := ""
 var location := ""
@@ -42,11 +43,22 @@ static func load_map(map_id: String) -> FieldMap:
 		for k in n.get("keys", []):
 			keys.append(String(k))
 		m.npcs.append({"id": String(n.id), "cell": Vector2i(int(n.cell[0]), int(n.cell[1])),
-			"facing": StringName(n.facing), "beat": String(n.beat), "sprite": String(n.sprite),
+			"facing": StringName(n.facing), "dusk_facing": String(n.get("dusk_facing", "")),
+			"beat": String(n.beat), "sprite": String(n.sprite),
 			"palette": String(n.get("palette", n.sprite)), "keys": keys,
-			"need_flag": String(n.get("need_flag", "")), "shop": String(n.get("shop", ""))})
+			"need_flag": String(n.get("need_flag", "")),
+			"gone_flag": String(n.get("gone_flag", "")),
+			"appear_flag": String(n.get("appear_flag", "")),
+			"silent_flag": String(n.get("silent_flag", "")),
+			"shop": String(n.get("shop", ""))})
 	if d.has("auto_scene"):
-		m.auto_scene = {"beat": String(d.auto_scene.get("beat", "")), "flag": String(d.auto_scene.get("flag", ""))}
+		m.auto_scene = {"beat": String(d.auto_scene.get("beat", "")), "flag": String(d.auto_scene.get("flag", "")),
+			"need_flag": String(d.auto_scene.get("need_flag", ""))}
+	for b in d.get("blocked_cells", []):
+		m.blocked_cells.append({
+			"cell": Vector2i(int(b.cell[0]), int(b.cell[1])),
+			"need_flag": String(b.get("need_flag", "")),
+		})
 	for t in d.triggers:
 		var cells: Array = _cells_of(t)
 		var beats: Array = []
@@ -124,10 +136,51 @@ func npc_at(c: Vector2i, flags: Dictionary = {}) -> Dictionary:
 ## After a shop's lost_at flag (Tamar stall: ch1_dusk) the keeper is gone: an empty
 ## tile with no text (Pass 7 §7, locked).
 func npc_present(n: Dictionary, flags: Dictionary = {}) -> bool:
+	var appear := String(n.get("appear_flag", ""))
+	if appear != "" and int(flags.get(appear, 0)) == 0:
+		return false
+	var gone := String(n.get("gone_flag", ""))
+	if gone != "" and int(flags.get(gone, 0)) != 0:
+		return false
 	var shop := String(n.get("shop", ""))
 	if shop == "":
 		return true
 	return not ShopModel.stock(shop, flags).is_empty()
+
+## Facing for the current flags. At dusk, WELL_GIRL uses dusk_facing (right).
+func npc_facing(n: Dictionary, flags: Dictionary = {}) -> String:
+	if int(flags.get("ch1_dusk", 0)) != 0:
+		var dusk := String(n.get("dusk_facing", ""))
+		if dusk != "":
+			return dusk
+	return String(n.get("facing", "down"))
+
+## NPCs present under flags (for palette caps per scene, bible 9c8512f8).
+func present_npcs(flags: Dictionary = {}) -> Array:
+	var out: Array = []
+	for n in npcs:
+		if npc_present(n, flags):
+			out.append(n)
+	return out
+
+func sprite_palettes_for(flags: Dictionary = {}) -> PackedStringArray:
+	return sprite_palettes(present_npcs(flags))
+
+func palette_cap_error_for(flags: Dictionary = {}) -> String:
+	return palette_cap_error(id, present_npcs(flags))
+
+## Stall objects are gone at dusk (empty tile, locked Pass 7 §7).
+func objects_for(flags: Dictionary = {}) -> Array:
+	if int(flags.get("ch1_dusk", 0)) == 0:
+		return objects
+	var out: Array = []
+	for y in objects.size():
+		var row: Array = []
+		for x in objects[y].size():
+			var name := String(objects[y][x])
+			row.append("" if name.begins_with("stall_") else name)
+		out.append(row)
+	return out
 
 func _has_cell(cells: Array, c: Vector2i) -> bool:
 	for x in cells:
@@ -168,6 +221,13 @@ func exit_at(c: Vector2i, flags: Dictionary = {}) -> Dictionary:
 func blocked(c: Vector2i, flags: Dictionary = {}) -> bool:
 	if not in_bounds(c):
 		return true
-	if solid_ground.has(ground[c.y][c.x]) or solid_objects.has(objects[c.y][c.x]):
+	for b in blocked_cells:
+		if b.cell != c:
+			continue
+		var need := String(b.get("need_flag", ""))
+		if need == "" or int(flags.get(need, 0)) != 0:
+			return true
+	var obj := String(objects_for(flags)[c.y][c.x]) if in_bounds(c) else ""
+	if solid_ground.has(ground[c.y][c.x]) or solid_objects.has(obj):
 		return true
 	return not npc_at(c, flags).is_empty()

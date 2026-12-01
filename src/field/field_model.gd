@@ -80,6 +80,9 @@ func tick(act: Dictionary) -> Array:
 
 ## Talk if the NPC has a beat, pinned string keys or an open shop, and any need_flag is set.
 static func npc_talkable(n: Dictionary, flags: Dictionary = {}) -> bool:
+	var silent := String(n.get("silent_flag", ""))
+	if silent != "" and int(flags.get(silent, 0)) != 0:
+		return false
 	var need := String(n.get("need_flag", ""))
 	if need != "" and int(flags.get(need, 0)) == 0:
 		return false

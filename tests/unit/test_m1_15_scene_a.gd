@@ -1,0 +1,326 @@
+extends TestCase
+## M1-15 Scene A dusk walk-up (Pass 7 §7 Ch 1, bible 9c8512f8).
+## DEV_WARDEN is removed. ch1_dusk is set by the cistern-job fade (PLACEHOLDER
+## until M1-14). WAKE spawn is [8,11] facing up. Orrin is stand-only at [12,9].
+
+const ROOT := "user://test_tmp/m1_15_scene_a"
+
+func _gs() -> Node:
+	return (Engine.get_main_loop() as SceneTree).root.get_node_or_null("/root/GameSave")
+
+func _install() -> void:
+	_rm(ROOT)
+	var gs := _gs()
+	gs.backend = LocalSaveBackend.new(ROOT + "/saves", ROOT + "/local")
+	gs.settings = SettingsStore.new(ROOT + "/local/settings.json").load_or_default()
+	gs.state_provider = Callable()
+	gs.live = {}
+
+func _restore() -> void:
+	var gs := _gs()
+	gs.backend = LocalSaveBackend.new()
+	gs.settings = SettingsStore.shared()
+	gs.state_provider = Callable()
+	gs.live = {}
+	_rm(ROOT)
+
+func _rm(dir: String) -> void:
+	if not DirAccess.dir_exists_absolute(dir):
+		return
+	for f in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(f))
+	for d in DirAccess.get_directories_at(dir):
+		_rm(dir.path_join(d))
+	DirAccess.remove_absolute(dir)
+
+func _session(map_id: String = "TAMAR_DEV") -> Array:
+	var tree := Engine.get_main_loop() as SceneTree
+	var world := Node2D.new()
+	tree.root.add_child(world)
+	var s := PlaySession.new()
+	world.add_child(s)
+	s.audio_on = false
+	s.start(world, null, 7, map_id)
+	return [world, s]
+
+func _free(pair: Array) -> void:
+	for n in [pair[1], pair[0]]:
+		if n != null and is_instance_valid(n):
+			n.free()
+
+func _key(s: PlaySession) -> String:
+	if s.text == null or s.text.model == null:
+		return ""
+	return String(s.text.model.current().get("key", ""))
+
+func _advance_box(s: PlaySession) -> void:
+	if s.text == null or s.text.model == null or s.state != &"text":
+		return
+	if s.text.model.index < s.text.model.rows.size() - 1:
+		s.text.model.shown = s.text.model.full_text().length()
+		s.text.model.phase = TextBoxModel.Phase.WAIT
+		s.text.model._next()
+		if s.text.model.phase == TextBoxModel.Phase.DONE:
+			s._on_text_done(s.text.model.choices if s.text.model.choices else {})
+		return
+	s.text.model.phase = TextBoxModel.Phase.DONE
+	s._on_text_done(s.text.model.choices if s.text.model.choices else {})
+
+func _advance_all_text(s: PlaySession, cap: int = 16) -> PackedStringArray:
+	var keys := PackedStringArray()
+	var n := 0
+	while s.state == &"text" and n < cap:
+		var k := _key(s)
+		if k != "" and (keys.is_empty() or keys[keys.size() - 1] != k):
+			keys.append(k)
+		_advance_box(s)
+		n += 1
+	return keys
+
+func _npc(map: FieldMap, id: String) -> Dictionary:
+	for n in map.npcs:
+		if String(n.id) == id:
+			return n
+	return {}
+
+func _ids_present(map: FieldMap, flags: Dictionary) -> PackedStringArray:
+	var out := PackedStringArray()
+	for n in map.present_npcs(flags):
+		out.append(String(n.id))
+	return out
+
+func _walk_onto(m: FieldModel, to: Vector2i) -> Array:
+	var ev: Array = []
+	var guard := 0
+	while m.cell != to and guard < 64:
+		var d := &"up"
+		if m.cell.x < to.x:
+			d = &"right"
+		elif m.cell.x > to.x:
+			d = &"left"
+		elif m.cell.y < to.y:
+			d = &"down"
+		else:
+			d = &"up"
+		ev = m.tick({String(d): true})
+		while m.moving:
+			ev.append_array(m.tick({}))
+		guard += 1
+	return ev
+
+
+func test_orrin_field_sprite_is_hash_locked_stand_only() -> void:
+	# bible 9c8512f8 / SL QA 00:15: stand down/up/left, right mirrored, no walk cycle.
+	check(FileAccess.file_exists("res://assets/art/sprites/field/orrin.png"))
+	check(FileAccess.file_exists("res://assets/art/sprites/field/orrin.anim.json"))
+	check(FileAccess.file_exists("res://assets/art/palettes/sprites/orrin_field.hex"))
+	var anim: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/art/sprites/field/orrin.anim.json"))
+	eq(int(anim.frame_size[0]), 16)
+	eq(int(anim.frame_size[1]), 24)
+	check(anim.states.has("idle_down") and anim.states.has("idle_up") and anim.states.has("idle_left"))
+	check(bool(anim.states.idle_right.get("flip_h", false)), "right is a runtime flip of left")
+	check(not anim.states.has("walk_left"), "M1 has no walk cycle")
+
+
+func test_no_dev_warden_string_in_shipped_data() -> void:
+	# QC gate: DEV_WARDEN must be gone from the shipped build, not just unused.
+	for path in [
+		"res://data/maps/tamar_dev.json",
+		"res://src/game/play_session.gd",
+		"res://src/field/field_map.gd",
+	]:
+		var txt := FileAccess.get_file_as_string(path)
+		check(not txt.contains("DEV_WARDEN"), path)
+
+
+func test_dusk_roster_palettes_and_exit_and_trigger() -> void:
+	# bible 9c8512f8: day NPCs as built; dusk only PRECENTOR + GIRL; Orrin after the Warden.
+	# Dusk palettes with Orrin: 4 of 8 (Edric, Precentor, child, orrin_field).
+	var map := FieldMap.load_map("TAMAR_DEV")
+	var day_ids := _ids_present(map, {})
+	check("WELL_GIRL" in day_ids and "PRECENTOR" in day_ids and "STALL_KEEPER" in day_ids)
+	check(not ("ORRIN" in day_ids), "Orrin is absent by day")
+	eq(map.sprite_palettes_for({}).size(), 8)
+	eq(map.palette_cap_error_for({}), "")
+
+	var dusk := {"ch1_dusk": 1}
+	var dusk_ids := _ids_present(map, dusk)
+	eq(dusk_ids, PackedStringArray(["WELL_GIRL", "PRECENTOR"]), "dusk: only the girl and the Precentor")
+	eq(String(map.npc_facing(_npc(map, "WELL_GIRL"), dusk)), "right")
+	eq(String(map.npc_facing(_npc(map, "PRECENTOR"), dusk)), "left")
+	eq(map.sprite_palettes_for(dusk).size(), 3, ",".join(map.sprite_palettes_for(dusk)))
+	eq(map.palette_cap_error_for(dusk), "")
+
+	var after := {"ch1_dusk": 1, "ch1_warden_down": 1}
+	var after_ids := _ids_present(map, after)
+	check("ORRIN" in after_ids and "PRECENTOR" in after_ids and "WELL_GIRL" in after_ids)
+	eq(after_ids.size(), 3)
+	var orrin: Dictionary = _npc(map, "ORRIN")
+	eq(orrin.cell, Vector2i(12, 9))
+	eq(String(map.npc_facing(orrin, after)), "left")
+	eq(String(orrin.get("palette", "")), "orrin_field")
+	var pals := map.sprite_palettes_for(after)
+	eq(pals.size(), 4, ",".join(pals))
+	eq(map.palette_cap_error_for(after), "")
+	for want in ["edric", "precentor", "child_girl", "orrin_field"]:
+		check(want in pals, want)
+
+	# Adjacent cells, no tile move (SL 00:15 spacing ruling).
+	eq((_npc(map, "ORRIN").cell - _npc(map, "PRECENTOR").cell).x, 1)
+
+	check(not map.blocked(Vector2i(7, 13), {}), "south exit is open by day")
+	check(map.blocked(Vector2i(7, 13), dusk), "south exit [7,13] is solid at dusk")
+
+	var t_day: Dictionary = map.trigger_at(Vector2i(9, 10), {})
+	check(t_day.is_empty(), "Warden trigger is inert by day")
+	var t_dusk: Dictionary = map.trigger_at(Vector2i(9, 10), dusk)
+	eq(String(t_dusk.get("id", "")), "WARDEN")
+	eq(String(t_dusk.get("formation", "")), "WARDEN_FIGHT")
+	check(not FileAccess.get_file_as_string("res://data/maps/tamar_dev.json").contains("DEV_WARDEN"))
+
+	# Stall objects gone at dusk.
+	var stall := false
+	for row in map.objects_for(dusk):
+		for name in row:
+			if String(name).begins_with("stall_"):
+				stall = true
+	check(not stall, "stall tiles are empty at dusk")
+
+
+func test_dusk_talk_is_silent_and_step_starts_warden() -> void:
+	var map := FieldMap.load_map("TAMAR_DEV")
+	var m := FieldModel.new(map)
+	m.flags["ch1_dusk"] = 1
+	m.cell = Vector2i(10, 9)
+	m.facing = &"right"
+	eq(String(map.npc_at(m.facing_cell(), m.flags).get("id", "")), "PRECENTOR")
+	check(not FieldModel.npc_talkable(map.npc_at(m.facing_cell(), m.flags), m.flags), "Precentor is silent at dusk")
+	eq(m.tick({"confirm": true}), [], "no box, no sfx")
+	m.cell = Vector2i(7, 9)
+	m.facing = &"right"
+	eq(String(map.npc_at(m.facing_cell(), m.flags).get("id", "")), "WELL_GIRL")
+	check(not FieldModel.npc_talkable(map.npc_at(m.facing_cell(), m.flags), m.flags), "Girl is silent at dusk")
+	eq(m.tick({"confirm": true}), [], "no box, no sfx")
+
+	# Stepping onto [9,10], facing it or not, starts the Warden trigger.
+	m.cell = Vector2i(8, 10)
+	m.facing = &"left"
+	var ev := _walk_onto(m, Vector2i(9, 10))
+	var kinds: Array = []
+	for e in ev:
+		kinds.append(e.type)
+	check("trigger" in kinds, "arrival on [9,10] fires the Warden, facing or not")
+	eq(m.cell, Vector2i(9, 10))
+
+
+func test_cistern_job_fade_sets_dusk_and_plays_scene_a() -> void:
+	# PLACEHOLDER until M1-14 (bible 9c8512f8 / SL 00:12).
+	_install()
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	check(int(s.event_flags.get("ch1_dusk", 0)) == 0)
+	s.field_model.cell = Vector2i(11, 10)
+	s.field_model.facing = &"up"
+	var ev: Array = s.field_model.tick({"confirm": true})
+	eq(ev[0].type, "talk")
+	s._talk(ev[0].npc)
+	var keys := PackedStringArray()
+	var n := 0
+	# Stop when the PLACEHOLDER dusk fade fires so Scene A keys are collected separately.
+	while s.state == &"text" and int(s.event_flags.get("ch1_dusk", 0)) == 0 and n < 8:
+		var k := _key(s)
+		if k != "" and (keys.is_empty() or keys[keys.size() - 1] != k):
+			keys.append(k)
+		_advance_box(s)
+		n += 1
+	eq(keys, PackedStringArray([
+		"CH1_CISTERN_JOB_01", "CH1_CISTERN_JOB_02", "CH1_CISTERN_JOB_03",
+		"CH1_CISTERN_JOB_04", "CH1_CISTERN_JOB_05", "CH1_CISTERN_JOB_06",
+	]))
+	eq(int(s.event_flags.get("ch1_dusk", 0)), 1, "cistern-job fade sets ch1_dusk")
+	eq(s.field_model.cell, Vector2i(7, 12), "dusk spawn [7,12]")
+	eq(String(s.field_model.facing), "up")
+	eq(s.state, &"text", "auto scene plays on dusk load")
+	var dusk_keys := _advance_all_text(s, 8)
+	eq(dusk_keys, PackedStringArray([
+		"CH1_SCENE_A_DUSK_01", "CH1_SCENE_A_DUSK_02", "CH1_SCENE_A_DUSK_03", "CH1_SCENE_A_DUSK_04",
+	]), "verbatim Scene A dusk lines")
+	eq(s.state, &"field")
+	eq(int(s.event_flags.get("ch1_dusk_scene_a_seen", 0)), 1)
+	check(s.field_model.map.blocked(Vector2i(7, 13), s.event_flags), "south exit is solid at dusk")
+	_free(pair)
+	_restore()
+
+
+func test_wake_retry_skips_auto_scene_and_spawns_at_8_11() -> void:
+	# M1-29 / QC-052 intact: retries show PRECENTOR then the fight.
+	# Auto scene does not replay. bible 9c8512f8.
+	_install()
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	s.event_flags["ch1_dusk"] = 1
+	s.event_flags["ch1_dusk_scene_a_seen"] = 1
+	s.party_hp = 20
+	s._enter_tamar_dusk()
+	# Flag already seen: no auto scene.
+	eq(s.state, &"field")
+	eq(s.field_model.cell, Vector2i(7, 12))
+	# Walk-up: first visit still has GIRL/SYSTEM/PRECENTOR when HP is below the floor.
+	s.field_model.cell = Vector2i(8, 10)
+	s.field_model.move_from = Vector2i(8, 10)
+	s.field_model.cell = Vector2i(9, 10)
+	s._on_trigger(s.field_model.map.trigger_at(Vector2i(9, 10), s.event_flags))
+	var first := _advance_all_text(s, 8)
+	check("CH1_WARDEN_PRE_03" in first)
+	eq(s.state, &"battle")
+	var ck: Dictionary = _gs().load_checkpoint()
+	check(ck.ok, ck.get("error", ""))
+	eq(int(ck.data.position[0]), 8)
+	eq(int(ck.data.position[1]), 11)
+	eq(String(ck.data.facing), "up")
+	s.last_result = BattleModel.Result.LOSE
+	s.result_choice = "SYS_WIPE_WAKE_AT_CHECKPOINT"
+	s._return_from_battle()
+	eq(s.state, &"field")
+	eq(s.field_model.cell, Vector2i(8, 11))
+	eq(String(s.field_model.facing), "up")
+	eq(s.state, &"field", "auto scene does not replay after WAKE")
+	s.field_model.cell = Vector2i(9, 10)
+	s._on_trigger(s.field_model.map.trigger_at(Vector2i(9, 10), s.event_flags))
+	var retry := _advance_all_text(s, 8)
+	eq(retry, PackedStringArray(["CH1_WARDEN_PRE_03"]), "retry: PRECENTOR only, then the fight")
+	eq(s.state, &"battle")
+	_free(pair)
+	_restore()
+
+
+func test_warden_win_plays_after_boxes_and_orrin_appears() -> void:
+	# bible 9c8512f8: after boxes, Orrin at [12,9] facing left, stand-only.
+	# night_road fade is PLACEHOLDER until M1-35; stay on Tamar if the map is missing.
+	_install()
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	s.event_flags["ch1_dusk"] = 1
+	s.event_flags["ch1_dusk_scene_a_seen"] = 1
+	s._load_field("TAMAR_DEV", Vector2i(8, 11), "up")
+	s._enter_field()
+	s._skip_pre_boss_checkpoint = true
+	s._battle("WARDEN_FIGHT")
+	s.last_result = BattleModel.Result.WIN
+	s._return_from_battle()
+	eq(_key(s), "CH1_WARDEN_AFTER_01")
+	check(int(s.event_flags.get("ch1_warden_down", 0)) == 0, "Orrin appears for his line, after the hymn box")
+	_advance_box(s)
+	eq(_key(s), "CH1_SCENE_A_AFTER_01")
+	eq(int(s.event_flags.get("ch1_warden_down", 0)), 1)
+	var orrin: Dictionary = s.field_model.map.npc_at(Vector2i(12, 9), s.event_flags)
+	eq(String(orrin.get("id", "")), "ORRIN")
+	eq(String(s.field_model.map.npc_facing(orrin, s.event_flags)), "left")
+	_advance_box(s)
+	eq(_key(s), "CH1_SCENE_A_AFTER_02")
+	_advance_box(s)
+	# M1-35 night_road is not in this build: stay on Tamar dusk (PLACEHOLDER).
+	eq(s.field_model.map.id, "TAMAR_DEV")
+	eq(s.state, &"field")
+	_free(pair)
+	_restore()

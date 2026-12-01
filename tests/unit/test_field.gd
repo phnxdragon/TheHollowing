@@ -78,8 +78,8 @@ func test_stall_empty_not_referenced() -> void:
 ## SL L4364 (d): fail any map over 8 unique sprite palettes, Edric included.
 func test_sprite_palette_cap_per_map() -> void:
 	var m := FieldMap.load_map("TAMAR_DEV")
-	eq(FieldMap.palette_cap_error("TAMAR_DEV", m.npcs), "")
-	eq(FieldMap.sprite_palettes(m.npcs)[0], "edric", "Edric counts")
+	eq(m.palette_cap_error_for({}), "")
+	eq(m.sprite_palettes_for({})[0], "edric", "Edric counts")
 	# Tamar by day (L4372): Edric, stall keeper, old man, townswoman, child, girl, Tally guard, Precentor = 8
 	var day := []
 	for p in ["townsman_stall_keeper", "townsman_old_man", "townswoman", "child_child", "child_girl", "tally_guard", "precentor"]:
@@ -90,9 +90,9 @@ func test_sprite_palette_cap_per_map() -> void:
 	day.append({"sprite": "pilgrim", "palette": "pilgrim"})
 	check(FieldMap.palette_cap_error("TAMAR_DAY", day).begins_with("TAMAR_DAY: 9 sprite palettes > 8"), "9 fails")
 	# The first-playable day street is TAMAR_DEV: the ruled 8, no pilgrim, no Tally hand.
-	var pals := FieldMap.sprite_palettes(m.npcs)
+	var pals := m.sprite_palettes_for({})
 	eq(pals.size(), 8, ",".join(pals))
-	eq(FieldMap.palette_cap_error("TAMAR_DEV", m.npcs), "")
+	eq(m.palette_cap_error_for({}), "")
 	for want in ["edric", "townsman_stall_keeper", "townsman_old_man", "townswoman", "child_girl", "child_child", "tally_guard", "precentor"]:
 		check(want in pals, want)
 	for banned in ["pilgrim", "tally_hand", "graybox", "townsman_camel_trader"]:
@@ -229,9 +229,9 @@ func test_tobin_sheet_is_imported_and_is_not_on_tamar_day() -> void:
 	check(FileAccess.file_exists("res://assets/art/palettes/sprites/tobin.hex"))
 	check(FileAccess.file_exists("res://assets/art/sprites/field/precentor.png"))
 	var m := FieldMap.load_map("TAMAR_DEV")
-	var pals := FieldMap.sprite_palettes(m.npcs)
+	var pals := m.sprite_palettes_for({})
 	eq(pals.size(), 8, ",".join(pals))
-	eq(FieldMap.palette_cap_error("TAMAR_DEV", m.npcs), "")
+	eq(m.palette_cap_error_for({}), "")
 	check(not ("tobin" in pals), "Tobin is off the Tamar day street")
 	var txt := FileAccess.get_file_as_string("res://data/maps/tamar_dev.json")
 	check(not txt.contains("tobin") and not txt.contains("TOBIN"))
