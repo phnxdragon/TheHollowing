@@ -122,6 +122,18 @@ func test_orrin_field_sprite_is_hash_locked_stand_only() -> void:
 	check(not anim.states.has("walk_left"), "M1 has no walk cycle")
 
 
+func test_schema_palette_flag_sets_stay_at_or_under_8() -> void:
+	# check_data.gd walks these states so Orrin does not inflate the day cap.
+	var map := FieldMap.load_map("TAMAR_DEV")
+	var sets: Array = map.palette_flag_sets()
+	eq(sets.size(), 3)
+	eq(map.sprite_palettes_for(sets[0]).size(), 8, "day")
+	eq(map.sprite_palettes_for(sets[1]).size(), 3, "dusk")
+	eq(map.sprite_palettes_for(sets[2]).size(), 4, "dusk after the Warden")
+	for flags in sets:
+		eq(map.palette_cap_error_for(flags), "")
+
+
 func test_no_dev_warden_string_in_shipped_data() -> void:
 	# QC gate: DEV_WARDEN must be gone from the shipped build, not just unused.
 	for path in [

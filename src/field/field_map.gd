@@ -169,6 +169,34 @@ func sprite_palettes_for(flags: Dictionary = {}) -> PackedStringArray:
 func palette_cap_error_for(flags: Dictionary = {}) -> String:
 	return palette_cap_error(id, present_npcs(flags))
 
+## Roster states the palette cap is checked against: day (no flags), after every
+## gone_flag (people have left), and after gone_flags plus appear_flags (people
+## have arrived). Appear-only is not a play state on Tamar (Orrin comes after dusk).
+func palette_flag_sets() -> Array:
+	var gone := PackedStringArray()
+	var appear := PackedStringArray()
+	for n in npcs:
+		var g := String(n.get("gone_flag", ""))
+		var a := String(n.get("appear_flag", ""))
+		if g != "" and not (g in gone):
+			gone.append(g)
+		if a != "" and not (a in appear):
+			appear.append(a)
+	var sets: Array = [{}]
+	if gone.size() > 0:
+		var mid := {}
+		for f in gone:
+			mid[f] = 1
+		sets.append(mid)
+	if appear.size() > 0:
+		var late := {}
+		for f in gone:
+			late[f] = 1
+		for f in appear:
+			late[f] = 1
+		sets.append(late)
+	return sets
+
 ## Stall objects are gone at dusk (empty tile, locked Pass 7 §7).
 func objects_for(flags: Dictionary = {}) -> Array:
 	if int(flags.get("ch1_dusk", 0)) == 0:
