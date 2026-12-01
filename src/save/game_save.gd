@@ -68,14 +68,17 @@ func _notification(what: int) -> void:
 			get_tree().quit()
 
 func _write(id: String, kind: String, data: Dictionary) -> Error:
+	# SG-36: every writer always emits a gear key for each member and guest.
+	var d := data.duplicate(true)
+	SaveState.ensure_written_gear(d)
 	# SG-28 / SG-31: never write a file our own validation rejects.
-	var verr := SaveState.validation_error(data)
+	var verr := SaveState.validation_error(d)
 	if verr != "":
 		return ERR_INVALID_DATA
 	# 13:50 PT: the header counter is global per device; each write takes max+1.
 	var counter := _max_existing_counter() + 1
-	var hdr := SaveCodec.make_header(kind, data, counter, String(settings.get_value("device_id")))
-	return backend.write(id, SaveCodec.encode(hdr, data))
+	var hdr := SaveCodec.make_header(kind, d, counter, String(settings.get_value("device_id")))
+	return backend.write(id, SaveCodec.encode(hdr, d))
 
 func _max_existing_counter() -> int:
 	var m := 0

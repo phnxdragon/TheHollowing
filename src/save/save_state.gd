@@ -113,6 +113,24 @@ static func validation_error(body: Dictionary) -> String:
 		return "bad hp"
 	return ""
 
+## SG-36: every writer always emits a gear key for each party member and a
+## present guest. Missing or non-dict gear becomes {}. Existing gear (including
+## {}) is kept exactly. Starting gear is never substituted here.
+## An empty guest slot ({}) stays empty and does not gain a gear key.
+static func ensure_written_gear(body: Dictionary) -> void:
+	if body.get("party") is Array:
+		for m in body.party:
+			if m is Dictionary:
+				ensure_member_gear(m)
+	var guest = body.get("guest", null)
+	if guest is Dictionary and String(guest.get("id", "")) != "":
+		ensure_member_gear(guest)
+
+static func ensure_member_gear(m: Dictionary) -> void:
+	if m.has("gear") and m.gear is Dictionary:
+		return
+	m["gear"] = {}
+
 static func _member_hp_error(m: Dictionary, roster: Dictionary) -> String:
 	var cid := String(m.get("id", ""))
 	if cid == "" or not roster.has(cid):

@@ -1656,8 +1656,28 @@ func _assert_not_starting_gear(g) -> void:
 	if g is Dictionary:
 		check(g != _starting_gear_ids(), "must not write Edric starting gear (LEATHER/HOOD/IRONSWD)")
 
-## QC-051 helper: plant a slot, load it, shrine-save, relaunch. Party and guest
-## must stay exactly as loaded (gear {} stays {}, a missing gear key stays missing).
+## SG-36: writers always emit a gear key. Missing gear becomes {} (not starting gear).
+func _assert_written_gear_keys(body: Dictionary, why: String) -> void:
+	check(body.get("party") is Array, "%s: party is an array" % why)
+	for i in body.party.size():
+		var m = body.party[i]
+		check(m is Dictionary and (m as Dictionary).has("gear"), "%s: party[%d] missing gear key" % [why, i])
+		_assert_not_starting_gear(m.gear)
+	var g = body.get("guest", {})
+	if g is Dictionary and String(g.get("id", "")) != "":
+		check(g.has("gear"), "%s: guest missing gear key" % why)
+		_assert_not_starting_gear(g.gear)
+
+func _with_written_gear(party: Array, guest: Dictionary) -> Dictionary:
+	var out := {"party": [], "guest": guest.duplicate(true)}
+	for m in party:
+		out.party.append((m as Dictionary).duplicate(true))
+	SaveState.ensure_written_gear(out)
+	return out
+
+## QC-051 / SG-36 helper: plant a slot, load it, write shrine/checkpoint/suspend,
+## relaunch. Present gear (including {}) is kept exactly. A missing gear key is
+## saved as {}, never as Edric starting gear. Every writer emits the gear key.
 func _qc051_roundtrip(party: Array, guest: Dictionary) -> void:
 	_install()
 	var pair := _session("TAMAR_DEV")
@@ -1679,15 +1699,21 @@ func _qc051_roundtrip(party: Array, guest: Dictionary) -> void:
 	var loaded_party: Array = gs.live.party.duplicate(true)
 	var loaded_guest: Dictionary = (gs.live.guest as Dictionary).duplicate(true) if gs.live.get("guest") is Dictionary else {}
 	eq(_party_ids_hp(loaded_party), _party_ids_hp(planted))
+	var expected: Dictionary = _with_written_gear(loaded_party, loaded_guest)
 	_save_shrine(s)
-	var written: Dictionary = gs.read("slot_002")
-	check(written.ok, written.get("error", "shrine save after QC-051 load must be valid"))
-	eq(written.data.party, loaded_party, "shrine save keeps exact party (including gear)")
-	eq(written.data.guest, loaded_guest, "shrine save keeps exact guest")
+	eq(gs.write_checkpoint("WARDEN", s.capture_state()), OK)
+	gs.state_provider = func(): return s.capture_state()
+	eq(gs.write_suspend(), OK)
+	for id in ["slot_002", "checkpoint", "suspend"]:
+		var written: Dictionary = gs.read(id)
+		check(written.ok, written.get("error", "%s save after QC-051 load must be valid" % id))
+		_assert_written_gear_keys(written.data, id)
+		eq(written.data.party, expected.party, "%s keeps exact party (missing gear saved as {})" % id)
+		eq(written.data.guest, expected.guest, "%s keeps exact guest (missing gear saved as {})" % id)
 	_free(pair)
 	var pair2 := _cold_boot()
-	eq(_gs().live.party, loaded_party, "relaunch keeps exact party")
-	eq(_gs().live.get("guest", {}), loaded_guest, "relaunch keeps exact guest")
+	eq(_gs().live.party, expected.party, "relaunch keeps exact party")
+	eq(_gs().live.get("guest", {}), expected.guest, "relaunch keeps exact guest")
 	_free(pair2)
 	_restore()
 
@@ -1699,14 +1725,20 @@ func test_qc051_empty_gear_dict_roundtrips() -> void:
 	guest["gear"] = {}
 	_qc051_roundtrip([nell, edric], guest)
 
-## QC-051: a non-Edric lead with no gear key stays without that key (not IRONSWD/LEATHER/HOOD).
+## QC-051 / SG-36: a NELL or SEFA lead with no gear key is saved as gear {},
+## never LEATHER/HOOD/IRONSWD. Every member and the guest gets a gear key.
 func test_qc051_missing_gear_key_roundtrips() -> void:
 	var nell := {"id": "NELL", "level": 3, "xp": 75, "hp": 20, "mp_charges": [2]}
 	var edric := {"id": "EDRIC", "level": 3, "xp": 75, "hp": 64, "mp_charges": [2]}
 	check(not nell.has("gear"))
+	check(not edric.has("gear"))
 	var guest := {"id": "SEFA", "level": 3, "xp": 0, "hp": PartyStats.stat("SEFA", 3, "hp"), "mp_charges": [2]}
 	check(not guest.has("gear"))
 	_qc051_roundtrip([nell, edric], guest)
+	var sefa := {"id": "SEFA", "level": 3, "xp": 0, "hp": PartyStats.stat("SEFA", 3, "hp"), "mp_charges": [2]}
+	var nell2 := {"id": "NELL", "level": 3, "xp": 75, "hp": 20, "mp_charges": [2]}
+	check(not sefa.has("gear"))
+	_qc051_roundtrip([sefa, nell2], {})
 
 ## QC-051: real (non-starting) gear on a non-Edric lead and a guest round-trips exactly.
 func test_qc051_real_gear_and_guest_roundtrips() -> void:

@@ -22,7 +22,7 @@ func _rm(dir: String) -> void:
 func _state(hp: int = 69) -> Dictionary:
 	var d := SaveState.empty()
 	d.hero_name = "EDRIC"
-	d.party = [{"id": "EDRIC", "hp": hp, "level": 3}]
+	d.party = [{"id": "EDRIC", "hp": hp, "level": 3, "gear": {}}]
 	d.hunger = 2
 	d.map = "TAMAR_DEV"
 	d.position = [7, 12]

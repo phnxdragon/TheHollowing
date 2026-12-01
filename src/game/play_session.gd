@@ -180,10 +180,9 @@ func capture_state() -> Dictionary:
 		d["map"] = field_model.map.id
 		d["position"] = [field_model.cell.x, field_model.cell.y]
 		d["facing"] = String(field_model.facing)
-	# QC-051: capture the loaded/live party exactly. _starting_gear() is only
-	# for new-game initialization (empty party, or a fresh head in _sync_party_save).
-	# If a member's gear key exists, keep it (including {}). If the key is
-	# absent, leave it absent — never fill in Edric's starting gear.
+	# QC-051 / SG-36: capture loaded/live gear exactly when present (including
+	# {}). If a member or guest has no gear key, write {}. Never substitute
+	# starting gear. _starting_gear() is only for new-game initialization.
 	var pty: Array = []
 	if gs and gs.live is Dictionary and gs.live.get("party") is Array:
 		for m in gs.live.party:
@@ -217,6 +216,7 @@ func capture_state() -> Dictionary:
 	if gs and gs.live is Dictionary and gs.live.get("guest") is Dictionary:
 		guest = (gs.live.guest as Dictionary).duplicate(true)
 	d["guest"] = guest
+	SaveState.ensure_written_gear(d)
 	d["screen"] = String(state)
 	# SG-22 / SG-30: four uint32 parts, lossless through JSON. Never one JSON number.
 	d["_rng"] = rng.export_parts()
@@ -1154,7 +1154,12 @@ func _sync_party_save() -> void:
 	head["mp_charges"] = mp_charges.duplicate()
 	var pty: Array = [head]
 	pty.append_array(rest)
+	for m in pty:
+		if m is Dictionary:
+			SaveState.ensure_member_gear(m)
 	gs.live["party"] = pty
+	if gs.live.get("guest") is Dictionary and String(gs.live.guest.get("id", "")) != "":
+		SaveState.ensure_member_gear(gs.live.guest)
 
 func _on_battle_done(result: int) -> void:
 	last_result = result
