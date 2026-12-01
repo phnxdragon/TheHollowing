@@ -346,6 +346,7 @@ const HEAL_RULES := "res://data/maps/heal_rules.csv"
 const WELL_FIRST_FLAG := "ch1_well_drunk"
 const WARDEN_PRE_02_FLAG := "ch1_warden_pre_02_seen"
 const WARDEN_DOWN_FLAG := "ch1_warden_down"
+const WARDEN_WON_FLAG := "ch1_warden_won"
 const DUSK_SCENE_FLAG := "ch1_dusk_scene_a_seen"
 
 func _heal_rule(id: String) -> int:
@@ -1434,10 +1435,13 @@ func _return_from_battle() -> void:
 	# field capture would still see it as live.
 	battle_model = null
 	if result == BattleModel.Result.WIN and formation == "WARDEN_FIGHT":
-		var gs := _gs()
-		if gs and gs.has_method("on_boss_defeated"):
-			gs.on_boss_defeated("WARDEN")
-	if result == BattleModel.Result.WIN and _pending_set_flag != "":
+		# bible eaca6645 / 02:03–02:06: set ch1_warden_won on live, then write the
+		# post-fight checkpoint so the file and live state match. Do not delete
+		# the snapshot (on_boss_defeated would). A loss does not set the flag.
+		event_flags[WARDEN_WON_FLAG] = 1
+		_pending_set_flag = ""
+		_write_post_warden_checkpoint()
+	elif result == BattleModel.Result.WIN and _pending_set_flag != "":
 		event_flags[_pending_set_flag] = 1
 	_pending_set_flag = ""
 	_pending_lose_cell = Vector2i.ZERO
@@ -1587,6 +1591,15 @@ func _enter_tamar_dusk() -> void:
 	_load_field("TAMAR_DEV", Vector2i(7, 12), "up")
 	_enter_field()
 	_maybe_auto_scene()
+
+func _write_post_warden_checkpoint() -> void:
+	var gs := _gs()
+	if gs == null or not gs.has_method("write_checkpoint"):
+		return
+	var body := capture_state()
+	body["screen"] = "field"
+	body.erase("_battle")
+	gs.write_checkpoint("WARDEN", body)
 
 ## After the Warden falls: CH1_WARDEN_AFTER_01, then Orrin appears at [12,9]
 ## facing left (stand-only, no walk-in) for CH1_SCENE_A_AFTER_01 / 02.

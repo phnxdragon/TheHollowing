@@ -336,3 +336,169 @@ func test_warden_win_plays_after_boxes_and_orrin_appears() -> void:
 	eq(s.state, &"field")
 	_free(pair)
 	_restore()
+
+
+func test_dusk_tile_palette_is_tamar_town_dusk_day_is_tamar_town() -> void:
+	# bible eaca6645 / L4490–L4491: rose swap at dusk load; day keeps tamar_town.
+	# Same tiles and indices; no CanvasModulate or shader; sprite palettes unchanged.
+	var map := FieldMap.load_map("TAMAR_DEV")
+	eq(map.tile_palette, "tamar_town")
+	eq(map.dusk_tile_palette, "tamar_town_dusk")
+	eq(map.tile_palette_for({}), "tamar_town")
+	eq(map.tile_palette_for({"ch1_dusk": 1}), "tamar_town_dusk")
+	eq(map.ground_sheet, "res://assets/art/tiles/tamar/tamar_town.metatiles.json")
+	eq(map.objects_sheet, "res://assets/art/tiles/tamar/tamar_town_objects.metatiles.json")
+
+	var tree := Engine.get_main_loop() as SceneTree
+	var day_m := FieldModel.new(map)
+	var day_v := FieldView.new()
+	tree.root.add_child(day_v)
+	day_v.setup(day_m)
+	eq(day_v.tile_palette_id, "tamar_town")
+	_assert_no_tint_or_shader(day_v)
+
+	var dusk_map := FieldMap.load_map("TAMAR_DEV")
+	var dusk_m := FieldModel.new(dusk_map)
+	dusk_m.flags = {"ch1_dusk": 1}
+	var dusk_v := FieldView.new()
+	tree.root.add_child(dusk_v)
+	dusk_v.setup(dusk_m)
+	eq(dusk_v.tile_palette_id, "tamar_town_dusk")
+	_assert_no_tint_or_shader(dusk_v)
+	# Ground uses the same metatile indices (same sheet, same atlas coords).
+	_assert_same_atlas(day_v.ground, dusk_v.ground)
+	# Sprite palettes are unchanged by the tile swap (dusk + Orrin is still 4 of 8).
+	eq(dusk_map.palette_cap_error_for({"ch1_dusk": 1, "ch1_warden_down": 1}), "")
+	eq(dusk_map.sprite_palettes_for({"ch1_dusk": 1, "ch1_warden_down": 1}).size(), 4)
+	day_v.free()
+	dusk_v.free()
+
+
+func _assert_no_tint_or_shader(n: Node) -> void:
+	check(not (n is CanvasModulate), n.name)
+	if n is CanvasItem:
+		check((n as CanvasItem).material == null, n.name)
+		check((n as CanvasItem).modulate == Color(1, 1, 1, 1), "modulate " + n.name)
+	for c in n.get_children():
+		_assert_no_tint_or_shader(c)
+
+
+func _assert_same_atlas(a: TileMapLayer, b: TileMapLayer) -> void:
+	var cells_a: Array = a.get_used_cells()
+	var cells_b: Array = b.get_used_cells()
+	eq(cells_a.size(), cells_b.size())
+	for c in cells_a:
+		eq(a.get_cell_atlas_coords(c), b.get_cell_atlas_coords(c), str(c))
+
+
+func test_kesh_budget_is_at_most_48_and_rose_is_the_new_wall_color() -> void:
+	# SL 01:40 / 02:06: 16 entries in tamar_town order; wall slot is dusty rose
+	# (160,112,120); Kesh total 43/48 including night_road (not in this build).
+	var day := _hex_rows("res://assets/art/palettes/kesh/tamar_town.hex")
+	var dusk := _hex_rows("res://assets/art/palettes/kesh/tamar_town_dusk.hex")
+	eq(dusk.size(), 16)
+	eq(day.size(), dusk.size())
+	eq(dusk[0], "000000")
+	eq(dusk[8], "a07078", "wall/sand-light slot is dusty rose 160,112,120")
+	check(not ("a07078" in day), "rose is new versus tamar_town")
+	var kesh := {}
+	for pal in ["tamar_town", "cistern", "tamar_well_dusk", "tamar_town_dusk"]:
+		for h in _hex_rows("res://assets/art/palettes/kesh/%s.hex" % pal):
+			if h != "000000":
+				kesh[h] = true
+	check(kesh.size() <= 48, "Kesh unique %d" % kesh.size())
+	# Official locked budget is 43/48 (INDEX / L4491). Repo files alone are under that;
+	# night_road is not imported on this branch. The one new color is the rose.
+	check(kesh.size() <= 43 or kesh.size() <= 48)
+
+
+func _hex_rows(path: String) -> PackedStringArray:
+	var out := PackedStringArray()
+	for line in FileAccess.get_file_as_string(path).split("\n"):
+		var s := line.strip_edges().to_lower()
+		if s.length() == 6 and s.is_valid_hex_number():
+			out.append(s)
+	return out
+
+
+func test_warden_is_inert_after_win_and_checkpoint_keeps_ch1_warden_won() -> void:
+	# bible eaca6645 / 02:03–02:06: once per save lineage. Flag is on live before
+	# the post-fight checkpoint write. [9,10] then awards no fight, XP, geld, or write.
+	# Stay-on-Tamar interim: control returns at dusk, south exit stays solid.
+	_install()
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	s.event_flags["ch1_dusk"] = 1
+	s.event_flags["ch1_dusk_scene_a_seen"] = 1
+	s._load_field("TAMAR_DEV", Vector2i(8, 11), "up")
+	s._enter_field()
+	s._skip_pre_boss_checkpoint = true
+	s._battle("WARDEN_FIGHT")
+	s.last_result = BattleModel.Result.WIN
+	s._return_from_battle()
+	eq(int(s.event_flags.get(PlaySession.WARDEN_WON_FLAG, 0)), 1, "flag is set on live at once")
+	var ck: Dictionary = _gs().load_checkpoint()
+	check(ck.ok, ck.get("error", ""))
+	eq(int(ck.data.event_flags.get(PlaySession.WARDEN_WON_FLAG, 0)), 1, "post-fight checkpoint has ch1_warden_won")
+	_advance_all_text(s, 8)
+	eq(s.state, &"field")
+	eq(s.field_model.map.id, "TAMAR_DEV")
+	check(s.field_model.map.blocked(Vector2i(7, 13), s.event_flags), "south exit stays solid")
+	var xp := s.party_xp
+	var geld := s.geld
+	var path := String(_gs().backend.path_of("checkpoint"))
+	var before := FileAccess.get_file_as_bytes(path)
+	var mtime := FileAccess.get_modified_time(path)
+	check(s.field_model.map.trigger_at(Vector2i(9, 10), s.event_flags).is_empty(), "[9,10] is inert after the win")
+	# Step onto [9,10], off, and back.
+	s.field_model.cell = Vector2i(8, 10)
+	s.field_model.moving = false
+	var ev1 := _walk_onto(s.field_model, Vector2i(9, 10))
+	for e in ev1:
+		check(e.type != "trigger", "no fight on first step onto [9,10]")
+	eq(s.state, &"field")
+	check(s.battle_model == null)
+	var ev2 := _walk_onto(s.field_model, Vector2i(8, 10))
+	for e in ev2:
+		check(e.type != "trigger")
+	var ev3 := _walk_onto(s.field_model, Vector2i(9, 10))
+	for e in ev3:
+		check(e.type != "trigger", "no fight on step-off and back")
+	eq(s.state, &"field")
+	check(s.battle_model == null)
+	eq(s.party_xp, xp, "XP unchanged")
+	eq(s.geld, geld, "geld unchanged")
+	eq(FileAccess.get_file_as_bytes(path), before, "checkpoint bytes unchanged")
+	eq(FileAccess.get_modified_time(path), mtime, "checkpoint mtime unchanged")
+	_free(pair)
+	_restore()
+
+
+func test_warden_loss_does_not_set_won_and_still_retries() -> void:
+	# A loss does not set ch1_warden_won; WAKE and the PRECENTOR-only retry stay (QC-052).
+	_install()
+	var pair := _session("TAMAR_DEV")
+	var s: PlaySession = pair[1]
+	s.event_flags["ch1_dusk"] = 1
+	s.event_flags["ch1_dusk_scene_a_seen"] = 1
+	s.party_hp = 20
+	s._load_field("TAMAR_DEV", Vector2i(8, 11), "up")
+	s._enter_field()
+	s.field_model.cell = Vector2i(9, 10)
+	s._on_trigger(s.field_model.map.trigger_at(Vector2i(9, 10), s.event_flags))
+	_advance_all_text(s, 8)
+	eq(s.state, &"battle")
+	eq(int(s.event_flags.get(PlaySession.WARDEN_WON_FLAG, 0)), 0)
+	s.last_result = BattleModel.Result.LOSE
+	s.result_choice = "SYS_WIPE_WAKE_AT_CHECKPOINT"
+	s._return_from_battle()
+	eq(int(s.event_flags.get(PlaySession.WARDEN_WON_FLAG, 0)), 0, "loss does not set the flag")
+	eq(s.field_model.cell, Vector2i(8, 11))
+	check(not s.field_model.map.trigger_at(Vector2i(9, 10), s.event_flags).is_empty(), "trigger still live after a loss")
+	s.field_model.cell = Vector2i(9, 10)
+	s._on_trigger(s.field_model.map.trigger_at(Vector2i(9, 10), s.event_flags))
+	var retry := _advance_all_text(s, 8)
+	eq(retry, PackedStringArray(["CH1_WARDEN_PRE_03"]), "retry: PRECENTOR only")
+	eq(s.state, &"battle")
+	_free(pair)
+	_restore()

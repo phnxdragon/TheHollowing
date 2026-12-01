@@ -20,6 +20,8 @@ var blocked_cells: Array = []  # {cell: Vector2i, need_flag} dusk-solid cells (b
 var ground_sheet := ""
 var objects_sheet := ""
 var location := ""
+var tile_palette := ""       # kesh id, e.g. tamar_town
+var dusk_tile_palette := ""  # tamar_town_dusk; swapped at dusk load, same tiles/indices
 
 static func load_map(map_id: String) -> FieldMap:
 	var row := DataTables.row("res://data/maps/field_maps.csv", map_id)
@@ -30,6 +32,8 @@ static func load_map(map_id: String) -> FieldMap:
 	m.size = Vector2i(int(d.size[0]), int(d.size[1]))
 	m.ground_sheet = String(d.ground_sheet)
 	m.objects_sheet = String(d.objects_sheet)
+	m.tile_palette = String(d.get("tile_palette", ""))
+	m.dusk_tile_palette = String(d.get("dusk_tile_palette", ""))
 	m.ground = _grid(d.ground, d.ground_legend, m.size)
 	m.objects = _grid(d.objects, d.objects_legend, m.size)
 	for n in d.solid_ground:
@@ -196,6 +200,12 @@ func palette_flag_sets() -> Array:
 			late[f] = 1
 		sets.append(late)
 	return sets
+
+## Tile palette for the current flags. Dusk loads tamar_town_dusk; day keeps tamar_town.
+func tile_palette_for(flags: Dictionary = {}) -> String:
+	if int(flags.get("ch1_dusk", 0)) != 0 and dusk_tile_palette != "":
+		return dusk_tile_palette
+	return tile_palette
 
 ## Stall objects are gone at dusk (empty tile, locked Pass 7 §7).
 func objects_for(flags: Dictionary = {}) -> Array:

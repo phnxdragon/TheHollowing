@@ -1,6 +1,6 @@
 {
  "id": "TAMAR_DEV",
- "status": "M1 Tamar layout (TAMAR_DEV geometry adopted, SL 2026-12-01 00:10, bible 9c8512f8). Dusk tile palette tamar_town_dusk is PLACEHOLDER: dusk uses the day palette until Pixel Art lands the swap (SL 00:16, does not block the M1-15 QC gate).",
+ "status": "M1 Tamar layout (TAMAR_DEV geometry adopted, SL 2026-12-01 00:10). Dusk tiles use the rose tamar_town_dusk palette swap (SL QA 01:40, M1 final pending a device look; same tiles and indices, no tint). Warden trigger [9,10] is inert after a win (ch1_warden_won, SL 02:03 / 02:06).",
  "size": [
   16,
   14
@@ -230,7 +230,8 @@
    ],
    "kind": "battle",
    "formation": "WARDEN_FIGHT",
-   "need_flag": "ch1_dusk"
+   "need_flag": "ch1_dusk",
+   "set_flag": "ch1_warden_won"
   }
  ],
  "auto_scene": {
@@ -246,5 +247,7 @@
    ],
    "need_flag": "ch1_dusk"
   }
- ]
+ ],
+ "tile_palette": "tamar_town",
+ "dusk_tile_palette": "tamar_town_dusk"
 }
