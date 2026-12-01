@@ -1,25 +1,26 @@
 ## Headless first-playable test (CI step `playtest`): boots the real game scene with autoloads and
-## drives it only through abstract input actions (as a player would): walk to the well girl, talk
-## to the end, set dusk, walk onto the Warden trigger (pre-boxes, then the fight), FIGHT (DRAUGHT
-## when low) until the battle ends,
-## press CONFIRM through the result screen (VICTORY -> XP/GELD, or the game-over menu: its
-## first option), and check the input gate, the result words and that the game is back on the
-## field. Prints PLAYTEST lines; exit 0 = pass.
+## drives it only through abstract input actions from a new game (no force_map, no hand-set
+## flags, no DEV_WARDEN). Path: naming -> caravan road Scene A and fight 1 -> Tamar west gate
+## -> Precentor cistern-job boxes (PLACEHOLDER dusk fade until M1-14) -> Scene A dusk lines ->
+## walk onto [9,10] (Warden pre-boxes, then the fight), FIGHT (DRAUGHT when low) until the
+## battle ends, press CONFIRM through the result screen (VICTORY -> XP/GELD, or the game-over
+## menu: its first option). On a win, also confirm the post-fight boxes, then check the input
+## gate, the result words and that the game is back on the field. Prints PLAYTEST lines; exit 0
+## = pass.
 ## Args after "--": seed=<int> (battle RNG stream), max_frames=<int>, expect=win|lose.
-## expect=lose is a test-only rig: at battle start Edric is set to 1 HP with no DRAUGHTs, so the
-## LOSE path (M41, then back to the field) runs through the same game code.
+## expect=lose is a test-only rig: at Warden battle start only, Edric is set to 1 HP with no
+## DRAUGHTs, so the LOSE path (M41, then back to the field) runs through the same game code.
+## The road fight is never rigged.
 extends Node
 
 var boot: Node
 var s: PlaySession
 var step := "boot"
 var frame := 0
-var max_frames := 20000
+var max_frames := 80000
 var seed_value := 7
 var _tap := ""            # action pressed last frame, released this frame
-var talked := false
 var result := -1
-var talk_frames := 0
 var expect := "win"
 var end_rounds := 0
 var end_party_hp := 0
@@ -38,16 +39,12 @@ func _ready() -> void:
 	if gs and gs.has_method("isolate_backend"):
 		gs.isolate_backend("user://test_tmp/play_first_playable")
 	boot = load("res://src/core/boot.tscn").instantiate()
-	boot.force_map = "TAMAR_DEV"    # existing Tamar playtests skip naming and the road
+	# New-game path only: naming, then the road. Do not set force_map or ch1_dusk.
 	add_child(boot)
-
-func _on_talk(id: String) -> void:
-	talked = true
-	_log("talk finished npc=" + id)
 
 func _on_battle(r: int) -> void:
 	result = r
-	_log("result screen done, jingle cue=%s" % s_jingle())
+	_log("result screen done, jingle cue=%s played=%s" % [s.jingle_cue, s.jingle_played])
 
 func _log(msg: String) -> void:
 	print("PLAYTEST f=%d %s" % [frame, msg])
@@ -63,14 +60,53 @@ func _tap_action(a: StringName) -> void:
 	_tap = a
 
 func _release_all() -> void:
-	for a in [&"up", &"down", &"left", &"right", &"confirm"]:
+	for a in [&"up", &"down", &"left", &"right", &"confirm", &"menu", &"cancel"]:
 		Input.action_release(a)
+
+func _advance_text() -> void:
+	if s != null and s.state == &"text" and frame % 6 == 0:
+		_tap_action(&"confirm")
 
 func _done(ok: bool, why: String) -> void:
 	_release_all()
 	_log(("PASS " if ok else "FAIL ") + why)
 	get_tree().quit(0 if ok else 1)
 	set_physics_process(false)
+
+func _fight_step(next_step: String, rig_lose: bool) -> void:
+	if s.state == &"text":
+		# Mid-fight SYSTEM box (CH1_TUTORIAL_KO_01) or Warden pre-boxes already closed.
+		_advance_text()
+		return
+	if s.state != &"battle":
+		_log("battle end result=%s rounds=%d party_hp=%d enemy_hp=%d jingle=%s" % [["NONE", "WIN", "LOSE"][result if result >= 0 else 0], end_rounds, end_party_hp, end_enemy_hp, s.jingle_played])
+		step = next_step
+		return
+	var bv := s.battle_view
+	var bm := s.battle_model
+	if bm != null:
+		end_rounds = bm.round_no
+		end_party_hp = bm.party.hp
+		end_enemy_hp = bm.enemy.hp
+	if bv == null or bv._show > 0:
+		return
+	if bv._done:
+		if frame % 8 == 0:
+			_tap_action(&"confirm")      # result screen: presses before the gate are dropped
+		return
+	if bm == null:
+		return
+	if bv.phase == BattleView.PHASE_TARGET:
+		_tap_action(&"confirm")          # QC-001: second confirm is the default target
+	elif bv.phase == BattleView.PHASE_SPELL:
+		_tap_action(&"cancel")           # stay on FIGHT/ITEM, not in the SPELL list
+	elif bm.party.hp <= 30 and bm.draughts > 0:
+		if String(bm.commands()[bv.cursor].id) != "ITEM":
+			_tap_action(&"down")         # skip SPELL/CALL to ITEM
+		else:
+			_tap_action(&"confirm")
+	else:
+		_tap_action(&"confirm")
 
 func _physics_process(_d: float) -> void:
 	frame += 1
@@ -84,106 +120,171 @@ func _physics_process(_d: float) -> void:
 	match step:
 		"boot":
 			s = boot.get("session")
-			if s != null and s.field_model != null:
+			if s != null and (s.state == &"naming" or s.state == &"text"):
 				s.rng.seed_with(seed_value, 0x46_50)
-				s.talk_finished.connect(_on_talk)
 				s.battle_finished.connect(_on_battle)
-				_log("field start cell=%s map=%s" % [s.field_model.cell, s.field_model.map.id])
-				step = "walk_to_npc"
-		"walk_to_npc":
-			var m := s.field_model
-			if m.cell.y > 9:
-				_hold(&"up", true)
+				_log("naming start")
+				step = "name_prompt"
+		"name_prompt":
+			if s.state == &"naming":
+				step = "name_menu"
+			elif s.state == &"text":
+				_advance_text()
 			else:
-				_hold(&"up", false)
-				if m.cell == Vector2i(7, 9) and not m.moving:
-					_tap_action(&"right")
-					step = "face_npc"
-		"face_npc":
-			if s.field_model.facing == &"right":
-				_log("at npc cell=%s facing=right" % s.field_model.cell)
+				_done(false, "expected naming prompt, state=%s" % s.state)
+		"name_menu":
+			_tap_action(&"menu")
+			step = "name_confirm"
+		"name_confirm":
+			if s.naming_model != null and s.naming_model.done:
+				step = "name_yes"
+			elif s.state == &"naming":
 				_tap_action(&"confirm")
-				step = "talk"
-		"talk":
+			else:
+				step = "name_yes"
+		"name_yes":
+			if s.field_model != null and s.field_model.map.id == "caravan_road" and s.state == &"field":
+				_log("field start cell=%s" % s.field_model.cell)
+				step = "walk_to_fight"
+			elif s.state == &"text":
+				_advance_text()
+			elif s.field_model != null and s.field_model.map.id == "caravan_road":
+				_log("field start cell=%s state=%s" % [s.field_model.cell, s.state])
+				step = "opener"
+		"opener":
 			if s.state == &"text":
-				talk_frames += 1
-				if talk_frames % 6 == 0:
-					_tap_action(&"confirm")
-			elif talked:
-				_log("talk shown keys=%s" % [s.text.model.shown_keys])
-				s.event_flags["ch1_dusk"] = 1
-				step = "walk_to_trigger"
-		"walk_to_trigger":
-			var m := s.field_model
+				_advance_text()
+			elif s.state == &"field" and s.field_model != null:
+				_log("opener done flags=%s cell=%s" % [s.event_flags, s.field_model.cell])
+				step = "walk_to_fight"
+		"walk_to_fight":
 			if s.state == &"text":
 				_release_all()
-				if frame % 6 == 0:
-					_tap_action(&"confirm")
+				_log("trigger text at cell=%s" % s.field_model.cell)
+				step = "scene_a"
 			elif s.state == &"battle":
 				_release_all()
-				if expect == "lose":
+				_log("road battle start formation=%s" % s.battle_model.formation)
+				step = "road_battle"
+			else:
+				_hold(&"right", s.field_model.cell.x < 37 or s.field_model.moving)
+		"scene_a":
+			if s.state == &"battle":
+				_log("road battle start formation=%s enemy=%s hp=%d party_hp=%d" % [s.battle_model.formation, s.battle_model.enemy.id, s.battle_model.enemy.hp, s.battle_model.party.hp])
+				step = "road_battle"
+			elif s.state == &"text":
+				_advance_text()
+			elif s.state == &"field":
+				_done(false, "left scene A without a battle, flags=%s" % s.event_flags)
+		"road_battle":
+			_fight_step("after_road", false)
+		"after_road":
+			if s.state == &"field" and s.field_view.visible:
+				if result != BattleModel.Result.WIN or s.jingle_played != "M40":
+					_done(false, "fight 1 result %d jingle %s" % [result, s.jingle_played])
+					return
+				if int(s.event_flags.get("ch1_fight1_done", 0)) == 0:
+					_done(false, "ch1_fight1_done not set")
+					return
+				_log("road win, walking to the east exit from %s" % s.field_model.cell)
+				step = "walk_to_exit"
+		"walk_to_exit":
+			if s.field_model.map.id == "TAMAR_DEV":
+				_release_all()
+				step = "arrive"
+			else:
+				_hold(&"right", true)
+		"arrive":
+			var arrived := s.field_model
+			if arrived.map.id == "TAMAR_DEV" and arrived.cell == Vector2i(2, 6) and arrived.facing == &"right":
+				_log("Tamar west gate cell=%s; walking to the Precentor" % arrived.cell)
+				step = "walk_to_precentor"
+			else:
+				_done(false, "Tamar arrival map=%s cell=%s facing=%s (expected TAMAR_DEV (2, 6) right)" % [arrived.map.id, arrived.cell, arrived.facing])
+		"walk_to_precentor":
+			# [12,9] facing left talks to the Precentor at [11,9]. Around the townswoman at [11,7].
+			var m := s.field_model
+			if s.state == &"text":
+				_release_all()
+				_advance_text()
+			elif m.cell.x < 12:
+				_hold(&"down", false); _hold(&"left", false); _hold(&"right", true)
+			elif m.cell.y < 9:
+				_hold(&"right", false); _hold(&"down", true)
+			elif not m.moving and m.cell == Vector2i(12, 9):
+				_release_all()
+				step = "face_precentor"
+		"face_precentor":
+			if s.field_model.facing == &"left":
+				_log("at Precentor cell=%s facing=left" % s.field_model.cell)
+				_tap_action(&"confirm")
+				step = "cistern_talk"
+			else:
+				_tap_action(&"left")
+		"cistern_talk":
+			if s.state == &"text":
+				_advance_text()
+			elif int(s.event_flags.get("ch1_dusk", 0)) == 1:
+				_log("dusk fade, spawn=%s state=%s" % [s.field_model.cell, s.state])
+				step = "dusk_scene"
+			elif s.state == &"field":
+				_done(false, "cistern-job talk ended without setting ch1_dusk")
+		"dusk_scene":
+			if s.state == &"text":
+				_advance_text()
+			elif s.state == &"field":
+				if int(s.event_flags.get("ch1_dusk_scene_a_seen", 0)) == 0:
+					_done(false, "Scene A dusk flag not set")
+					return
+				if s.field_model.cell != Vector2i(7, 12):
+					_done(false, "dusk spawn %s (expected (7, 12))" % s.field_model.cell)
+					return
+				_log("Scene A dusk done, walking to [9,10]")
+				step = "walk_to_warden"
+		"walk_to_warden":
+			var m := s.field_model
+			if s.state == &"text":
+				_release_all()
+				_advance_text()
+			elif s.state == &"battle":
+				_release_all()
+				if expect == "lose" and s.battle_model != null and String(s.battle_model.formation) == "WARDEN_FIGHT":
 					s.battle_model.party.hp = 1
 					s.battle_model.draughts = 0
-				_log("battle start formation=%s enemy=%s hp=%d party_hp=%d" % [s.battle_model.formation, s.battle_model.enemy.id, s.battle_model.enemy.hp, s.battle_model.party.hp])
-				step = "battle"
-			elif m.cell.y < 10:
-				_hold(&"right", false); _hold(&"down", true)
+				_log("Warden battle start formation=%s enemy=%s hp=%d party_hp=%d" % [s.battle_model.formation, s.battle_model.enemy.id, s.battle_model.enemy.hp, s.battle_model.party.hp])
+				step = "warden_battle"
+			elif m.cell.y > 10:
+				_hold(&"right", false); _hold(&"up", true)
 			else:
-				_hold(&"down", false); _hold(&"right", m.cell.x < 9)
-		"battle":
-			if s.state != &"battle":
-				# QC-037 clears battle_model on return to the field; use the last live snapshot.
-				_log("battle end result=%s rounds=%d party_hp=%d enemy_hp=%d" % [["NONE", "WIN", "LOSE"][result], end_rounds, end_party_hp, end_enemy_hp])
-				step = "after"
+				_hold(&"up", false); _hold(&"right", m.cell.x < 9 or m.moving)
+		"warden_battle":
+			_fight_step("after_warden", expect == "lose")
+		"after_warden":
+			# Win path: hymn / Orrin / hero boxes, then PLACEHOLDER night_road stay on Tamar.
+			if s.state == &"text":
+				_advance_text()
 				return
-			var bv := s.battle_view
-			var bm := s.battle_model
-			# Snapshot while the model is still live, including the result screen.
-			if bm != null:
-				end_rounds = bm.round_no
-				end_party_hp = bm.party.hp
-				end_enemy_hp = bm.enemy.hp
-			if bv == null or bv._show > 0:
-				return
-			if bv._done:
-				if frame % 8 == 0:
-					_tap_action(&"confirm")      # result screen: presses before the gate are dropped
-				return
-			if bm == null:
-				return
-			if bv.phase == BattleView.PHASE_TARGET:
-				_tap_action(&"confirm")          # QC-001: second confirm is the default target
-			elif bv.phase == BattleView.PHASE_SPELL:
-				_tap_action(&"cancel")           # stay on FIGHT/ITEM, not in the SPELL list
-			elif bm.party.hp <= 30 and bm.draughts > 0:
-				if String(bm.commands()[bv.cursor].id) != "ITEM":
-					_tap_action(&"down")         # skip SPELL/CALL to ITEM
-				else:
-					_tap_action(&"confirm")
-			else:
-				_tap_action(&"confirm")
-		"after":
 			if s.state == &"field" and s.field_view.visible:
 				var want := BattleModel.Result.LOSE if expect == "lose" else BattleModel.Result.WIN
 				var cue := "M41" if expect == "lose" else "M40"
 				var gate := PlaySession.ms_to_frames(BattleModel.r("VICTORY_INPUT_AFTER_MS" if expect == "win" else "GAME_OVER_INPUT_AFTER_MS"))
-				_log("result input opened at frame %d of the result screen (gate %d), advanced at %d, boxes=%s choice=%s" % [s.result_input_open_frame, gate, s.result_advance_frame, s.result_boxes_seen, s.result_choice])
+				_log("result input opened at frame %d of the result screen (gate %d), advanced at %d, boxes=%s choice=%s cell=%s flags=%s" % [s.result_input_open_frame, gate, s.result_advance_frame, s.result_boxes_seen, s.result_choice, s.field_model.cell, s.event_flags])
 				if s.result_input_open_frame != gate or s.result_advance_frame < gate:
 					_done(false, "result input gate")
 				elif expect == "win" and str(s.result_boxes_seen) != str([PackedStringArray(["VICTORY"]), PackedStringArray(["135 XP", "90 GELD"])]):
 					_done(false, "victory boxes " + str(s.result_boxes_seen))
+				elif expect == "win" and int(s.event_flags.get("ch1_warden_down", 0)) == 0:
+					_done(false, "Orrin flag ch1_warden_down not set")
 				elif expect == "lose" and s.result_choice != "SYS_WIPE_WAKE_AT_CHECKPOINT":
 					_done(false, "game over choice " + s.result_choice)
 				elif expect == "lose" and not _playtime_restored_from_checkpoint():
 					_done(false, "QC-046 playtime not restored from checkpoint")
+				elif expect == "lose" and s.field_model.cell != Vector2i(8, 11):
+					_done(false, "WAKE cell %s (expected (8, 11))" % s.field_model.cell)
 				elif result == want and s.jingle_played == cue:
 					_done(true, "%s, %s played, back on the field cell=%s" % [expect, cue, s.field_model.cell])
 				else:
 					_done(false, "battle result %d jingle %s (expected %s, %s)" % [result, s.jingle_played, expect, cue])
-
-func s_jingle() -> String:
-	var b := get_tree().root.find_child("Session", true, false)
-	return "%s started=%s" % [String(b.jingle_cue), String(b.jingle_played)] if b else "?"
 
 ## QC-046: WAKE must restore the checkpoint playtime, not restart from launch.
 func _playtime_restored_from_checkpoint() -> bool:
@@ -202,4 +303,3 @@ func _playtime_restored_from_checkpoint() -> bool:
 		return false
 	_log("playtime restored clock=%d saved=%d" % [now, saved])
 	return true
-

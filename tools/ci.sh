@@ -89,6 +89,15 @@ if [ -f exports/web/index.pck ] && [ -f exports/web/index.wasm ]; then
 else echo "   FAIL no web export"; fail=1; fi
 step web_pck_boot with_clean_user web_pck_boot "$GODOT" --headless --main-pack exports/web/index.pck --quit-after 400 -- --boot-check
 rg -q '^BOOT_CHECK' "$LOG/web_pck_boot.log" || { echo "   FAIL web pck boot check did not report"; fail=1; }
+# M1-15 QC gate: the shipped pck must not contain DEV_WARDEN.
+if [ -f exports/web/index.pck ]; then
+  if rg -a -q 'DEV_WARDEN' exports/web/index.pck; then
+    echo "   FAIL exports/web/index.pck contains DEV_WARDEN"
+    fail=1
+  else
+    echo "   pck has no DEV_WARDEN string"
+  fi
+fi
 # Any script error anywhere fails the run (Godot can exit 0 on some of them).
 if rg -l 'SCRIPT ERROR|Parse Error' "$LOG"/*.log >/dev/null 2>&1; then echo "== FAIL: script errors in $(rg -l 'SCRIPT ERROR|Parse Error' "$LOG"/*.log | tr '\n' ' ')"; fail=1; fi
 echo "== iOS export: BLOCKED (M0-07, M0-07b) — skipped"
