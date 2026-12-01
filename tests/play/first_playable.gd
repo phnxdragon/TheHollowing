@@ -310,8 +310,21 @@ func _physics_process(_d: float) -> void:
 				_log("contract done, walking to shrine column [40,8] cell=%s" % s.field_model.cell)
 				step = "walk_shrine"
 		"walk_shrine":
+			# Whispers on the mist cores are auto boxes; advance those here.
+			# The shrine column fires on landing at x 40. Do not confirm through
+			# that scene in this step (fresh49: flags were set, then shrine_scene
+			# failed because the boxes had already closed).
 			if s.state == &"text":
 				_release_all()
+				var kind := _night_road_text_kind()
+				if kind == "scene":
+					_log("shrine scene opened at %s key=%s" % [s.field_model.cell, _box_key()])
+					step = "shrine_scene"
+					return
+				if kind == "save":
+					_log("shrine save opened at %s key=%s" % [s.field_model.cell, _box_key()])
+					step = "shrine_save"
+					return
 				_advance_text()
 			elif s.state == &"field":
 				if _walk_to(Vector2i(40, 8)):
@@ -356,6 +369,23 @@ func _physics_process(_d: float) -> void:
 					_done(false, "checkpoint still present after shrine save")
 				else:
 					_done(true, "win, M40, night_road shrine save slot=%s cell=%s flags=%s" % [slot, s.field_model.cell, s.event_flags])
+
+func _box_key() -> String:
+	if s == null or s.text == null or s.text.model == null:
+		return ""
+	return String(s.text.model.current().get("key", ""))
+
+## "scene" = CH1_SCENE_A_SHRINE_*; "save" = first-save / SAVE_DONE; "" = whisper or other.
+func _night_road_text_kind() -> String:
+	if s == null or s.state != &"text" or s.text == null or s.text.model == null:
+		return ""
+	var key := _box_key()
+	var mode := String(s.text.model.current().get("mode", ""))
+	if mode == "choice" or key in PackedStringArray(["CH1_FIRST_SAVE_01", "SAVE_DONE_01", "SAVE_FAIL_01", "CH1_FIRST_QUIT_01", "SAVE_PROMPT_01"]):
+		return "save"
+	if key.begins_with("CH1_SCENE_A_SHRINE"):
+		return "scene"
+	return ""
 
 func _win_gates() -> bool:
 	var gate := PlaySession.ms_to_frames(BattleModel.r("VICTORY_INPUT_AFTER_MS"))

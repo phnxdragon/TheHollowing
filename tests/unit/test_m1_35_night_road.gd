@@ -393,3 +393,37 @@ func test_m1_35_table_sources_follow_schema() -> void:
 	var ph_re := RegEx.new()
 	eq(ph_re.compile(Schemas.PLACEHOLDER_SOURCE_RE), OK)
 	check(ph_re.search(String(err.source)) != null, "SYS_DATA_ERROR_01 source %s" % err.source)
+
+func test_stepping_onto_the_shrine_column_opens_the_first_shrine_box() -> void:
+	# Playtest contract: landing on x 40 must leave CH1_SCENE_A_SHRINE_01 up
+	# with the spent flag still clear, so shrine_scene can drive the boxes.
+	_install()
+	var pair := _session("night_road")
+	var s: PlaySession = pair[1]
+	_advance_all(s)
+	s.event_flags[PlaySession.WARDEN_WON_FLAG] = 1
+	s.field_model.flags = s.event_flags
+	s.field_model.cell = Vector2i(39, 8)
+	s.field_model.facing = &"right"
+	s.field_model.moving = false
+	s.field_model.move_frame = 0
+	eq(int(s.event_flags.get("ch1_shrine_scene_a_done", 0)), 0)
+	var ev: Array = []
+	var seen := false
+	for i in s.field_model.walk_frames + 4:
+		# cell is set to the destination at the start of a step (same as the playtest walker).
+		var hold := s.field_model.cell.x < 40
+		ev = s.field_model.tick({"right": hold})
+		for e in ev:
+			if String(e.get("type", "")) == "trigger":
+				s._on_trigger(e.trigger)
+				seen = true
+		if seen and not s.field_model.moving:
+			break
+	eq(s.field_model.cell, Vector2i(40, 8))
+	check(seen, "the x 40 column trigger fired")
+	eq(_key(s), "CH1_SCENE_A_SHRINE_01")
+	eq(int(s.event_flags.get("ch1_shrine_scene_a_done", 0)), 0, "flag is set when the boxes close, not on landing")
+	eq(int(s.event_flags.get("ch1_first_save_seen", 0)), 0)
+	_free(pair)
+	_restore()
