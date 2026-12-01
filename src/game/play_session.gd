@@ -413,14 +413,19 @@ func _advance_warden_pre() -> void:
 		# SG-32: apply the Edric-only top-up to live, then write from live.
 		_warden_pre = "write"
 	if _warden_pre == "write":
+		# QC-052 / bible 68b1a620: SYSTEM is once per save history. Set the
+		# flag on live before the checkpoint is written from live, so WAKE
+		# never replays CH1_WARDEN_PRE_02. Show SYSTEM on this visit only
+		# if the flag was not already set (first walk-up).
+		var first_system := int(event_flags.get(WARDEN_PRE_02_FLAG, 0)) == 0
+		event_flags[WARDEN_PRE_02_FLAG] = 1
 		_write_pre_boss_checkpoint("WARDEN")
-		_warden_pre = "system"
-	if _warden_pre == "system":
-		if int(event_flags.get(WARDEN_PRE_02_FLAG, 0)) == 0:
-			event_flags[WARDEN_PRE_02_FLAG] = 1
-			_warden_pre = "precentor"
+		if first_system:
+			_warden_pre = "system"
 			_play_keys(["CH1_WARDEN_PRE_02"])
 			return
+		_warden_pre = "precentor"
+	if _warden_pre == "system":
 		_warden_pre = "precentor"
 	if _warden_pre == "precentor":
 		_warden_pre = "battle"

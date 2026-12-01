@@ -1,6 +1,6 @@
 extends TestCase
 ## M1-29: Tamar well heal (day only), dusk-gated Warden approach, pre-boss boxes,
-## and a Warden soft-lock check (Pass 7 §7 / A-01, bible ce6353cf).
+## and a Warden soft-lock check (Pass 7 §7 / A-01 / QC-052, bible 68b1a620).
 ## Checkpoint writes follow SG-29 (full party + guest), SG-32 (Edric-only
 ## top-up on live, then write), and SG-36 (gear key always written).
 
@@ -182,6 +182,7 @@ func test_warden_pre_boxes_and_checkpoint_write() -> void:
 	check(ck.ok, ck.get("error", ""))
 	eq(int(ck.data.party[0].hp), floor_hp, "file equals live after SG-32 top-up")
 	_assert_gear_keys(ck.data, "warden checkpoint")
+	check(int(ck.data.event_flags.get(PlaySession.WARDEN_PRE_02_FLAG, 0)) == 1, "SYSTEM-seen flag is in the checkpoint (QC-052)")
 	eq(_key(s), "CH1_WARDEN_PRE_02")
 	eq(s.text.model.full_text(), "A cold stillness. Fall,\nand you wake here.")
 	_close_box(s)
@@ -194,21 +195,9 @@ func test_warden_pre_boxes_and_checkpoint_write() -> void:
 	var run: Dictionary = s.battle_model.commands()[4]
 	eq(String(run.id), "RUN")
 	check(not bool(run.enabled), "RUN is greyed against the Warden")
-	# Retry: GIRL and SYSTEM do not replay.
 	_free(pair)
-	var pair2 := _session()
-	var s2: PlaySession = pair2[1]
-	s2.event_flags["ch1_dusk"] = 1
-	s2.event_flags[PlaySession.WARDEN_PRE_02_FLAG] = 1
-	s2.party_hp = floor_hp
-	s2.set_item_count("DRAUGHT", 0)
-	_face_well(s2)
-	s2._on_trigger(s2.field_model.map.trigger_at(Vector2i(9, 10), s2.event_flags))
-	eq(_key(s2), "CH1_WARDEN_PRE_03", "no GIRL or SYSTEM on a retry at the floor")
-	_close_box(s2)
-	eq(s2.state, &"battle")
-	_free(pair2)
 	_restore()
+
 
 
 func test_warden_soft_lock_wake_is_not_a_dead_end() -> void:
@@ -302,3 +291,50 @@ func test_warden_checkpoint_tops_edric_only_and_writes_gear() -> void:
 	eq(s.state, &"battle")
 	_free(pair)
 	_restore()
+
+func _pre_box_keys(s: PlaySession, cap: int = 8) -> Array:
+	var keys: Array = []
+	var n := 0
+	while s.state == &"text" and n < cap:
+		keys.append(_key(s))
+		_close_box(s)
+		n += 1
+	return keys
+
+func _lose_and_wake(s: PlaySession) -> void:
+	s.last_result = BattleModel.Result.LOSE
+	s.result_choice = "SYS_WIPE_WAKE_AT_CHECKPOINT"
+	s._return_from_battle()
+
+func _walk_in_at_well(s: PlaySession) -> void:
+	_face_well(s)
+	s.event_flags["ch1_dusk"] = 1
+	s._on_trigger(s.field_model.map.trigger_at(Vector2i(9, 10), s.event_flags))
+
+## QC-052 / bible 68b1a620: after WAKE, retries 1 and 2 show only PRECENTOR
+## (CH1_WARDEN_PRE_03) then the fight. GIRL and SYSTEM never return. The
+## SYSTEM-seen flag is stored in the checkpoint before the write. PRECENTOR
+## plays before every attempt. A new run or an older slot may show SYSTEM again.
+func test_qc052_wake_retry_skips_system_and_girl() -> void:
+	_install()
+	var pair := _session()
+	var s: PlaySession = pair[1]
+	s.event_flags["ch1_dusk"] = 1
+	s.party_hp = 20
+	s.set_item_count("DRAUGHT", 0)
+	_walk_in_at_well(s)
+	eq(_pre_box_keys(s), ["CH1_WARDEN_PRE_01", "CH1_WARDEN_PRE_02", "CH1_WARDEN_PRE_03"], "first walk-up: GIRL, SYSTEM, PRECENTOR")
+	eq(s.state, &"battle")
+	var ck: Dictionary = _gs().load_checkpoint()
+	check(ck.ok, ck.get("error", ""))
+	check(int(ck.data.event_flags.get(PlaySession.WARDEN_PRE_02_FLAG, 0)) == 1, "checkpoint flags include ch1_warden_pre_02_seen")
+	for attempt in [1, 2]:
+		_lose_and_wake(s)
+		eq(s.state, &"field", "retry %d: WAKE returns to the field" % attempt)
+		_walk_in_at_well(s)
+		eq(_pre_box_keys(s), ["CH1_WARDEN_PRE_03"], "retry %d: only PRECENTOR, then the fight (bible 68b1a620)" % attempt)
+		eq(s.state, &"battle", "retry %d: the fight starts after PRECENTOR" % attempt)
+		check(s.battle_model != null and String(s.battle_model.formation) == "WARDEN_FIGHT")
+	_free(pair)
+	_restore()
+
