@@ -20,6 +20,9 @@ var force_map := ""    # playtests set this before add_child to skip naming
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	_check = "--boot-check" in args
+	if "--dusk-palette-check" in args:
+		_run_dusk_palette_check()
+		return
 	for a in args:
 		if a.begins_with("--boot-report="):
 			_report = a.trim_prefix("--boot-report=")
@@ -91,6 +94,40 @@ func _process(_d: float) -> void:
 			var wimg := display.world.get_texture().get_image()
 			_emit("BOOT_WORLD_SHOT %s err=%d size=%s" % [_world_shot, wimg.save_png(_world_shot), wimg.get_size()])
 		get_tree().quit(0)
+
+## Exported-pck check (QC-053): load Tamar at dusk from the pack and confirm the
+## remapped wall slot is dusty rose (160,112,120). Quits 0 on OK.
+func _run_dusk_palette_check() -> void:
+	var gs := get_node_or_null("/root/GameSave")
+	if gs and gs.has_method("isolate_backend"):
+		gs.isolate_backend("user://test_tmp/dusk_palette_check")
+	var path := "res://assets/art/palettes/kesh/tamar_town_dusk.hex"
+	var err := FieldView.palette_hex_error(path)
+	var sha := FileAccess.get_sha256(path) if FileAccess.file_exists(path) else ""
+	var rose := 0
+	var pal_id := ""
+	if err == "":
+		var map := FieldMap.load_map("TAMAR_DEV")
+		var m := FieldModel.new(map)
+		m.flags = {"ch1_dusk": 1}
+		var v := FieldView.new()
+		add_child(v)
+		v.setup(m)
+		pal_id = v.tile_palette_id
+		var src: TileSetAtlasSource = v.ground.tile_set.get_source(0) as TileSetAtlasSource
+		var img := src.texture.get_image() if src and src.texture else null
+		if img:
+			for y in img.get_height():
+				for x in img.get_width():
+					var c := img.get_pixel(x, y)
+					if c.a < 0.5:
+						continue
+					if int(round(c.r * 255.0)) == 160 and int(round(c.g * 255.0)) == 112 and int(round(c.b * 255.0)) == 120:
+						rose += 1
+	var want: String = String(FieldView.LOCKED_HEX.get(path, ""))
+	var ok := err == "" and pal_id == "tamar_town_dusk" and rose > 0 and sha == want
+	print("PCK_PALETTE_RENDER %s palette_id=%s sha=%s rose_pixels=%d err=%s" % ["OK" if ok else "FAIL", pal_id, sha, rose, err])
+	get_tree().quit(0 if ok else 1)
 
 ## Dev demos (not gameplay): `--demo=text:<scene>[,<scene>...]` plays strings_en scenes in the
 ## text box; `--demo=naming` shows the naming grid.

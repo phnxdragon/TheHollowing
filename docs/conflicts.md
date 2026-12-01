@@ -106,7 +106,7 @@ Status: OPEN (filed, waiting on SL/Brad) or RESOLVED (ruled; ruling cited).
 Items 1–8 below were RULED by the SL (decisions log L4362, pacing amendment L4363) and are now data + tests
 (`data/battle/battle_rules.csv`, `battle_messages.csv`, `formation_slots.csv`; `tests/unit/test_battle_rulings.gd`).
 Still PLACEHOLDER (source `none` unless noted): walk speed `WALK_FRAMES_PER_METATILE` 16; field sprite foot offset 8;
-`NPC_WALK_TICKS_PER_FRAME` 16 (L4364 (e); Edric stays 8); TAMAR_DEV map (layout, collision, NPC positions, DEV_WARDEN
+`NPC_WALK_TICKS_PER_FRAME` 16 (L4364 (e); Edric stays 8); TAMAR_DEV map (layout, collision, NPC positions, Warden walk-up trigger
 trigger tile); DEV_START_DRAUGHTS 2;
 ACTION_SHOW_FRAMES 30 (now per message box); BACKDROP_GRAY_VALUE 128; `JINGLE_FADE_OUT_MS` 500 (SL value, marked
 PLACEHOLDER in L4363/L4364 (b)); `BATTLE_MUSIC_FADE_OUT_MS` 250 (G-03); battle message box (8,8,144,32) (G-04, UI/UX confirmed);

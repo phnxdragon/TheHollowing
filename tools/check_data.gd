@@ -9,11 +9,14 @@ func _initialize() -> void:
 	for f in _csvs("res://data"):
 		if not Schemas.TABLES.has(f):
 			errs.append("%s: no schema registered in src/data/schemas.gd" % f)
-	# Sprite palettes per map (Pass 11 cap of 8 per scene incl. Edric; SL L4364).
+	# Sprite palettes per on-screen roster (Pass 11 cap of 8 incl. Edric; SL L4364).
+	# Flag-gated NPCs (Orrin at dusk) are counted only in the states where they appear.
 	for r in CsvTable.load_file("res://data/maps/field_maps.csv").rows:
-		var e := FieldMap.palette_cap_error(String(r["id"]), FieldMap.load_map(String(r["id"])).npcs)
-		if e != "":
-			errs.append(e)
+		var m := FieldMap.load_map(String(r["id"]))
+		for flags in m.palette_flag_sets():
+			var e := m.palette_cap_error_for(flags)
+			if e != "":
+				errs.append(e)
 	# Battle message box vs party sprites / pops, and formation y >= ENEMY_Y_MIN (G-04).
 	errs.append_array(BattleView.layout_errors())
 	for e in errs:

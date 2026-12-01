@@ -99,8 +99,9 @@ func test_pre_boss_checkpoint_written_before_warden() -> void:
 	check(gs.has_checkpoint(), "checkpoint is not deleted on load")
 	eq(int(r.data.party[0].hp), s.party_hp)
 	check(int(r.data.party[0].hp) >= floor_hp)
-	eq(int(r.data.position[0]), 9)
-	eq(int(r.data.position[1]), 11, "saved on the step before the trigger")
+	eq(int(r.data.position[0]), 8)
+	eq(int(r.data.position[1]), 11, "WAKE spawn [8,11] (bible 9c8512f8)")
+	eq(String(r.data.facing), "up")
 	eq(String(r.data.map), "TAMAR_DEV")
 	# Second load still works.
 	eq(int(gs.load_checkpoint().data.party[0].hp), int(r.data.party[0].hp))
@@ -108,6 +109,8 @@ func test_pre_boss_checkpoint_written_before_warden() -> void:
 	_restore()
 
 func test_warden_win_clears_checkpoint() -> void:
+	# bible e81d8192: L4492 does not amend CC-03. Set ch1_warden_won on live,
+	# then clear the Warden checkpoint. A later wipe offers LOAD SAVE only.
 	_install()
 	var pair := _session("TAMAR_DEV")
 	var s: PlaySession = pair[1]
@@ -116,7 +119,9 @@ func test_warden_win_clears_checkpoint() -> void:
 	check(gs.has_checkpoint())
 	s.last_result = BattleModel.Result.WIN
 	s._return_from_battle()
+	eq(int(s.event_flags.get(PlaySession.WARDEN_WON_FLAG, 0)), 1)
 	check(not gs.has_checkpoint(), "CC-03: cleared when the Warden falls")
+	check(not ("SYS_WIPE_WAKE_AT_CHECKPOINT" in gs.wipe_options()), "WAKE is not offered after the win")
 	_free(pair)
 	_restore()
 
@@ -134,7 +139,8 @@ func test_wake_at_checkpoint_restores_topped_field() -> void:
 	s.result_choice = "SYS_WIPE_WAKE_AT_CHECKPOINT"
 	s._return_from_battle()
 	eq(s.state, &"field")
-	eq(s.field_model.cell, Vector2i(9, 11))
+	eq(s.field_model.cell, Vector2i(8, 11), "WAKE at [8,11] facing up (bible 9c8512f8)")
+	eq(String(s.field_model.facing), "up")
 	check(s.party_hp >= PartyStats.hp_floor(s.party_max_hp, 60))
 	check(_gs().has_checkpoint(), "wake does not consume the checkpoint")
 	_free(pair)
@@ -1644,8 +1650,9 @@ func test_sg32_warden_checkpoint_tops_edric_only_and_matches_live() -> void:
 		if k == "position" or k == "screen" or k == "facing":
 			continue
 		eq(ck.data.get(k), live_body.get(k), "checkpoint %s matches live" % k)
-	eq(int(ck.data.position[0]), 9)
-	eq(int(ck.data.position[1]), 11)
+	eq(int(ck.data.position[0]), 8)
+	eq(int(ck.data.position[1]), 11, "WAKE spawn [8,11] (bible 9c8512f8)")
+	eq(String(ck.data.facing), "up")
 	_free(pair)
 	_restore()
 

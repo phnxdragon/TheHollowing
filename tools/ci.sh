@@ -11,7 +11,7 @@ step() { # name, cmd...
   local name="$1"; shift
   printf '== %s\n' "$name"
   if "$@" >"$LOG/$name.log" 2>&1; then
-    rg -N '^(TESTS|DATA|TEXT|ART|PLACEHOLDER|BOOT|EXPORT|LAYOUT|CUE|AUDIO_SYNC|CSV_IMPORT|CLEAN_IMPORT|ART_HASH|PLAYTEST)' "$LOG/$name.log" || true
+    rg -N '^(TESTS|DATA|TEXT|ART|PLACEHOLDER|BOOT|EXPORT|LAYOUT|CUE|AUDIO_SYNC|CSV_IMPORT|CLEAN_IMPORT|ART_HASH|PLAYTEST|PCK_PALETTE)' "$LOG/$name.log" || true
     echo "   PASS"
   else
     rg -N 'ERROR|FAIL|error|Error' "$LOG/$name.log" | head -40
@@ -89,6 +89,23 @@ if [ -f exports/web/index.pck ] && [ -f exports/web/index.wasm ]; then
 else echo "   FAIL no web export"; fail=1; fi
 step web_pck_boot with_clean_user web_pck_boot "$GODOT" --headless --main-pack exports/web/index.pck --quit-after 400 -- --boot-check
 rg -q '^BOOT_CHECK' "$LOG/web_pck_boot.log" || { echo "   FAIL web pck boot check did not report"; fail=1; }
+# M1-15 QC gate: the shipped pck must not contain DEV_WARDEN.
+if [ -f exports/web/index.pck ]; then
+  if rg -a -q 'DEV_WARDEN' exports/web/index.pck; then
+    echo "   FAIL exports/web/index.pck contains DEV_WARDEN"
+    fail=1
+  else
+    echo "   pck has no DEV_WARDEN string"
+  fi
+fi
+# QC-053: tamar_town_dusk.hex must be in the web pck and the Windows exe at the INDEX sha256.
+step pck_palette python3 tools/check_pck_palette.py exports/web/index.pck exports/windows/Hollowing.exe
+okn=$(rg -c 'PCK_PALETTE .* OK$' "$LOG/pck_palette.log" || true)
+if [ "$okn" != 2 ]; then echo "   FAIL pck palette expected 2 OK, got ${okn:-0}"; fail=1; fi
+# Render the dusk wall slot from the exported web pck (the Windows exe is not
+# runnable on this Linux CI host). Looks for dusty rose (160,112,120).
+step pck_palette_render with_clean_user pck_palette_render "$GODOT" --headless --main-pack exports/web/index.pck --quit-after 120 -- --dusk-palette-check
+rg -q 'PCK_PALETTE_RENDER OK' "$LOG/pck_palette_render.log" || { echo "   FAIL dusk palette render from web pck"; fail=1; }
 # Any script error anywhere fails the run (Godot can exit 0 on some of them).
 if rg -l 'SCRIPT ERROR|Parse Error' "$LOG"/*.log >/dev/null 2>&1; then echo "== FAIL: script errors in $(rg -l 'SCRIPT ERROR|Parse Error' "$LOG"/*.log | tr '\n' ' ')"; fail=1; fi
 echo "== iOS export: BLOCKED (M0-07, M0-07b) — skipped"

@@ -115,6 +115,12 @@ func music_event(event: String) -> String:
 
 ## Entering a map: its map and map-kind events (shrine / save point -> M07 bar 1).
 func enter_map(map_id: String, flags: Dictionary = {}) -> String:
+	# Bible 9c8512f8 Pass 7 §7: no music on Tamar at dusk until M31 at the fight.
+	if map_id == "TAMAR_DEV" and int(flags.get("ch1_dusk", 0)) != 0:
+		if player != null and player.playing:
+			stop()
+		last_placement = "TAMAR_DUSK_SILENCE"
+		return "silence"
 	# L4360 / L4398: once fight 1 is won, M10 owns the caravan road. ROAD_ENTRY (M01 bar 3)
 	# must not fire on a re-entry (return from Tamar, suspend resume).
 	if map_id == "caravan_road" and int(flags.get("ch1_fight1_done", 0)) != 0:

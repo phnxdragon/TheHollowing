@@ -1,0 +1,20 @@
+GIMP Palette
+Name: Tamar town DUSK (Kesh) - palette swap of tamar_town, PROPOSAL, bible 9c8512f8
+Columns: 16
+#
+  0   0   0	transparent
+ 24  24  40	outline / darkest -> dusk (= night_road outline)
+ 64  64  88	deep shadow / wet mud -> dusk (= cistern arch recess)
+ 96  56  48	wood / trunk -> dusk (= tamar_town deep shadow)
+120  72  56	terracotta -> dusk (= cistern vent iron (warm dark))
+184 104  72	orange highlight -> dusk (= tamar_town terracotta (low-sun glint))
+ 88  72 120	sand shadow / mortar -> dusk (= tamar_well_dusk deep violet)
+120  88  96	sand -> dusk (= tamar_well_dusk adobe shadow = backdrop floor)
+160 112 120	sand light / adobe -> dusk (= NEW: dusty rose, adobe walls in the last low sun)
+200 128 120	cream highlight -> dusk (= tamar_well_dusk rose / lit adobe)
+ 40  32  64	deep water -> dusk (= night_road deep violet)
+ 48  72 112	water -> dusk (= tamar_town deep water)
+136  96 136	water highlight -> dusk (= tamar_well_dusk mauve (sky in the water))
+ 40  32  64	palm dark -> dusk (= night_road deep violet)
+ 40  80  56	palm green -> dusk (= tamar_town palm dark)
+ 88 136  72	palm light -> dusk (= tamar_town palm green (last sun on fronds))

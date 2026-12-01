@@ -11,6 +11,15 @@ const EDRIC_SHEET := "res://assets/art/sprites/field/edric.png"
 const EDRIC_ANIM := "res://assets/art/sprites/field/edric.anim.json"
 const NPC_DIR := "res://assets/art/sprites/field/"
 const PAL_DIR := "res://assets/art/palettes/sprites/"
+const KESH_DIR := "res://assets/art/palettes/kesh/"
+# Hash-locked palettes the dusk remap reads (INDEX / bible e81d8192). A miss
+# or mismatch is a hard error: never fall back to the day sheet (QC-053).
+const LOCKED_HEX := {
+	"res://assets/art/palettes/kesh/tamar_town.hex":
+		"ea08ae18ef233aa836a3edd86b3da1cf09938c46e918447e48d341145a64b37e",
+	"res://assets/art/palettes/kesh/tamar_town_dusk.hex":
+		"7b21484d9166c443ce40ae558db019c6c01a9d29a271ab4ea530fd04fe66d6af",
+}
 
 var model: FieldModel
 var ground: TileMapLayer
@@ -22,11 +31,14 @@ var _sources := {}       # layer name -> {source, day, mist}
 var _anim := {}
 var _anim_tick := 0
 var mist := false
+var tile_palette_id := ""   # applied kesh palette (tamar_town or tamar_town_dusk)
 
 func setup(m: FieldModel) -> void:
 	model = m
+	# Dusk is a tamar_town_dusk palette swap of the same tiles and indices. No tint, no shader (L4490).
+	tile_palette_id = m.map.tile_palette_for(m.flags)
 	ground = _layer("Ground", m.map.ground_sheet, m.map.ground)
-	objects = _layer("Objects", m.map.objects_sheet, m.map.objects)
+	objects = _layer("Objects", m.map.objects_sheet, m.map.objects_for(m.flags))
 	for n in m.map.npcs:
 		var s := _make_npc_sprite(n)
 		s.name = String(n.id)
@@ -34,6 +46,8 @@ func setup(m: FieldModel) -> void:
 		s.visible = m.map.npc_present(n, m.flags)
 		add_child(s)
 		npc_nodes[n.id] = s
+		if _npc_anim.has(String(n.id)):
+			_apply_npc_frame(s, _npc_anim[String(n.id)].anim, m.map.npc_facing(n, m.flags), false, 0)
 	edric = Sprite2D.new()
 	edric.name = "Edric"
 	edric.centered = false
@@ -87,6 +101,54 @@ static func remap_palette(tex: Texture2D, sprite_id: String, palette: String) ->
 	var dst_path := PAL_DIR.path_join(palette + ".hex")
 	if not FileAccess.file_exists(src_path) or not FileAccess.file_exists(dst_path):
 		return tex
+	var src := _hex_colors(src_path)
+	var dst := _hex_colors(dst_path)
+	if src.size() == 0 or src.size() != dst.size() or src == dst:
+		return tex
+	var img := tex.get_image()
+	if img == null:
+		return tex
+	img = img.duplicate()
+	var lut := {}
+	for i in src.size():
+		lut[src[i]] = dst[i]
+	for y in img.get_height():
+		for x in img.get_width():
+			var c := img.get_pixel(x, y)
+			if c.a < 0.5:
+				continue
+			var key := (int(round(c.r * 255.0)) << 16) | (int(round(c.g * 255.0)) << 8) | int(round(c.b * 255.0))
+			if lut.has(key):
+				var v: int = lut[key]
+				img.set_pixel(x, y, Color8((v >> 16) & 0xFF, (v >> 8) & 0xFF, v & 0xFF, 255))
+	return ImageTexture.create_from_image(img)
+
+## Missing or hash-mismatched hash-locked palette. Empty string if the file is good.
+static func palette_hex_error(path: String) -> String:
+	if path == "":
+		return "palette path is empty"
+	if not FileAccess.file_exists(path):
+		return "missing hash-locked palette: %s" % path
+	if LOCKED_HEX.has(path):
+		var got := FileAccess.get_sha256(path)
+		var want: String = LOCKED_HEX[path]
+		if got != want:
+			return "palette hash mismatch: %s got %s want %s" % [path, got, want]
+	return ""
+
+## Remap a sheet from one .hex palette to another (same index order).
+## No modulate or shader: this is a per-pixel swap onto an ImageTexture (Pass 11 / L4490).
+## QC-053: a missing or hash-mismatched file is a hard error, not a silent day fallback.
+static func remap_hex_file(tex: Texture2D, src_path: String, dst_path: String) -> Texture2D:
+	if tex == null or src_path == "" or dst_path == "" or src_path == dst_path:
+		return tex
+	var err := palette_hex_error(src_path)
+	if err == "":
+		err = palette_hex_error(dst_path)
+	if err != "":
+		push_error(err)
+		assert(false, err)
+		return ImageTexture.create_from_image(Image.create(1, 1, false, Image.FORMAT_RGBA8))
 	var src := _hex_colors(src_path)
 	var dst := _hex_colors(dst_path)
 	if src.size() == 0 or src.size() != dst.size() or src == dst:
@@ -167,6 +229,15 @@ func _layer(lname: String, meta_path: String, grid: Array) -> TileMapLayer:
 	if day == null:
 		day = _graybox_tex(Vector2i(16 * tile, tile))   # gray-box sheet: every tile gray
 		meta = {}
+	# Same sheet and tile indices; remap colors when the map is at dusk.
+	if tile_palette_id != "" and tile_palette_id != "tamar_town":
+		var src_hex := KESH_DIR.path_join("tamar_town.hex")
+		# Prefer the map's day palette id when set.
+		var day_id := String(model.map.tile_palette) if model != null else "tamar_town"
+		if day_id == "":
+			day_id = "tamar_town"
+		src_hex = KESH_DIR.path_join(day_id + ".hex")
+		day = remap_hex_file(day, src_hex, KESH_DIR.path_join(tile_palette_id + ".hex"))
 	src.texture = day
 	var cols := day.get_width() / tile
 	var rows := day.get_height() / tile
@@ -221,7 +292,7 @@ func _update() -> void:
 			continue
 		var rec: Dictionary = _npc_anim[id]
 		rec.ticks = int(rec.ticks) + 1
-		_apply_npc_frame(npc_nodes[id], rec.anim, String(n.get("facing", rec.facing)), false, int(rec.ticks))
+		_apply_npc_frame(npc_nodes[id], rec.anim, model.map.npc_facing(n, model.flags), false, int(rec.ticks))
 
 func _update_edric() -> void:
 	if _anim.is_empty():
