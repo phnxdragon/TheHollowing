@@ -12,7 +12,7 @@ const MIST_ZONES := 64      # L3790
 const REQUIRED_KEYS: PackedStringArray = [
 	"hero_name", "party", "items", "gear_bag", "key_items", "tokens", "companions",
 	"hunger", "geld", "regions_lost", "mist_zones", "town_text", "ledger", "returns",
-	"hush_tiles", "chapter", "event_flags", "chest_flags", "position", "map", "vehicle",
+	"hush_tiles", "chapter", "event_flags", "chest_flags", "position", "facing", "map", "vehicle",
 	"playtime_frames", "superboss_flags", "epilogue_flags",
 ]
 ## Per Pass 11 §5 "Settings (text speed, aspect, volume)" are in the slot list, but the
@@ -44,6 +44,7 @@ static func empty() -> Dictionary:
 		"event_flags": {},
 		"chest_flags": {},
 		"position": [0, 0],
+		"facing": "down",
 		"map": "",
 		"vehicle": "",
 		"playtime_frames": 0,   # 60 per second

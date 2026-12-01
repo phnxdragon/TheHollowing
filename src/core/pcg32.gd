@@ -48,3 +48,22 @@ func get_state() -> Array:
 func set_state(s: Array) -> void:
 	_state = s[0]
 	_inc = s[1]
+
+## JSON-safe SG-22 snapshot: four uint32 parts, each exact through SaveCodec.to_ints
+## (a raw int64 is rounded by JSON floats above 2^53).
+func export_parts() -> Array:
+	return [
+		int(_lsr(_state, 32) & MASK32),
+		int(_state & MASK32),
+		int(_lsr(_inc, 32) & MASK32),
+		int(_inc & MASK32),
+	]
+
+func import_parts(p: Array) -> void:
+	if p.size() >= 4:
+		_state = (int(p[0]) << 32) | (int(p[1]) & MASK32)
+		_inc = (int(p[2]) << 32) | (int(p[3]) & MASK32)
+	elif p.size() >= 2:
+		# legacy two-int form (may already be rounded)
+		_state = int(p[0])
+		_inc = int(p[1])

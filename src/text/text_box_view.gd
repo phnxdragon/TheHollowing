@@ -65,10 +65,27 @@ func _draw() -> void:
 	for i in mini(ls.size(), 3):
 		DevFont.draw(self, Vector2i(BoxLayout.TEXT.position.x, BoxLayout.LINE_TOPS[i]), ls[i])
 	if model.phase == TextBoxModel.Phase.CHOICE:
-		var yn := Vector2i(BoxLayout.TEXT.position.x - 8 + (0 if model.choice_cursor == 0 else 48), BoxLayout.LINE_TOPS[mini(ls.size(), 3) - 1])
-		DevFont.draw(self, yn, ">")
+		DevFont.draw(self, choice_cursor_pos(ls, model.choice_cursor), ">")
 	if model.prompt_visible() and (_blink / 16) % 2 == 0:
 		DevFont.draw(self, BoxLayout.PROMPT.position, "v")  # PLACEHOLDER for the ▼ UI tile
+
+
+## '>' sits one glyph to the left of YES or NO on the last line (QC-032).
+static func choice_cursor_pos(lines: PackedStringArray, cursor: int) -> Vector2i:
+	var i := mini(lines.size(), 3) - 1
+	var line := lines[i] if i >= 0 else ""
+	var col := choice_word_col(line, cursor)
+	return Vector2i(BoxLayout.TEXT.position.x + col * BoxLayout.GLYPH - BoxLayout.GLYPH, BoxLayout.LINE_TOPS[maxi(i, 0)])
+
+## Column of the selected YES/NO word in `line`. NO is searched after YES so a
+## leading "YES" does not hide it.
+static func choice_word_col(line: String, cursor: int) -> int:
+	var yes := line.find("YES")
+	var no := line.find("NO", yes + 3 if yes >= 0 else 0)
+	var col := yes if cursor == 0 else no
+	if col < 0:
+		col = 0 if cursor == 0 else 6  # "YES / NO" fallback
+	return col
 
 func _broken_border(box: Rect2i) -> void:
 	# Fog-dither frame with gaps (Pass 7 §4). PLACEHOLDER pattern.

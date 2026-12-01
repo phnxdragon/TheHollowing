@@ -20,6 +20,9 @@ var talked := false
 var result := -1
 var talk_frames := 0
 var expect := "win"
+var end_rounds := 0
+var end_party_hp := 0
+var end_enemy_hp := 0
 
 func _ready() -> void:
 	process_physics_priority = -100      # press before the game reads input this tick
@@ -120,17 +123,25 @@ func _physics_process(_d: float) -> void:
 				_hold(&"down", false); _hold(&"right", m.cell.x < 9)
 		"battle":
 			if s.state != &"battle":
-				_log("battle end result=%s rounds=%d party_hp=%d enemy_hp=%d" % [["NONE", "WIN", "LOSE"][result], s.battle_model.round_no, s.battle_model.party.hp, s.battle_model.enemy.hp])
+				# QC-037 clears battle_model on return to the field; use the last live snapshot.
+				_log("battle end result=%s rounds=%d party_hp=%d enemy_hp=%d" % [["NONE", "WIN", "LOSE"][result], end_rounds, end_party_hp, end_enemy_hp])
 				step = "after"
 				return
 			var bv := s.battle_view
+			var bm := s.battle_model
+			# Snapshot while the model is still live, including the result screen.
+			if bm != null:
+				end_rounds = bm.round_no
+				end_party_hp = bm.party.hp
+				end_enemy_hp = bm.enemy.hp
 			if bv == null or bv._show > 0:
 				return
 			if bv._done:
 				if frame % 8 == 0:
 					_tap_action(&"confirm")      # result screen: presses before the gate are dropped
 				return
-			var bm := s.battle_model
+			if bm == null:
+				return
 			if bv.phase == BattleView.PHASE_TARGET:
 				_tap_action(&"confirm")          # QC-001: second confirm is the default target
 			elif bv.phase == BattleView.PHASE_SPELL:

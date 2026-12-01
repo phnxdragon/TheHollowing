@@ -73,6 +73,7 @@ var hero := ""                # actor name for Edric (GameSave hero name), "" = 
 var result_boxes: Array = []  # result screen boxes (PackedStringArray each)
 var result_box := -1          # index shown, -1 = none
 var result_menu := PackedStringArray()
+var result_menu_enabled: Array = []  # parallel to result_menu; default enabled
 var result_menu_visible := false
 var result_cursor := 0
 const PHASE_COMMAND := &"command"
@@ -677,9 +678,10 @@ func _draw() -> void:
 		if result_menu_visible:
 			for i in result_menu.size():
 				var y := BoxLayout.LINE_TOPS[i]
-				DevFont.draw(self, Vector2i(24, y), result_menu[i])
+				var on := true if i >= result_menu_enabled.size() else bool(result_menu_enabled[i])
+				DevFont.draw(self, Vector2i(24, y), result_menu[i], Color.WHITE if on else GREY)
 				if i == result_cursor:
-					DevFont.draw(self, Vector2i(16, y), ">")
+					DevFont.draw(self, Vector2i(16, y), ">", Color.WHITE if on else GREY)
 		return
 	for line in command_box_lines():
 		var col := Color.WHITE if line.enabled else GREY

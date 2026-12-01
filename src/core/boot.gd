@@ -60,6 +60,7 @@ func _ready() -> void:
 			for a in args:
 				if a.begins_with("--map="):
 					map_id = a.trim_prefix("--map=")
+		# M1-21a: shrine / checkpoint / wipe only. Suspend resume is M1-21b.
 		session.start(display.world, display.get_node_or_null("TouchLayer"), 0, map_id)
 	_emit("BOOT world=%s window=%s %s stretch=%d engine=%s os=%s renderer=%s" % [
 		display.world.size, get_window().size, display.layout, get_window().content_scale_mode,

@@ -24,6 +24,7 @@ func _initialize() -> void:
 	d.event_flags = {"CH1_WARDEN_DOWN": 1}
 	d.chest_flags = {"CISTERN_WELLSTN": 1}
 	d.position = [12, 9]
+	d.facing = "right"
 	d.map = "broken_shrine"
 	d.vehicle = ""
 	d.playtime_frames = 216000
