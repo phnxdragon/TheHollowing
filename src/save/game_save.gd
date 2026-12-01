@@ -1,6 +1,6 @@
 ## Autoload: save system front end (Pass 11 §5). M0-09 backend interface.
 ## - Manual slots: shrines only (game decides when), unlimited, synced, monotonic
-##   save_counter per slot, header for cloud conflicts.
+##   save_counter (global per device: each write is max+1), header for cloud conflicts.
 ## - Suspend: written on quit / background / kill, deleted the moment it is loaded
 ##   (can't be kept or loaded twice). Battles suspend at the start of the round (the
 ##   state provider's job). Device-local.
@@ -40,19 +40,73 @@ func _ready() -> void:
 	settings = SettingsStore.shared()
 	get_tree().auto_accept_quit = false
 
+## Point this autoload at a throwaway user:// root and wipe it first. Used by the
+## unit runner, CI playtests and --boot-check so a leftover shrine slot cannot
+## redirect someone else's boot (SG-26).
+func isolate_backend(root: String) -> void:
+	_wipe_user_dir(root)
+	backend = LocalSaveBackend.new(root.path_join("saves"), root.path_join("local"))
+	settings = SettingsStore.new(root.path_join("local/settings.json")).load_or_default()
+	state_provider = Callable()
+	live = {}
+
+static func _wipe_user_dir(dir: String) -> void:
+	if not DirAccess.dir_exists_absolute(dir):
+		return
+	for f in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(f))
+	for d in DirAccess.get_directories_at(dir):
+		_wipe_user_dir(dir.path_join(d))
+	DirAccess.remove_absolute(dir)
+
 func _notification(what: int) -> void:
+	# The `when` guard binds the whole comma-list, so PAUSED must be its own
+	# branch. FOCUS_OUT is mobile-only (desktop focus loss is just alt-tab).
+	# M1-21a: shrine / checkpoint / wipe only. Do not write a suspend (M1-21b).
 	match what:
-		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT when OS.has_feature("mobile"):
-			write_suspend()
 		NOTIFICATION_WM_CLOSE_REQUEST:
-			write_suspend()
 			get_tree().quit()
 
 func _write(id: String, kind: String, data: Dictionary) -> Error:
-	var prev := read_header(id)
-	var counter := int(prev.get("save_counter", 0)) + 1
-	var hdr := SaveCodec.make_header(kind, data, counter, String(settings.get_value("device_id")))
-	return backend.write(id, SaveCodec.encode(hdr, data))
+	# SG-36: every writer always emits a gear key for each member and guest.
+	var d := data.duplicate(true)
+	SaveState.ensure_written_gear(d)
+	# SG-28 / SG-31: never write a file our own validation rejects.
+	var verr := SaveState.validation_error(d)
+	if verr != "":
+		return ERR_INVALID_DATA
+	# 13:50 PT: the header counter is global per device; each write takes max+1.
+	var counter := _max_existing_counter() + 1
+	var hdr := SaveCodec.make_header(kind, d, counter, String(settings.get_value("device_id")))
+	return backend.write(id, SaveCodec.encode(hdr, d))
+
+func _max_existing_counter() -> int:
+	var m := 0
+	for id in list_slots():
+		m = maxi(m, int(read_header(id).get("save_counter", 0)))
+	for id in ["suspend", "checkpoint"]:
+		if backend.exists(id):
+			m = maxi(m, int(read_header(id).get("save_counter", 0)))
+	return m
+
+## Newest *valid* shrine save: highest save_counter, then latest utc_timestamp.
+## Corrupt slots stay on disk and are skipped (SG-19).
+func newest_manual_slot() -> String:
+	var best := ""
+	var best_c := -1
+	var best_ts := ""
+	for id in list_slots():
+		var r: Dictionary = read(id)
+		if not r.get("ok", false):
+			continue
+		var h: Dictionary = r.header
+		var c := int(h.get("save_counter", 0))
+		var ts := String(h.get("utc_timestamp", ""))
+		if c > best_c or (c == best_c and ts >= best_ts):
+			best_c = c
+			best_ts = ts
+			best = id
+	return best
 
 func read_header(id: String) -> Dictionary:
 	var txt := backend.read(id)
@@ -62,19 +116,30 @@ func read_header(id: String) -> Dictionary:
 	return r.header if r.ok else {}
 
 ## {"ok","error","header","data"}; migrates old formats.
+## A 0-byte file is "empty", not "missing". A format newer than this build
+## (SG-20) is "future format": unreadable, never migrated as current.
 func read(id: String) -> Dictionary:
+	if not backend.exists(id):
+		return {"ok": false, "error": "missing", "header": {}, "data": {}}
 	var txt := backend.read(id)
 	if txt == "":
-		return {"ok": false, "error": "missing", "header": {}, "data": {}}
+		return {"ok": false, "error": "empty", "header": {}, "data": {}}
 	var r := SaveCodec.decode(txt)
 	if not r.ok:
 		return r
+	var ver := int(r.header.get("format_version", 0))
+	if ver > SaveCodec.FORMAT_VERSION:
+		return {"ok": false, "error": "future format", "header": r.header, "data": r.data}
 	var m := SaveMigrations.migrate({"header": r.header, "data": r.data})
 	if m.is_empty():
 		return {"ok": false, "error": "no migration", "header": r.header, "data": {}}
 	var missing := SaveState.missing_keys(m.data)
 	if not missing.is_empty():
 		return {"ok": false, "error": "missing keys %s" % [missing], "header": m.header, "data": {}}
+	# QC-042: validate the whole body before any caller applies it (SG-19).
+	var verr := SaveState.validation_error(m.data)
+	if verr != "":
+		return {"ok": false, "error": verr, "header": m.header, "data": m.data}
 	return {"ok": true, "error": "", "header": m.header, "data": m.data}
 
 # --- manual slots ------------------------------------------------------------------
@@ -107,6 +172,7 @@ func has_suspend() -> bool:
 	return backend.exists("suspend")
 
 ## Load and delete in one step: the suspend can never be loaded twice.
+## M1-21a does not call this (SG-25 / SG-26 step 1 is skipped).
 func load_suspend() -> Dictionary:
 	var r := read("suspend")
 	backend.remove("suspend")
@@ -126,15 +192,17 @@ static func checkpoint_rule(boss_id: String, table: CsvTable = null) -> Dictiona
 func write_checkpoint(boss_id: String, data: Dictionary) -> Error:
 	if not checkpoint_rule(boss_id).allowed:
 		return ERR_UNAUTHORIZED
+	# SG-32: the caller applies the A-01 top-up to live state first and passes
+	# that snapshot; this write must not mutate a second copy.
 	var d := data.duplicate(true)
-	apply_checkpoint_topup(boss_id, d)
 	d["_checkpoint_boss"] = boss_id
 	return _write("checkpoint", "checkpoint", d)
 
-## Pass 11 §5 A-01: before the Ch 1 Warden checkpoint is written, every party member's HP is
-## raised to (max*pct+99)/100 if below it. HP only, never lowered. From Ch 2 on (D-24) nothing
+## Pass 11 §5 A-01 / SG-32: before the Ch 1 Warden checkpoint is written, Edric's
+## HP is raised to (max*pct+99)/100 if below it. HP only, never lowered. Other
+## party members and the guest are not touched. From Ch 2 on (D-24) nothing
 ## changes: gated by heal_rules.csv CHECKPOINT_TOPUP_LAST_CHAPTER and checkpoints.csv topup_pct.
-## Returns true when any HP was raised (the GIRL box shows only then, Pass 7 §7 §6).
+## Returns true when Edric's HP was raised (the GIRL box shows only then, Pass 7 §7 §6).
 static func apply_checkpoint_topup(boss_id: String, body: Dictionary) -> bool:
 	var pct := 0
 	for r in CsvTable.load_file(CHECKPOINT_TABLE).rows:
@@ -145,6 +213,10 @@ static func apply_checkpoint_topup(boss_id: String, body: Dictionary) -> bool:
 		return false
 	var raised := false
 	for m in body.get("party", []):
+		if not (m is Dictionary):
+			continue
+		if String(m.get("id", "")) != "EDRIC":
+			continue
 		var f := PartyStats.hp_floor(PartyStats.max_hp(m), pct)
 		if int(m.hp) < f:
 			m.hp = f
@@ -156,15 +228,29 @@ static func checkpoint_topup_needed(boss_id: String, body: Dictionary) -> bool:
 	return apply_checkpoint_topup(boss_id, body.duplicate(true))
 
 func has_checkpoint() -> bool:
-	return backend.exists("checkpoint")
+	if not backend.exists("checkpoint"):
+		return false
+	var r := read("checkpoint")
+	if r.ok:
+		return true
+	# SG-20: a newer-format checkpoint greys WAKE and stays until the next write.
+	if String(r.get("error", "")) == "future format":
+		return false
+	# SG-19: a bad checkpoint is discarded; WAKE is then greyed.
+	backend.remove("checkpoint")
+	return false
 
 ## Restore only: the snapshot comes back exactly as written (no healing, no refill).
 ## The checkpoint is NOT deleted on wake (you can wake there again). It is cleared when
 ## its boss falls (CC-03, SL ruling 2026-11-25) and overwritten at the next boss.
 func load_checkpoint() -> Dictionary:
 	var r := read("checkpoint")
-	if r.ok:
-		r.data.erase("_checkpoint_boss")
+	if not r.ok:
+		# SG-20: never discard a future-format checkpoint.
+		if String(r.get("error", "")) != "future format" and backend.exists("checkpoint"):
+			backend.remove("checkpoint")
+		return r
+	r.data.erase("_checkpoint_boss")
 	return r
 
 ## CC-03 (RESOLVED): the checkpoint is cleared when its boss falls, so a wipe anywhere
@@ -179,6 +265,6 @@ func wipe_options() -> PackedStringArray:
 	var out: PackedStringArray = []
 	if has_checkpoint():
 		out.append("SYS_WIPE_WAKE_AT_CHECKPOINT")
-	if not list_slots().is_empty():
+	if newest_manual_slot() != "":
 		out.append("SYS_WIPE_LOAD_SAVE")
 	return out

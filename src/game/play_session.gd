@@ -74,27 +74,360 @@ var _shop_latch := false       # CONFIRM/CANCEL that closed a box must be releas
 var _shop_lock_left := 0       # QC-030 / SG-16: frames to ignore after a box closes (PLACEHOLDER)
 var _shop_select := -1
 
+## When true, start() skips the SG-26 boot order (used by --map=, force_map, and
+## --boot-check) and just loads map_id, or names if map_id is empty.
+var skip_boot_order := false
+
 func start(world_node: Node, touch_layer: Node = null, seed_value: int = 0, map_id: String = "") -> void:
 	world = world_node
 	touch = touch_layer
 	event_flags = {}
-	var gs := get_node_or_null("/root/GameSave")
+	var gs := _gs()
 	if gs and gs.has_method("bind_event_flags"):
 		gs.bind_event_flags(event_flags)
 	var gr := get_node_or_null("/root/GameRng")
 	rng.seed_with(seed_value if seed_value != 0 else (gr.seed_value if gr else 1), 0x46_50)  # stream "FP"
-	_init_party()
-	_init_purse()
 	text = TextRunner.new()
 	text.name = "Text"
 	world.add_child(text)
 	text.finished.connect(_on_text_done)
-	if map_id == "":
-		_start_naming()
+	# M1-21a: shrine and checkpoint call capture_state directly. No suspend.
+	_init_party()
+	_init_purse()
+	if map_id != "" or skip_boot_order:
+		# --map= / force_map / --boot-check: do not consult shrine slots or suspend.
+		if map_id == "":
+			_start_naming()
+		else:
+			_load_field(map_id)
+			_enter_field()
+			_maybe_auto_scene()
+		return
+	_boot_m1()
+
+## SG-26 (bible b36d70c9): M1 boot order for every cold boot and RETURN TO TITLE,
+## until the M2 title screen exists. On M1-21a, step 1 is skipped entirely.
+func _boot_m1() -> void:
+	if _try_resume_suspend():
+		return
+	if _try_load_newest_shrine():
+		return
+	_start_naming()
+
+## Step 1 is skipped entirely on M1-21a (SG-25 / SG-26 vs SG-25): do not read,
+## resume, show SUSPEND_FAIL_01, or delete any suspend file. The file stays
+## untouched (bytes and mtime) and boot falls through to step 2.
+## M1-21b hook: a valid suspend resumes and returns true; a bad file shows
+## SUSPEND_FAIL_01 and then falls through (return false), without deleting a
+## future-format file. Do not call load_suspend here on M1-21a: that API
+## deletes the file.
+func _try_resume_suspend() -> bool:
+	return false
+
+## Step 2. Load the newest *valid* shrine slot (SG-19 / QC-042) at the shrine,
+## with no picker and no box. newest_manual_slot already skips bad and v99 files.
+func _try_load_newest_shrine() -> bool:
+	var gs := _gs()
+	if gs == null or not gs.has_method("newest_manual_slot"):
+		return false
+	var id := String(gs.newest_manual_slot())
+	if id == "":
+		return false
+	var r: Dictionary = gs.load_manual(id)
+	if not r.get("ok", false):
+		return false
+	apply_state(r.data)
+	return true
+
+func _gs() -> Node:
+	return get_node_or_null("/root/GameSave")
+
+func _starting_gear() -> Dictionary:
+	var t := "res://data/stats/start.csv"
+	return {
+		"weapon": String(DataTables.row(t, "EDRIC_WEAPON").value),
+		"armor": String(DataTables.row(t, "EDRIC_ARMOR").value),
+		"helm": String(DataTables.row(t, "EDRIC_HELM").value),
+	}
+
+## Pass 11 §5 body for a shrine slot or checkpoint. Facing is stored as an extra
+## key (the bible lists position and map, not facing).
+func capture_state() -> Dictionary:
+	if state == &"battle":
+		_copy_battle_party_back()
+	_sync_party_save()
+	_sync_purse_save()
+	var d := SaveState.empty()
+	var gs := _gs()
+	if gs and gs.live is Dictionary and not gs.live.is_empty():
+		for k in d.keys():
+			if not gs.live.has(k):
+				continue
+			var v = gs.live[k]
+			d[k] = v.duplicate(true) if typeof(v) == TYPE_ARRAY or typeof(v) == TYPE_DICTIONARY else v
+	d["hero_name"] = gs.hero_name() if gs and gs.has_method("hero_name") else String(d.get("hero_name", "EDRIC"))
+	if d["hero_name"] == "":
+		d["hero_name"] = "EDRIC"
+	d["geld"] = geld
+	d["items"] = items.duplicate(true)
+	d["event_flags"] = event_flags.duplicate(true)
+	if int(d.get("chapter", 0)) <= 0:
+		d["chapter"] = 1
+	var clock := get_node_or_null("/root/GameClock")
+	if clock:
+		d["playtime_frames"] = int(clock.frame)
+	if field_model != null and field_model.map != null:
+		d["map"] = field_model.map.id
+		d["position"] = [field_model.cell.x, field_model.cell.y]
+		d["facing"] = String(field_model.facing)
+	# QC-051 / SG-36: capture loaded/live gear exactly when present (including
+	# {}). If a member or guest has no gear key, write {}. Never substitute
+	# starting gear. _starting_gear() is only for new-game initialization.
+	var pty: Array = []
+	if gs and gs.live is Dictionary and gs.live.get("party") is Array:
+		for m in gs.live.party:
+			if m is Dictionary:
+				pty.append((m as Dictionary).duplicate(true))
+	if pty.is_empty():
+		pty = [{
+			"id": "EDRIC",
+			"level": party_level,
+			"xp": party_xp,
+			"hp": party_hp,
+			"mp_charges": mp_charges.duplicate(),
+			"gear": _starting_gear(),
+		}]
 	else:
-		_load_field(map_id)
-		_enter_field()
-		_maybe_auto_scene()
+		var lead: Dictionary = pty[0]
+		# QC-048: never rewrite a non-EDRIC lead's id. Session stats belong to
+		# whoever is in slot 0. Do not touch gear here.
+		var lead_id := String(lead.get("id", "EDRIC"))
+		if lead_id == "":
+			lead_id = "EDRIC"
+		lead["id"] = lead_id
+		lead["level"] = party_level
+		lead["xp"] = party_xp
+		lead["hp"] = party_hp
+		lead["mp_charges"] = mp_charges.duplicate()
+		pty[0] = lead
+	d["party"] = pty
+	# SG-29: always write the guest slot, in order after the party; {} when empty.
+	var guest := {}
+	if gs and gs.live is Dictionary and gs.live.get("guest") is Dictionary:
+		guest = (gs.live.guest as Dictionary).duplicate(true)
+	d["guest"] = guest
+	SaveState.ensure_written_gear(d)
+	d["screen"] = String(state)
+	# SG-22 / SG-30: four uint32 parts, lossless through JSON. Never one JSON number.
+	d["_rng"] = rng.export_parts()
+	return d
+
+## Restore a Pass 11 §5 shrine or checkpoint body onto the field.
+func apply_state(data: Dictionary) -> void:
+	var d: Dictionary = data.duplicate(true)
+	var gs := _gs()
+	event_flags = d.get("event_flags", {}).duplicate(true) if d.get("event_flags") is Dictionary else {}
+	if gs:
+		if gs.live.is_empty():
+			gs.live = SaveState.empty()
+		for k in d.keys():
+			if String(k).begins_with("_"):
+				continue
+			gs.live[k] = d[k]
+		if gs.has_method("bind_event_flags"):
+			gs.bind_event_flags(event_flags)
+		if d.get("hero_name", "") != "" and gs.has_method("set_hero_name"):
+			gs.set_hero_name(String(d.hero_name))
+	# QC-046: every load path (shrine, checkpoint, SG-26 boot) restores playtime.
+	var clock := get_node_or_null("/root/GameClock")
+	if clock:
+		clock.frame = int(d.get("playtime_frames", 0))
+	geld = int(d.get("geld", 0))
+	items = d.get("items", []).duplicate(true) if d.get("items") is Array else []
+	_sync_purse_save()
+	var pty: Array = d.get("party", [])
+	if pty.is_empty():
+		_init_party()
+	else:
+		var m: Dictionary = pty[0]
+		party_level = int(m.get("level", BattleModel.r("WARDEN_PARTY_LEVEL")))
+		party_xp = int(m.get("xp", PartyStats.starting_xp()))
+		var lead_id := String(m.get("id", "EDRIC"))
+		if lead_id == "":
+			lead_id = "EDRIC"
+		party_max_hp = PartyStats.stat(lead_id, party_level, "hp")
+		party_hp = int(m.get("hp", party_max_hp))
+		mp_charges = m.get("mp_charges", []).duplicate() if m.get("mp_charges") is Array else []
+		if mp_charges.is_empty():
+			_init_party()
+			party_hp = int(m.get("hp", party_hp))
+		# Re-copy the full party (and later the guest) so _sync_party_save
+		# keeps members 2+ after writing Edric's live stats into [0].
+		if gs:
+			var kept: Array = []
+			for mem in pty:
+				if mem is Dictionary:
+					kept.append((mem as Dictionary).duplicate(true))
+			gs.live["party"] = kept
+		_sync_party_save()
+	if gs:
+		var guest = d.get("guest", {})
+		gs.live["guest"] = (guest as Dictionary).duplicate(true) if guest is Dictionary else {}
+	# SG-30: parts (lossless) or a string; a legacy single number may be inexact.
+	if d.has("_rng"):
+		rng.import_saved(d.get("_rng"))
+	var screen := String(d.get("screen", "field"))
+	var map_id := String(d.get("map", ""))
+	if screen == "naming" or (map_id == "" and not d.has("_battle")):
+		_start_naming()
+		_music_resume(screen, map_id)
+		return
+	var pos: Array = d.get("position", [0, 0])
+	var arrival := Vector2i(int(pos[0]), int(pos[1])) if pos.size() >= 2 else Vector2i(-1, -1)
+	var facing := String(d.get("facing", ""))
+	_load_field(map_id, arrival, facing)
+	_enter_field()
+	# M1-21a: shrine slots and checkpoints restore the field. Suspend resume is M1-21b.
+	_music_resume("field", map_id)
+
+func _music_resume(screen: String, map_id: String) -> void:
+	var ga := get_node_or_null("/root/GameAudio")
+	if ga == null or not audio_on:
+		return
+	if screen == "naming":
+		ga.music_event("screen:naming")
+		return
+	var kind := ""
+	var row: Dictionary = DataTables.table("res://data/maps/map_kinds.csv").get(map_id, {})
+	if not row.is_empty():
+		kind = String(row.get("kind", ""))
+	if kind == "shrine" or kind == "save_point" or screen == "text" and _shrine_open:
+		ga.music_event("resume:shrine")
+
+var _skip_pre_boss_checkpoint := false
+var _shrine_open := false
+
+## A-01 / SG-32: top up Edric on the live state first, then write the
+## checkpoint from that live state so the file equals live. Other members
+## and the guest are not touched. The GIRL / SYSTEM boxes are M1-29.
+func _write_pre_boss_checkpoint(boss_id: String) -> void:
+	var gs := _gs()
+	if gs == null or not gs.has_method("write_checkpoint"):
+		return
+	var body := capture_state()
+	if field_model != null and field_model.move_from != field_model.cell:
+		body["position"] = [field_model.move_from.x, field_model.move_from.y]
+	GameSave.apply_checkpoint_topup(boss_id, body)
+	if gs and body.get("party") is Array:
+		var topped: Array = []
+		for mem in body.party:
+			if mem is Dictionary:
+				topped.append((mem as Dictionary).duplicate(true))
+		gs.live["party"] = topped
+		if not topped.is_empty() and String(topped[0].get("id", "")) == "EDRIC":
+			party_hp = int(topped[0].hp)
+		_sync_party_save()
+	var pos = body.get("position", [])
+	var facing := String(body.get("facing", ""))
+	body = capture_state()
+	if pos is Array and pos.size() >= 2:
+		body["position"] = pos
+	if facing != "":
+		body["facing"] = facing
+	body.erase("_battle")
+	body["screen"] = "field"
+	gs.write_checkpoint(boss_id, body)
+
+func open_shrine_save() -> void:
+	_shrine_open = true
+	var ga := get_node_or_null("/root/GameAudio")
+	if ga and audio_on:
+		ga.music_event("modal:save_prompt")
+	# First visit: CH1_FIRST_SAVE_01. Later visits: SAVE_PROMPT_01 only (13:20 PT).
+	if int(event_flags.get("ch1_first_save_seen", 0)) == 0:
+		event_flags["ch1_first_save_seen"] = 1
+		_play_beats(["ch1_first_save_1"])
+	else:
+		_play_keys(["SAVE_PROMPT_01"])
+
+func _finish_shrine_save(choices: Dictionary) -> void:
+	var picked := "YES"
+	for k in choices:
+		picked = String(choices[k])
+	_shrine_open = false
+	if picked != "YES":
+		_enter_field(false, false)
+		return
+	var err := ERR_UNAVAILABLE
+	var gs := _gs()
+	# Flag is written when CH1_FIRST_QUIT_01 is dismissed, not before (QC-034 / 14:30).
+	_pending_first_quit = not _first_quit_shown and not _settings_first_quit_shown() and _is_mobile()
+	if gs and gs.has_method("write_manual"):
+		var body := capture_state()
+		body["screen"] = "field"
+		body.erase("_battle")
+		err = gs.write_manual(gs.next_free_slot(), body)
+	if err != OK:
+		_pending_first_quit = false
+		var ga := get_node_or_null("/root/GameAudio")
+		if ga and audio_on and ga.has_method("play_sfx"):
+			ga.play_sfx("SFX_ERROR")
+		_shrine_followup = "fail"
+		_play_keys(["SAVE_FAIL_01"])
+		return
+	var ga2 := get_node_or_null("/root/GameAudio")
+	if ga2 and audio_on:
+		ga2.music_event("modal:save_confirm")
+	_shrine_followup = "done"
+	_play_keys(["SAVE_DONE_01"])
+
+## After SAVE_DONE_01 / SAVE_FAIL_01 / first-quit. "done" may still show the quit hint.
+var _shrine_followup := ""
+
+func _on_shrine_followup() -> void:
+	var step := _shrine_followup
+	_shrine_followup = ""
+	if step == "done" and _maybe_first_quit_hint():
+		_shrine_followup = "quit"
+		return
+	if step == "quit":
+		_set_settings_first_quit_shown(true)
+	_enter_field(false, false)
+
+## First-quit hint (Pass 7 §7 / 13:20 PT): once, mobile only, after the first
+## successful shrine save (after SAVE_DONE_01). Test hook: first_quit_hint_mobile.
+var first_quit_hint_mobile := false
+var _first_quit_shown := false
+var _pending_first_quit := false
+
+func _is_mobile() -> bool:
+	return first_quit_hint_mobile or OS.has_feature("mobile") or OS.has_feature("web_ios") or OS.has_feature("web_android")
+
+func _maybe_first_quit_hint() -> bool:
+	if _first_quit_shown or not _is_mobile():
+		return false
+	if not _pending_first_quit and _settings_first_quit_shown():
+		return false
+	_pending_first_quit = false
+	_first_quit_shown = true
+	# Settings flag is written when this box is dismissed (QC-034 / 14:30).
+	_play_keys(["CH1_FIRST_QUIT_01"])
+	return true
+
+const FIRST_QUIT_FLAG := "first_quit_shown"
+
+func _settings_first_quit_shown() -> bool:
+	var gs := _gs()
+	if gs == null or gs.settings == null:
+		return false
+	return int(gs.settings.get_value(FIRST_QUIT_FLAG, 0)) != 0
+
+func _set_settings_first_quit_shown(v: bool) -> void:
+	var gs := _gs()
+	if gs == null or gs.settings == null:
+		return
+	gs.settings.set_value(FIRST_QUIT_FLAG, 1 if v else 0)
+	gs.settings.save()
 
 func _raise_text() -> void:
 	if text == null or world == null or text.get_parent() != world:
@@ -473,6 +806,9 @@ func _on_trigger(t: Dictionary) -> void:
 			_pending_formation = formation
 		_play_beats(beats)
 		return
+	if t.kind == "shrine" or t.kind == "save":
+		open_shrine_save()
+		return
 	if t.kind == "battle" or formation != "":
 		_battle(formation)
 
@@ -582,6 +918,12 @@ func _on_text_done(choices: Dictionary) -> void:
 			touch.naming_confirm = false
 		_play_keys(["CH1_NAMING_03", "CH1_NAMING_04"])
 		return
+	if _shrine_open:
+		_finish_shrine_save(choices)
+		return
+	if _shrine_followup != "":
+		_on_shrine_followup()
+		return
 	if _auto_flag != "":
 		event_flags[_auto_flag] = 1
 		_auto_flag = ""
@@ -596,6 +938,8 @@ func _on_text_done(choices: Dictionary) -> void:
 		_battle(f)
 
 func _battle(formation: String) -> void:
+	if not _skip_pre_boss_checkpoint and formation == "WARDEN_FIGHT":
+		_write_pre_boss_checkpoint("WARDEN")
 	last_result = BattleModel.Result.NONE
 	_battle_map_id = field_model.map.id if field_model else ""
 	_xp_awarded = false
@@ -789,16 +1133,38 @@ func _sync_party_save() -> void:
 		return
 	if gs.live.is_empty():
 		gs.live = SaveState.empty()
-	gs.live["party"] = [{
-		"id": "EDRIC",
-		"level": party_level,
-		"xp": party_xp,
-		"hp": party_hp,
-		"mp_charges": mp_charges.duplicate(),
-	}]
+	var rest: Array = []
+	var head := {}
+	if gs.live.get("party") is Array and not gs.live.party.is_empty() and gs.live.party[0] is Dictionary:
+		head = (gs.live.party[0] as Dictionary).duplicate(true)
+		for i in range(1, gs.live.party.size()):
+			rest.append(gs.live.party[i])
+	else:
+		# New-game initialization only: starting gear belongs here, not in capture_state.
+		head["gear"] = _starting_gear()
+	var lead_id := String(head.get("id", "EDRIC"))
+	if lead_id == "":
+		lead_id = "EDRIC"
+	# QC-048: keep the loaded lead id (and any other keys). Only the live
+	# session fields are refreshed.
+	head["id"] = lead_id
+	head["level"] = party_level
+	head["xp"] = party_xp
+	head["hp"] = party_hp
+	head["mp_charges"] = mp_charges.duplicate()
+	var pty: Array = [head]
+	pty.append_array(rest)
+	for m in pty:
+		if m is Dictionary:
+			SaveState.ensure_member_gear(m)
+	gs.live["party"] = pty
+	if gs.live.get("guest") is Dictionary and String(gs.live.guest.get("id", "")) != "":
+		SaveState.ensure_member_gear(gs.live.guest)
 
 func _on_battle_done(result: int) -> void:
 	last_result = result
+	if battle_model != null:
+		battle_model.result = result
 	if result == BattleModel.Result.WIN and battle_model != null and not _xp_awarded:
 		_xp_awarded = true
 		_copy_battle_party_back()   # QC-023: HP back before the XP sync writes the save body
@@ -838,9 +1204,13 @@ func _on_battle_done(result: int) -> void:
 		if touch:
 			touch.set_mode(TouchLayer.Mode.TEXT)   # G-02: tap-anywhere is victory only
 	else:
-		battle_view.result_menu = BattleText.game_over_options()
+		var keys := _wipe_menu_keys()
+		battle_view.result_menu = _wipe_menu_labels(keys)
+		battle_view.result_menu_enabled = []
+		for k in keys:
+			battle_view.result_menu_enabled.append(_wipe_choice_enabled(k))
 		battle_view.result_menu_visible = false
-		battle_view.result_cursor = 0
+		battle_view.result_cursor = _wipe_menu_default_cursor(keys)
 		if touch:
 			touch.set_mode(TouchLayer.Mode.MENU)
 			touch.set_items(PackedStringArray(), 0)   # inactive until the 4.0 s gate
@@ -875,6 +1245,8 @@ func _process_result() -> void:
 				touch.set_mode(TouchLayer.Mode.MENU)
 				touch.set_items(battle_view.result_menu, battle_view.result_cursor)
 		var n := battle_view.result_menu.size()
+		if n <= 0:
+			return
 		if gi and gi.pressed(&"down"):
 			battle_view.result_cursor = (battle_view.result_cursor + 1) % n
 		elif gi and gi.pressed(&"up"):
@@ -897,7 +1269,14 @@ func _process_result() -> void:
 		result_boxes_seen.append(battle_view.result_boxes[battle_view.result_box])
 		return
 	if not win:
-		result_choice = ["SYS_WIPE_WAKE_AT_CHECKPOINT", "SYS_WIPE_LOAD_SAVE"][battle_view.result_cursor]
+		var keys := _wipe_menu_keys()
+		if keys.is_empty():
+			return
+		var idx := clampi(battle_view.result_cursor, 0, keys.size() - 1)
+		var key := String(keys[idx])
+		if not _wipe_choice_enabled(key):
+			return  # 13:20 PT: LOAD SAVE is greyed and inert when there is no shrine save
+		result_choice = key
 	_advance_result()
 
 ## Advance off the result screen: fade the jingle (data ms), then return. M1 bug: both
@@ -917,14 +1296,166 @@ func _advance_result() -> void:
 
 func _return_from_battle() -> void:
 	var result := last_result
-	battle_view.queue_free()
-	battle_view = null
+	var choice := result_choice
+	var formation := String(battle_model.formation) if battle_model != null else ""
+	if battle_view != null:
+		battle_view.queue_free()
+		battle_view = null
+	# QC-037: a finished fight must not stay in battle_model, or a later
+	# field capture would still see it as live.
+	battle_model = null
+	if result == BattleModel.Result.WIN and formation == "WARDEN_FIGHT":
+		var gs := _gs()
+		if gs and gs.has_method("on_boss_defeated"):
+			gs.on_boss_defeated("WARDEN")
 	if result == BattleModel.Result.WIN and _pending_set_flag != "":
 		event_flags[_pending_set_flag] = 1
 	_pending_set_flag = ""
 	_pending_lose_cell = Vector2i.ZERO
+	if result == BattleModel.Result.LOSE and choice == "SYS_WIPE_WAKE_AT_CHECKPOINT":
+		_wake_at_checkpoint()
+		battle_finished.emit(result)
+		return
+	if result == BattleModel.Result.LOSE and choice == "SYS_WIPE_LOAD_SAVE":
+		_load_newest_shrine_save()
+		battle_finished.emit(result)
+		return
+	if result == BattleModel.Result.LOSE and choice == "SYS_WIPE_RETURN_TO_TITLE":
+		_return_to_title()
+		battle_finished.emit(result)
+		return
 	_enter_field()
 	battle_finished.emit(result)
+
+## SG-21 (14:30): when WAKE and LOAD SAVE are both greyed, row 3 RETURN TO TITLE
+## appears, live, and is highlighted by default.
+const WIPE_WAKE := "SYS_WIPE_WAKE_AT_CHECKPOINT"
+const WIPE_LOAD := "SYS_WIPE_LOAD_SAVE"
+const WIPE_TITLE := "SYS_WIPE_RETURN_TO_TITLE"
+const WIPE_STRINGS := "res://data/text/strings_en.csv"
+
+func _wipe_menu_keys() -> PackedStringArray:
+	var keys := PackedStringArray([WIPE_WAKE, WIPE_LOAD])
+	if not _wipe_choice_enabled(WIPE_WAKE) and not _wipe_choice_enabled(WIPE_LOAD):
+		keys.append(WIPE_TITLE)
+	return keys
+
+func _wipe_menu_labels(keys: PackedStringArray) -> PackedStringArray:
+	var out := PackedStringArray()
+	for k in keys:
+		out.append(String(DataTables.row(WIPE_STRINGS, k).get("text", "")))
+	return out
+
+func _wipe_menu_default_cursor(keys: PackedStringArray) -> int:
+	var i := keys.find(WIPE_TITLE)
+	return i if i >= 0 else 0
+
+## SG-27: in test mode (GameRng.fixed_seed / --seed=) the fixed seed carries
+## into the run started by RETURN TO TITLE. Outside test mode the seed is fresh.
+func _reseed_for_new_run() -> void:
+	var gr := get_node_or_null("/root/GameRng")
+	if gr and bool(gr.fixed_seed):
+		gr.new_run(int(gr.seed_value))
+		rng.seed_with(int(gr.seed_value), 0x46_50)
+		return
+	var new_seed := int(Time.get_unix_time_from_system()) ^ Time.get_ticks_usec()
+	if gr:
+		if new_seed == int(gr.seed_value):
+			new_seed += 1
+		gr.new_run(new_seed)
+		rng.seed_with(int(gr.seed_value), 0x46_50)
+	else:
+		rng.seed_with(new_seed, 0x46_50)
+
+## SG-23 / SG-24 / SG-26: a completely fresh session, then the same boot
+## order as a cold boot. Disk files are not written or deleted. Under SG-21,
+## row 3 only appears when there is no valid slot, so this still ends at
+## naming in practice.
+func _return_to_title() -> void:
+	if field_view != null:
+		field_view.queue_free()
+		field_view = null
+	field_model = null
+	battle_model = null
+	if naming_view != null and is_instance_valid(naming_view):
+		naming_view.queue_free()
+	naming_view = null
+	naming_model = null
+	last_result = -1
+	_xp_awarded = false
+	result_choice = ""
+	result_boxes_seen = []
+	_pending_formation = ""
+	_pending_set_flag = ""
+	_pending_lose_cell = Vector2i.ZERO
+	_pending_seen_flag = ""
+	_auto_flag = ""
+	_shrine_open = false
+	_skip_pre_boss_checkpoint = false
+	_soft_loss_done = false
+	_soft_loss_ready = false
+	_soft_loss_ko = false
+	_soft_loss_phase = &""
+	_battle_tutorial = false
+	_tutorial_queue = PackedStringArray()
+	_naming_confirming = false
+	_naming_prompt = false
+	_naming_readon = false
+	event_flags = {}
+	var gs := _gs()
+	if gs:
+		gs.live = SaveState.empty()
+		if gs.has_method("bind_event_flags"):
+			gs.bind_event_flags(event_flags)
+	_init_party()
+	_init_purse()
+	var clock := get_node_or_null("/root/GameClock")
+	if clock:
+		clock.frame = 0
+	_reseed_for_new_run()
+	# SG-26: after the fresh session, run the same boot order as a cold boot.
+	_boot_m1()
+
+func _wipe_choice_enabled(key: String) -> bool:
+	var gs := _gs()
+	if gs == null:
+		return false
+	if key == "SYS_WIPE_LOAD_SAVE":
+		return gs.newest_manual_slot() != ""
+	if key == "SYS_WIPE_WAKE_AT_CHECKPOINT":
+		return gs.has_checkpoint()
+	if key == "SYS_WIPE_RETURN_TO_TITLE":
+		return true
+	return true
+
+## 13:20 PT: LOAD SAVE loads the newest shrine save by save_counter, no picker.
+func _load_newest_shrine_save() -> void:
+	var gs := _gs()
+	if gs == null or not gs.has_method("newest_manual_slot"):
+		_enter_field()
+		return
+	var id := String(gs.newest_manual_slot())
+	if id == "":
+		_enter_field()
+		return
+	var r: Dictionary = gs.load_manual(id)
+	if not r.get("ok", false):
+		_enter_field()
+		return
+	apply_state(r.data)
+
+## Restore the pre-boss snapshot (not deleted on wake). The player is placed at the
+## saved cell, which is the step before the trigger when we have move_from.
+func _wake_at_checkpoint() -> void:
+	var gs := _gs()
+	if gs == null or not gs.has_method("load_checkpoint"):
+		_enter_field()
+		return
+	var r: Dictionary = gs.load_checkpoint()
+	if not r.get("ok", false):
+		_enter_field()
+		return
+	apply_state(r.data)
 
 ## G-03: fade battle music as the last combatant falls, then start M40/M41.
 func _tick_battle_end_fade() -> void:

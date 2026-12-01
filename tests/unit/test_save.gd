@@ -22,9 +22,10 @@ func _rm(dir: String) -> void:
 func _state(hp: int = 69) -> Dictionary:
 	var d := SaveState.empty()
 	d.hero_name = "EDRIC"
-	d.party = [{"id": "EDRIC", "hp": hp, "level": 3}]
+	d.party = [{"id": "EDRIC", "hp": hp, "level": 3, "gear": {}}]
 	d.hunger = 2
-	d.map = "tamar"
+	d.map = "TAMAR_DEV"
+	d.position = [7, 12]
 	return d
 
 func test_roundtrip_checksum_and_ints() -> void:
@@ -61,6 +62,18 @@ func test_save_counter_monotonic_per_slot() -> void:
 	gs.write_manual("slot_001", _state())
 	eq(gs.read_header("slot_001").save_counter, 3)
 	gs.free()
+
+func test_new_manual_slots_share_a_global_counter() -> void:
+	var gs := _fresh()
+	gs.write_manual("slot_001", _state())
+	gs.write_manual("slot_002", _state())
+	gs.write_manual("slot_003", _state())
+	eq(int(gs.read_header("slot_001").save_counter), 1)
+	eq(int(gs.read_header("slot_002").save_counter), 2)
+	eq(int(gs.read_header("slot_003").save_counter), 3)
+	eq(String(gs.newest_manual_slot()), "slot_003")
+	gs.free()
+
 
 func test_body_has_no_device_data_or_paths() -> void:
 	var gs := _fresh()
@@ -153,12 +166,24 @@ func test_conflict_never_silent() -> void:
 	eq(SaveConflict.classify({}, a, 0), SaveConflict.Result.TAKE_REMOTE)
 
 func test_golden_save_loads() -> void:
-	var txt := FileAccess.get_file_as_string("res://tests/fixtures/golden_save_v1.json")
+	var path := "res://tests/fixtures/golden_save_v%d.json" % SaveCodec.FORMAT_VERSION
+	var txt := FileAccess.get_file_as_string(path)
 	var r := SaveCodec.decode(txt)
 	check(r.ok, r.error)
 	eq(SaveState.missing_keys(r.data).size(), 0, "golden has every Pass 11 §5 field")
-	eq(r.header.format_version, 1)
+	eq(r.header.format_version, SaveCodec.FORMAT_VERSION)
 	eq(SaveCodec.encode(r.header, r.data), txt, "format is byte-stable")
+
+func test_golden_v1_remains_byte_stable_and_migrates() -> void:
+	var txt := FileAccess.get_file_as_string("res://tests/fixtures/golden_save_v1.json")
+	var r := SaveCodec.decode(txt)
+	check(r.ok, r.error)
+	eq(r.header.format_version, 1)
+	eq(SaveCodec.encode(r.header, r.data), txt, "v1 fixture is not rewritten")
+	var m := SaveMigrations.migrate({"header": r.header, "data": r.data})
+	eq(int(m.header.format_version), 2)
+	eq(String(m.data.facing), "down")
+	eq(SaveState.missing_keys(m.data).size(), 0)
 
 func test_migration_scaffold_covers_every_version() -> void:
 	var st := SaveMigrations.steps()

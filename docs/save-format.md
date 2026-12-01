@@ -11,10 +11,13 @@
   The body is stored as an exact string so the checksum is byte-stable.
 - **Body:** `{"header": {...}, "data": {...}}`, keys sorted.
 - **Header:** `format_version`, `utc_timestamp` (ISO-8601, `Z`), `playtime_frames` (60/s),
-  `save_counter` (monotonic per slot), `device_id`, `kind` (manual/suspend/checkpoint), `location`
+  `save_counter` (monotonic; a new M1 shrine slot takes global max+1), `device_id`, `kind` (manual/suspend/checkpoint), `location`
   (map id, for the conflict picker).
-- **Data:** keys in `SaveState.REQUIRED_KEYS` (Pass 11 §5 "What's saved"). Integers only. No paths,
+- **Data:** keys in `SaveState.REQUIRED_KEYS` (Pass 11 §5 "What's saved"), including `facing` (13:20 PT). Integers only (facing is a string). No paths,
   no device data.
+- **RNG (SG-22):** shrine slots and checkpoints store `_rng` as four uint32 parts
+  `[state_hi, state_lo, inc_hi, inc_lo]`. After a load the stream continues exactly.
+  Older files without `_rng` still load; the current generator is left as-is.
 - **Atomic writes:** temp file + rename (`AtomicFile`).
 - **Conflicts:** `SaveConflict.classify(local, remote, last_synced)`. If both sides saved since the
   last sync, or the counters match but the content differs, the player picks (by playtime and

@@ -20,6 +20,9 @@ func _ready() -> void:
 			seed_value = int(a.trim_prefix("seed="))
 		elif a.begins_with("max_frames="):
 			max_frames = int(a.trim_prefix("max_frames="))
+	var gs := get_node_or_null("/root/GameSave")
+	if gs and gs.has_method("isolate_backend"):
+		gs.isolate_backend("user://test_tmp/play_caravan_road")
 	boot = load("res://src/core/boot.tscn").instantiate()
 	# Leave force_map empty: new-game path is naming -> caravan_road.
 	add_child(boot)

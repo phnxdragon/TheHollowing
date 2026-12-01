@@ -60,6 +60,14 @@ func _ready() -> void:
 			for a in args:
 				if a.begins_with("--map="):
 					map_id = a.trim_prefix("--map=")
+		# --map= / force_map / --boot-check skip the SG-26 boot order (they must
+		# not load a leftover shrine slot). A bare boot follows SG-26.
+		if map_id != "" or _check:
+			session.skip_boot_order = true
+		if _check:
+			var gs := get_node_or_null("/root/GameSave")
+			if gs and gs.has_method("isolate_backend"):
+				gs.isolate_backend("user://test_tmp/boot_check")
 		session.start(display.world, display.get_node_or_null("TouchLayer"), 0, map_id)
 	_emit("BOOT world=%s window=%s %s stretch=%d engine=%s os=%s renderer=%s" % [
 		display.world.size, get_window().size, display.layout, get_window().content_scale_mode,

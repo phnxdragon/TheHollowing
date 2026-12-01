@@ -20,6 +20,9 @@ var talked := false
 var result := -1
 var talk_frames := 0
 var expect := "win"
+var end_rounds := 0
+var end_party_hp := 0
+var end_enemy_hp := 0
 
 func _ready() -> void:
 	process_physics_priority = -100      # press before the game reads input this tick
@@ -30,6 +33,9 @@ func _ready() -> void:
 			expect = a.trim_prefix("expect=")
 		elif a.begins_with("max_frames="):
 			max_frames = int(a.trim_prefix("max_frames="))
+	var gs := get_node_or_null("/root/GameSave")
+	if gs and gs.has_method("isolate_backend"):
+		gs.isolate_backend("user://test_tmp/play_first_playable")
 	boot = load("res://src/core/boot.tscn").instantiate()
 	boot.force_map = "TAMAR_DEV"    # existing Tamar playtests skip naming and the road
 	add_child(boot)
@@ -120,17 +126,25 @@ func _physics_process(_d: float) -> void:
 				_hold(&"down", false); _hold(&"right", m.cell.x < 9)
 		"battle":
 			if s.state != &"battle":
-				_log("battle end result=%s rounds=%d party_hp=%d enemy_hp=%d" % [["NONE", "WIN", "LOSE"][result], s.battle_model.round_no, s.battle_model.party.hp, s.battle_model.enemy.hp])
+				# QC-037 clears battle_model on return to the field; use the last live snapshot.
+				_log("battle end result=%s rounds=%d party_hp=%d enemy_hp=%d" % [["NONE", "WIN", "LOSE"][result], end_rounds, end_party_hp, end_enemy_hp])
 				step = "after"
 				return
 			var bv := s.battle_view
+			var bm := s.battle_model
+			# Snapshot while the model is still live, including the result screen.
+			if bm != null:
+				end_rounds = bm.round_no
+				end_party_hp = bm.party.hp
+				end_enemy_hp = bm.enemy.hp
 			if bv == null or bv._show > 0:
 				return
 			if bv._done:
 				if frame % 8 == 0:
 					_tap_action(&"confirm")      # result screen: presses before the gate are dropped
 				return
-			var bm := s.battle_model
+			if bm == null:
+				return
 			if bv.phase == BattleView.PHASE_TARGET:
 				_tap_action(&"confirm")          # QC-001: second confirm is the default target
 			elif bv.phase == BattleView.PHASE_SPELL:
@@ -154,6 +168,8 @@ func _physics_process(_d: float) -> void:
 					_done(false, "victory boxes " + str(s.result_boxes_seen))
 				elif expect == "lose" and s.result_choice != "SYS_WIPE_WAKE_AT_CHECKPOINT":
 					_done(false, "game over choice " + s.result_choice)
+				elif expect == "lose" and not _playtime_restored_from_checkpoint():
+					_done(false, "QC-046 playtime not restored from checkpoint")
 				elif result == want and s.jingle_played == cue:
 					_done(true, "%s, %s played, back on the field cell=%s" % [expect, cue, s.field_model.cell])
 				else:
@@ -162,3 +178,22 @@ func _physics_process(_d: float) -> void:
 func s_jingle() -> String:
 	var b := get_tree().root.find_child("Session", true, false)
 	return "%s started=%s" % [String(b.jingle_cue), String(b.jingle_played)] if b else "?"
+
+## QC-046: WAKE must restore the checkpoint playtime, not restart from launch.
+func _playtime_restored_from_checkpoint() -> bool:
+	var gs := get_node_or_null("/root/GameSave")
+	var clock := get_node_or_null("/root/GameClock")
+	if gs == null or clock == null or not gs.has_method("load_checkpoint"):
+		return false
+	var ck: Dictionary = gs.load_checkpoint()
+	if not ck.get("ok", false):
+		return false
+	var saved := int(ck.data.get("playtime_frames", -1))
+	var now := int(clock.frame)
+	# apply_state sets the clock to the snapshot; a couple of ticks may land after.
+	if now < saved or now > saved + 8:
+		_log("playtime clock=%d saved=%d" % [now, saved])
+		return false
+	_log("playtime restored clock=%d saved=%d" % [now, saved])
+	return true
+

@@ -3,7 +3,7 @@
 ## The body is kept as an exact string so the checksum is byte-stable across parsers.
 ## body = {"header": {...}, "data": {...}}
 ## header = format_version, utc_timestamp (ISO-8601 Z), playtime_frames, save_counter
-## (monotonic per slot), device_id, kind (manual|suspend|checkpoint), location (map id,
+## (monotonic; new M1 shrine slots use a global counter), device_id, kind (manual|suspend|checkpoint), location (map id,
 ## shown in the conflict picker), plus checkpoint_id for checkpoints.
 ## JSON numbers come back as floats; decode turns integral floats back into ints
 ## (all game state is integer, Pass 11 §7).
@@ -11,7 +11,7 @@ class_name SaveCodec
 extends RefCounted
 
 const MAGIC := "HOLLOWING_SAVE"
-const FORMAT_VERSION := 1
+const FORMAT_VERSION := 2
 
 static func make_header(kind: String, data: Dictionary, save_counter: int, device_id: String, unix_time: int = -1) -> Dictionary:
 	if unix_time < 0:

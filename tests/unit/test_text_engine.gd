@@ -245,3 +245,18 @@ func test_confirm_glyph() -> void:
 	b.map = InputBindings.defaults()
 	eq(b.confirm_glyph(&"gamepad"), "A")
 	eq(b.confirm_glyph(&"keyboard"), "ENT", "Enter is the first CONFIRM key (ruling)")
+
+
+func test_qc032_choice_cursor_sits_before_the_selected_word() -> void:
+	var shrine := PackedStringArray(["A shrine. Rest here to", "keep your journey.", "Save? YES / NO"])
+	var yes := TextBoxView.choice_cursor_pos(shrine, 0)
+	var no := TextBoxView.choice_cursor_pos(shrine, 1)
+	eq(yes, Vector2i(BoxLayout.TEXT.position.x + 6 * BoxLayout.GLYPH - BoxLayout.GLYPH, BoxLayout.LINE_TOPS[2]))
+	eq(no, Vector2i(BoxLayout.TEXT.position.x + 12 * BoxLayout.GLYPH - BoxLayout.GLYPH, BoxLayout.LINE_TOPS[2]))
+	check(yes.x != BoxLayout.TEXT.position.x - 8, "YES is not at the start of the line")
+	eq(TextBoxView.choice_word_col("Save? YES / NO", 0), 6)
+	eq(TextBoxView.choice_word_col("Save? YES / NO", 1), 12)
+	# Lines that already start with YES keep the old columns.
+	eq(TextBoxView.choice_word_col("YES / NO", 0), 0)
+	eq(TextBoxView.choice_word_col("YES / NO", 1), 6)
+

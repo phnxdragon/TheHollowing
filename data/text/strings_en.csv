@@ -80,7 +80,12 @@ CH1_SCENE_A_SHRINE_09,ch1_shrine_scene_a,ch1_shrine_scene_a_3,SYSTEM,0,white,any
 CH1_SCENE_A_SHRINE_10,ch1_shrine_scene_a,ch1_shrine_scene_a_3,,0,broken,any,auto,default,...the well's so cold...,BIBLE,Pass7 §5 (hint L774-775)
 CH1_FIRST_SAVE_01,ch1_first_save,ch1_first_save_1,SYSTEM,0,white,any,choice,default,A shrine. Rest here to\nkeep your journey.\nSave? YES / NO,BIBLE,Pass7 §7 (hint L1384-1387)
 CH1_FIRST_QUIT_01,ch1_first_quit,ch1_first_quit_1,SYSTEM,0,white,any,normal,default,Quitting keeps one\nsuspend. It's gone once\nloaded. Shrines keep.,BIBLE,Pass7 §7 (hint L1391-1394)
+SAVE_PROMPT_01,save_prompt,save_prompt_1,SYSTEM,0,white,any,choice,default,Save? YES / NO,BIBLE,Pass11 §5 decisions log 13:20 PT (hint L4437)
+SAVE_DONE_01,save_done,save_done_1,SYSTEM,0,white,any,normal,default,Your journey is kept.,BIBLE,Pass11 §5 decisions log 13:20 PT (hint L4437)
+SAVE_FAIL_01,save_fail,save_fail_1,SYSTEM,0,white,any,normal,default,The shrine is silent.\nNothing was kept.,BIBLE,Pass11 §5 decisions log 13:20 PT (hint L4437)
+SUSPEND_FAIL_01,suspend_fail,suspend_fail_1,SYSTEM,0,white,any,normal,default,Your suspended journey\ncould not be read.,BIBLE,Pass11 §5 decisions log 13:50 PT (hint L4441)
 CH1_END_01,ch1_end,ch1_end_1,SYSTEM,0,white,any,normal,default,END OF CHAPTER 1\nTHE ESCORT,BIBLE,Pass7 §7 (hint L1409-1411)
 CH1_END_02,ch1_end,ch1_end_1,SYSTEM,0,white,any,choice,default,Save before going on?\nYES / NO,BIBLE,Pass7 §7 (hint L1413-1415)
 SYS_WIPE_WAKE_AT_CHECKPOINT,ui,ui_wipe,,0,white,any,label,default,WAKE AT CHECKPOINT,BIBLE,Pass11 §5 (hint L3838)
 SYS_WIPE_LOAD_SAVE,ui,ui_wipe,,0,white,any,label,default,LOAD SAVE,BIBLE,Pass11 §5 (hint L3838)
+SYS_WIPE_RETURN_TO_TITLE,ui,ui_wipe,SYSTEM,0,white,any,label,default,RETURN TO TITLE,BIBLE,bible 5abca4c2 SG-23 L3880
